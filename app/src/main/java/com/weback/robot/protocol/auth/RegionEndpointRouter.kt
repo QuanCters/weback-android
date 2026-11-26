@@ -24,6 +24,10 @@ class RegionEndpointRouter(
     private val cnOverrideUrl: String? = null,
     private val globalOverrideUrl: String? = null
 ) {
+    init {
+        require(cnOverrideUrl == null || cnOverrideUrl.isNotBlank()) { "cnOverrideUrl must not be blank" }
+        require(globalOverrideUrl == null || globalOverrideUrl.isNotBlank()) { "globalOverrideUrl must not be blank" }
+    }
     fun resolve(rawCallingCode: String): RegionResolution {
         val normalized = rawCallingCode.trim()
         if (!callingCodeRegex.matches(normalized)) {

@@ -57,6 +57,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
+import java.net.Proxy
 import java.net.SocketTimeoutException
 import java.util.Arrays
 import javax.net.ssl.SSLHandshakeException
@@ -123,8 +124,17 @@ object PilotHttpOperationGuard {
                 val header = root["header"] as? JsonObject ?: return false
                 val payload = root["payload"] as? JsonObject ?: return false
                 if (!header.keys.all { it in approvedLoginHeaderKeys }) return false
-                if (!payload.keys.all { it in approvedLoginPayloadKeys }) return false
-                payload.strictString("opt") == "login"
+                for (key in header.keys) {
+                    val value = header.strictString(key) ?: return false
+                    if (value.isBlank() || value.any { it.isISOControl() }) return false
+                }
+                if (header["api_version"] != null && header.strictString("api_version") == "0.1.0-alpha") {
+                    return false
+                }
+                if (payload.keys != approvedLoginPayloadKeys) return false
+                if (payload.strictString("opt") != "login") return false
+                val pwd = payload.strictString("pwd") ?: return false
+                pwd.isNotBlank()
             }
             "user_thing_list_get" -> {
                 if (root.keys != setOf("opt")) return false
@@ -150,6 +160,7 @@ object PilotHttpOperationGuard {
             val value = header.strictString(key) ?: return null
             if (value.isBlank() || value.any { it.isISOControl() }) return null
         }
+        if (header.strictString("api_version") == "0.1.0-alpha") return null
         val opt = payload.strictString("opt") ?: return null
         if (opt != "login") return null
         val pwd = payload.strictString("pwd") ?: return null
@@ -362,15 +373,36 @@ class PilotCapabilityRestrictedAuthGateway(
     private val admissionGate: PilotAuthorizationGate? = null
 ) : AuthGateway {
 
+    init {
+        require(digestStrategy === Utf8TlsDefault) {
+            "PilotCapabilityRestrictedAuthGateway permits Utf8TlsDefault only; legacy MD5/alternate digests prohibited"
+        }
+    }
+
+    private val effectiveBaseCallTimeoutMs: Long =
+        baseClient.callTimeoutMillis.takeIf { it in 1..15_000 }?.toLong() ?: 15_000L
+
     private val client: OkHttpClient = baseClient.newBuilder()
         .followRedirects(false)
         .followSslRedirects(false)
         .retryOnConnectionFailure(false)
-        .callTimeout(
-            baseClient.callTimeoutMillis.takeIf { it in 1..15_000 }?.toLong() ?: 15_000L,
+        .proxy(trustPolicy.proxy() ?: Proxy.NO_PROXY)
+        .callTimeout(effectiveBaseCallTimeoutMs, TimeUnit.MILLISECONDS)
+        .connectTimeout(
+            baseClient.connectTimeoutMillis.takeIf { it in 1..15_000 }?.toLong() ?: effectiveBaseCallTimeoutMs,
+            TimeUnit.MILLISECONDS
+        )
+        .readTimeout(
+            baseClient.readTimeoutMillis.takeIf { it in 1..15_000 }?.toLong() ?: effectiveBaseCallTimeoutMs,
+            TimeUnit.MILLISECONDS
+        )
+        .writeTimeout(
+            baseClient.writeTimeoutMillis.takeIf { it in 1..15_000 }?.toLong() ?: effectiveBaseCallTimeoutMs,
             TimeUnit.MILLISECONDS
         )
         .build()
+
+    internal fun configuredClientForInspection(): OkHttpClient = client
 
     private val lock = Any()
     private var lastQuarantinedObservation: ObservedOriginSummary? = null
@@ -408,6 +440,7 @@ class PilotCapabilityRestrictedAuthGateway(
         val code: Int? = null,
         val msg: String? = null,
         val captcha: Boolean? = null,
+        val challenge: Boolean? = null,
         val data: IdentityProbe? = null
     ) {
         @Serializable
@@ -606,13 +639,25 @@ class PilotCapabilityRestrictedAuthGateway(
                     when {
                         response.code in 300..399 ->
                             PilotAuthProbeOutcome.Failed(AuthFailureReason.RedirectRejected, "Redirect blocked by pilot policy")
-                        response.code == 401 || response.code == 403 ->
-                            PilotAuthProbeOutcome.Failed(AuthFailureReason.InvalidCredentials, "Server denied credentials (${response.code})")
-                        response.code !in 200..299 ->
-                            PilotAuthProbeOutcome.Failed(
-                                AuthFailureReason.ServerRejected(response.code, null, "HTTP_${response.code}"),
-                                "Server rejected login (${response.code})"
-                            )
+                        response.code !in 200..299 -> {
+                            val rawErrBody = runCatching { readBoundedBody(response) }.getOrDefault("")
+                            val parsedErr = rawErrBody.takeIf { it.isNotBlank() }
+                                ?.let { runCatching { json.decodeFromString<LoginResponseProbe>(it) }.getOrNull() }
+                            when {
+                                parsedErr != null && hasChallengeIndicator(parsedErr) ->
+                                    PilotAuthProbeOutcome.Failed(
+                                        AuthFailureReason.ChallengeRequired,
+                                        "Server requested verification challenge; automated bypass prohibited"
+                                    )
+                                response.code == 401 || response.code == 403 ->
+                                    PilotAuthProbeOutcome.Failed(AuthFailureReason.InvalidCredentials, "Server denied credentials (${response.code})")
+                                else ->
+                                    PilotAuthProbeOutcome.Failed(
+                                        AuthFailureReason.ServerRejected(response.code, null, "HTTP_${response.code}"),
+                                        "Server rejected login (${response.code})"
+                                    )
+                            }
+                        }
                         else -> evaluateProbeBody(readBoundedBody(response), credentials.account)
                     }
                 }
@@ -622,12 +667,28 @@ class PilotCapabilityRestrictedAuthGateway(
                 PilotAuthProbeOutcome.Failed(AuthFailureReason.UntrustedEndpoint, "TLS handshake failed", isTlsFailure = true)
             } catch (_: SocketTimeoutException) {
                 PilotAuthProbeOutcome.Failed(AuthFailureReason.Timeout, "Authentication request timed out")
-            } catch (_: IOException) {
-                PilotAuthProbeOutcome.Failed(AuthFailureReason.NetworkUnavailable, "Authentication network error")
+            } catch (ioe: IOException) {
+                if (ioe is java.io.InterruptedIOException &&
+                    ioe.message?.contains("timeout", ignoreCase = true) == true
+                ) {
+                    PilotAuthProbeOutcome.Failed(AuthFailureReason.Timeout, "Authentication request timed out")
+                } else {
+                    PilotAuthProbeOutcome.Failed(AuthFailureReason.NetworkUnavailable, "Authentication network error")
+                }
             } catch (_: Throwable) {
                 PilotAuthProbeOutcome.Failed(AuthFailureReason.MalformedResponse, "Unexpected auth probe failure")
             }
         }
+    }
+
+    private fun hasChallengeIndicator(parsed: LoginResponseProbe): Boolean {
+        val msgLower = parsed.msg?.lowercase().orEmpty()
+        return parsed.captcha == true ||
+            parsed.challenge == true ||
+            msgLower.contains("captcha") ||
+            msgLower.contains("challenge") ||
+            msgLower.contains("get_image_captcha") ||
+            msgLower.contains("get_verify_code_captcha")
     }
 
     private fun evaluateProbeBody(rawBody: String, account: String): PilotAuthProbeOutcome {
@@ -637,12 +698,7 @@ class PilotCapabilityRestrictedAuthGateway(
         val parsed = runCatching { json.decodeFromString<LoginResponseProbe>(rawBody) }.getOrNull()
             ?: return PilotAuthProbeOutcome.Failed(AuthFailureReason.MalformedResponse, "Malformed auth JSON")
 
-        val msgLower = parsed.msg?.lowercase().orEmpty()
-        val isCaptcha = parsed.captcha == true ||
-            msgLower.contains("captcha") ||
-            msgLower.contains("get_image_captcha") ||
-            msgLower.contains("get_verify_code_captcha")
-        if (isCaptcha) {
+        if (hasChallengeIndicator(parsed)) {
             return PilotAuthProbeOutcome.Failed(
                 AuthFailureReason.ChallengeRequired,
                 "Server requested verification challenge; automated bypass prohibited"
@@ -745,29 +801,21 @@ class PilotCapabilityRestrictedInventoryGateway(
     private val pilotEndpointTrustPolicy: AuthorizedPilotEndpointTrustPolicy? = null
 ) : DeviceInventoryGateway {
 
-    override suspend fun fetchThings(session: SessionCredentials): InventoryFetchResult {
-        val canonicalPayload = """{"opt":"user_thing_list_get"}"""
-        if (!PilotHttpOperationGuard.validateOperationPayload("user_thing_list_get", canonicalPayload)) {
-            return InventoryFetchResult.Failure(ConnectivityError.AuthorizationDenied)
-        }
-        val ticket = admitInventoryCall(session.apiUrl)
-            ?: if (admissionGate != null) {
-                return InventoryFetchResult.Failure(ConnectivityError.AuthorizationDenied)
-            } else {
-                null
-            }
-        return if (ticket != null) {
-            withContext(PilotAdmissionContextElement(ticket)) {
-                delegate.fetchThings(session)
-            }
-        } else {
-            delegate.fetchThings(session)
-        }
-    }
+    override suspend fun fetchThings(session: SessionCredentials): InventoryFetchResult =
+        executeValidatedInventoryCall(session, """{"opt":"user_thing_list_get"}""")
 
-    suspend fun executeRawPayload(session: SessionCredentials, rawJson: String): InventoryFetchResult {
+    suspend fun executeRawPayload(session: SessionCredentials, rawJson: String): InventoryFetchResult =
+        executeValidatedInventoryCall(session, rawJson)
+
+    private suspend fun executeValidatedInventoryCall(
+        session: SessionCredentials,
+        rawJson: String
+    ): InventoryFetchResult {
         if (!PilotHttpOperationGuard.validateOperationPayload("user_thing_list_get", rawJson)) {
             return InventoryFetchResult.Failure(ConnectivityError.AuthorizationDenied)
+        }
+        if (session.jwtToken.isBlank() || session.regionName.isBlank()) {
+            return InventoryFetchResult.Failure(ConnectivityError.Unauthenticated)
         }
         val ticket = admitInventoryCall(session.apiUrl)
             ?: if (admissionGate != null) {
