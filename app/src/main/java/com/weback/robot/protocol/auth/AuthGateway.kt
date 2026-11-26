@@ -16,6 +16,14 @@ data class AuthEnvelopeConfig(
         require(protocolApiVersion != "0.1.0-alpha") {
             "Clean-room app version must not be substituted for protocolApiVersion"
         }
+        require(languageTag.isNotBlank()) { "languageTag must not be blank" }
+        require(appName.isNotBlank()) { "appName must not be blank" }
+        require(clientId.isNotBlank()) { "clientId must not be blank" }
+        require(
+            listOf(protocolApiVersion, languageTag, appName, clientId).none { value ->
+                value.any { it.isISOControl() }
+            }
+        ) { "AuthEnvelopeConfig fields must not contain ISO control characters" }
     }
 
     companion object {
