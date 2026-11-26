@@ -11,6 +11,7 @@ import com.weback.robot.domain.model.AuthResult
 import com.weback.robot.domain.model.CommandResult
 import com.weback.robot.domain.model.ConnectionState
 import com.weback.robot.domain.model.ConnectivityError
+import com.weback.robot.domain.model.DeviceCapabilityCategory
 import com.weback.robot.domain.model.DeviceInventoryItem
 import com.weback.robot.domain.model.InventoryState
 import com.weback.robot.domain.model.LogoutResult
@@ -21,6 +22,7 @@ import com.weback.robot.domain.pilot.AdmissionResult
 import com.weback.robot.domain.pilot.ExpectedCandidateIdentity
 import com.weback.robot.domain.pilot.GateActivationResult
 import com.weback.robot.domain.pilot.GateCheckResult
+import com.weback.robot.domain.pilot.ObservedOriginSummary
 import com.weback.robot.domain.pilot.PilotAbortReason
 import com.weback.robot.domain.pilot.PilotAdmissionTicket
 import com.weback.robot.domain.pilot.PilotAuthorizationContext
@@ -31,6 +33,7 @@ import com.weback.robot.domain.pilot.PilotOperation
 import com.weback.robot.domain.pilot.ReadOnlyPilotGuard
 import com.weback.robot.domain.pilot.ReadOnlyTelemetrySnapshot
 import com.weback.robot.domain.pilot.RuntimeAppIdentity
+import com.weback.robot.domain.pilot.TargetInventorySummary
 import com.weback.robot.protocol.RobotTransport
 import com.weback.robot.protocol.pilot.PilotAdmissionContextElement
 import com.weback.robot.protocol.pilot.PilotCapabilityRestrictedAuthGateway
@@ -112,6 +115,12 @@ class PilotSessionController(
 
     private val _remainingObservationMs = MutableStateFlow(0L)
     val remainingObservationMs: StateFlow<Long> = _remainingObservationMs.asStateFlow()
+
+    private val _targetInventorySummary = MutableStateFlow<TargetInventorySummary?>(null)
+    val targetInventorySummary: StateFlow<TargetInventorySummary?> = _targetInventorySummary.asStateFlow()
+
+    private val _lastQuarantinedObservation = MutableStateFlow<ObservedOriginSummary?>(null)
+    val lastQuarantinedObservation: StateFlow<ObservedOriginSummary?> = _lastQuarantinedObservation.asStateFlow()
 
     val pilotTelemetryTransport: PilotReadOnlyTelemetryTransport =
         telemetryTransportOverride ?: PilotReadOnlyWebSocketTransport(
@@ -255,6 +264,8 @@ class PilotSessionController(
             initialWsConnectionsUsed = 0
             observedApiOrigin = null
             observedWssOrigin = null
+            _lastQuarantinedObservation.value = null
+            _targetInventorySummary.value = null
             lastAuthorizationId = context.authorizationId
             lastSensitiveThingName = context.targetDevice.expectedTargetThingName
             lastSensitiveAlias = context.accountScope.authorizedAccountAlias
@@ -372,15 +383,27 @@ class PilotSessionController(
 
         val quarantined = pilotAuthGateway?.consumeLastQuarantinedObservation()
         if (quarantined != null) {
+            val zeroWsLiveMode = PilotOperation.WS_TELEMETRY_OBSERVE !in activeCtx.permittedOperations
             synchronized(stateLock) {
                 if (capturedEpoch == pilotEpoch && capturedGeneration == gate.currentGeneration()) {
                     observedApiOrigin = quarantined.apiOrigin
                     observedWssOrigin = quarantined.wssOrigin
-                    _pilotModeState.value = PilotModeState.AwaitingOriginConfirmation(
-                        authorizationId = activeCtx.authorizationId,
-                        observedOrigins = quarantined
-                    )
+                    _lastQuarantinedObservation.value = quarantined
+                    if (!zeroWsLiveMode) {
+                        _pilotModeState.value = PilotModeState.AwaitingOriginConfirmation(
+                            authorizationId = activeCtx.authorizationId,
+                            observedOrigins = quarantined
+                        )
+                    }
                 }
+            }
+            if (zeroWsLiveMode) {
+                // FCT-004C conservative quarantine termination (`REQ-PILOT-465` / `AC-465.2`):
+                // Retain only sanitized ObservedOriginSummary, discard session/token, revoke auth, never auto-retry.
+                emergencyDisconnectAndWipe(
+                    reason = PilotAbortReason.UntrustedOriginRejected,
+                    expectedGeneration = capturedGeneration
+                )
             }
             return AuthResult.Failure(AuthFailureReason.UntrustedEndpoint, quarantined.quarantineReason)
         }
@@ -418,6 +441,10 @@ class PilotSessionController(
         provenanceVerifier: OriginProvenanceVerifier
     ): DynamicOriginConfirmationResult {
         val currentState = synchronized(stateLock) { _pilotModeState.value }
+        val activeCtx = gate.currentContext
+        if (activeCtx != null && PilotOperation.WS_TELEMETRY_OBSERVE !in activeCtx.permittedOperations) {
+            return DynamicOriginConfirmationResult.Rejected("QUARANTINE_TERMINATION_REQUIRES_NEW_AUTH")
+        }
         if (currentState !is PilotModeState.AwaitingOriginConfirmation || !gate.isAuthorized) {
             return DynamicOriginConfirmationResult.Rejected("PILOT_NOT_IN_QUARANTINE")
         }
@@ -428,6 +455,136 @@ class PilotSessionController(
             }
         }
         return res
+    }
+
+    /**
+     * FCT-004C separated read-only target inventory validation (`REQ-PILOT-466`):
+     * - Dispatches at most ONE `user_thing_list_get` HTTP POST via [refreshReadOnlyInventory].
+     * - Never invokes [selectAndObserveDevice] or opens any WebSocket connection.
+     * - Validates exact [PilotTargetDevice.expectedTargetThingName] and `LaserSlam`
+     *   (`ControlCompatibility.MvpSupportedShadowWs.isMvpControlSupported`) capability.
+     * - Exposes ONLY the single authorized target robot's [TargetInventorySummary] and fails closed
+     *   with full cleanup on missing, mismatched, unsupported, duplicate, or malformed inventory.
+     */
+    suspend fun fetchAndValidateTargetInventory(): TargetInventorySummary? {
+        val capturedEpoch: Long
+        val capturedGeneration: Long
+        val activeCtx: PilotAuthorizationContext?
+        var preflightAbort: PilotAbortReason? = null
+
+        synchronized(stateLock) {
+            capturedEpoch = pilotEpoch
+            capturedGeneration = gate.currentGeneration()
+            val check = gate.authorizeOperation(PilotOperation.USER_THING_LIST_GET, authClock.elapsedRealtimeMs())
+            when (check) {
+                is GateCheckResult.Denied -> {
+                    activeCtx = gate.currentContext
+                    preflightAbort = check.reason
+                }
+                is GateCheckResult.Allowed -> {
+                    activeCtx = check.context
+                    if (sessionCoordinator.authorizeActiveSessionForSend() == null) {
+                        preflightAbort = PilotAbortReason.AuthorizationExpiredOrInvalid
+                    }
+                }
+            }
+        }
+
+        if (preflightAbort != null) {
+            if (activeCtx != null) {
+                emergencyDisconnectAndWipe(preflightAbort!!, expectedGeneration = capturedGeneration)
+            } else {
+                synchronized(stateLock) {
+                    if (capturedEpoch == pilotEpoch && capturedGeneration == gate.currentGeneration()) {
+                        _targetInventorySummary.value = null
+                        if (_lastAbortReason.value == null) {
+                            _lastAbortReason.value = preflightAbort
+                        }
+                        _pilotModeState.value = PilotModeState.OfflineDefault
+                    }
+                }
+            }
+            return null
+        }
+
+        val ctx = requireNotNull(activeCtx)
+        val refreshed = refreshReadOnlyInventory()
+
+        val stillCurrent = synchronized(stateLock) {
+            capturedEpoch == pilotEpoch &&
+                capturedGeneration == gate.currentGeneration() &&
+                gate.isAuthorized
+        }
+        if (!stillCurrent) {
+            return null
+        }
+
+        val invState = inventoryRepository.inventoryState.value
+        if (!refreshed || invState !is InventoryState.Loaded) {
+            val abortReason = when (invState) {
+                is InventoryState.Error -> when (invState.error) {
+                    ConnectivityError.UntrustedEndpoint,
+                    ConnectivityError.RedirectRejected -> PilotAbortReason.UntrustedOriginRejected
+                    ConnectivityError.TokenExpired,
+                    ConnectivityError.AuthorizationDenied,
+                    ConnectivityError.Unauthenticated -> PilotAbortReason.AuthRejected
+                    ConnectivityError.MalformedPayload -> PilotAbortReason.ProtocolMismatchAbort
+                    else -> PilotAbortReason.ProtocolMismatchAbort
+                }
+                InventoryState.Empty -> PilotAbortReason.TargetValidationFailed
+                else -> PilotAbortReason.TargetValidationFailed
+            }
+            emergencyDisconnectAndWipe(abortReason, expectedGeneration = capturedGeneration)
+            return null
+        }
+
+        val matches = invState.items.filter { it.thingName == ctx.targetDevice.expectedTargetThingName }
+        if (matches.size != 1) {
+            emergencyDisconnectAndWipe(
+                reason = PilotAbortReason.TargetValidationFailed,
+                expectedGeneration = capturedGeneration
+            )
+            return null
+        }
+
+        val target = matches.single()
+        val isLaserSlamSupported =
+            target.capability.category == DeviceCapabilityCategory.LASER_SLAM &&
+                target.capability.compatibility.isMvpControlSupported
+        if (!isLaserSlamSupported) {
+            emergencyDisconnectAndWipe(
+                reason = PilotAbortReason.TargetValidationFailed,
+                expectedGeneration = capturedGeneration
+            )
+            return null
+        }
+
+        val displayNickname = if (target.nickname == target.thingName) {
+            ctx.targetDevice.redactedTag
+        } else {
+            target.nickname
+        }
+        val summary = TargetInventorySummary(
+            thingNameRedacted = ctx.targetDevice.redactedTag,
+            nickname = displayNickname,
+            normalizedSubType = target.capability.normalizedSubType,
+            category = target.capability.category,
+            isAdmin = target.isAdmin,
+            compatibility = target.capability.compatibility
+        )
+
+        val published = synchronized(stateLock) {
+            if (capturedEpoch == pilotEpoch &&
+                capturedGeneration == gate.currentGeneration() &&
+                gate.isAuthorized
+            ) {
+                _targetInventorySummary.value = summary
+                true
+            } else {
+                false
+            }
+        }
+        return if (published) summary else null
     }
 
     suspend fun refreshReadOnlyInventory(): Boolean {
@@ -621,6 +778,7 @@ class PilotSessionController(
             countdownJob?.cancel()
             countdownJob = null
             pendingInitialWsTicket = null
+            _targetInventorySummary.value = null
             _lastAbortReason.value = reason
             _remainingObservationMs.value = 0L
             _pilotModeState.value = PilotModeState.OfflineDefault
@@ -733,6 +891,7 @@ class PilotSessionController(
             countdownJob?.cancel()
             countdownJob = null
             pendingInitialWsTicket = null
+            _targetInventorySummary.value = null
             g
         }
         activeCallRegistry?.revokeAndCancelAll(gen)
@@ -778,6 +937,7 @@ class PilotSessionController(
             countdownJob?.cancel()
             countdownJob = null
             pendingInitialWsTicket = null
+            _targetInventorySummary.value = null
             _lastAbortReason.value = PilotAbortReason.ObservationWindowExpired
             _remainingObservationMs.value = 0L
             _pilotModeState.value = PilotModeState.OfflineDefault
@@ -810,6 +970,7 @@ class PilotSessionController(
             countdownJob?.cancel()
             countdownJob = null
             pendingInitialWsTicket = null
+            _targetInventorySummary.value = null
             _lastAbortReason.value = reason
             _remainingObservationMs.value = 0L
             _pilotModeState.value = PilotModeState.OfflineDefault
@@ -914,6 +1075,7 @@ class PilotSessionController(
         countdownJob?.cancel()
         countdownJob = null
         pendingInitialWsTicket = null
+        _targetInventorySummary.value = null
         _lastAbortReason.value = reason
         _remainingObservationMs.value = 0L
         _pilotModeState.value = PilotModeState.Aborted(reason, safeMessage)
