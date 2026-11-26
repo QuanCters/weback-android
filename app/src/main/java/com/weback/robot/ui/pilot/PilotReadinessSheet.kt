@@ -53,6 +53,7 @@ import com.weback.robot.domain.pilot.ObservedOriginSummary
 import com.weback.robot.domain.pilot.PilotAbortReason
 import com.weback.robot.domain.pilot.PilotEmergencyDisconnectResult
 import com.weback.robot.domain.pilot.PilotModeState
+import com.weback.robot.domain.pilot.TargetInventorySummary
 import java.util.Arrays
 
 /**
@@ -95,6 +96,10 @@ class EphemeralPasswordBuffer(capacity: Int = 128) {
         Arrays.fill(chars, '\u0000')
         length = 0
     }
+
+    fun isWiped(): Boolean = length == 0 && chars.all { it == '\u0000' }
+
+    override fun toString(): String = "EphemeralPasswordBuffer(length=$length, wiped=${isWiped()})"
 }
 
 data class PilotSheetUiState(
@@ -110,7 +115,14 @@ data class PilotSheetUiState(
     val inventoryState: InventoryState,
     val selectedDevice: DeviceInventoryItem?,
     val lastAbortReason: PilotAbortReason?,
-    val lastDisconnectResult: PilotEmergencyDisconnectResult?
+    val lastDisconnectResult: PilotEmergencyDisconnectResult?,
+    val allowLiveWorkflowEntry: Boolean = false,
+    val isLiveWorkflowActive: Boolean = false,
+    val isLiveAuthReviewVisible: Boolean = false,
+    val liveAuthReviewSummary: String? = null,
+    val liveAuthReviewError: String? = null,
+    val allowTelemetryObserve: Boolean = true,
+    val targetInventorySummary: TargetInventorySummary? = null
 )
 
 @Composable
@@ -124,7 +136,10 @@ fun PilotReadinessSheet(
     onEmergencyDisconnect: () -> Unit,
     onDismissSheet: () -> Unit,
     modifier: Modifier = Modifier,
-    onStartMockPilot: (() -> Unit)? = null
+    onStartMockPilot: (() -> Unit)? = null,
+    onStartLiveAuthReview: (() -> Unit)? = null,
+    onValidateLiveAuthorization: (() -> Unit)? = null,
+    onCancelLiveAuthReview: (() -> Unit)? = null
 ) {
     var regionInput by remember { mutableStateOf("") }
     var accountInput by remember { mutableStateOf("") }
@@ -133,11 +148,15 @@ fun PilotReadinessSheet(
     val isCredentialEntryVisible = state.modeState is PilotModeState.AuthorizedReady
     val view = LocalView.current
 
-    // Wipe mutable credential buffer automatically on error/abort state (`SEC-406`)
+    // Wipe mutable credential buffer automatically whenever credential entry is not active (`SEC-406`, `AC-462.2`)
     LaunchedEffect(state.modeState) {
-        if (state.modeState is PilotModeState.Aborted || state.modeState is PilotModeState.OfflineDefault) {
+        if (state.modeState !is PilotModeState.AuthorizedReady) {
             passwordBuffer.wipe()
             bufferVersion++
+        }
+        if (state.modeState is PilotModeState.OfflineDefault) {
+            regionInput = ""
+            accountInput = ""
         }
     }
 
@@ -214,6 +233,7 @@ fun PilotReadinessSheet(
         }
 
         if (onStartMockPilot != null &&
+            !state.isLiveAuthReviewVisible &&
             (state.modeState is PilotModeState.OfflineDefault || state.modeState is PilotModeState.Aborted)
         ) {
             OutlinedButton(
@@ -223,6 +243,79 @@ fun PilotReadinessSheet(
                     .testTag("btn_start_mock_pilot")
             ) {
                 Text("Start Offline Mock Pilot (Synthetic Fixture)")
+            }
+        }
+
+        if (state.allowLiveWorkflowEntry &&
+            onStartLiveAuthReview != null &&
+            !state.isLiveAuthReviewVisible &&
+            (state.modeState is PilotModeState.OfflineDefault || state.modeState is PilotModeState.Aborted)
+        ) {
+            Button(
+                onClick = onStartLiveAuthReview,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("btn_review_live_pilot")
+            ) {
+                Text("Review Live Pilot Authorization (Zero-WS)")
+            }
+        }
+
+        if (state.allowLiveWorkflowEntry && state.isLiveAuthReviewVisible) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("pilot_live_auth_review_card")
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "Live Pilot External Authorization Review",
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        text = "Requires countersigned PO + Lead Maintainer approval, dedicated isolated test account, exact LaserSlam target, and zero-WS budgets (0 initial, 0 reconnect, <= 15m). UI controls alone cannot authorize live networking.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        text = state.liveAuthReviewSummary
+                            ?: "Status: NO_EXTERNAL_AUTHORIZATION_LOADED (Unapproved)",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.testTag("pilot_live_review_summary")
+                    )
+                    state.liveAuthReviewError?.let { err ->
+                        Text(
+                            text = err,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag("pilot_live_review_error")
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = { onValidateLiveAuthorization?.invoke() },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("btn_validate_live_auth")
+                        ) {
+                            Text("Validate External Auth")
+                        }
+                        OutlinedButton(
+                            onClick = { onCancelLiveAuthReview?.invoke() },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("btn_cancel_live_review")
+                        ) {
+                            Text("Cancel")
+                        }
+                    }
+                }
             }
         }
 
@@ -243,7 +336,13 @@ fun PilotReadinessSheet(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text("Authorization ID: ${state.authorizationId}", fontWeight = FontWeight.Medium)
-                    Text("State: ${formatModeState(state.modeState)}")
+                    val stateLabel = when {
+                        state.isLiveAuthReviewVisible -> "LIVE_AUTH_REVIEW"
+                        state.isLiveWorkflowActive && !state.allowTelemetryObserve && state.modeState is PilotModeState.Observing ->
+                            "AUTHENTICATED_READ_ONLY (ZERO_WS)"
+                        else -> formatModeState(state.modeState)
+                    }
+                    Text("State: $stateLabel")
                     Text(
                         text = "External dual human approval required; UI controls cannot grant pilot authorization.",
                         style = MaterialTheme.typography.bodySmall
@@ -283,6 +382,13 @@ fun PilotReadinessSheet(
                         text = "Human confirmation alone does NOT verify WeBack host ownership.",
                         style = MaterialTheme.typography.bodySmall
                     )
+                    if (state.isLiveWorkflowActive && !state.allowTelemetryObserve) {
+                        Text(
+                            text = "Quarantine Terminated: Untrusted dynamic origins discarded; authorization revoked.",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                 }
             }
         }
@@ -355,6 +461,8 @@ fun PilotReadinessSheet(
                             onClick = {
                                 passwordBuffer.wipe()
                                 bufferVersion++
+                                regionInput = ""
+                                accountInput = ""
                                 onCancelCredentialEntry()
                             },
                             modifier = Modifier
@@ -393,39 +501,73 @@ fun PilotReadinessSheet(
                         Text("Refresh")
                     }
                 }
-                when (val inv = state.inventoryState) {
-                    InventoryState.Idle -> Text("Idle (No active pilot inventory)")
-                    InventoryState.Loading -> Text("Loading inventory...")
-                    InventoryState.Empty -> Text("No devices returned")
-                    is InventoryState.Error -> Text("Inventory error: ${inv.error.safeCategory}")
-                    is InventoryState.Loaded -> {
-                        val snapshotTag = (state.modeState as? PilotModeState.Observing)
-                            ?.selectedSnapshot?.thingNameRedacted
-                        inv.items.forEachIndexed { idx, item ->
-                            val redactedTag = if (item.thingName == state.selectedDevice?.thingName && snapshotTag != null) {
-                                snapshotTag
-                            } else {
-                                "DEV_${idx + 1}_${item.capability.category.name}"
-                            }
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                val displayNickname = if (item.nickname == item.thingName) redactedTag else item.nickname
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text("$displayNickname [$redactedTag]", fontWeight = FontWeight.SemiBold)
-                                    Text(
-                                        "subType=${item.capability.normalizedSubType} | admin=${item.isAdmin} | ${item.capability.compatibility.name}",
-                                        style = MaterialTheme.typography.bodySmall
-                                    )
+                val targetSummary = state.targetInventorySummary
+                if (state.isLiveWorkflowActive && !state.allowTelemetryObserve) {
+                    if (targetSummary != null) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("pilot_target_inventory_summary"),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                text = "${targetSummary.nickname} [${targetSummary.thingNameRedacted}]",
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = "subType=${targetSummary.normalizedSubType} | category=${targetSummary.category.name} | admin=${targetSummary.isAdmin} | ${targetSummary.compatibility.name}",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            Text(
+                                text = "TARGET_VERIFIED_READ_ONLY (ZERO_WS)",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    } else {
+                        when (val inv = state.inventoryState) {
+                            InventoryState.Idle -> Text("Idle (Awaiting single authorized user_thing_list_get query)")
+                            InventoryState.Loading -> Text("Loading target inventory...")
+                            InventoryState.Empty -> Text("No target device returned")
+                            is InventoryState.Error -> Text("Inventory error: ${inv.error.safeCategory}")
+                            is InventoryState.Loaded -> Text("Target inventory validation pending or failed")
+                        }
+                    }
+                } else {
+                    when (val inv = state.inventoryState) {
+                        InventoryState.Idle -> Text("Idle (No active pilot inventory)")
+                        InventoryState.Loading -> Text("Loading inventory...")
+                        InventoryState.Empty -> Text("No devices returned")
+                        is InventoryState.Error -> Text("Inventory error: ${inv.error.safeCategory}")
+                        is InventoryState.Loaded -> {
+                            val snapshotTag = (state.modeState as? PilotModeState.Observing)
+                                ?.selectedSnapshot?.thingNameRedacted
+                            inv.items.forEachIndexed { idx, item ->
+                                val redactedTag = if (item.thingName == state.selectedDevice?.thingName && snapshotTag != null) {
+                                    snapshotTag
+                                } else {
+                                    "DEV_${idx + 1}_${item.capability.category.name}"
                                 }
-                                if (item.capability.compatibility.isMvpControlSupported) {
-                                    OutlinedButton(
-                                        onClick = { onSelectDevice(item.thingName) },
-                                        modifier = Modifier.testTag("btn_observe_${item.thingName}")
-                                    ) {
-                                        Text("Observe")
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    val displayNickname = if (item.nickname == item.thingName) redactedTag else item.nickname
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text("$displayNickname [$redactedTag]", fontWeight = FontWeight.SemiBold)
+                                        Text(
+                                            "subType=${item.capability.normalizedSubType} | admin=${item.isAdmin} | ${item.capability.compatibility.name}",
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
+                                    }
+                                    if (state.allowTelemetryObserve && item.capability.compatibility.isMvpControlSupported) {
+                                        OutlinedButton(
+                                            onClick = { onSelectDevice(item.thingName) },
+                                            modifier = Modifier.testTag("btn_observe_${item.thingName}")
+                                        ) {
+                                            Text("Observe")
+                                        }
                                     }
                                 }
                             }
@@ -450,7 +592,9 @@ fun PilotReadinessSheet(
                 Text("Connection & Selected Robot Status", fontWeight = FontWeight.Medium)
                 Text("Connection: ${formatConnectionState(state.connectionState)}")
                 val snapshot = (state.modeState as? PilotModeState.Observing)?.selectedSnapshot
-                if (snapshot != null) {
+                if (state.isLiveWorkflowActive && !state.allowTelemetryObserve) {
+                    Text("Zero WebSocket policy active (0 initial, 0 reconnect, 0 robot commands)")
+                } else if (snapshot != null) {
                     Text("Robot: ${snapshot.nickname} (${snapshot.thingNameRedacted})")
                     Text("Battery: ${snapshot.batteryPercentage}% | Mode: ${snapshot.mode.name} | Error: ${snapshot.errorCode}")
                 } else {
@@ -490,6 +634,8 @@ fun PilotReadinessSheet(
             onClick = {
                 passwordBuffer.wipe()
                 bufferVersion++
+                regionInput = ""
+                accountInput = ""
                 onEmergencyDisconnect()
             },
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
