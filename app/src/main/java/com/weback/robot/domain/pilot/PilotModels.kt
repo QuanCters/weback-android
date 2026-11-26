@@ -1,6 +1,7 @@
 package com.weback.robot.domain.pilot
 
 import com.weback.robot.domain.model.ControlCompatibility
+import com.weback.robot.domain.model.DeviceCapabilityCategory
 import com.weback.robot.domain.model.RobotMode
 
 /**
@@ -48,8 +49,22 @@ enum class PilotEnvironment {
 data class PilotExternalApproval(
     val approvedByProductOwner: String,
     val approvedByLeadMaintainer: String,
-    val externalRecordRef: String
-)
+    val externalRecordRef: String,
+    val productOwnerApproved: Boolean = true,
+    val leadMaintainerApproved: Boolean = true
+) {
+    companion object {
+        fun pendingTemplate(
+            externalRecordRef: String = "EXT-AUTH-FCT004C-PENDING"
+        ): PilotExternalApproval = PilotExternalApproval(
+            approvedByProductOwner = "",
+            approvedByLeadMaintainer = "",
+            externalRecordRef = externalRecordRef,
+            productOwnerApproved = false,
+            leadMaintainerApproved = false
+        )
+    }
+}
 
 data class ExpectedCandidateIdentity(
     val candidateCommitSha: String,
@@ -108,7 +123,23 @@ data class PilotRequestBudgets(
         const val MAX_WS_RECONNECT_ATTEMPTS = 3
         const val MAX_HTTP_CALL_TIMEOUT_MS = 15_000L
         const val MAX_OBSERVATION_WINDOW_MS = 1_800_000L
+        const val MAX_FCT004C_OBSERVATION_WINDOW_MS = 900_000L
         const val MAX_PHYSICAL_ROBOT_COMMANDS = 0
+
+        fun zeroWebSocketPilot(
+            httpCallTimeoutMs: Long = MAX_HTTP_CALL_TIMEOUT_MS,
+            observationWindowMs: Long = MAX_FCT004C_OBSERVATION_WINDOW_MS
+        ): PilotRequestBudgets = PilotRequestBudgets(
+            maxLoginAttempts = MAX_LOGIN_ATTEMPTS,
+            maxPasswordRetries = MAX_PASSWORD_RETRIES,
+            maxCaptchaAutomation = MAX_CAPTCHA_AUTOMATION,
+            maxInventoryRequests = MAX_INVENTORY_REQUESTS,
+            maxInitialWsConnections = 0,
+            maxWsReconnectAttempts = 0,
+            httpCallTimeoutMs = httpCallTimeoutMs,
+            observationWindowMs = observationWindowMs,
+            maxPhysicalRobotCommands = MAX_PHYSICAL_ROBOT_COMMANDS
+        )
     }
 }
 
@@ -181,6 +212,10 @@ sealed interface PilotAbortReason {
     data object AuthRejected : PilotAbortReason {
         override val safeCode: String = "AUTH_REJECTED"
     }
+
+    data object TargetValidationFailed : PilotAbortReason {
+        override val safeCode: String = "TARGET_VALIDATION_FAILED"
+    }
 }
 
 data class ObservedOriginSummary(
@@ -188,6 +223,19 @@ data class ObservedOriginSummary(
     val wssOrigin: String?,
     val provenanceVerified: Boolean,
     val quarantineReason: String
+)
+
+/**
+ * Sanitized minimum read-only inventory summary for the exact authorized target robot
+ * verified by FCT-004C zero-WebSocket inventory validation (`REQ-PILOT-466`).
+ */
+data class TargetInventorySummary(
+    val thingNameRedacted: String,
+    val nickname: String,
+    val normalizedSubType: String,
+    val category: DeviceCapabilityCategory,
+    val isAdmin: Boolean,
+    val compatibility: ControlCompatibility
 )
 
 data class ReadOnlyTelemetrySnapshot(

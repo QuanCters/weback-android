@@ -648,6 +648,8 @@ class PilotAuthorizationGate(
         }
         val approval = context.externalApproval
         if (approval == null ||
+            !approval.productOwnerApproved ||
+            !approval.leadMaintainerApproved ||
             approval.approvedByProductOwner.isBlank() ||
             approval.approvedByLeadMaintainer.isBlank() ||
             approval.externalRecordRef.isBlank()
@@ -662,11 +664,19 @@ class PilotAuthorizationGate(
         if (context.authorizationId.isBlank()) {
             return PilotAbortReason.AuthorizationExpiredOrInvalid to "Authorization ID must not be blank"
         }
-        if (!HEX_40_REGEX.matches(context.candidateIdentity.candidateCommitSha) ||
+        if (context.candidateIdentity.applicationId.isBlank() ||
+            context.candidateIdentity.versionName.isBlank() ||
+            !HEX_40_REGEX.matches(context.candidateIdentity.candidateCommitSha) ||
             !HEX_64_REGEX.matches(context.candidateIdentity.apkSha256)
         ) {
             return PilotAbortReason.AuthorizationExpiredOrInvalid to
                 "Candidate commit SHA or APK SHA-256 format invalid"
+        }
+        if (allowedEnvironment == PilotEnvironment.LIVE_PILOT &&
+            hasPlaceholderOrMockAuthorizationFields(context, approval)
+        ) {
+            return PilotAbortReason.AuthorizationExpiredOrInvalid to
+                "Placeholder, incomplete, or mock authorizations are rejected on live pilot gate"
         }
         if (expectedRuntimeIdentity != null && context.candidateIdentity != expectedRuntimeIdentity) {
             return PilotAbortReason.AuthorizationExpiredOrInvalid to
@@ -677,7 +687,10 @@ class PilotAuthorizationGate(
                 return PilotAbortReason.AuthorizationExpiredOrInvalid to
                     "Live pilot authorization is disabled on non-pilot build"
             }
-            if (context.candidateIdentity.applicationId != runtimeAppIdentity.applicationId ||
+            if (runtimeAppIdentity.applicationId.isBlank() ||
+                runtimeAppIdentity.versionName.isBlank() ||
+                runtimeAppIdentity.versionCode <= 0 ||
+                context.candidateIdentity.applicationId != runtimeAppIdentity.applicationId ||
                 context.candidateIdentity.versionName != runtimeAppIdentity.versionName
             ) {
                 return PilotAbortReason.AuthorizationExpiredOrInvalid to
@@ -730,14 +743,25 @@ class PilotAuthorizationGate(
             }
         }
         val b = context.budgets
+        val isZeroWsFct004C = PilotOperation.WS_TELEMETRY_OBSERVE !in context.permittedOperations
+        val maxWindowAllowed = if (isZeroWsFct004C) {
+            PilotRequestBudgets.MAX_FCT004C_OBSERVATION_WINDOW_MS
+        } else {
+            PilotRequestBudgets.MAX_OBSERVATION_WINDOW_MS
+        }
+        val wsBudgetsValid = if (isZeroWsFct004C) {
+            b.maxInitialWsConnections == 0 && b.maxWsReconnectAttempts == 0
+        } else {
+            b.maxInitialWsConnections in 0..PilotRequestBudgets.MAX_INITIAL_WS_CONNECTIONS &&
+                b.maxWsReconnectAttempts in 0..PilotRequestBudgets.MAX_WS_RECONNECT_ATTEMPTS
+        }
         if (b.maxLoginAttempts != PilotRequestBudgets.MAX_LOGIN_ATTEMPTS ||
             b.maxPasswordRetries != PilotRequestBudgets.MAX_PASSWORD_RETRIES ||
             b.maxCaptchaAutomation != PilotRequestBudgets.MAX_CAPTCHA_AUTOMATION ||
             b.maxInventoryRequests != PilotRequestBudgets.MAX_INVENTORY_REQUESTS ||
-            b.maxInitialWsConnections != PilotRequestBudgets.MAX_INITIAL_WS_CONNECTIONS ||
-            b.maxWsReconnectAttempts !in 0..PilotRequestBudgets.MAX_WS_RECONNECT_ATTEMPTS ||
+            !wsBudgetsValid ||
             b.httpCallTimeoutMs !in 1L..PilotRequestBudgets.MAX_HTTP_CALL_TIMEOUT_MS ||
-            b.observationWindowMs !in 1L..PilotRequestBudgets.MAX_OBSERVATION_WINDOW_MS ||
+            b.observationWindowMs !in 1L..maxWindowAllowed ||
             b.maxPhysicalRobotCommands != PilotRequestBudgets.MAX_PHYSICAL_ROBOT_COMMANDS
         ) {
             return PilotAbortReason.AuthorizationExpiredOrInvalid to
@@ -773,6 +797,42 @@ class PilotAuthorizationGate(
         private val HEX_40_REGEX = Regex("^[0-9a-fA-F]{40}$")
         private val HEX_64_REGEX = Regex("^[0-9a-fA-F]{64}$")
         private val CALLING_CODE_REGEX = Regex("^(\\+|00)[0-9]{1,4}$")
+        private const val ALL_ZEROS_40 = "0000000000000000000000000000000000000000"
+        private const val ALL_ZEROS_64 = "0000000000000000000000000000000000000000000000000000000000000000"
+        private const val MOCK_APPLICATION_ID = "com.weback.robot.mock"
+
+        private fun hasPlaceholderOrMockAuthorizationFields(
+            context: PilotAuthorizationContext,
+            approval: PilotExternalApproval
+        ): Boolean {
+            if (context.candidateIdentity.candidateCommitSha == ALL_ZEROS_40 ||
+                context.candidateIdentity.apkSha256 == ALL_ZEROS_64 ||
+                context.candidateIdentity.applicationId == MOCK_APPLICATION_ID
+            ) {
+                return true
+            }
+            val checkedFields = listOf(
+                context.authorizationId,
+                approval.approvedByProductOwner,
+                approval.approvedByLeadMaintainer,
+                approval.externalRecordRef,
+                context.accountScope.authorizedAccountAlias,
+                context.accountScope.authorizedAccountIdentifier,
+                context.targetDevice.expectedTargetThingName,
+                context.targetDevice.redactedTag
+            )
+            return checkedFields.any(::isPlaceholderOrMockValue)
+        }
+
+        private fun isPlaceholderOrMockValue(raw: String): Boolean {
+            val upper = raw.trim().uppercase()
+            if (upper.isEmpty()) return true
+            return "PLACEHOLDER" in upper ||
+                "PENDING" in upper ||
+                "SYNTHETIC_MOCK" in upper ||
+                upper.startsWith("MOCK-") ||
+                upper.startsWith("MOCK_")
+        }
 
         private fun normalizeTicketUrl(rawUrl: String, operation: PilotOperation): String {
             val uri = runCatching { URI(rawUrl.trim()) }.getOrNull() ?: return rawUrl.trim()
