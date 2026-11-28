@@ -75,13 +75,18 @@ class MapViewModel(
     val uiState: StateFlow<LocalMapUiState> = _uiState.asStateFlow()
 
     private var previousConnectionState: LocalMapConnectionState = repository.state.value.connectionState
+    private var previousTerminalReason: LocalMapTerminalReason = repository.state.value.terminalReason
+    private var previousSessionGeneration: Long = repository.state.value.sessionGeneration
 
     init {
         val collectorContext = dispatchers?.main ?: kotlin.coroutines.EmptyCoroutineContext
         scope.launch(collectorContext) {
             combine(repository.state, liveInputs) { repoState, inputs ->
                 var effectiveInputs = inputs
-                if (repoState.connectionState != previousConnectionState &&
+                val transitioned = repoState.connectionState != previousConnectionState ||
+                    repoState.terminalReason != previousTerminalReason ||
+                    repoState.sessionGeneration != previousSessionGeneration
+                if (transitioned &&
                     (repoState.connectionState == LocalMapConnectionState.DISCONNECTED ||
                         repoState.connectionState == LocalMapConnectionState.ERROR ||
                         repoState.connectionState == LocalMapConnectionState.IDLE)
@@ -92,6 +97,8 @@ class MapViewModel(
                     }
                 }
                 previousConnectionState = repoState.connectionState
+                previousTerminalReason = repoState.terminalReason
+                previousSessionGeneration = repoState.sessionGeneration
                 buildUiState(repoState, effectiveInputs, repository.currentTargetPort())
             }.collect { mapped ->
                 _uiState.value = mapped
@@ -123,6 +130,12 @@ class MapViewModel(
 
     fun onRefreshClock() {
         repository.refreshClock()
+    }
+
+    fun clearTargetConfirmation() {
+        if (liveInputs.value.isTargetConfirmed) {
+            liveInputs.value = liveInputs.value.copy(isTargetConfirmed = false)
+        }
     }
 
     fun onTargetHostChanged(input: String) {
@@ -160,8 +173,7 @@ class MapViewModel(
             return
         }
         liveInputs.value = inputs.copy(isTargetConfirmed = false, targetValidationError = null)
-        repository.updateTargetHost(host)
-        repository.startLiveSession()
+        repository.startLiveSession(targetHost = host)
     }
 
     fun onReconnectLiveSession() {
@@ -192,6 +204,7 @@ class MapViewModel(
                 (repoState.connectionState == LocalMapConnectionState.DISCONNECTED ||
                     repoState.connectionState == LocalMapConnectionState.ERROR)
             val canStartReplayInLocalVariant = repoState.supportsLiveLan &&
+                isLiveSource &&
                 !isActiveLive &&
                 repoState.connectionState != LocalMapConnectionState.CONNECTING
 

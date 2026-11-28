@@ -214,7 +214,7 @@
           "evidence_tier": "AUTOMATED_IMPL",
           "test_oracle": "TEST-LOCAL-514, TEST-LOCAL-515, TEST-LOCAL-522",
           "pack_test_id": "V-S01, V-S02, V-R01",
-          "evidence_ref": "LocalBuildSeparationTest + LocalSourceSecurityScanTest + LocalLanTrustPolicyTest in app/src/testLocal/ + multi-DEX isolation across debug/pilot/local/release + preserved JUnit XML test sets (243/243 debug, 243/243 pilot, 175/175 local PASS)",
+          "evidence_ref": "LocalBuildSeparationTest + LocalSourceSecurityScanTest + LocalLanTrustPolicyTest in app/src/testLocal/ + multi-DEX isolation across debug/pilot/local/release + preserved JUnit XML test sets (243/243 debug, 243/243 pilot, 178/178 local PASS)",
           "status": "VERIFIED"
         }
       ]
@@ -235,7 +235,7 @@
           "evidence_tier": "AUTOMATED_IMPL",
           "test_oracle": "TEST-LOCAL-516",
           "pack_test_id": "V-S03",
-          "evidence_ref": "app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt (loopback ServerSocket 0-byte-write verification, peer mismatch rejection, cancellation teardown, structural 0-write API reflection, and zero simulator/cloud fallback with positive spy control) + isolated single-fault mutants M-L04B-06..08 KILLED (PASS)",
+          "evidence_ref": "app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt (loopback ServerSocket 0-byte-write verification, peer mismatch rejection, cancellation teardown including <=1000ms blocked connect close and failing-connect socket close, structural 0-write API reflection, and zero simulator/cloud fallback with positive spy control) + isolated single-fault mutants M-L04B-06..08, M-L04B-17 KILLED (PASS)",
           "status": "VERIFIED"
         },
         {
@@ -269,7 +269,7 @@
           "evidence_tier": "AUTOMATED_IMPL",
           "test_oracle": "TEST-LOCAL-518, TEST-LOCAL-519, TEST-LOCAL-520",
           "pack_test_id": "V-T01, V-T02, V-T03",
-          "evidence_ref": "app/src/testLocal/java/com/weback/robot/app/local/{LocalTimeoutAndEofTest,LocalLifecycleTeardownTest,LocalBackpressureBoundsTest}.kt (all normative FSM cells, connect 5s, firstMap 30s, stale 10s + inline clock-jump guard, abs inFrame 15s, 180s session cap vs Error race, <=1000ms blocked-socket teardown, ActivityScenario Back/recreate/background, generation fencing, 1024x1024 backpressure, 0 main-thread I/O) + isolated single-fault mutants M-L04B-10..14 KILLED (PASS)",
+          "evidence_ref": "app/src/testLocal/java/com/weback/robot/app/local/{LocalTimeoutAndEofTest,LocalLifecycleTeardownTest,LocalBackpressureBoundsTest}.kt (all normative FSM cells, connect 5s, firstMap 30s, stale 10s + inline clock-jump guard, abs inFrame 15s with coalesced Map/Aux/Trajectory completion reset, 180s session cap vs Error race, <=1000ms blocked connect/read socket teardown, ActivityScenario Back/recreate/background + consent reset, generation fencing, 1024x1024 backpressure, 0 main-thread I/O) + isolated single-fault mutants M-L04B-10..14, M-L04B-16 KILLED (PASS)",
           "status": "VERIFIED"
         },
         {

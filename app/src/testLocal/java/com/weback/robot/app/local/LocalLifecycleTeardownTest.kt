@@ -38,6 +38,7 @@ import java.net.InetSocketAddress
 import java.net.Proxy
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.SocketAddress
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -364,6 +365,142 @@ class LocalLifecycleTeardownTest {
             assertEquals(LocalMapConnectionState.WAITING_FOR_MAP, repo.state.value.connectionState)
         } finally {
             repo.close()
+        }
+    }
+
+    @Test
+    fun connectingTeardownWithin1000msConsentResetsOnIdleOrDisconnectedTransitionsAndReplayPlayDisabledWhilePlaying() = runBlocking {
+        val connectEntered = CountDownLatch(1)
+        val closeCalled = CountDownLatch(1)
+        val blockingConnectSocket = object : Socket() {
+            @Volatile
+            private var closedFlag = false
+            override fun connect(endpoint: SocketAddress?, timeout: Int) {
+                connectEntered.countDown()
+                if (!closeCalled.await(5, TimeUnit.SECONDS)) {
+                    throw java.net.SocketTimeoutException("connect timed out")
+                }
+                throw java.net.SocketException("Socket closed")
+            }
+            override fun isClosed(): Boolean = closedFlag
+            override fun close() {
+                closedFlag = true
+                closeCalled.countDown()
+            }
+        }
+        val variantSource = ReceiveOnlyTcpSource.VariantStreamSource(
+            initialHost = "192.168.10.20",
+            ioDispatcher = Dispatchers.IO,
+            unconnectedSocketFactory = { blockingConnectSocket }
+        )
+        val repo = LocalMapRepository(variantSource, clock = MonotonicClock { 1_000L })
+        try {
+            repo.startLiveSession()
+            assertEquals(LocalMapConnectionState.CONNECTING, repo.state.value.connectionState)
+            assertTrue("Socket connect must start", connectEntered.await(2, TimeUnit.SECONDS))
+            val t0 = System.nanoTime()
+            repo.stopSession()
+            assertTrue("Close must interrupt CONNECTING <= 1000ms", closeCalled.await(1, TimeUnit.SECONDS))
+            val elapsedMs = (System.nanoTime() - t0) / 1_000_000L
+            assertTrue("CONNECTING teardown took ${elapsedMs}ms (>1000ms)", elapsedMs <= 1_000L)
+            assertEquals(LocalMapConnectionState.IDLE, repo.state.value.connectionState)
+            assertTrue(blockingConnectSocket.isClosed)
+        } finally {
+            repo.close()
+        }
+
+        // UI checks: P2-1 (consent reset on IDLE recreate, DISCONNECTED->DISCONNECTED, & P2-2 replay button + clean reconnect log)
+        val app = ApplicationProvider.getApplicationContext<WeBackApplication>()
+        ServerSocket(0, 4, InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1))).use { server ->
+            val thread = Thread {
+                // Connection 1: sends valid map + immediate clean EOF -> DISCONNECTED(REMOTE_EOF)
+                server.accept().use { s ->
+                    s.getOutputStream().write(buildMapFrame(2, 2, 0x55))
+                    s.getOutputStream().flush()
+                    s.shutdownOutput()
+                }
+                // Connection 2: manual reconnect -> waits until stopped
+                server.accept().use { s ->
+                    s.getOutputStream().write(buildMapFrame(2, 2, 0x66))
+                    s.getOutputStream().flush()
+                    s.getInputStream().read()
+                }
+            }
+            thread.isDaemon = true
+            thread.start()
+
+            val logger = LocalDiagnosticLogger()
+            val container = OfflineAppContainer(
+                context = app,
+                localDiagnosticLoggerOverride = logger,
+                localStreamSourceProvider = {
+                    ReceiveOnlyTcpSource.VariantStreamSource(
+                        syntheticReplayFactory = {
+                            com.weback.robot.protocol.local.SyntheticReplayTelemetrySource(
+                                fixtureBytesProvider = { HoslamTestFixtures.loadResourceBytes("valid_mixed.bin") },
+                                expectedSha256Hex = com.weback.robot.protocol.local.SyntheticReplayTelemetrySource.DEFAULT_VALID_MIXED_SHA256,
+                                chunkSizeBytes = 20,
+                                stepDelayMs = 150L
+                            )
+                        },
+                        ioDispatcher = Dispatchers.IO,
+                        socketOpener = { ep, timeoutMs -> openLoopback(ep, timeoutMs, server.localPort) }
+                    )
+                }
+            )
+            app.replaceContainerForTesting(container)
+
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                composeRule.waitForIdle()
+                composeRule.onNodeWithTag("btn_open_local_map").performScrollTo().performClick()
+                composeRule.waitForIdle()
+
+                // P2-1a: Checking consent while IDLE on MapScreen, then rotating MUST clear checkbox
+                composeRule.onNodeWithTag("input_live_target_ip").performScrollTo().performTextReplacement("192.168.10.20")
+                composeRule.onNodeWithTag("checkbox_live_confirm").performScrollTo().performClick()
+                composeRule.onNodeWithTag("btn_live_connect").performScrollTo().assertIsEnabled()
+                scenario.recreate()
+                composeRule.waitForIdle()
+                composeRule.onNodeWithTag("btn_live_connect").performScrollTo().assertIsNotEnabled()
+
+                // Connect -> REMOTE_EOF (DISCONNECTED)
+                composeRule.onNodeWithTag("checkbox_live_confirm").performScrollTo().performClick()
+                composeRule.onNodeWithTag("btn_live_connect").performScrollTo().assertIsEnabled().performClick()
+                waitUntil("REMOTE_EOF reached") {
+                    container.localMapRepository.state.value.connectionState == LocalMapConnectionState.DISCONNECTED &&
+                        container.localMapRepository.state.value.terminalReason == LocalMapTerminalReason.REMOTE_EOF
+                }
+                composeRule.waitForIdle()
+
+                // P2-1b: Checking consent in DISCONNECTED(REMOTE_EOF) then recreating -> DISCONNECTED(CONFIG_CHANGE...) resets checkbox!
+                composeRule.onNodeWithTag("checkbox_live_confirm").performScrollTo().performClick()
+                composeRule.onNodeWithTag("btn_live_reconnect").performScrollTo().assertIsEnabled()
+                scenario.recreate()
+                composeRule.waitForIdle()
+                composeRule.onNodeWithTag("btn_live_reconnect").performScrollTo().assertIsNotEnabled()
+
+                // P2-2a: Reconnecting directly from DISCONNECTED must NOT log spurious SESSION_STOPPED
+                logger.clear()
+                composeRule.onNodeWithTag("checkbox_live_confirm").performScrollTo().performClick()
+                composeRule.onNodeWithTag("btn_live_reconnect").performScrollTo().assertIsEnabled().performClick()
+                waitUntil("STREAMING after reconnect") {
+                    container.localMapRepository.state.value.connectionState == LocalMapConnectionState.STREAMING
+                }
+                val reconnectEntries = logger.snapshotEntries()
+                assertFalse("P2-2: Reconnect must not emit spurious SESSION_STOPPED: $reconnectEntries", reconnectEntries.any { it.contains("cat=SESSION_STOPPED") })
+
+                // P2-2b: Switch explicitly to synthetic replay and assert btn_replay_play is DISABLED while PLAYING
+                composeRule.onNodeWithTag("btn_live_stop").performScrollTo().performClick()
+                composeRule.onNodeWithTag("btn_replay_play").performScrollTo().assertIsEnabled().performClick()
+                waitUntil("Synthetic replay actively STREAMING") {
+                    container.localMapRepository.state.value.sourceKind == LocalTelemetrySourceKind.SYNTHETIC_REPLAY &&
+                        container.localMapRepository.state.value.replayState == SyntheticReplayPlaybackState.PLAYING &&
+                        container.localMapRepository.state.value.connectionState == LocalMapConnectionState.STREAMING
+                }
+                composeRule.waitForIdle()
+                composeRule.onNodeWithTag("btn_replay_play").performScrollTo().assertIsNotEnabled()
+            }
+            thread.join(2_000)
         }
     }
 

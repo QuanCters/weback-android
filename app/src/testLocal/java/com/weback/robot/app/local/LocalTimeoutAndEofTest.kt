@@ -429,4 +429,86 @@ class LocalTimeoutAndEofTest {
             staleCodecRepo.close()
         }
     }
+
+    @Test
+    fun coalescedAuxAndTrajectoryCompletionResetsInFrameDeadlineForTrailingPartialBytes() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val dispatchers = TestDispatcherProvider(dispatcher)
+        val clock = MutableClock(1_000L)
+        val source = ControlledLiveSource()
+        val repo = LocalMapRepository(source, dispatchers, clock)
+        val map1 = buildMapFrame(2, 2, 0x11)
+        val map2 = buildMapFrame(2, 2, 0x22)
+        val map3 = buildMapFrame(2, 2, 0x33)
+        val aux = buildAuxFrame()
+        val traj = buildTrajFrame()
+
+        try {
+            repo.startSession()
+            runCurrent()
+            source.stream.emit(LocalTelemetryEvent.Connected(true))
+            source.stream.emit(LocalTelemetryEvent.BytesChunk(map1))
+            runCurrent()
+            assertEquals(LocalMapConnectionState.STREAMING, repo.state.value.connectionState)
+
+            // Start partial AUX at t = 1_000 ms, then advance 12_000 ms to t = 13_000 ms
+            source.stream.emit(LocalTelemetryEvent.BytesChunk(aux.copyOfRange(0, 5)))
+            runCurrent()
+            clock.nowMs = 13_000L
+            advanceTimeBy(12_000L)
+            runCurrent()
+            assertEquals(LocalMapConnectionState.STALE, repo.state.value.connectionState)
+
+            // Coalesced chunk completes AUX and begins partial MAP2 at t = 13_000 ms -> new 15s deadline anchors at 13_000 ms (28_000 ms)
+            val coalescedAuxAndPartialMap2 = aux.copyOfRange(5, aux.size) + map2.copyOfRange(0, 6)
+            source.stream.emit(LocalTelemetryEvent.BytesChunk(coalescedAuxAndPartialMap2))
+            runCurrent()
+            assertEquals(1L, repo.state.value.auxCount)
+            assertEquals(LocalMapConnectionState.STALE, repo.state.value.connectionState)
+
+            // At t = 16_001 ms (> 15s since old AUX started at 1_000 ms, only 3_001 ms into MAP2): MUST NOT time out!
+            clock.nowMs = 16_001L
+            advanceTimeBy(3_001L)
+            runCurrent()
+            assertEquals(
+                "L03A-R1-OBS-PARTIAL-FRAME: completing AUX must reset partial deadline for trailing MAP2 bytes",
+                LocalMapConnectionState.STALE,
+                repo.state.value.connectionState
+            )
+
+            // Complete MAP2 at t = 27_500 ms (14_500 ms into MAP2): recovers STALE -> STREAMING cleanly
+            clock.nowMs = 27_500L
+            advanceTimeBy(11_499L)
+            source.stream.emit(LocalTelemetryEvent.BytesChunk(map2.copyOfRange(6, map2.size)))
+            runCurrent()
+            assertEquals(LocalMapConnectionState.STREAMING, repo.state.value.connectionState)
+            assertEquals(2L, repo.state.value.mapCount)
+
+            // Repeat for TRAJECTORY: partial TRAJ starts at t = 27_500 ms; coalesced completion + partial MAP3 arrives at t = 40_000 ms
+            source.stream.emit(LocalTelemetryEvent.BytesChunk(traj.copyOfRange(0, 4)))
+            runCurrent()
+            clock.nowMs = 40_000L
+            advanceTimeBy(12_500L)
+            source.stream.emit(LocalTelemetryEvent.BytesChunk(traj.copyOfRange(4, traj.size) + map3.copyOfRange(0, 4)))
+            runCurrent()
+            assertEquals(1L, repo.state.value.trajectoryCount)
+            assertEquals(LocalMapConnectionState.STALE, repo.state.value.connectionState)
+
+            // At t = 54_999 ms (14_999 ms after MAP3 started at 40_000 ms, well past 27_500 + 15_000): still STALE
+            clock.nowMs = 54_999L
+            advanceTimeBy(14_999L)
+            runCurrent()
+            assertEquals(LocalMapConnectionState.STALE, repo.state.value.connectionState)
+
+            // At exact t = 55_000 ms (15_000 ms after MAP3 started at 40_000 ms): IN_FRAME_TIMEOUT fires accurately
+            clock.nowMs = 55_000L
+            advanceTimeBy(1L)
+            runCurrent()
+            assertEquals(LocalMapConnectionState.ERROR, repo.state.value.connectionState)
+            assertEquals(LocalMapTerminalReason.IN_FRAME_TIMEOUT, repo.state.value.terminalReason)
+            assertNotNull(repo.state.value.currentSnapshot)
+        } finally {
+            repo.close()
+        }
+    }
 }

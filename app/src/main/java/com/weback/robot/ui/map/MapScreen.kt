@@ -54,8 +54,10 @@ fun MapScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                viewModel.onRefreshClock()
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> viewModel.onRefreshClock()
+                Lifecycle.Event.ON_STOP -> viewModel.clearTargetConfirmation()
+                else -> Unit
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)

@@ -23,8 +23,9 @@ import java.util.concurrent.atomic.AtomicReference
  * Receive-only TCP HOSLAM stream source confined to the `local` build variant (`AC-506.2`, `AC-507.1`).
  *
  * Enforces canonical RFC1918 `.1..254`:9999 pre-connect validation, `Socket(Proxy.NO_PROXY)`,
- * post-connect peer verification, input-stream read only (never acquires `OutputStream`), and
- * generation-isolated cancellation/close teardown.
+ * post-connect peer verification, input-stream read only (never acquires `OutputStream`),
+ * pre-connect socket registration so `CONNECTING` teardown unblocks in `<= 1_000 ms`,
+ * and generation-isolated cancellation/close teardown.
  */
 class ReceiveOnlyTcpSource(
     private val targetHost: String = "",
@@ -34,11 +35,8 @@ class ReceiveOnlyTcpSource(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val connectTimeoutMs: Int = LocalLanTrustPolicy.CONNECT_TIMEOUT_MS,
     private val readChunkSizeBytes: Int = DEFAULT_READ_CHUNK_SIZE_BYTES,
-    private val socketOpener: (LocalLanTrustPolicy.ValidatedEndpoint, Int) -> Socket = { endpoint, timeoutMs ->
-        val socket = Socket(Proxy.NO_PROXY)
-        socket.connect(endpoint.toSocketAddress(), timeoutMs)
-        socket
-    }
+    private val socketOpener: ((LocalLanTrustPolicy.ValidatedEndpoint, Int) -> Socket)? = null,
+    private val unconnectedSocketFactory: () -> Socket = { Socket(Proxy.NO_PROXY) }
 ) : LocalTelemetryStreamSource {
 
     override val sourceKind: LocalTelemetrySourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY
@@ -74,11 +72,32 @@ class ReceiveOnlyTcpSource(
                     return@launch
                 }
 
-                val openedSocket = socketOpener(endpoint, connectTimeoutMs)
-                if (!session.socket.compareAndSet(null, openedSocket)) {
-                    closeQuietly(openedSocket)
-                    return@launch
+                val openedSocket = if (socketOpener != null) {
+                    val customSocket = socketOpener.invoke(endpoint, connectTimeoutMs)
+                    if (!session.socket.compareAndSet(null, customSocket)) {
+                        closeQuietly(customSocket)
+                        return@launch
+                    }
+                    customSocket
+                } else {
+                    val rawSocket = unconnectedSocketFactory()
+                    if (!session.socket.compareAndSet(null, rawSocket)) {
+                        closeQuietly(rawSocket)
+                        return@launch
+                    }
+                    if (session.closedOrCancelled.get() || !isActive) {
+                        closeSessionSocket(sessionGeneration, markCancelled = true)
+                        return@launch
+                    }
+                    try {
+                        rawSocket.connect(endpoint.toSocketAddress(), connectTimeoutMs)
+                    } catch (t: Throwable) {
+                        closeQuietly(rawSocket)
+                        throw t
+                    }
+                    rawSocket
                 }
+
                 if (session.closedOrCancelled.get() || !isActive) {
                     closeSessionSocket(sessionGeneration, markCancelled = true)
                     return@launch
@@ -159,11 +178,8 @@ class ReceiveOnlyTcpSource(
         private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
         private val connectTimeoutMs: Int = LocalLanTrustPolicy.CONNECT_TIMEOUT_MS,
         private val readChunkSizeBytes: Int = DEFAULT_READ_CHUNK_SIZE_BYTES,
-        private val socketOpener: (LocalLanTrustPolicy.ValidatedEndpoint, Int) -> Socket = { endpoint, timeoutMs ->
-            val socket = Socket(Proxy.NO_PROXY)
-            socket.connect(endpoint.toSocketAddress(), timeoutMs)
-            socket
-        }
+        private val socketOpener: ((LocalLanTrustPolicy.ValidatedEndpoint, Int) -> Socket)? = null,
+        private val unconnectedSocketFactory: () -> Socket = { Socket(Proxy.NO_PROXY) }
     ) : LocalTelemetryStreamSource, LocalLiveLanCapability {
 
         override val sourceKind: LocalTelemetrySourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY
@@ -203,7 +219,8 @@ class ReceiveOnlyTcpSource(
                 ioDispatcher = ioDispatcher,
                 connectTimeoutMs = connectTimeoutMs,
                 readChunkSizeBytes = readChunkSizeBytes,
-                socketOpener = socketOpener
+                socketOpener = socketOpener,
+                unconnectedSocketFactory = unconnectedSocketFactory
             )
             activeSource?.close()
             activeSource = delegate

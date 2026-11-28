@@ -98,9 +98,12 @@ class LocalMapRepository(
         }
     }
 
-    fun startLiveSession() {
+    fun startLiveSession(targetHost: String? = null) {
         synchronized(stateLock) {
             if (closed) return
+            if (targetHost != null) {
+                liveCapability?.setTargetHost(targetHost)
+            }
             if (activeSource !== primarySource) {
                 if (_state.value.connectionState != LocalMapConnectionState.IDLE) {
                     transitionToIdleLocked(LocalMapTerminalReason.USER_STOPPED)
@@ -449,14 +452,16 @@ class LocalMapRepository(
             }
 
             is HoslamDecodeResult.Decoded -> {
+                // Any previously accumulated partial frame just completed; clear its deadline so
+                // evaluatePartialFrameDeadlineLocked anchors any trailing bytes to the new frame.
+                partialFrameStartedElapsedMs = null
+                inFrameJob?.cancel()
+                inFrameJob = null
                 when (val frame = decoded.frame) {
                     is HoslamFrame.Map -> {
                         frameGenerationCounter = candidateGeneration
                         firstMapJob?.cancel()
                         firstMapJob = null
-                        partialFrameStartedElapsedMs = null
-                        inFrameJob?.cancel()
-                        inFrameJob = null
 
                         val wasStale = current.connectionState == LocalMapConnectionState.STALE
                         val nextState = current.copy(

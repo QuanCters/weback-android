@@ -298,4 +298,66 @@ class ReceiveOnlyTcpBoundaryTest {
             container.close()
         }
     }
+
+    @Test
+    fun connectingBlockedSocketClosesWithin1000msOnCancellationAndFailingConnectClosesSocket() = runBlocking {
+        val connectEntered = CountDownLatch(1)
+        val closeCalled = CountDownLatch(1)
+        val blockingSocket = object : Socket() {
+            @Volatile
+            private var closedFlag = false
+            override fun connect(endpoint: SocketAddress?) = connect(endpoint, 0)
+            override fun connect(endpoint: SocketAddress?, timeout: Int) {
+                connectEntered.countDown()
+                if (!closeCalled.await(5, TimeUnit.SECONDS)) {
+                    throw java.net.SocketTimeoutException("connect timed out")
+                }
+                throw java.net.SocketException("Socket closed")
+            }
+            override fun isClosed(): Boolean = closedFlag
+            override fun close() {
+                closedFlag = true
+                closeCalled.countDown()
+            }
+        }
+
+        val source = ReceiveOnlyTcpSource(
+            targetHost = "192.168.10.20",
+            targetPort = 9999,
+            ioDispatcher = Dispatchers.IO,
+            unconnectedSocketFactory = { blockingSocket }
+        )
+        val job = launch(Dispatchers.IO) {
+            source.openStream().collect { }
+        }
+        assertTrue("connect() must be entered", connectEntered.await(2, TimeUnit.SECONDS))
+        val cancelStart = System.nanoTime()
+        job.cancel()
+        job.join()
+        val elapsedMs = (System.nanoTime() - cancelStart) / 1_000_000L
+        assertTrue("CONNECTING close() must interrupt connect <= 1_000 ms (took ${elapsedMs}ms)", elapsedMs <= 1_000L)
+        assertTrue("Socket must be closed on CONNECTING cancellation", blockingSocket.isClosed)
+
+        // Default connect failure path must close socket before returning failure (zero FD leak)
+        val failingSocket = object : Socket() {
+            @Volatile
+            private var closedFlag = false
+            override fun connect(endpoint: SocketAddress?, timeout: Int) {
+                throw java.io.IOException("simulated unreachable host")
+            }
+            override fun isClosed(): Boolean = closedFlag
+            override fun close() {
+                closedFlag = true
+            }
+        }
+        val failingSource = ReceiveOnlyTcpSource(
+            targetHost = "192.168.10.20",
+            targetPort = 9999,
+            ioDispatcher = Dispatchers.IO,
+            unconnectedSocketFactory = { failingSocket }
+        )
+        val events = failingSource.openStream().toList()
+        assertEquals(listOf(LocalTelemetryEvent.StreamFailure(LocalStreamFailureCode.IO_FAILURE)), events)
+        assertTrue("Socket must be closed when connect() throws", failingSocket.isClosed)
+    }
 }
