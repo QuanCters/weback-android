@@ -511,4 +511,223 @@ class LocalTimeoutAndEofTest {
             repo.close()
         }
     }
+
+    @Test
+    fun enforcesAbsoluteDeadlinesAtStreamEventBoundariesBeforeWatchdogCoroutinesResume() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val dispatchers = TestDispatcherProvider(dispatcher)
+
+        // Subcase A: Connected arrives at >= 5_000 ms (and just-before positive control at 4_999 ms)
+        // WITHOUT advancing coroutine virtual time first -> must emit ERROR(CONNECT_TIMEOUT), never WAITING_FOR_MAP.
+        run {
+            val clock = MutableClock(1_000L)
+            val source = ControlledLiveSource()
+            val repo = LocalMapRepository(source, dispatchers, clock)
+            try {
+                repo.startSession()
+                runCurrent()
+                clock.nowMs = 6_000L // +5_000 ms elapsed, connectTimeoutJob NOT advanced
+                source.stream.emit(LocalTelemetryEvent.Connected(peerVerified = true))
+                runCurrent()
+                assertEquals(LocalMapConnectionState.ERROR, repo.state.value.connectionState)
+                assertEquals(LocalMapTerminalReason.CONNECT_TIMEOUT, repo.state.value.terminalReason)
+                assertEquals(LocalStreamFailureCode.CONNECT_TIMEOUT, repo.state.value.streamErrorCode)
+                assertEquals(1, source.closeCount)
+            } finally {
+                repo.close()
+            }
+        }
+        run {
+            val clock = MutableClock(1_000L)
+            val source = ControlledLiveSource()
+            val repo = LocalMapRepository(source, dispatchers, clock)
+            try {
+                repo.startSession()
+                runCurrent()
+                clock.nowMs = 5_999L // +4_999 ms positive control
+                source.stream.emit(LocalTelemetryEvent.Connected(peerVerified = true))
+                runCurrent()
+                assertEquals(LocalMapConnectionState.WAITING_FOR_MAP, repo.state.value.connectionState)
+
+                // Subcase B: First valid MAP arrives at >= 30_000 ms (35_999 ms = 5_999 + 30_000)
+                // WITHOUT advancing firstMapJob -> must emit ERROR(FIRST_MAP_TIMEOUT), 0 maps accepted.
+                clock.nowMs = 35_999L
+                source.stream.emit(LocalTelemetryEvent.BytesChunk(buildMapFrame(2, 2, 0x1A)))
+                runCurrent()
+                assertEquals(LocalMapConnectionState.ERROR, repo.state.value.connectionState)
+                assertEquals(LocalMapTerminalReason.FIRST_MAP_TIMEOUT, repo.state.value.terminalReason)
+                assertEquals(0L, repo.state.value.mapCount)
+                assertNull(repo.state.value.currentSnapshot)
+                assertFalse(repo.state.value.mapViewAccepted)
+                assertEquals(1, source.closeCount)
+            } finally {
+                repo.close()
+            }
+        }
+
+        // Subcase C: Positive control at +29_999 ms accepts first MAP, then at +179_999 ms accepts MAP 2,
+        // then at exact +180_000 ms late valid MAP / EndOfStream is rejected by SESSION_LIMIT_REACHED
+        // BEFORE sessionCapJob runs!
+        run {
+            val clock = MutableClock(1_000L)
+            val source = ControlledLiveSource()
+            val repo = LocalMapRepository(source, dispatchers, clock)
+            val map1 = buildMapFrame(2, 2, 0x2B)
+            val map2 = buildMapFrame(2, 2, 0x3C)
+            val map3 = buildMapFrame(2, 2, 0x4D)
+            try {
+                repo.startSession()
+                runCurrent()
+                clock.nowMs = 2_000L
+                source.stream.emit(LocalTelemetryEvent.Connected(peerVerified = true))
+                runCurrent()
+
+                // Just before 30s deadline (+29_999 ms from 2_000 = 31_999)
+                clock.nowMs = 31_999L
+                source.stream.emit(LocalTelemetryEvent.BytesChunk(map1))
+                runCurrent()
+                assertEquals(LocalMapConnectionState.STREAMING, repo.state.value.connectionState)
+                assertEquals(1L, repo.state.value.mapCount)
+
+                // Just before 180s session cap (+179_999 ms from Connected 2_000 = 181_999)
+                clock.nowMs = 181_999L
+                source.stream.emit(LocalTelemetryEvent.BytesChunk(map2))
+                runCurrent()
+                assertEquals(LocalMapConnectionState.STREAMING, repo.state.value.connectionState)
+                assertEquals(2L, repo.state.value.mapCount)
+                val retainedSnapshot = repo.state.value.currentSnapshot
+                assertNotNull(retainedSnapshot)
+
+                // At exact 180s session cap (+180_000 ms from Connected 2_000 = 182_000) without watchdog advance
+                clock.nowMs = 182_000L
+                source.stream.emit(LocalTelemetryEvent.BytesChunk(map3))
+                runCurrent()
+                assertEquals(LocalMapConnectionState.DISCONNECTED, repo.state.value.connectionState)
+                assertEquals(LocalMapTerminalReason.SESSION_LIMIT_REACHED, repo.state.value.terminalReason)
+                assertEquals("Post-cap MAP must NOT be accepted", 2L, repo.state.value.mapCount)
+                assertEquals(retainedSnapshot, repo.state.value.currentSnapshot)
+                assertEquals(1, source.closeCount)
+            } finally {
+                repo.close()
+            }
+        }
+
+        // Subcase D1: IO/Codec error arriving AFTER 180_000 ms session cap before watchdog runs ->
+        // since no Error had committed yet, expired SESSION_LIMIT_REACHED wins cleanly (`design.md` §3.3).
+        run {
+            val clock = MutableClock(1_000L)
+            val source = ControlledLiveSource()
+            val repo = LocalMapRepository(source, dispatchers, clock)
+            try {
+                repo.startSession()
+                runCurrent()
+                clock.nowMs = 2_000L
+                source.stream.emit(LocalTelemetryEvent.Connected(peerVerified = true))
+                source.stream.emit(LocalTelemetryEvent.BytesChunk(buildMapFrame(2, 2, 0x5E)))
+                runCurrent()
+                val retained = repo.state.value.currentSnapshot
+                assertNotNull(retained)
+
+                clock.nowMs = 183_000L // past 180s cap without advancing sessionCapJob
+                source.stream.emit(LocalTelemetryEvent.StreamFailure(LocalStreamFailureCode.IO_FAILURE))
+                runCurrent()
+                assertEquals(LocalMapConnectionState.DISCONNECTED, repo.state.value.connectionState)
+                assertEquals(LocalMapTerminalReason.SESSION_LIMIT_REACHED, repo.state.value.terminalReason)
+                assertEquals(retained, repo.state.value.currentSnapshot)
+            } finally {
+                repo.close()
+            }
+        }
+
+        // Subcase D2: Already-committed Error BEFORE 180_000 ms wins over subsequent session cap & events.
+        run {
+            val clock = MutableClock(1_000L)
+            val source = ControlledLiveSource()
+            val repo = LocalMapRepository(source, dispatchers, clock)
+            try {
+                repo.startSession()
+                runCurrent()
+                clock.nowMs = 2_000L
+                source.stream.emit(LocalTelemetryEvent.Connected(peerVerified = true))
+                source.stream.emit(LocalTelemetryEvent.BytesChunk(buildMapFrame(2, 2, 0x6F)))
+                runCurrent()
+
+                clock.nowMs = 181_999L
+                source.stream.emit(LocalTelemetryEvent.StreamFailure(LocalStreamFailureCode.IO_FAILURE))
+                runCurrent()
+                assertEquals(LocalMapConnectionState.ERROR, repo.state.value.connectionState)
+                assertEquals(LocalMapTerminalReason.STREAM_IO_ERROR, repo.state.value.terminalReason)
+
+                clock.nowMs = 190_000L
+                advanceTimeBy(188_000L)
+                repo.refreshClock()
+                runCurrent()
+                assertEquals(LocalMapConnectionState.ERROR, repo.state.value.connectionState)
+                assertEquals(LocalMapTerminalReason.STREAM_IO_ERROR, repo.state.value.terminalReason)
+            } finally {
+                repo.close()
+            }
+        }
+
+        // Subcase D3 & E: Codec error (bad checksum) arriving AFTER 180s session cap -> SESSION_LIMIT_REACHED wins;
+        // EndOfStream after 180s session cap -> SESSION_LIMIT_REACHED wins (not REMOTE_EOF);
+        // clock jump + refreshClock() enforces deadline cleanly without corrupting newer generation.
+        run {
+            val clock = MutableClock(1_000L)
+            val source = ControlledLiveSource()
+            val repo = LocalMapRepository(source, dispatchers, clock)
+            try {
+                repo.startSession()
+                runCurrent()
+                clock.nowMs = 2_000L
+                source.stream.emit(LocalTelemetryEvent.Connected(peerVerified = true))
+                source.stream.emit(LocalTelemetryEvent.BytesChunk(buildMapFrame(2, 2, 0x7A)))
+                runCurrent()
+                val retained = repo.state.value.currentSnapshot
+                assertNotNull(retained)
+
+                clock.nowMs = 182_000L
+                source.stream.emit(LocalTelemetryEvent.BytesChunk(HoslamTestFixtures.loadResourceBytes("bad_checksum.bin")))
+                runCurrent()
+                assertEquals(LocalMapConnectionState.DISCONNECTED, repo.state.value.connectionState)
+                assertEquals(LocalMapTerminalReason.SESSION_LIMIT_REACHED, repo.state.value.terminalReason)
+                assertEquals(retained, repo.state.value.currentSnapshot)
+
+                // Restart session (gen 2) and jump clock past 5s connect deadline -> refreshClock fires CONNECT_TIMEOUT
+                repo.startSession()
+                runCurrent()
+                assertEquals(LocalMapConnectionState.CONNECTING, repo.state.value.connectionState)
+                clock.nowMs = 187_000L
+                repo.refreshClock()
+                runCurrent()
+                assertEquals(LocalMapConnectionState.ERROR, repo.state.value.connectionState)
+                assertEquals(LocalMapTerminalReason.CONNECT_TIMEOUT, repo.state.value.terminalReason)
+            } finally {
+                repo.close()
+            }
+        }
+
+        run {
+            val clock = MutableClock(1_000L)
+            val source = ControlledLiveSource()
+            val repo = LocalMapRepository(source, dispatchers, clock)
+            try {
+                repo.startSession()
+                runCurrent()
+                clock.nowMs = 2_000L
+                source.stream.emit(LocalTelemetryEvent.Connected(peerVerified = true))
+                source.stream.emit(LocalTelemetryEvent.BytesChunk(buildMapFrame(2, 2, 0x7B)))
+                runCurrent()
+                val retained = repo.state.value.currentSnapshot
+                clock.nowMs = 182_000L
+                source.stream.emit(LocalTelemetryEvent.EndOfStream)
+                runCurrent()
+                assertEquals(LocalMapConnectionState.DISCONNECTED, repo.state.value.connectionState)
+                assertEquals(LocalMapTerminalReason.SESSION_LIMIT_REACHED, repo.state.value.terminalReason)
+                assertEquals(retained, repo.state.value.currentSnapshot)
+            } finally {
+                repo.close()
+            }
+        }
+    }
 }

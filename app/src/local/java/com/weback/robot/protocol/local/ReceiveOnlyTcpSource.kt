@@ -9,15 +9,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.net.Proxy
 import java.net.Socket
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicLong
-import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Receive-only TCP HOSLAM stream source confined to the `local` build variant (`AC-506.2`, `AC-507.1`).
@@ -25,7 +22,7 @@ import java.util.concurrent.atomic.AtomicReference
  * Enforces canonical RFC1918 `.1..254`:9999 pre-connect validation, `Socket(Proxy.NO_PROXY)`,
  * post-connect peer verification, input-stream read only (never acquires `OutputStream`),
  * pre-connect socket registration so `CONNECTING` teardown unblocks in `<= 1_000 ms`,
- * and generation-isolated cancellation/close teardown.
+ * and monitor-synchronized atomic generation/socket ownership teardown.
  */
 class ReceiveOnlyTcpSource(
     private val targetHost: String = "",
@@ -42,12 +39,41 @@ class ReceiveOnlyTcpSource(
     override val sourceKind: LocalTelemetrySourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY
 
     private class TrackedSession {
-        val socket = AtomicReference<Socket?>(null)
-        val closedOrCancelled = AtomicBoolean(false)
+        private val lock = Any()
+        private var closedOrCancelled: Boolean = false
+        private var socket: Socket? = null
+
+        fun isClosed(): Boolean = synchronized(lock) { closedOrCancelled }
+
+        fun attachSocketIfOpen(candidate: Socket): Boolean = synchronized(lock) {
+            if (closedOrCancelled || socket != null) {
+                false
+            } else {
+                socket = candidate
+                true
+            }
+        }
+
+        fun detachSocket(candidate: Socket): Socket? = synchronized(lock) {
+            if (socket === candidate) {
+                socket = null
+                candidate
+            } else {
+                null
+            }
+        }
+
+        fun closeAndDetach(): Socket? = synchronized(lock) {
+            closedOrCancelled = true
+            val current = socket
+            socket = null
+            current
+        }
     }
 
-    private val generationCounter = AtomicLong(0L)
-    private val activeSessions = ConcurrentHashMap<Long, TrackedSession>()
+    private val sessionsLock = Any()
+    private var generationCounter: Long = 0L
+    private val activeSessions = LinkedHashMap<Long, TrackedSession>()
 
     init {
         require(connectTimeoutMs > 0) { "connectTimeoutMs must be positive, got $connectTimeoutMs" }
@@ -55,9 +81,12 @@ class ReceiveOnlyTcpSource(
     }
 
     override fun openStream(): Flow<LocalTelemetryEvent> = callbackFlow {
-        val sessionGeneration = generationCounter.incrementAndGet()
         val session = TrackedSession()
-        activeSessions[sessionGeneration] = session
+        val sessionGeneration = synchronized(sessionsLock) {
+            val nextGen = ++generationCounter
+            activeSessions[nextGen] = session
+            nextGen
+        }
 
         val readerJob = launch(ioDispatcher) {
             try {
@@ -68,43 +97,43 @@ class ReceiveOnlyTcpSource(
                 }
 
                 val endpoint = validation.endpoint
-                if (session.closedOrCancelled.get() || !isActive) {
+                if (session.isClosed() || !isActive) {
                     return@launch
                 }
 
                 val openedSocket = if (socketOpener != null) {
                     val customSocket = socketOpener.invoke(endpoint, connectTimeoutMs)
-                    if (!session.socket.compareAndSet(null, customSocket)) {
+                    if (!session.attachSocketIfOpen(customSocket)) {
                         closeQuietly(customSocket)
                         return@launch
                     }
                     customSocket
                 } else {
                     val rawSocket = unconnectedSocketFactory()
-                    if (!session.socket.compareAndSet(null, rawSocket)) {
+                    if (!session.attachSocketIfOpen(rawSocket)) {
                         closeQuietly(rawSocket)
                         return@launch
                     }
-                    if (session.closedOrCancelled.get() || !isActive) {
-                        closeSessionSocket(sessionGeneration, markCancelled = true)
+                    if (session.isClosed() || !isActive) {
+                        closeSession(sessionGeneration, session)
                         return@launch
                     }
                     try {
                         rawSocket.connect(endpoint.toSocketAddress(), connectTimeoutMs)
                     } catch (t: Throwable) {
-                        closeQuietly(rawSocket)
+                        closeQuietly(session.detachSocket(rawSocket))
                         throw t
                     }
                     rawSocket
                 }
 
-                if (session.closedOrCancelled.get() || !isActive) {
-                    closeSessionSocket(sessionGeneration, markCancelled = true)
+                if (session.isClosed() || !isActive) {
+                    closeSession(sessionGeneration, session)
                     return@launch
                 }
 
                 if (!trustPolicy.verifyConnectedPeer(endpoint, openedSocket.remoteSocketAddress)) {
-                    closeSessionSocket(sessionGeneration, markCancelled = true)
+                    closeSession(sessionGeneration, session)
                     send(LocalTelemetryEvent.StreamFailure(LocalStreamFailureCode.TRUST_REJECTED))
                     return@launch
                 }
@@ -113,10 +142,10 @@ class ReceiveOnlyTcpSource(
 
                 val input = openedSocket.getInputStream()
                 val buffer = ByteArray(readChunkSizeBytes)
-                while (isActive && !session.closedOrCancelled.get()) {
+                while (isActive && !session.isClosed()) {
                     val bytesRead = input.read(buffer)
                     if (bytesRead == -1) {
-                        if (!session.closedOrCancelled.get() && isActive) {
+                        if (!session.isClosed() && isActive) {
                             send(LocalTelemetryEvent.EndOfStream)
                         }
                         break
@@ -128,32 +157,39 @@ class ReceiveOnlyTcpSource(
             } catch (ce: CancellationException) {
                 throw ce
             } catch (t: Throwable) {
-                if (!session.closedOrCancelled.get() && isActive) {
+                if (!session.isClosed() && isActive) {
                     runCatching { send(LocalTelemetryEvent.StreamFailure(sanitizer.classifyFailure(t))) }
                 }
             } finally {
-                closeSessionSocket(sessionGeneration, markCancelled = true)
+                closeSession(sessionGeneration, session)
                 close()
             }
         }
 
         awaitClose {
-            closeSessionSocket(sessionGeneration, markCancelled = true)
+            closeSession(sessionGeneration, session)
             readerJob.cancel()
         }
     }
 
     override fun close() {
-        val generations = activeSessions.keys().toList()
-        generations.forEach { closeSessionSocket(it, markCancelled = true) }
+        val snapshot = synchronized(sessionsLock) {
+            val sessions = activeSessions.values.toList()
+            activeSessions.clear()
+            sessions
+        }
+        snapshot.forEach { session ->
+            closeQuietly(session.closeAndDetach())
+        }
     }
 
-    private fun closeSessionSocket(sessionGeneration: Long, markCancelled: Boolean) {
-        val session = activeSessions.remove(sessionGeneration) ?: return
-        if (markCancelled) {
-            session.closedOrCancelled.set(true)
+    private fun closeSession(sessionGeneration: Long, session: TrackedSession) {
+        synchronized(sessionsLock) {
+            if (activeSessions[sessionGeneration] === session) {
+                activeSessions.remove(sessionGeneration)
+            }
         }
-        closeQuietly(session.socket.getAndSet(null))
+        closeQuietly(session.closeAndDetach())
     }
 
     private fun closeQuietly(socket: Socket?) {
@@ -182,13 +218,29 @@ class ReceiveOnlyTcpSource(
         private val unconnectedSocketFactory: () -> Socket = { Socket(Proxy.NO_PROXY) }
     ) : LocalTelemetryStreamSource, LocalLiveLanCapability {
 
+        private class ActiveStreamHandle(
+            val delegate: ReceiveOnlyTcpSource
+        ) {
+            private val lock = Any()
+            private var cancelled: Boolean = false
+
+            fun isCancelled(): Boolean = synchronized(lock) { cancelled }
+
+            fun cancelAndClose() {
+                synchronized(lock) {
+                    cancelled = true
+                }
+                delegate.close()
+            }
+        }
+
         override val sourceKind: LocalTelemetrySourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY
 
         @Volatile
         private var currentHost: String = initialHost
 
-        @Volatile
-        private var activeSource: ReceiveOnlyTcpSource? = null
+        private val ownershipLock = Any()
+        private var activeHandle: ActiveStreamHandle? = null
 
         override fun setTargetHost(host: String) {
             currentHost = host
@@ -210,31 +262,52 @@ class ReceiveOnlyTcpSource(
             )
 
         override fun openStream(): Flow<LocalTelemetryEvent> {
-            val hostSnapshot = currentHost
-            val delegate = ReceiveOnlyTcpSource(
-                targetHost = hostSnapshot,
-                targetPort = targetPort,
-                trustPolicy = trustPolicy,
-                sanitizer = sanitizer,
-                ioDispatcher = ioDispatcher,
-                connectTimeoutMs = connectTimeoutMs,
-                readChunkSizeBytes = readChunkSizeBytes,
-                socketOpener = socketOpener,
-                unconnectedSocketFactory = unconnectedSocketFactory
-            )
-            activeSource?.close()
-            activeSource = delegate
-            return delegate.openStream().onCompletion {
-                delegate.close()
-                if (activeSource === delegate) {
-                    activeSource = null
+            val previous: ActiveStreamHandle?
+            val handle: ActiveStreamHandle
+            synchronized(ownershipLock) {
+                previous = activeHandle
+                val delegate = ReceiveOnlyTcpSource(
+                    targetHost = currentHost,
+                    targetPort = targetPort,
+                    trustPolicy = trustPolicy,
+                    sanitizer = sanitizer,
+                    ioDispatcher = ioDispatcher,
+                    connectTimeoutMs = connectTimeoutMs,
+                    readChunkSizeBytes = readChunkSizeBytes,
+                    socketOpener = socketOpener,
+                    unconnectedSocketFactory = unconnectedSocketFactory
+                )
+                handle = ActiveStreamHandle(delegate)
+                activeHandle = handle
+            }
+            previous?.cancelAndClose()
+            return flow {
+                if (handle.isCancelled()) {
+                    handle.delegate.close()
+                    return@flow
+                }
+                handle.delegate.openStream().collect { event ->
+                    if (!handle.isCancelled()) {
+                        emit(event)
+                    }
+                }
+            }.onCompletion {
+                handle.cancelAndClose()
+                synchronized(ownershipLock) {
+                    if (activeHandle === handle) {
+                        activeHandle = null
+                    }
                 }
             }
         }
 
         override fun close() {
-            activeSource?.close()
-            activeSource = null
+            val toClose = synchronized(ownershipLock) {
+                val existing = activeHandle
+                activeHandle = null
+                existing
+            }
+            toClose?.cancelAndClose()
         }
     }
 
