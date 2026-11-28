@@ -1,5 +1,6 @@
 package com.weback.robot.ui.map
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,15 +15,18 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -33,6 +37,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.weback.robot.R
 import com.weback.robot.app.local.LocalMapConnectionState
 import com.weback.robot.app.local.SyntheticReplayPlaybackState
@@ -44,13 +51,35 @@ fun MapScreen(
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.onRefreshClock()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    BackHandler(enabled = true) {
+        viewModel.onScreenExit()
+        onNavigateBack()
+    }
     MapScreen(
         uiState = uiState,
         onPlayOrResume = viewModel::onPlayOrResume,
         onPauseReplay = viewModel::onPauseReplay,
         onRestartReplay = viewModel::onRestartReplay,
-        onNavigateBack = onNavigateBack,
-        modifier = modifier
+        onNavigateBack = {
+            viewModel.onScreenExit()
+            onNavigateBack()
+        },
+        modifier = modifier,
+        onTargetHostChanged = viewModel::onTargetHostChanged,
+        onToggleTargetConfirmed = viewModel::onToggleTargetConfirmed,
+        onStartLiveSession = viewModel::onStartLiveSession,
+        onReconnectLiveSession = viewModel::onReconnectLiveSession,
+        onStopLiveSession = viewModel::onStopSession
     )
 }
 
@@ -62,7 +91,12 @@ fun MapScreen(
     onPauseReplay: () -> Unit,
     onRestartReplay: () -> Unit,
     onNavigateBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onTargetHostChanged: (String) -> Unit = {},
+    onToggleTargetConfirmed: (Boolean) -> Unit = {},
+    onStartLiveSession: () -> Unit = {},
+    onReconnectLiveSession: () -> Unit = {},
+    onStopLiveSession: () -> Unit = {}
 ) {
     Scaffold(
         topBar = {
@@ -100,6 +134,17 @@ fun MapScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             StatusTruthfulnessCard(uiState = uiState)
+
+            if (uiState.supportsLiveLan) {
+                LiveLanControlsCard(
+                    uiState = uiState,
+                    onTargetHostChanged = onTargetHostChanged,
+                    onToggleTargetConfirmed = onToggleTargetConfirmed,
+                    onStartLiveSession = onStartLiveSession,
+                    onReconnectLiveSession = onReconnectLiveSession,
+                    onStopLiveSession = onStopLiveSession
+                )
+            }
 
             SyntheticReplayControlsCard(
                 uiState = uiState,
@@ -260,6 +305,109 @@ private fun SyntheticReplayControlsCard(
                         .testTag("btn_replay_restart")
                 ) {
                     Text(text = stringResource(id = R.string.action_replay_restart))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LiveLanControlsCard(
+    uiState: LocalMapUiState,
+    onTargetHostChanged: (String) -> Unit,
+    onToggleTargetConfirmed: (Boolean) -> Unit,
+    onStartLiveSession: () -> Unit,
+    onReconnectLiveSession: () -> Unit,
+    onStopLiveSession: () -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("local_live_controls_card")
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "Local LAN Read-Only HOSLAM Stream (Fixed Port ${uiState.targetPort})",
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
+                text = "Warning: HOSLAM TCP port ${uiState.targetPort} is unauthenticated and unencrypted on your local LAN. This client is strictly receive-only (0 outbound command bytes).",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.testTag("local_live_security_warning")
+            )
+            Text(
+                text = "Trust Notice: Android INTERNET permission and canonical RFC1918 IPv4 checks (.1-.254, zero DNS) are application-level controls, not kernel network isolation.",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.testTag("local_live_isolation_disclosure")
+            )
+            OutlinedTextField(
+                value = uiState.targetHostInput,
+                onValueChange = onTargetHostChanged,
+                label = { Text("Canonical RFC1918 IPv4 (Port ${uiState.targetPort})") },
+                singleLine = true,
+                isError = uiState.targetValidationError != null,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("input_live_target_ip")
+            )
+            uiState.targetValidationError?.let { code ->
+                Text(
+                    text = "Invalid LAN IPv4 target ($code). Enter a canonical RFC1918 literal ending in .1-.254.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag("local_live_target_error")
+                )
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Checkbox(
+                    checked = uiState.isTargetConfirmed,
+                    onCheckedChange = onToggleTargetConfirmed,
+                    modifier = Modifier.testTag("checkbox_live_confirm")
+                )
+                Text(
+                    text = "Confirm manual RFC1918 read-only observation on port ${uiState.targetPort}",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Button(
+                    onClick = onStartLiveSession,
+                    enabled = uiState.canConnectLive,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("btn_live_connect")
+                ) {
+                    Text(text = "Connect Live")
+                }
+                Button(
+                    onClick = onReconnectLiveSession,
+                    enabled = uiState.canReconnectLive,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("btn_live_reconnect")
+                ) {
+                    Text(text = "Reconnect")
+                }
+                OutlinedButton(
+                    onClick = onStopLiveSession,
+                    enabled = uiState.canStopLive,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("btn_live_stop")
+                ) {
+                    Text(text = "Stop Live")
                 }
             }
         }

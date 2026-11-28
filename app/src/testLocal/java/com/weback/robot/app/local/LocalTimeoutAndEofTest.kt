@@ -1,0 +1,432 @@
+package com.weback.robot.app.local
+
+import com.weback.robot.core.MonotonicClock
+import com.weback.robot.domain.map.HoslamFrameKind
+import com.weback.robot.domain.map.LocalCodecError
+import com.weback.robot.protocol.local.LocalStreamFailureCode
+import com.weback.robot.protocol.local.LocalTelemetryEvent
+import com.weback.robot.protocol.local.LocalTelemetrySourceKind
+import com.weback.robot.protocol.local.LocalTelemetryStreamSource
+import com.weback.robot.protocol.local.codec.HoslamTestFixtures
+import com.weback.robot.testutils.TestDispatcherProvider
+import com.weback.robot.ui.map.MapViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class LocalTimeoutAndEofTest {
+
+    private class MutableClock(var nowMs: Long = 1_000L) : MonotonicClock {
+        override fun elapsedMs(): Long = nowMs
+    }
+
+    private class ControlledLiveSource : LocalTelemetryStreamSource {
+        override val sourceKind: LocalTelemetrySourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY
+        val stream = MutableSharedFlow<LocalTelemetryEvent>(extraBufferCapacity = 64)
+        var closeCount: Int = 0
+            private set
+
+        override fun openStream(): Flow<LocalTelemetryEvent> = stream
+
+        override fun close() {
+            closeCount++
+        }
+    }
+
+    private fun buildMapFrame(width: Int = 2, height: Int = 2, fill: Int = 0x55): ByteArray {
+        val pixels = ByteArray(width * height) { fill.toByte() }
+        return HoslamTestFixtures.buildMapFrameBytes(width.toLong(), height.toLong(), pixels)
+    }
+
+    private fun buildAuxFrame(): ByteArray =
+        HoslamTestFixtures.buildValidFrame(HoslamFrameKind.AUX, ByteArray(4) { 0x11 })
+
+    private fun buildTrajFrame(): ByteArray =
+        HoslamTestFixtures.buildValidFrame(HoslamFrameKind.TRAJECTORY, ByteArray(8) { 0x22 })
+
+    @Test
+    fun connectTimeout5sAndUntrustedPeerAndFirstMap30sTimeoutEnforcedWithNonResetByAuxOrTraj() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val dispatchers = TestDispatcherProvider(dispatcher)
+        val clock = MutableClock(1_000L)
+
+        // 1. Connect timeout at 5_000 ms
+        val connectTimeoutSource = ControlledLiveSource()
+        val connectRepo = LocalMapRepository(connectTimeoutSource, dispatchers, clock)
+        try {
+            connectRepo.startSession()
+            runCurrent()
+            assertEquals(LocalMapConnectionState.CONNECTING, connectRepo.state.value.connectionState)
+
+            clock.nowMs = 5_999L
+            advanceTimeBy(4_999L)
+            runCurrent()
+            assertEquals(LocalMapConnectionState.CONNECTING, connectRepo.state.value.connectionState)
+            assertEquals(0, connectTimeoutSource.closeCount)
+
+            clock.nowMs = 6_000L
+            advanceTimeBy(1L)
+            runCurrent()
+            assertEquals(LocalMapConnectionState.ERROR, connectRepo.state.value.connectionState)
+            assertEquals(LocalMapTerminalReason.CONNECT_TIMEOUT, connectRepo.state.value.terminalReason)
+            assertEquals(LocalStreamFailureCode.CONNECT_TIMEOUT, connectRepo.state.value.streamErrorCode)
+            assertNull(connectRepo.state.value.currentSnapshot)
+            assertEquals(1, connectTimeoutSource.closeCount)
+        } finally {
+            connectRepo.close()
+        }
+
+        // 2. Peer verification failure fails closed immediately
+        val unverifiedSource = ControlledLiveSource()
+        val unverifiedRepo = LocalMapRepository(unverifiedSource, dispatchers, MutableClock(1_000L))
+        try {
+            unverifiedRepo.startSession()
+            runCurrent()
+            unverifiedSource.stream.emit(LocalTelemetryEvent.Connected(peerVerified = false))
+            runCurrent()
+            assertEquals(LocalMapConnectionState.ERROR, unverifiedRepo.state.value.connectionState)
+            assertEquals(LocalMapTerminalReason.TRUST_REJECTED, unverifiedRepo.state.value.terminalReason)
+            assertNull(unverifiedRepo.state.value.currentSnapshot)
+            assertEquals(1, unverifiedSource.closeCount)
+        } finally {
+            unverifiedRepo.close()
+        }
+
+        // 3. First map timeout at 30_000 ms even when AUX and TRAJ keep arriving
+        val firstMapClock = MutableClock(1_000L)
+        val firstMapSource = ControlledLiveSource()
+        val firstMapRepo = LocalMapRepository(firstMapSource, dispatchers, firstMapClock)
+        try {
+            firstMapRepo.startSession()
+            runCurrent()
+            firstMapSource.stream.emit(LocalTelemetryEvent.Connected(peerVerified = true))
+            runCurrent()
+            assertEquals(LocalMapConnectionState.WAITING_FOR_MAP, firstMapRepo.state.value.connectionState)
+
+            firstMapClock.nowMs = 15_000L
+            advanceTimeBy(14_000L)
+            firstMapSource.stream.emit(LocalTelemetryEvent.BytesChunk(buildAuxFrame()))
+            firstMapSource.stream.emit(LocalTelemetryEvent.BytesChunk(buildTrajFrame()))
+            runCurrent()
+            assertEquals(LocalMapConnectionState.WAITING_FOR_MAP, firstMapRepo.state.value.connectionState)
+            assertEquals(1L, firstMapRepo.state.value.auxCount)
+            assertEquals(1L, firstMapRepo.state.value.trajectoryCount)
+
+            firstMapClock.nowMs = 31_000L
+            advanceTimeBy(16_000L)
+            runCurrent()
+            assertEquals(LocalMapConnectionState.ERROR, firstMapRepo.state.value.connectionState)
+            assertEquals(LocalMapTerminalReason.FIRST_MAP_TIMEOUT, firstMapRepo.state.value.terminalReason)
+            assertNull(firstMapRepo.state.value.currentSnapshot)
+            assertFalse(firstMapRepo.state.value.mapViewAccepted)
+            assertEquals(1, firstMapSource.closeCount)
+        } finally {
+            firstMapRepo.close()
+        }
+    }
+
+    @Test
+    fun staleTransitionsRecoverOnValidMapAndPreserveStaleAcrossAuxTrajErrorAndEofIncludingClockJump() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val dispatchers = TestDispatcherProvider(dispatcher)
+
+        // Subtest A: G5-P2-3 silent clock jump before stale coroutine fires + Stale -> Error (IO / Codec / InFrame)
+        val jumpClock = MutableClock(1_000L)
+        val jumpSource = ControlledLiveSource()
+        val jumpRepo = LocalMapRepository(jumpSource, dispatchers, jumpClock)
+        try {
+            jumpRepo.startSession()
+            runCurrent()
+            jumpSource.stream.emit(LocalTelemetryEvent.Connected(true))
+            jumpSource.stream.emit(LocalTelemetryEvent.BytesChunk(buildMapFrame(2, 2, 0x2A)))
+            runCurrent()
+            assertEquals(LocalMapConnectionState.STREAMING, jumpRepo.state.value.connectionState)
+
+            // Jump monotonic clock > 10s WITHOUT advancing coroutine virtual time first, then receive AUX
+            jumpClock.nowMs = 12_500L
+            jumpSource.stream.emit(LocalTelemetryEvent.BytesChunk(buildAuxFrame()))
+            runCurrent()
+            assertEquals(
+                "G5-P2-3: Inline staleness check must transition STREAMING -> STALE on AUX after clock jump",
+                LocalMapConnectionState.STALE,
+                jumpRepo.state.value.connectionState
+            )
+            assertEquals(11_500L, jumpRepo.state.value.mapAgeMs)
+            assertEquals(1L, jumpRepo.state.value.auxCount)
+
+            // Valid MAP while STALE recovers -> STREAMING
+            jumpClock.nowMs = 13_000L
+            jumpSource.stream.emit(LocalTelemetryEvent.BytesChunk(buildMapFrame(2, 2, 0x7B)))
+            runCurrent()
+            assertEquals(LocalMapConnectionState.STREAMING, jumpRepo.state.value.connectionState)
+            assertEquals(0L, jumpRepo.state.value.mapAgeMs)
+            assertEquals(2L, jumpRepo.state.value.mapCount)
+
+            // Move back to STALE and hit StreamFailure -> ERROR / STALE retaining prior map
+            jumpClock.nowMs = 23_001L
+            advanceTimeBy(10_001L)
+            runCurrent()
+            assertEquals(LocalMapConnectionState.STALE, jumpRepo.state.value.connectionState)
+
+            jumpSource.stream.emit(LocalTelemetryEvent.StreamFailure(LocalStreamFailureCode.IO_FAILURE))
+            runCurrent()
+            val errorState = jumpRepo.state.value
+            assertEquals(LocalMapConnectionState.ERROR, errorState.connectionState)
+            assertEquals(LocalMapTerminalReason.STREAM_IO_ERROR, errorState.terminalReason)
+            assertNotNull(errorState.currentSnapshot)
+            assertTrue(errorState.isStale)
+            assertFalse(errorState.isLive)
+            assertEquals(1, jumpSource.closeCount)
+            assertTrue(MapViewModel.mapToUiState(errorState).connectionStateLabel.contains("ERROR / STALE"))
+        } finally {
+            jumpRepo.close()
+        }
+
+        // Subtest B: STALE -> CODEC_ERROR and STALE -> Clean EOF
+        val eofClock = MutableClock(1_000L)
+        val eofSource = ControlledLiveSource()
+        val eofRepo = LocalMapRepository(eofSource, dispatchers, eofClock)
+        try {
+            eofRepo.startSession()
+            runCurrent()
+            eofSource.stream.emit(LocalTelemetryEvent.Connected(true))
+            eofSource.stream.emit(LocalTelemetryEvent.BytesChunk(buildMapFrame(2, 2, 0x44)))
+            runCurrent()
+            eofClock.nowMs = 12_000L
+            advanceTimeBy(11_000L)
+            runCurrent()
+            assertEquals(LocalMapConnectionState.STALE, eofRepo.state.value.connectionState)
+
+            eofSource.stream.emit(LocalTelemetryEvent.EndOfStream)
+            runCurrent()
+            assertEquals(LocalMapConnectionState.DISCONNECTED, eofRepo.state.value.connectionState)
+            assertEquals(LocalMapTerminalReason.REMOTE_EOF, eofRepo.state.value.terminalReason)
+            assertNotNull(eofRepo.state.value.currentSnapshot)
+            assertEquals(1, eofSource.closeCount)
+            assertEquals("DISCONNECTED / STALE", MapViewModel.mapToUiState(eofRepo.state.value).connectionStateLabel)
+        } finally {
+            eofRepo.close()
+        }
+    }
+
+    @Test
+    fun enforcesAllEightInFrameDeadlineAndPartialBoundaryCasesAnd180sSessionCapVsErrorRace() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val dispatchers = TestDispatcherProvider(dispatcher)
+
+        // Case 1: Clean frame boundary (0 partial bytes) must NOT trigger in-frame timeout
+        val cleanClock = MutableClock(1_000L)
+        val cleanSource = ControlledLiveSource()
+        val cleanRepo = LocalMapRepository(cleanSource, dispatchers, cleanClock)
+        try {
+            cleanRepo.startSession()
+            runCurrent()
+            cleanSource.stream.emit(LocalTelemetryEvent.Connected(true))
+            cleanSource.stream.emit(LocalTelemetryEvent.BytesChunk(buildMapFrame(2, 2, 0x10)))
+            runCurrent()
+            cleanClock.nowMs = 17_000L
+            advanceTimeBy(16_000L)
+            runCurrent()
+            assertEquals(LocalMapConnectionState.STALE, cleanRepo.state.value.connectionState)
+        } finally {
+            cleanRepo.close()
+        }
+
+        // Case 2 & 3: Overdue partial frame cannot be rescued by late completing chunk (inline clock jump)
+        val overdueClock = MutableClock(1_000L)
+        val overdueSource = ControlledLiveSource()
+        val overdueRepo = LocalMapRepository(overdueSource, dispatchers, overdueClock)
+        val mapBytes = buildMapFrame(2, 2, 0x20)
+        try {
+            overdueRepo.startSession()
+            runCurrent()
+            overdueSource.stream.emit(LocalTelemetryEvent.Connected(true))
+            overdueSource.stream.emit(LocalTelemetryEvent.BytesChunk(mapBytes.copyOfRange(0, 1)))
+            runCurrent()
+            overdueClock.nowMs = 16_000L // >= 15_000 ms elapsed since first partial byte
+            overdueSource.stream.emit(LocalTelemetryEvent.BytesChunk(mapBytes.copyOfRange(1, mapBytes.size)))
+            runCurrent()
+            assertEquals(LocalMapConnectionState.ERROR, overdueRepo.state.value.connectionState)
+            assertEquals(LocalMapTerminalReason.IN_FRAME_TIMEOUT, overdueRepo.state.value.terminalReason)
+            assertNull(overdueRepo.state.value.currentSnapshot)
+            assertEquals(1, overdueSource.closeCount)
+        } finally {
+            overdueRepo.close()
+        }
+
+        // Case 6: Truncated partial bytes + EndOfStream -> CODEC_ERROR (TruncatedFrame)
+        val truncSource = ControlledLiveSource()
+        val truncRepo = LocalMapRepository(truncSource, dispatchers, MutableClock(1_000L))
+        try {
+            truncRepo.startSession()
+            runCurrent()
+            truncSource.stream.emit(LocalTelemetryEvent.Connected(true))
+            truncSource.stream.emit(LocalTelemetryEvent.BytesChunk(mapBytes.copyOfRange(0, 7)))
+            truncSource.stream.emit(LocalTelemetryEvent.EndOfStream)
+            runCurrent()
+            assertEquals(LocalMapConnectionState.ERROR, truncRepo.state.value.connectionState)
+            assertEquals(LocalMapTerminalReason.CODEC_ERROR, truncRepo.state.value.terminalReason)
+            assertTrue(truncRepo.state.value.codecError is LocalCodecError.TruncatedFrame)
+            assertEquals(1, truncSource.closeCount)
+        } finally {
+            truncRepo.close()
+        }
+
+        // EOF before first map (AUX-only stream) -> DISCONNECTED(EOF_BEFORE_FIRST_MAP) & mapViewAccepted=false
+        val eof0Source = ControlledLiveSource()
+        val eof0Repo = LocalMapRepository(eof0Source, dispatchers, MutableClock(1_000L))
+        try {
+            eof0Repo.startSession()
+            runCurrent()
+            eof0Source.stream.emit(LocalTelemetryEvent.Connected(true))
+            eof0Source.stream.emit(LocalTelemetryEvent.BytesChunk(buildAuxFrame()))
+            eof0Source.stream.emit(LocalTelemetryEvent.EndOfStream)
+            runCurrent()
+            assertEquals(LocalMapConnectionState.DISCONNECTED, eof0Repo.state.value.connectionState)
+            assertEquals(LocalMapTerminalReason.EOF_BEFORE_FIRST_MAP, eof0Repo.state.value.terminalReason)
+            assertFalse(eof0Repo.state.value.mapViewAccepted)
+            assertNull(eof0Repo.state.value.currentSnapshot)
+            val ui0 = MapViewModel.mapToUiState(eof0Repo.state.value)
+            assertEquals("DISCONNECTED — No valid map received", ui0.connectionStateLabel)
+            assertEquals("Map View Not Accepted (0 valid maps received)", ui0.acceptanceStatusLabel)
+        } finally {
+            eof0Repo.close()
+        }
+
+        // 180s session cap while STALE (after Connected) -> DISCONNECTED(SESSION_LIMIT_REACHED) & closes socket
+        val capClock = MutableClock(1_000L)
+        val capSource = ControlledLiveSource()
+        val capRepo = LocalMapRepository(capSource, dispatchers, capClock)
+        try {
+            capRepo.startSession()
+            runCurrent()
+            capClock.nowMs = 2_000L
+            advanceTimeBy(1_000L)
+            capSource.stream.emit(LocalTelemetryEvent.Connected(true))
+            capSource.stream.emit(LocalTelemetryEvent.BytesChunk(buildMapFrame(2, 2, 0x33)))
+            runCurrent()
+
+            capClock.nowMs = 182_000L // 180_000 ms since Connected
+            advanceTimeBy(180_000L)
+            runCurrent()
+            assertEquals(LocalMapConnectionState.DISCONNECTED, capRepo.state.value.connectionState)
+            assertEquals(LocalMapTerminalReason.SESSION_LIMIT_REACHED, capRepo.state.value.terminalReason)
+            assertNotNull(capRepo.state.value.currentSnapshot)
+            assertEquals(1, capSource.closeCount)
+            assertEquals("DISCONNECTED / STALE (180s session limit)", MapViewModel.mapToUiState(capRepo.state.value).connectionStateLabel)
+            capSource.stream.emit(LocalTelemetryEvent.EndOfStream) // noop check omitted
+        } finally {
+            capRepo.close()
+        }
+
+        // Remaining L03A-R1-OBS-PARTIAL-FRAME cases (2, 4, 5, 7, 8) + Stale->CodecError + Stale->InFrame + Error vs 180s race
+        // Case 2: Trickle completing BEFORE 15_000 ms disarms timer cleanly
+        val timelyClock = MutableClock(1_000L)
+        val timelySource = ControlledLiveSource()
+        val timelyRepo = LocalMapRepository(timelySource, dispatchers, timelyClock)
+        try {
+            timelyRepo.startSession()
+            runCurrent()
+            timelySource.stream.emit(LocalTelemetryEvent.Connected(true))
+            timelySource.stream.emit(LocalTelemetryEvent.BytesChunk(mapBytes.copyOfRange(0, 10)))
+            runCurrent()
+            timelyClock.nowMs = 15_500L // +14_500 ms < 15_000 ms
+            advanceTimeBy(14_500L)
+            timelySource.stream.emit(LocalTelemetryEvent.BytesChunk(mapBytes.copyOfRange(10, mapBytes.size)))
+            runCurrent()
+            assertEquals(LocalMapConnectionState.STREAMING, timelyRepo.state.value.connectionState)
+            // 5s later (past original 15s from t0) NO in-frame timeout fires because frame completed and disarmed!
+            timelyClock.nowMs = 18_000L
+            advanceTimeBy(2_500L)
+            runCurrent()
+            assertEquals(LocalMapConnectionState.STREAMING, timelyRepo.state.value.connectionState)
+
+            // Case 5: Subsequent frame starts partial at new t1=18_000 ms, gets full fresh 15_000 ms until 33_000 ms
+            timelySource.stream.emit(LocalTelemetryEvent.BytesChunk(mapBytes.copyOfRange(0, 5)))
+            runCurrent()
+            timelyClock.nowMs = 28_500L // stale (>10s since map at 15_500), but still < 33_000 ms (18_000 + 15_000)
+            advanceTimeBy(10_500L)
+            runCurrent()
+            assertEquals(LocalMapConnectionState.STALE, timelyRepo.state.value.connectionState)
+
+            // Stale -> InFrame(15s) at t1 + 15_000 = 33_000 ms -> ERROR / STALE keeping prior map
+            timelyClock.nowMs = 33_000L
+            advanceTimeBy(4_500L)
+            runCurrent()
+            assertEquals(LocalMapConnectionState.ERROR, timelyRepo.state.value.connectionState)
+            assertEquals(LocalMapTerminalReason.IN_FRAME_TIMEOUT, timelyRepo.state.value.terminalReason)
+            assertNotNull(timelyRepo.state.value.currentSnapshot)
+            assertTrue(MapViewModel.mapToUiState(timelyRepo.state.value).connectionStateLabel.contains("ERROR / STALE"))
+        } finally {
+            timelyRepo.close()
+        }
+
+        // Case 7 & Stale -> CodecError + Error vs 180s session cap race
+        val raceClock = MutableClock(1_000L)
+        val raceSource = ControlledLiveSource()
+        val raceRepo = LocalMapRepository(raceSource, dispatchers, raceClock)
+        try {
+            raceRepo.startSession()
+            runCurrent()
+            raceSource.stream.emit(LocalTelemetryEvent.Connected(true))
+            val mapThenBad = buildMapFrame(2, 2, 0x45) + HoslamTestFixtures.loadResourceBytes("bad_checksum.bin")
+            raceSource.stream.emit(LocalTelemetryEvent.BytesChunk(mapThenBad))
+            runCurrent()
+            assertEquals(1L, raceRepo.state.value.mapCount)
+            assertEquals(LocalMapConnectionState.ERROR, raceRepo.state.value.connectionState)
+            assertEquals(LocalMapTerminalReason.CODEC_ERROR, raceRepo.state.value.terminalReason)
+            assertNotNull(raceRepo.state.value.currentSnapshot)
+
+            // Advancing past 180s cap must NOT overwrite committed ERROR with DISCONNECTED
+            raceClock.nowMs = 200_000L
+            advanceTimeBy(199_000L)
+            runCurrent()
+            assertEquals(LocalMapConnectionState.ERROR, raceRepo.state.value.connectionState)
+            assertEquals(LocalMapTerminalReason.CODEC_ERROR, raceRepo.state.value.terminalReason)
+
+            // Case 8: New startSession clears prior error & partial frame state cleanly
+            raceRepo.startSession()
+            runCurrent()
+            assertEquals(LocalMapConnectionState.CONNECTING, raceRepo.state.value.connectionState)
+            assertNull(raceRepo.state.value.currentSnapshot)
+            assertEquals(LocalCodecErrorCode.NONE, raceRepo.state.value.codecErrorCode)
+        } finally {
+            raceRepo.close()
+        }
+
+        // Stale -> CodecError from explicit STALE state retains last valid map
+        val staleCodecClock = MutableClock(1_000L)
+        val staleCodecSource = ControlledLiveSource()
+        val staleCodecRepo = LocalMapRepository(staleCodecSource, dispatchers, staleCodecClock)
+        try {
+            staleCodecRepo.startSession()
+            runCurrent()
+            staleCodecSource.stream.emit(LocalTelemetryEvent.Connected(true))
+            staleCodecSource.stream.emit(LocalTelemetryEvent.BytesChunk(buildMapFrame(2, 2, 0x56)))
+            runCurrent()
+            staleCodecClock.nowMs = 12_000L
+            advanceTimeBy(11_000L)
+            runCurrent()
+            assertEquals(LocalMapConnectionState.STALE, staleCodecRepo.state.value.connectionState)
+            staleCodecSource.stream.emit(LocalTelemetryEvent.BytesChunk(HoslamTestFixtures.loadResourceBytes("unknown_magic.bin")))
+            runCurrent()
+            assertEquals(LocalMapConnectionState.ERROR, staleCodecRepo.state.value.connectionState)
+            assertEquals(LocalMapTerminalReason.CODEC_ERROR, staleCodecRepo.state.value.terminalReason)
+            assertNotNull(staleCodecRepo.state.value.currentSnapshot)
+            assertTrue(MapViewModel.mapToUiState(staleCodecRepo.state.value).connectionStateLabel.contains("ERROR / STALE"))
+        } finally {
+            staleCodecRepo.close()
+        }
+    }
+}

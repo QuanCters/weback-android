@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "change_id": "LOC-001",
-  "milestone": "L04A-T4-VARIANT-SEPARATION",
+  "milestone": "L04B-LIVE-LAN-READ-ONLY-HOSLAM",
   "title": "Rapido R8S Local-First HOSLAM Read-Only Map Capability",
   "base_sha": "184175a14e5eb6659396c95624e2d3b08d1078a1",
-  "reconciled_against_sha": "6f67aff9e04faa88a01f83eaf5d960802e14665a",
+  "reconciled_against_sha": "d52d685de768cf187d7156a925e825f17ea91111",
   "risk_ceiling": "T4",
-  "status": "L04A_CANDIDATE_READY_AWAITING_TRANSITION_AUTHORIZATION",
+  "status": "L04A_COMPLETE_L04B_CANDIDATE_VERIFIED_LOCAL",
   "schema_limitation_note": "verification/checks/spec_validator.py supports a single verification_check_id string per AC belonging to policies/checks.json or 'android-smoke-test'. Secondary check bindings are captured in secondary_verification_checks; L04A promotes AC-506.1..AC-508.2 verification_check_id atomically to local-apk-validation / local-android-unit-tests while keeping L04B ACs and AC-509.1 PLANNED until G4 TRANSITION_AUTHORIZATION and L04B completion.",
   "requirements": [
     {
@@ -200,7 +200,7 @@
           "evidence_tier": "AUTOMATED_IMPL",
           "test_oracle": "TEST-LOCAL-514",
           "pack_test_id": "V-S01",
-          "evidence_ref": "L04A composition-root split + local buildType + 3-way $-aware multi-DEX verification/checks/apk_validator.py & verification/selftests/test_apk_validator.py (203/203 selftests incl. 3x3 standalone filename matrix + 9/9 single-fault mutant kills) + 243/243 testDebugUnitTest + 243/243 testPilotUnitTest + 156/156 testLocalUnitTest + assembleRelease + assemblePilotAndroidTest + built APK DEX reconciliation (427/427 cloud descriptors matched in pilot/debug, 0 in local/release, 0 false positives on 399 shared descriptors) [local candidate verified; CI G4 TRANSITION_AUTHORIZATION pending]",
+          "evidence_ref": "L04A landed on origin/main at d52d685de768cf187d7156a925e825f17ea91111 (tree 7f31920ee61f43219b85da753febbe5b6ad2d8b1, sole parent 6f67aff9e04faa88a01f83eaf5d960802e14665a, PR #22); PR transition CI 46146340518 attempt 2, post-merge transition CI 46149476856 attempt 1, and steady-state CI 46149476856 attempt 2 (APPROVED_POLICY_SHA256=84b500ca..., TRANSITION_AUTHORIZATION unset, is_transition=False) all passed 15/15 checks (203/203 selftests, 243/243 debug, 243/243 pilot, 156/156 local, all 3 APK validations PASS)",
           "status": "VERIFIED"
         },
         {
@@ -214,8 +214,8 @@
           "evidence_tier": "AUTOMATED_IMPL",
           "test_oracle": "TEST-LOCAL-514, TEST-LOCAL-515, TEST-LOCAL-522",
           "pack_test_id": "V-S01, V-S02, V-R01",
-          "evidence_ref": "Planned L04B variant DEX/classpath isolation + JUnit XML identity regression verification",
-          "status": "PLANNED"
+          "evidence_ref": "LocalBuildSeparationTest + LocalSourceSecurityScanTest + LocalLanTrustPolicyTest in app/src/testLocal/ + multi-DEX isolation across debug/pilot/local/release + preserved JUnit XML test sets (243/243 debug, 243/243 pilot, 175/175 local PASS)",
+          "status": "VERIFIED"
         }
       ]
     },
@@ -235,8 +235,8 @@
           "evidence_tier": "AUTOMATED_IMPL",
           "test_oracle": "TEST-LOCAL-516",
           "pack_test_id": "V-S03",
-          "evidence_ref": "Planned L04B loopback ServerSocket 0-byte-write & zero-fallback contract tests",
-          "status": "PLANNED"
+          "evidence_ref": "app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt (loopback ServerSocket 0-byte-write verification, peer mismatch rejection, cancellation teardown, structural 0-write API reflection, and zero simulator/cloud fallback with positive spy control) + isolated single-fault mutants M-L04B-06..08 KILLED (PASS)",
+          "status": "VERIFIED"
         },
         {
           "ac_id": "AC-507.2",
@@ -248,8 +248,8 @@
           "evidence_tier": "AUTOMATED_IMPL",
           "test_oracle": "TEST-LOCAL-515",
           "pack_test_id": "V-S02",
-          "evidence_ref": "Planned L04B table-driven RFC1918 IPv4/port/proxy trust policy tests",
-          "status": "PLANNED"
+          "evidence_ref": "app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt + LocalSourceSecurityScanTest.kt + LocalLifecycleTeardownTest.kt UI warning/isolation-notice/per-session consent assertions + isolated single-fault mutants M-L04B-01..05 & M-L04B-15 KILLED (PASS)",
+          "status": "VERIFIED"
         }
       ]
     },
@@ -269,8 +269,8 @@
           "evidence_tier": "AUTOMATED_IMPL",
           "test_oracle": "TEST-LOCAL-518, TEST-LOCAL-519, TEST-LOCAL-520",
           "pack_test_id": "V-T01, V-T02, V-T03",
-          "evidence_ref": "Planned L04B fake-clock deadlines, Stale->Error, Background/Rotation Disconnected teardown, and burst tests",
-          "status": "PLANNED"
+          "evidence_ref": "app/src/testLocal/java/com/weback/robot/app/local/{LocalTimeoutAndEofTest,LocalLifecycleTeardownTest,LocalBackpressureBoundsTest}.kt (all normative FSM cells, connect 5s, firstMap 30s, stale 10s + inline clock-jump guard, abs inFrame 15s, 180s session cap vs Error race, <=1000ms blocked-socket teardown, ActivityScenario Back/recreate/background, generation fencing, 1024x1024 backpressure, 0 main-thread I/O) + isolated single-fault mutants M-L04B-10..14 KILLED (PASS)",
+          "status": "VERIFIED"
         },
         {
           "ac_id": "AC-508.2",
@@ -282,8 +282,8 @@
           "evidence_tier": "AUTOMATED_IMPL",
           "test_oracle": "TEST-LOCAL-517, TEST-LOCAL-520",
           "pack_test_id": "V-S04, V-T03",
-          "evidence_ref": "Planned L04B negative privacy-by-construction tests & bounded memory tests without SecretRedactor modification",
-          "status": "PLANNED"
+          "evidence_ref": "app/src/testLocal/java/com/weback/robot/security/LocalPrivacyRedactionTest.kt + LocalBackpressureBoundsTest.kt (reflection check on LocalDiagnosticEvent, LocalDiagnosticSanitizer raw-message exclusion, <=200 entries/<=512 chars cap, MapCanvas single-bitmap caching, 0 map disk persistence, shared SecretRedactor.kt/SecretRedactorTest.kt unmodified) + M-L04B-09 KILLED (PASS)",
+          "status": "VERIFIED"
         }
       ]
     },
@@ -303,8 +303,8 @@
           "evidence_tier": "AUTOMATED_IMPL",
           "test_oracle": "TEST-LOCAL-521",
           "pack_test_id": "V-BASE",
-          "evidence_ref": "Planned L04A transition, strengthened $-aware + prefix multi-DEX apk_validator selftests, JUnit XML identity verification & post-merge CI variable sync (reconciled in L04A-S against 948c0b2)",
-          "status": "PLANNED"
+          "evidence_ref": "Closed in L04A-G6: PR #22 squash-merged to origin/main d52d685de768cf187d7156a925e825f17ea91111 (tree 7f31920ee61f43219b85da753febbe5b6ad2d8b1), APPROVED_POLICY_SHA256 synchronized to 84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24, TRANSITION_AUTHORIZATION unset, post-merge steady-state CI 46149476856 attempt 2 (15/15 PASS, is_transition=False, 203/203 selftests)",
+          "status": "VERIFIED"
         },
         {
           "ac_id": "AC-509.2",

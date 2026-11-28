@@ -34,7 +34,9 @@ enum class LocalMapTerminalReason {
     STREAM_IO_ERROR,
     FIRST_MAP_TIMEOUT,
     IN_FRAME_TIMEOUT,
-    ASSET_LOAD_FAILED
+    ASSET_LOAD_FAILED,
+    TRUST_REJECTED,
+    CONNECT_TIMEOUT
 }
 
 /**
@@ -134,7 +136,9 @@ data class LocalMapRepositoryState(
     val trajectoryCount: Long = 0L,
     val lastValidMapElapsedMs: Long? = null,
     val mapAgeMs: Long = 0L,
-    val mapViewAccepted: Boolean = false
+    val mapViewAccepted: Boolean = false,
+    val supportsLiveLan: Boolean = false,
+    val streamErrorCode: LocalStreamFailureCode? = null
 ) {
     val isLive: Boolean
         get() = sourceKind == LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY &&
