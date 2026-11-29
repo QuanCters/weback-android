@@ -1,0 +1,467 @@
+{
+  "$schema_note": "Machine-readable write allowlist for the OBS-001 implementation stage. Any implementation that needs a path outside allowed_write_paths, or any path inside forbidden_paths, MUST stop and amend the specification. This file is the source of truth for TEST-OBS-626.",
+  "change_id": "OBS-001",
+  "specification_revision": "1.0.0",
+  "base_commit": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
+  "risk_tier": "T3",
+  "risk_tier_ceiling_note": "T3 is the proposed ceiling for implementation. Any item in escalation_rules escalates to T4 with dual Product Owner + Lead Maintainer approval.",
+  "hard_stop": {
+    "production_implementation": false,
+    "implementation_authorized_by_this_file": false,
+    "apk_rebuild": false,
+    "adb": false,
+    "hardware_connection": false,
+    "raw_evidence_publication": false,
+    "new_permissions": false,
+    "merge": false,
+    "l05_r4_interference": false,
+    "note": "This file bounds a FUTURE implementation stage. It authorizes nothing by existing."
+  },
+  "allowed_write_paths": [
+    {
+      "path": "app/src/main/java/com/weback/robot/app/local/diagnostics/",
+      "kind": "directory",
+      "mode": "create_only",
+      "files": [
+        "DiagnosticSummary.kt",
+        "DiagnosticSummaryFormatter.kt",
+        "DiagnosticExportContractTest.kt"
+      ],
+      "rationale": "Pure projection and pure export formatter; depend only on src/main types."
+    },
+    {
+      "path": "app/src/main/java/com/weback/robot/ui/map/DiagnosticInspectorViewModel.kt",
+      "kind": "file",
+      "mode": "create_only",
+      "rationale": "Read-only ViewModel sibling of MapViewModel."
+    },
+    {
+      "path": "app/src/main/java/com/weback/robot/ui/map/DiagnosticInspectorScreen.kt",
+      "kind": "file",
+      "mode": "create_only",
+      "rationale": "Dedicated inspector screen with non-scrolling header."
+    },
+    {
+      "path": "app/src/main/java/com/weback/robot/app/local/LocalMapModels.kt",
+      "kind": "file",
+      "mode": "additive_only",
+      "authorized_exception": "Add exactly 'val terminalBytesConsumed: Long? = null' and 'val terminalFramesDelivered: Long? = null' to LocalMapRepositoryState. No other field, rename, default, or doc-comment change. Null-defaulted and proven behaviour-neutral by TEST-OBS-605.",
+      "rationale": "Surfaces the already-produced HoslamFinishResult.EndOfStream counters on the clean-EOF path only."
+    },
+    {
+      "path": "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt",
+      "kind": "file",
+      "mode": "additive_branch_only",
+      "authorized_exception": "Populate the two new nullable fields inside the existing HoslamFinishResult.EndOfStream branch of handleEndOfStreamLocked. Zero edits to transition methods, deadline constants, watchdog coroutines, generation fencing, or teardown ordering.",
+      "rationale": "The counters are already delivered here and currently discarded."
+    },
+    {
+      "path": "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt",
+      "kind": "file",
+      "mode": "minimal_additive_only",
+      "authorized_exception": "Add one TopAppBar action and one corresponding callback parameter. Zero change to existing composables, existing test tags, existing layout, or existing copy.",
+      "rationale": "Entry point to the inspector screen."
+    },
+    {
+      "path": "app/src/main/java/com/weback/robot/MainActivity.kt",
+      "kind": "file",
+      "mode": "minimal_additive_only",
+      "authorized_exception": "Add one rememberSaveable boolean and one conditional composition branch for the inspector screen, mirroring the existing showLocalMapViewer idiom. Zero change to lifecycle forwarding.",
+      "rationale": "Navigation host."
+    },
+    {
+      "path": "app/src/main/java/com/weback/robot/ui/map/LocalDiagnosticLabels.kt",
+      "kind": "file",
+      "mode": "conditional_create_only",
+      "condition": "Only if the Lead Maintainer approves the label-table extraction described in design.md section 4.2. Otherwise this file must not be created.",
+      "rationale": "Prevents two divergent truth surfaces for state labels."
+    },
+    {
+      "path": "app/src/main/java/com/weback/robot/ui/map/MapViewModel.kt",
+      "kind": "file",
+      "mode": "conditional_delegation_only",
+      "condition": "Same condition as LocalDiagnosticLabels.kt. Behaviour-preserving delegation of existing pure label expressions; zero change to state mapping semantics or any string produced.",
+      "rationale": "Single label truth surface."
+    },
+    {
+      "path": "app/src/main/res/values/strings.xml",
+      "kind": "file",
+      "mode": "additive_only",
+      "authorized_exception": "New string resources only. Zero edit to any existing string value, name, or order.",
+      "rationale": "Inspector copy (disclosure, notices, action labels)."
+    },
+    {
+      "path": "app/src/test/java/com/weback/robot/app/local/diagnostics/",
+      "kind": "directory",
+      "mode": "create_only",
+      "files": [
+        "DiagnosticSummaryContractTest.kt",
+        "DiagnosticSummaryTerminalCoverageTest.kt",
+        "DiagnosticSummaryPrivacyReflectionTest.kt",
+        "DiagnosticInspectorSensitiveDataExclusionTest.kt",
+        "DiagnosticInspectorNoRasterAccessTest.kt",
+        "DiagnosticInspectorNoIdentifiersTest.kt",
+        "DiagnosticInspectorNoInventedMetricsTest.kt",
+        "DiagnosticInspectorReadOnlyScanTest.kt",
+        "DiagnosticExportFormatTest.kt",
+        "DiagnosticNoPersistenceScanTest.kt",
+        "DiagnosticNoNetworkInitiationTest.kt",
+        "DiagnosticMemoryBoundsTest.kt",
+        "DiagnosticExportContractTest.kt"
+      ],
+      "rationale": "Common test source set, so oracles run in debug, pilot and local unit-test tasks alike."
+    },
+    {
+      "path": "app/src/test/java/com/weback/robot/ui/map/DiagnosticInspectorScreenTest.kt",
+      "kind": "file",
+      "mode": "create_only",
+      "rationale": "Compose UI oracles."
+    },
+    {
+      "path": "app/src/test/java/com/weback/robot/ui/map/DiagnosticGenerationIsolationTest.kt",
+      "kind": "file",
+      "mode": "create_only",
+      "rationale": "Generation fencing and stale-export rejection oracles."
+    },
+    {
+      "path": "app/src/test/java/com/weback/robot/security/OBS001BaselineImmutabilityTest.kt",
+      "kind": "file",
+      "mode": "create_only",
+      "rationale": "SHA-256 baseline pinning for the prohibition claim."
+    },
+    {
+      "path": "app/src/testLocal/java/com/weback/robot/security/OBS001AllowedPathsAuditTest.kt",
+      "kind": "file",
+      "mode": "create_only",
+      "rationale": "Path-scope audit oracle; placed in testLocal because it reads the local variant tree."
+    },
+    {
+      "path": "specs/changes/OBS-001/",
+      "kind": "directory",
+      "mode": "spec_maintenance_only",
+      "authorized_exception": "Traceability status promotion (PLANNED to VERIFIED) and the new OBS001_IMPLEMENTATION_REPORT.md. Zero weakening of any acceptance criterion, oracle list, or bound.",
+      "rationale": "G4/G5 evidence bundle."
+    },
+    {
+      "path": "sessions/<own_conversation_id>/",
+      "kind": "directory",
+      "mode": "artifact_publish_only",
+      "rationale": "Sanitized session artifacts, per AGENTS.md section 6. Must never contain raw PCAP, raster, logcat, real LAN IP, SSID, MAC, or credential."
+    }
+  ],
+  "forbidden_paths": [
+    {
+      "path": "app/src/main/java/com/weback/robot/domain/map/",
+      "reason": "Raster and codec domain types (RasterSnapshot retention caps, RawHoslamFrame, HoslamFrame, HoslamFrameKind, LocalCodecError). Zero changes permitted; raster access is prohibited by REQ-OBS-603. Directory-level prohibition plus per-file hashes in TEST-OBS-635."
+    },
+    {
+      "path": "app/src/main/java/com/weback/robot/security/SecretRedactor.kt",
+      "reason": "LOC-001 AC-508.2 FIX-05 requires complete immutability. Byte-identity asserted by TEST-OBS-611 (sha256 5958edb48b911bc738b916d8e1f466fc85779e0f53b513cc2ac059493ac35fb3)."
+    },
+    {
+      "path": "app/src/test/java/com/weback/robot/security/SecretRedactorTest.kt",
+      "reason": "LOC-001 AC-508.2 FIX-05 requires complete immutability. Byte-identity asserted by TEST-OBS-611 (sha256 c1d8adb2ca073117a603e97a1d8175fc7b85b15148d62d9061abf13407b3c113)."
+    },
+    {
+      "path": "app/src/main/java/com/weback/robot/ui/map/MapCanvas.kt",
+      "reason": "Sole holder of the per-frame-generation ImageBitmap cache. AC-508.2 caps it at 1 per generation; AC-603.6 requires it unchanged. Byte-identity asserted by TEST-OBS-635."
+    },
+    {
+      "path": "app/src/main/java/com/weback/robot/protocol/local/LocalTelemetryStreamSource.kt",
+      "reason": "Declares LocalTelemetrySourceKind and LocalStreamFailureCode, both consumed by the summary model. Byte-identity asserted by TEST-OBS-613."
+    },
+    {
+      "path": "app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt",
+      "reason": "Live TCP read path. Byte-identity is asserted by TEST-OBS-612 (sha256 9c49f2c7f9b94e25557fdc7c26c6b23d01e28cab404e722dc491e4ca430a2fba)."
+    },
+    {
+      "path": "app/src/local/java/com/weback/robot/security/LocalDiagnosticSanitizer.kt",
+      "reason": "Privacy classifier. Byte-identity asserted by TEST-OBS-612 (sha256 2abf598ccaae6963333198487ee40c1782fe9195aacc6e2ce02c1b71e1f53a30)."
+    },
+    {
+      "path": "app/src/local/java/com/weback/robot/security/LocalLanTrustPolicy.kt",
+      "reason": "Endpoint trust policy. Byte-identity asserted by TEST-OBS-612."
+    },
+    {
+      "path": "app/src/main/java/com/weback/robot/protocol/local/codec/",
+      "reason": "HOSLAM framer and decoder. Byte-identity asserted by TEST-OBS-613."
+    },
+    {
+      "path": "app/src/main/java/com/weback/robot/protocol/local/SyntheticReplayTelemetrySource.kt",
+      "reason": "Replay semantics must be unchanged. Byte-identity asserted by TEST-OBS-613."
+    },
+    {
+      "path": "app/src/main/AndroidManifest.xml",
+      "reason": "Permission surface. Byte-identity asserted by TEST-OBS-625."
+    },
+    {
+      "path": "app/src/local/AndroidManifest.xml",
+      "reason": "Sole INTERNET-bearing manifest. Byte-identity asserted by TEST-OBS-625."
+    },
+    {
+      "path": "app/src/pilot/AndroidManifest.xml",
+      "reason": "Cloud pilot permission surface. Byte-identity asserted by TEST-OBS-625."
+    },
+    {
+      "path": "app/src/main/res/xml/",
+      "reason": "Network security config and data extraction rules. Byte-identity asserted by TEST-OBS-625."
+    },
+    {
+      "path": "app/build.gradle.kts",
+      "reason": "Variant topology and dependencies. A dependency addition here could add an egress SDK. Requires a separate approved change."
+    },
+    {
+      "path": "gradle/",
+      "reason": "Pinned dependency catalog. Constitution C-011."
+    },
+    {
+      "path": "policies/",
+      "reason": "Protected verification policy. T4 dual approval required for any edit."
+    },
+    {
+      "path": "verification/",
+      "reason": "Protected harness. T4 dual approval required for any edit."
+    },
+    {
+      "path": ".github/",
+      "reason": "CI policy surface. T4 dual approval required."
+    },
+    {
+      "path": "specs/constitution.md",
+      "reason": "Constitutional amendment path only."
+    },
+    {
+      "path": "specs/changes/LOC-001/",
+      "reason": "Approved baseline specification. OBS-001 clarifies it and must not amend it."
+    },
+    {
+      "path": "specs/changes/FCT-",
+      "reason": "Approved sibling specifications."
+    },
+    {
+      "path": "AGENTS.md",
+      "reason": "Root agent operating instructions. Not an implementation artifact."
+    },
+    {
+      "path": "app/src/test/",
+      "reason": "EXISTING test files must not be edited (Constitution C-008). New files are permitted only under the allowlisted new-file paths above."
+    },
+    {
+      "path": "app/src/testLocal/",
+      "reason": "EXISTING local test files must not be edited (Constitution C-008). New files are permitted only under the allowlisted new-file path above."
+    },
+    {
+      "path": "app/src/testCloudPilot/",
+      "reason": "Cloud pilot test surface. Zero OBS-001 involvement."
+    },
+    {
+      "path": "app/src/cloudPilot/",
+      "reason": "Cloud pilot source. Must remain absent from the local variant."
+    },
+    {
+      "path": "sessions/",
+      "path_except": [
+        "sessions/<own_conversation_id>/"
+      ],
+      "reason": "Other sessions' directories, including L05-R4 (27ece653-cbb4-4c9b-be96-ca17aac4847a) and L05-D2 (fef3e52c-d588-4c00-ae3d-6cbb5e088d03), are read-only historical evidence. Only the current conversation's own directory may be written. Precedence rule: allowed_write_paths wins over forbidden_paths only when the written path matches an allowed entry exactly; the sessions/ entry above is therefore evaluated as forbid-all-except-own.",
+      "clause_precedence": "This entry governs the SOURCE TREE. It does not authorize publishing runtime diagnostic data. Writing an OBS-001 export artefact into sessions/ is governed by escalation rule 1 (any diagnostic persistence), which this entry does not override."
+    }
+  ],
+  "forbidden_tokens": {
+    "note": "Scanned in the NEW inspector and export source sets only (TEST-OBS-602, 604, 606, 609, 610, 620, 623, 624). Existing files are not scanned by OBS-001; they are covered by LocalSourceSecurityScanTest.",
+    "raster_or_bitmap": [
+      "copyPixels",
+      "rasterSha256",
+      "copyOpaqueMetadata",
+      "Bitmap",
+      "ImageBitmap",
+      "asImageBitmap",
+      "currentSnapshot"
+    ],
+    "live_byte_metrics": [
+      "bytesReceived",
+      "totalBytesRead",
+      "rxBytes",
+      "offloadedBytes",
+      "TrafficStats"
+    ],
+    "wall_clock": [
+      "System.currentTimeMillis",
+      "System.nanoTime",
+      "Instant",
+      "LocalDateTime",
+      "ZonedDateTime",
+      "Date(",
+      "Clock.system",
+      "TimeZone"
+    ],
+    "correlation_or_device_id": [
+      "UUID",
+      "randomUUID",
+      "SecureRandom",
+      "DevicePolicyManager",
+      "Settings.Secure",
+      "ANDROID_ID",
+      "BuildConfig",
+      "Build.",
+      "android.os.Build",
+      "getSerial"
+    ],
+    "persistence_and_scheduling": [
+      "openFileOutput",
+      "FileOutputStream",
+      "Files.",
+      "java.io.File",
+      "getSharedPreferences",
+      "SharedPreferences",
+      "Room",
+      "SQLite",
+      "DataStore",
+      "WorkManager",
+      "JobScheduler",
+      "AlarmManager",
+      "FileProvider",
+      "ContentProvider",
+      "MediaStore",
+      "getExternalFilesDir",
+      "android.util.Log"
+    ],
+    "network": [
+      "Socket",
+      "ServerSocket",
+      "DatagramSocket",
+      "URL(",
+      "openConnection",
+      "HttpURLConnection",
+      "okhttp3",
+      "getOutputStream",
+      "InetAddress",
+      "WebSocket",
+      "HttpClient"
+    ],
+    "telemetry": [
+      "Firebase",
+      "Analytics",
+      "Crashlytics",
+      "Sentry",
+      "upload",
+      "POST",
+      "telemetry",
+      "report("
+    ],
+    "mutators": [
+      "startSession",
+      "startLiveSession",
+      "stopSession",
+      "onScreenExit",
+      "updateTargetHost",
+      "startReplay",
+      "playOrResumeReplay",
+      "pauseReplay",
+      "restartReplay",
+      "refreshClock",
+      "diagnosticSink.clear",
+      "repository.close"
+    ]
+  },
+  "permitted_new_dependencies": [],
+  "permitted_new_permissions": [],
+  "permitted_manifest_changes": [],
+  "escalation_rules": [
+    {
+      "trigger": "Any edit to SecretRedactor.kt, SecretRedactorTest.kt, MapCanvas.kt, or any file under app/src/main/java/com/weback/robot/domain/map/",
+      "escalates_to": "BLOCKED",
+      "authority": [
+        "none \u2014 requires a separate change"
+      ],
+      "reason": "LOC-001 AC-508.2 FIX-05 immutability and the 1-raster / 1-ImageBitmap retention caps are approved-baseline guarantees. OBS-001 must not touch them; a change is an LOC-001 amendment, not an OBS-001 task."
+    },
+    {
+      "trigger": "Any disk persistence of diagnostics, including cache files, DataStore, Room, SharedPreferences, or a FileProvider-backed export",
+      "escalates_to": "T4",
+      "authority": [
+        "Product Owner",
+        "Lead Maintainer"
+      ],
+      "reason": "design.md section 7 decision OBS001-D01 is DEFERRED_PENDING_EXPLICIT_APPROVAL. Silent introduction is a specification violation."
+    },
+    {
+      "trigger": "Adding terminalBytesConsumed / terminalFramesDelivered (or any other field) to LocalMapRepositoryState in app/src/main/java/com/weback/robot/app/local/LocalMapModels.kt",
+      "escalates_to": "T4",
+      "authority": [
+        "Product Owner",
+        "Lead Maintainer"
+      ],
+      "reason": "LocalMapRepositoryState is an LOC-001-owned type whose field allowlist is enumerated normatively in specs/changes/LOC-001/design.md line 287. Adding a byte/frame total is an LOC-001 acceptance-criterion amendment, not an OBS-001 clarification. If not approved, drop design.md section 3.2 and rescope to 12 summary fields \u2014 the rest of OBS-001 is unaffected."
+    },
+    {
+      "trigger": "Any change to ReceiveOnlyTcpSource, LocalDiagnosticSanitizer, LocalLanTrustPolicy, the HOSLAM codec, or SyntheticReplayTelemetrySource",
+      "escalates_to": "T4",
+      "authority": [
+        "Lead Maintainer"
+      ],
+      "reason": "Live TCP and codec behaviour is covered by approved LOC-001 acceptance criteria; a change is an LOC-001 amendment, not an OBS-001 change."
+    },
+    {
+      "trigger": "Any new Android permission, manifest entry, ContentProvider, Service, BroadcastReceiver, or WorkManager registration",
+      "escalates_to": "T4",
+      "authority": [
+        "Product Owner",
+        "Lead Maintainer"
+      ],
+      "reason": "Permission and component surface is a T4 classification per risk-tiers.md."
+    },
+    {
+      "trigger": "Any edit to policies/, verification/, .github/, or a new check id",
+      "escalates_to": "T4",
+      "authority": [
+        "Product Owner",
+        "Lead Maintainer"
+      ],
+      "reason": "Protected verification assets; governed transition process required."
+    },
+    {
+      "trigger": "Any new external dependency",
+      "escalates_to": "T4",
+      "authority": [
+        "Lead Maintainer"
+      ],
+      "reason": "Constitution C-011 pinned dependencies; a new dependency is an egress and supply-chain surface."
+    },
+    {
+      "trigger": "Displaying any live received-byte counter, exception subtype, wall-clock time, or correlation identifier",
+      "escalates_to": "T4",
+      "authority": [
+        "Lead Maintainer"
+      ],
+      "reason": "Exceeds the audited provenance classes; requires its own threat model."
+    },
+    {
+      "trigger": "Editing any existing test file",
+      "escalates_to": "BLOCKED",
+      "authority": [
+        "none \u2014 non-waivable"
+      ],
+      "reason": "Constitution C-008 anti-weakening."
+    },
+    {
+      "trigger": "Touching any path under sessions/ other than the current conversation's own directory",
+      "escalates_to": "BLOCKED",
+      "authority": [
+        "none \u2014 non-waivable"
+      ],
+      "reason": "L05-R4 interference prohibition and evidence integrity."
+    }
+  ],
+  "escalation_rules_precedence_note": "Escalation rules are evaluated BEFORE the path tables. A change can satisfy every path rule and still be escalated. In particular, writing runtime diagnostic data (an export artefact) anywhere on disk, including sessions/, is escalated by rule 1 even though sessions/ appears in allowed_write_paths, because that path entry governs specification artifacts only.",
+  "path_resolution_precedence": "1. A written path matching a forbidden_paths entry with an explicit 'path_except' list MUST satisfy the exception, otherwise it is a violation. 2. A written path matching any other forbidden_paths entry is a violation regardless of allowed_write_paths. 3. A written path with no forbidden match MUST match an allowed_write_paths entry, otherwise it is a violation. 4. 'mode' values constrain the kind of edit: create_only forbids modification of an existing file; additive_only / additive_branch_only / minimal_additive_only forbid removal or semantic change of existing behaviour.",
+  "verification_bindings": {
+    "baseline_hashes_reference": "specs/changes/OBS-001/validation.md section 3",
+    "schema_source": "specs/changes/OBS-001/traceability.json",
+    "oracle_count": 35,
+    "acceptance_criteria_count": 35,
+    "mapping": "1:1",
+    "pinned_hash_count": 34,
+    "note": "pinned_hash_count counts the SHA-256 rows in validation.md section 3 (immutable files plus base hashes for the four diff-audited files)."
+  }
+}
