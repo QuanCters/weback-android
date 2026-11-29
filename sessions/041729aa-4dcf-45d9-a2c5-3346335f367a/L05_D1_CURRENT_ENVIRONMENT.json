@@ -1,0 +1,95 @@
+{
+  "stage": "L05-D1",
+  "phase": "B",
+  "timestamp_utc": "2026-11-29T10:29:10Z",
+  "privacy_notice": "Raw LAN/VPN/cellular IPs, MAC addresses, SSIDs, and private capture paths sanitized per L05-D1 security policy.",
+  "exclusive_ownership": {
+    "conversation_id": "041729aa-4dcf-45d9-a2c5-3346335f367a",
+    "running_background_tasks": 0,
+    "unrelated_adb_or_tcp9999_processes": false
+  },
+  "baseline_preservation": {
+    "l05_r1_manifest_sha256": "0fffcbf523b8309969ce7ac5e014c6824b2c74478dcfd49392da6ad1c2d4e13d",
+    "l05_r1_manifest_verified": true,
+    "installed_apk_sha256_on_phone": "f490a36451650d1f1cd2812cfb0336d7619eb60b6b274f6e940785c84096e0c9",
+    "accepted_apk_sha256_match": true
+  },
+  "windows_host": {
+    "os": "Microsoft Windows 11 Home Single Language (Version 10.0.26300, Build 26300)",
+    "powershell_version": "5.1.26100.9818",
+    "native_python_available": false,
+    "active_lan_interface": {
+      "alias": "Wi-Fi",
+      "ipv4_sanitized": "<WINDOWS_WIFI_IP>/24",
+      "address_state": "Preferred (4)",
+      "on_link_prefix": "<LAN_CIDR_REDACTED>",
+      "default_gateway": "<ROUTER_GATEWAY_IP>",
+      "default_route_metric": 0,
+      "on_link_route_metric": 256
+    },
+    "other_interfaces": [
+      {
+        "alias": "vEthernet (WSL)",
+        "ipv4_sanitized": "<WSL_GATEWAY_IP>/20",
+        "address_state": "Preferred (4)"
+      },
+      {
+        "alias": "Radmin VPN",
+        "ipv4_sanitized": "<VPN_IP_REDACTED>/8",
+        "address_state": "Preferred (4)",
+        "default_route_metric": 9256
+      }
+    ],
+    "neighbor_cache_for_robot_pre_test": {
+      "interface": "Wi-Fi",
+      "target_sanitized": "<OWNER_CONFIRMED_ROBOT_IP>",
+      "link_layer_address": "00-00-00-00-00-00 (empty/unresolved before test)",
+      "state": 0
+    },
+    "active_tcp_9999_connections": [],
+    "windows_firewall_profiles": {
+      "Domain": { "enabled": 0 },
+      "Private": { "enabled": 0 },
+      "Public": { "enabled": 0 }
+    },
+    "packet_capture_capability": {
+      "pktmon_status": "Access is denied (non-elevated context)",
+      "wireshark_tshark_present": false
+    }
+  },
+  "wsl2_environment": {
+    "primary_interface": "eth0",
+    "ipv4_sanitized": "<WSL_ETH0_IP>/20",
+    "mtu": 1280,
+    "default_via": "<WSL_GATEWAY_IP>",
+    "directly_on_home_wifi_subnet": false,
+    "docker_bridge_interfaces": ["docker0", "br-47ede3e24fc0", "br-5a723d12d8b7", "br-c256d50d4d2a"]
+  },
+  "android_device": {
+    "adb_serial": "RFCX90EZP3X",
+    "model": "SM-S911B",
+    "wlan0_ipv4_sanitized": "<PHONE_LAN_IP>/24",
+    "mtu": 1500,
+    "same_subnet_as_robot": true,
+    "same_subnet_as_windows_wifi": true,
+    "neighbor_cache_for_robot": {
+      "interface": "wlan0",
+      "target_sanitized": "<OWNER_CONFIRMED_ROBOT_IP>",
+      "mac_oui_prefix_sanitized": "34:20:03:<REDACTED>",
+      "state": "STALE"
+    },
+    "app_package": "com.weback.robot.local",
+    "app_pid": 30648,
+    "active_tcp_9999_sockets": [],
+    "cellular_interfaces_present": ["rmnet_data0", "rmnet_data2"],
+    "wlan_policy_routing_table_present": true,
+    "packet_capture_capability": {
+      "root_available": false,
+      "tcpdump_usable": false
+    }
+  },
+  "router_and_ap_capture": {
+    "authorized_access": false,
+    "status": "NOT_PROVISIONED"
+  }
+}

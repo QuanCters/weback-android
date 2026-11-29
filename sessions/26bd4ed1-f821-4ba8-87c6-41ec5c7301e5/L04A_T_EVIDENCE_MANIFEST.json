@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-28T12:33:37.876304+00:00",
+  "stage": "L04A-T",
+  "execution_owner_session": "26bd4ed1-f821-4ba8-87c6-41ec5c7301e5",
+  "prior_stopped_session": "dfa49825-9245-48ba-8889-5667279178ad",
+  "final_verdict": "BLOCKED",
+  "blocking_phase": "Phase B (Validate exact external authorization proposal)",
+  "blocking_reason": "Human-approved L04A_TRANSITION_AUTHORIZATION_PROPOSAL.json (sha256: e06e279df88ec07b9ebacb3e123476ddf71669c681fbdfe92627e3fc2712ee52) omits required Phase B fields 'policy_file' and 'retired_policies'; halted prior to external variable mutation to avoid either activating an incomplete authorization or substituting an unapproved edited payload.",
+  "phase_a_preflight": "PASS",
+  "phase_b_validation": "BLOCKED",
+  "phase_c_activation": "NOT_EXECUTED",
+  "phase_d_local_transition_verification": "NOT_EXECUTED",
+  "phase_e_push_and_pr": "NOT_EXECUTED",
+  "phase_f_remote_ci": "NOT_EXECUTED",
+  "phase_g_formal_g5_review": "NOT_EXECUTED",
+  "git": {
+    "worktree": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04a",
+    "branch": "feature/loc-001-l04a-t4-variant-separation",
+    "candidate_sha": "0a732564935a7828712ce91db5c1f2315c090107",
+    "candidate_tree_sha": "7f31920ee61f43219b85da753febbe5b6ad2d8b1",
+    "target_base_sha": "6f67aff9e04faa88a01f83eaf5d960802e14665a",
+    "working_tree_clean": true
+  },
+  "proposal_contract_audits": {
+    "approved_original_proposal": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/L04A_TRANSITION_AUTHORIZATION_PROPOSAL.json",
+      "size_bytes": 716,
+      "sha256": "e06e279df88ec07b9ebacb3e123476ddf71669c681fbdfe92627e3fc2712ee52",
+      "keys": [
+        "candidate_sha",
+        "candidate_tree_sha",
+        "canonical_policy_sha256",
+        "required_checks",
+        "target_base_sha"
+      ],
+      "missing_phase_b_fields": [
+        "policy_file",
+        "retired_policies"
+      ],
+      "policy_file_explicit_and_exact": false,
+      "retired_policies_includes_7_and_11": false,
+      "required_checks_exact_15_unique": true,
+      "transition_py_valid": true,
+      "transition_py_errors": [],
+      "transition_py_resolved": {
+        "is_transition": true,
+        "policy_file": "policies/checks.json",
+        "expected_policy_sha256": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24",
+        "required_checks_count": 15
+      },
+      "evidence_py_resolved": {
+        "effective_policy_sha256": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24",
+        "effective_policy_path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04a/policies/checks.json",
+        "effective_required_checks_count": 15,
+        "retired_policies": [],
+        "errors": []
+      },
+      "phase_b_pass": false
+    },
+    "remediated_v2_proposal_awaiting_approval": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/L04A_TRANSITION_AUTHORIZATION_PROPOSAL_V2.json",
+      "size_bytes": 929,
+      "sha256": "d57d1335a35a1a9bd07ac93264ac8939a68e49f7888e272e2d4b226a76594963",
+      "keys": [
+        "candidate_sha",
+        "candidate_tree_sha",
+        "canonical_policy_sha256",
+        "policy_file",
+        "required_checks",
+        "retired_policies",
+        "target_base_sha"
+      ],
+      "missing_phase_b_fields": [],
+      "policy_file_explicit_and_exact": true,
+      "retired_policies_includes_7_and_11": true,
+      "required_checks_exact_15_unique": true,
+      "transition_py_valid": true,
+      "transition_py_errors": [],
+      "transition_py_resolved": {
+        "is_transition": true,
+        "policy_file": "policies/checks.json",
+        "expected_policy_sha256": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24",
+        "required_checks_count": 15
+      },
+      "evidence_py_resolved": {
+        "effective_policy_sha256": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24",
+        "effective_policy_path": "policies/checks.json",
+        "effective_required_checks_count": 15,
+        "retired_policies": [
+          "e688b6fef22290281facf91d26f42ae53ff527ca7f6b599a750d24d66873985e",
+          "fd870ee6b2b324aa1d2bfbe84d9282df13708821cb7d291d2560d0a80a77bbc4"
+        ],
+        "errors": []
+      },
+      "phase_b_pass": true
+    },
+    "v2_post_squash_push_contract_valid": {
+      "ok": true,
+      "errors": []
+    }
+  },
+  "l04a_t_artifacts": {
+    "L04A_T_HUMAN_AUTHORIZATION_RECORD.md": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/L04A_T_HUMAN_AUTHORIZATION_RECORD.md",
+      "size_bytes": 5932,
+      "sha256": "d20971748ac5086aa6b60f997462d97d6e404e6421e2d04e268f0c4041a33373"
+    },
+    "L04A_T_MINOR_FINDINGS_DISPOSITION.json": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/L04A_T_MINOR_FINDINGS_DISPOSITION.json",
+      "size_bytes": 3930,
+      "sha256": "4037012d8e04a7e484dd4ca17c29bda009ecbe3296221b67227aa4de0a00e714"
+    },
+    "L04A_TRANSITION_AUTHORIZATION_PROPOSAL.json": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/L04A_TRANSITION_AUTHORIZATION_PROPOSAL.json",
+      "size_bytes": 716,
+      "sha256": "e06e279df88ec07b9ebacb3e123476ddf71669c681fbdfe92627e3fc2712ee52"
+    },
+    "L04A_TRANSITION_AUTHORIZATION_PROPOSAL_V2.json": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/L04A_TRANSITION_AUTHORIZATION_PROPOSAL_V2.json",
+      "size_bytes": 929,
+      "sha256": "d57d1335a35a1a9bd07ac93264ac8939a68e49f7888e272e2d4b226a76594963"
+    }
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "run_id": "l04b-r2-local",
+  "tested_sha": "0eef66be8545064279766e0cef7642c44f698a9b",
+  "base_sha": "d52d685de768cf187d7156a925e825f17ea91111",
+  "policy_sha256": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24",
+  "policy_modified_from_base": false,
+  "lane": "candidate",
+  "started_at": "2026-11-28T18:22:04.441821+00:00",
+  "finished_at": "2026-11-28T18:31:17.181992+00:00",
+  "environment": {
+    "python_version": "3.12.3",
+    "platform": "linux",
+    "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39"
+  },
+  "verdict": "PASS",
+  "checks": [
+    {
+      "id": "spec-hygiene",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_seconds": 0.2442,
+      "log_file": "spec-hygiene.log",
+      "log_sha256": "d2efc2afcba2f574670f3fdef3b6ed3bd21170d94aa44a73bf8051340e3f6390"
+    },
+    {
+      "id": "harness-selftests",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_seconds": 18.5694,
+      "log_file": "harness-selftests.log",
+      "log_sha256": "38101412564240057f9711dd1bb170777c5de5f32abdad9e34f529595ea301f0",
+      "test_summary": {
+        "total": 203,
+        "passed": 203,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      }
+    },
+    {
+      "id": "gradle-wrapper-validation",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_seconds": 0.0616,
+      "log_file": "gradle-wrapper-validation.log",
+      "log_sha256": "df2153fd9f69ee2b7c30f218251ca8b588fcf52067419d645ddd81cffddd6b08"
+    },
+    {
+      "id": "android-lint",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_seconds": 19.2191,
+      "log_file": "android-lint.log",
+      "log_sha256": "fde3cc94f6a8fc5dcdbbe34d4d21cbf886a39749e13bddeaa4f76f7b9b59041d"
+    },
+    {
+      "id": "android-unit-tests",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_seconds": 121.5817,
+      "log_file": "android-unit-tests.log",
+      "log_sha256": "c952dbfb5e6f424404b64c0b1c2b74708a9b3d7772e13b5fbf67ad54e4d71c52",
+      "test_summary": {
+        "total": 243,
+        "passed": 243,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      }
+    },
+    {
+      "id": "android-build",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_seconds": 24.5745,
+      "log_file": "android-build.log",
+      "log_sha256": "43f7c8c06ee2d07ebb0a55cd834ae964489cfece0dc5182826eff09d92d933bc"
+    },
+    {
+      "id": "apk-validation",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_seconds": 6.2754,
+      "log_file": "apk-validation.log",
+      "log_sha256": "3b13ed3a37ec0304bb840955546817b52e1177051c90733504746d677157b6f0"
+    },
+    {
+      "id": "pilot-android-lint",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_seconds": 87.2413,
+      "log_file": "pilot-android-lint.log",
+      "log_sha256": "7b5a4d5749f044ee3bfca61ea7ca9f105bbc8515ebc2b1625e6c11bb461c8f70"
+    },
+    {
+      "id": "pilot-android-unit-tests",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_seconds": 130.401,
+      "log_file": "pilot-android-unit-tests.log",
+      "log_sha256": "c29af746b5feebe57e6efb543cbb34463917ed6ef5fb4a70166f5d2ee8ca020c",
+      "test_summary": {
+        "total": 243,
+        "passed": 243,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      }
+    },
+    {
+      "id": "pilot-android-build",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_seconds": 21.7721,
+      "log_file": "pilot-android-build.log",
+      "log_sha256": "1027cb1b4f6d7de35a3cfa8b15515949ebbb1618fe2a6f0c857b32a28fb555ce"
+    },
+    {
+      "id": "pilot-apk-validation",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_seconds": 5.7066,
+      "log_file": "pilot-apk-validation.log",
+      "log_sha256": "b4ca1d6f555798176d04059b82459c20ed9608dddf38f1a5d66761bbdfb86b82"
+    },
+    {
+      "id": "local-android-lint",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_seconds": 18.1035,
+      "log_file": "local-android-lint.log",
+      "log_sha256": "ba98854a06dea47e86d7f2712768b854f05551553dc5be225b0028df3af11ed7"
+    },
+    {
+      "id": "local-android-unit-tests",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_seconds": 84.4984,
+      "log_file": "local-android-unit-tests.log",
+      "log_sha256": "133c231860b23c1485e7f9196a7c17c2387ef32ef38e43568c3727b7f06503d0",
+      "test_summary": {
+        "total": 180,
+        "passed": 180,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      }
+    },
+    {
+      "id": "local-android-build",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_seconds": 21.8946,
+      "log_file": "local-android-build.log",
+      "log_sha256": "d5fa215498caf2a80a1e23b734dcb236567a36093a53011dcb265588e1322d39"
+    },
+    {
+      "id": "local-apk-validation",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_seconds": 5.986,
+      "log_file": "local-apk-validation.log",
+      "log_sha256": "c9face768ff8cb211313fd5884d13e5d5227d15c2e7ae6de4819fddb1c489d68"
+    }
+  ]
+}

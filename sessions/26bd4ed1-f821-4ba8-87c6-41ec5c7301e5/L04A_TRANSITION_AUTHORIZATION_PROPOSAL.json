@@ -1,0 +1,23 @@
+{
+  "candidate_sha": "0a732564935a7828712ce91db5c1f2315c090107",
+  "target_base_sha": "6f67aff9e04faa88a01f83eaf5d960802e14665a",
+  "candidate_tree_sha": "7f31920ee61f43219b85da753febbe5b6ad2d8b1",
+  "canonical_policy_sha256": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24",
+  "required_checks": [
+    "spec-hygiene",
+    "harness-selftests",
+    "gradle-wrapper-validation",
+    "android-lint",
+    "android-unit-tests",
+    "android-build",
+    "apk-validation",
+    "pilot-android-lint",
+    "pilot-android-unit-tests",
+    "pilot-android-build",
+    "pilot-apk-validation",
+    "local-android-lint",
+    "local-android-unit-tests",
+    "local-android-build",
+    "local-apk-validation"
+  ]
+}

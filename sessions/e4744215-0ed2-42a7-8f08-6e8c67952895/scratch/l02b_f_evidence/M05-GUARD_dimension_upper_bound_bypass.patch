@@ -1,0 +1,11 @@
+--- a/app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt
++++ b/app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt
+@@ -71,7 +71,7 @@
+         val width = HoslamByteUtils.readU32Le(dimBytes, 0)
+         val height = HoslamByteUtils.readU32Le(dimBytes, 4)
+ 
+-        if (width !in MIN_DIMENSION..MAX_DIMENSION || height !in MIN_DIMENSION..MAX_DIMENSION) {
++        if (width < MIN_DIMENSION || height < MIN_DIMENSION) {
+             return HoslamDecodeResult.Failed(
+                 LocalCodecError.InvalidDimensions(
+                     frameStartOffset = rawFrame.frameStartOffset,

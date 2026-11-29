@@ -1,0 +1,148 @@
+{
+  "artifact": "L04B_G6_POST_MERGE_EVIDENCE",
+  "generated_at_utc": "2026-11-29T01:38:00Z",
+  "execution_owner_conversation_id": "a44e3eda-2eea-4e0d-bb7d-b0d43958765e",
+  "repository": "QuanCters/weback-android",
+  "pr": {
+    "number": 23,
+    "branch": "feature/loc-001-l04b-live-lan-map",
+    "base_branch": "main",
+    "merge_method": "SQUASH",
+    "state": "MERGED",
+    "merged_at": "2026-11-29T01:24:49Z",
+    "merged_by": "QuanCters",
+    "head_ref_oid": "0eef66be8545064279766e0cef7642c44f698a9b",
+    "head_tree_sha": "cb7dbf916d2cb759f5f39b977852264ae6489d9b",
+    "base_ref_oid": "d52d685de768cf187d7156a925e825f17ea91111"
+  },
+  "landed_main_provenance": {
+    "merged_commit_sha": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
+    "merged_tree_sha": "cb7dbf916d2cb759f5f39b977852264ae6489d9b",
+    "tree_matches_accepted_candidate": true,
+    "parent_shas": [
+      "d52d685de768cf187d7156a925e825f17ea91111"
+    ],
+    "sole_parent_matches_canonical_base": true,
+    "diff_file_count_vs_base": 18,
+    "diff_files_vs_base": [
+      "app/src/local/java/com/weback/robot/core/VariantAppContainerFactory.kt",
+      "app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt",
+      "app/src/local/java/com/weback/robot/security/LocalDiagnosticSanitizer.kt",
+      "app/src/local/java/com/weback/robot/security/LocalLanTrustPolicy.kt",
+      "app/src/main/java/com/weback/robot/app/local/LocalLiveLanCapability.kt",
+      "app/src/main/java/com/weback/robot/app/local/LocalMapModels.kt",
+      "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt",
+      "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt",
+      "app/src/main/java/com/weback/robot/ui/map/MapViewModel.kt",
+      "app/src/testLocal/java/com/weback/robot/app/local/LocalBackpressureBoundsTest.kt",
+      "app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt",
+      "app/src/testLocal/java/com/weback/robot/app/local/LocalTimeoutAndEofTest.kt",
+      "app/src/testLocal/java/com/weback/robot/core/LocalBuildSeparationTest.kt",
+      "app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt",
+      "app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt",
+      "app/src/testLocal/java/com/weback/robot/security/LocalPrivacyRedactionTest.kt",
+      "app/src/testLocal/java/com/weback/robot/security/LocalSourceSecurityScanTest.kt",
+      "specs/changes/LOC-001/traceability.json"
+    ],
+    "protected_or_excluded_files_changed": false,
+    "policy_file_sha256_on_main": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24",
+    "repository_variables": {
+      "APPROVED_POLICY_SHA256": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24",
+      "TRANSITION_AUTHORIZATION": null
+    },
+    "preserved_worktrees_and_branches": {
+      "feature_branch_remote_head": "0eef66be8545064279766e0cef7642c44f698a9b",
+      "l04b_worktree_head": "0eef66be8545064279766e0cef7642c44f698a9b",
+      "l04a_worktree_head": "0a732564935a7828712ce91db5c1f2315c090107",
+      "root_checkout_head": "51bdd70d0314a1bdf3a13a670ec5d418fc74879b"
+    }
+  },
+  "post_merge_ci": {
+    "github_run_id": 46211068027,
+    "github_job_id": 141184666486,
+    "attempt": 1,
+    "workflow_name": "Verification Harness CI",
+    "event_name": "push",
+    "head_branch": "main",
+    "head_sha": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/QuanCters/weback-android/actions/runs/46211068027",
+    "created_at": "2026-11-29T01:24:51Z",
+    "updated_at": "2026-11-29T01:37:16Z",
+    "report_id": "ci-46211068027-1",
+    "report_path_local": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/post-merge-ci-46211068027/artifacts/verification-evidence/ci-46211068027-1/report.json",
+    "report_sha256": "5f5a8eeffc08d357e4d8851e14edea7e7030c3bb75d3eaa948954208b2a20856",
+    "diagnostic_report_id": "ci-46211068027-1-diagnostic",
+    "diagnostic_report_sha256": "3d2e385ba5f6c3b71fb10d4600b5d4d79db4e3242bcb79a65291a471fc817ff4",
+    "context": {
+      "tested_sha": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
+      "base_sha": "d52d685de768cf187d7156a925e825f17ea91111",
+      "tree_sha": "cb7dbf916d2cb759f5f39b977852264ae6489d9b",
+      "parent_shas": [
+        "d52d685de768cf187d7156a925e825f17ea91111"
+      ],
+      "policy_file": "policies/checks.json",
+      "policy_sha256": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24",
+      "is_transition": false,
+      "policy_modified_from_base": false
+    },
+    "verdict": "PASS",
+    "required_checks_passed": 15,
+    "required_checks_total": 15,
+    "test_suites": {
+      "harness-selftests": {
+        "total": 203,
+        "passed": 203,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "android-unit-tests": {
+        "total": 243,
+        "passed": 243,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "pilot-android-unit-tests": {
+        "total": 243,
+        "passed": 243,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "local-android-unit-tests": {
+        "total": 180,
+        "passed": 180,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "apk_validations": {
+      "offline": {
+        "status": "PASS",
+        "application_id": "com.weback.robot",
+        "size_bytes": 25738605,
+        "sha256": "58cbdba0e6dd9504dcde0570d131842b12ddc24fa2430c7f06f67087966a04e8"
+      },
+      "pilot": {
+        "status": "PASS",
+        "application_id": "com.weback.robot.pilot",
+        "size_bytes": 25738661,
+        "sha256": "e4c7b182f73515cd94223fcfb42a1b9209d2f6261e4c4bf7ef0e25a12faa7f49"
+      },
+      "local": {
+        "status": "PASS",
+        "application_id": "com.weback.robot.local",
+        "size_bytes": 24870195,
+        "sha256": "232d8e8420dc9c2f3da1b92a275558ff40a5bc8414e237fc8f7f33cf83ea9176"
+      }
+    },
+    "remote_evidence_audit": "PASSED",
+    "remote_diagnostic_audit": "PASSED",
+    "local_evidence_audit_candidate": "PASSED",
+    "local_evidence_audit_diagnostic": "PASSED"
+  }
+}

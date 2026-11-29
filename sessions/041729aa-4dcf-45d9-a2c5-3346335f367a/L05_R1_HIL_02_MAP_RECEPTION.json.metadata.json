@@ -1,0 +1,5 @@
+{
+  "summary":  "Stage L05 R1 sanitized evidence for HIL-02 physical live map reception attempt, recording clean TCP handshake and normative 30s FIRST_MAP_TIMEOUT failure with zero MAPs received and terminal state preserved.",
+  "updatedAt":  "2026-11-29T10:14:22.056517124Z",
+  "userFacing":  true
+}

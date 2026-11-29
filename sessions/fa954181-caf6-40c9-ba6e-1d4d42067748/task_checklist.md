@@ -1,0 +1,27 @@
+# Task Checklist: FCT-000 Targeted Specification Closure & G3 Readiness
+
+- [ ] **Step 1: Audit & Align Specification Requirements & Design**
+  - [ ] Enforce at least one mandatory check; reject all-optional registries
+  - [ ] Lock candidate lane policy path (`policies/checks.json`); disallow `--check` or arbitrary `--config` in candidate lane
+  - [ ] Define bootstrap policy approval mechanism and base/candidate revision context
+  - [ ] Recompute verdict from actual results; reject forged PASS, mismatched exit codes, or unapproved policy diffs
+  - [ ] Overhaul subprocess runner design: process-group cleanup, surviving descendants, SIGTERM-resistant escalation, bounded cleanup time, partial output preservation
+  - [ ] Replace fragile console count parsing with structured test execution adapter
+- [ ] **Step 2: Calibrate Validation Plan & Tasks**
+  - [ ] Add explicit negative acceptance tests for all-optional registries, partial candidate selection, missing executables, detached descendants, and SIGTERM-resistant processes
+  - [ ] Update TEST-INV-003 to match 10 executed (8 pass, 2 fail)
+  - [ ] Enforce correct TDD workflow in Task 10 (RED -> Code -> GREEN -> Fast verify -> Commit -> Candidate verify -> Evidence verify -> Review)
+  - [ ] Fix synthetic unittest testbed integration
+- [ ] **Step 3: Correct Regression Backlog & Anti-Pattern Governance**
+  - [ ] Audit all 10 seed defects: classify as HISTORICAL_RE_DEFECT, PROPOSED_PREVENTIVE_CHECK, or CONFIRMED_APPLICATION_DEFECT
+  - [ ] Nullify unexecuted RED/GREEN evidence; remove false approval claims
+  - [ ] Fix ANTI-001 (scope to base-config), ANTI-003 (match EventBus usages), ANTI-004 (scope exact arg match or AST)
+  - [ ] Separate PROPOSED, ADVISORY, APPROVED rules; keep future rules INACTIVE
+- [ ] **Step 4: Upgrade Traceability & CI Calibration**
+  - [ ] Upgrade `traceability.json` to granular AC-level mappings (every MUST AC has ID, test oracle, task, check)
+  - [ ] Distinguish planned mapping coverage (100%) vs verified execution coverage (0%)
+  - [ ] Document CI limitations (remote CI NOT_RUN, branch protection NOT_CONFIGURED)
+- [ ] **Step 5: Review & Delivery**
+  - [ ] Run syntax, schema, and reference verification checks
+  - [ ] Perform read-only audit against directive blockers
+  - [ ] Deliver 7-item handoff report at STOP condition (G3 REVIEW READY)

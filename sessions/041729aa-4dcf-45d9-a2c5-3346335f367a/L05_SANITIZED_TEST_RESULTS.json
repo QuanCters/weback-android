@@ -1,0 +1,56 @@
+{
+  "stage": "L05",
+  "title": "Hardware-in-the-Loop Acceptance Test Results (Sanitized)",
+  "timestamp": "2026-11-29T09:20:00Z",
+  "specification": "LOC-001 rev 1.3.0, Task 7, Risk Tier T4",
+  "device_under_test": {
+    "model": "Samsung SM-S911B (Galaxy S23)",
+    "serial": "RFCX90EZP3X",
+    "android_version": "Android 14 (API 34)",
+    "app_id": "com.weback.robot.local",
+    "apk_sha256": "f490a36451650d1f1cd2812cfb0336d7619eb60b6b274f6e940785c84096e0c9",
+    "build_provenance": "Accepted L04B R2 Candidate 0eef66be8545064279766e0cef7642c44f698a9b (PR #23 landed canonical main 68d2aea811b554a3a9dff4f9b02fe88394fd4c80)"
+  },
+  "overall_verdict": "L05_PARTIAL_PASS_AWAITING_REQUIRED_EVIDENCE",
+  "gating_status": {
+    "hil_01_trust_and_consent": {
+      "status": "PASS",
+      "assertions_passed": 21,
+      "assertions_total": 21,
+      "evidence_file": "L05_HIL_01_TRUST_AND_CONSENT.json"
+    },
+    "hil_02_map_reception": {
+      "status": "NOT_RUN_AWAITING_HUMAN_ENDPOINT_CONFIRMATION",
+      "reason": "Physical Rapido R8S candidate IP 192.168.1.252 is an unconfirmed historical lease. SDD 2.0 and PO authorization strictly prohibit automated scanning or blind probing.",
+      "evidence_file": "L05_HIL_02_MAP_RECEPTION.json"
+    },
+    "hil_03_receive_only_network": {
+      "status": "INCONCLUSIVE_AWAITING_ROUTER_CAPTURE",
+      "reason": "Host WSL2 is network-isolated on virtual subnet 172.21.221.49/20; Samsung phone is unrooted without tcpdump. Verifying 0 outbound application bytes requires external router / managed switch capture.",
+      "evidence_file": "L05_HIL_03_RECEIVE_ONLY_NETWORK.json"
+    },
+    "hil_04_lifecycle_teardown": {
+      "status": "NOT_RUN_DEPENDS_ON_HIL_02",
+      "reason": "Teardown of live streaming session (Stop Live, Background, Rotation, System Back, Force Stop) depends on active live streaming under HIL-02.",
+      "evidence_file": "L05_HIL_04_LIFECYCLE_TEARDOWN.json"
+    },
+    "hil_05_second_session_recovery": {
+      "status": "NOT_RUN_DEPENDS_ON_HIL_02",
+      "reason": "Second session establishment and generation counter rollover depend on completing first session under HIL-02.",
+      "evidence_file": "L05_HIL_05_SECOND_SESSION_RECOVERY.json"
+    },
+    "phase_j_privacy_and_persistence": {
+      "status": "PASS",
+      "assertions": "Zero credentials, zero persisted map rasters, zero sensitive tokens, clean logcat, clean sandbox files/cache/shared_prefs",
+      "evidence_file": "L05_PRIVACY_AND_PERSISTENCE_REPORT.json"
+    }
+  },
+  "safety_and_integrity_compliance": {
+    "zero_robot_commands_sent": true,
+    "zero_outbound_command_payloads": true,
+    "zero_subnet_scanning": true,
+    "zero_credentials_persisted": true,
+    "zero_raw_maps_in_git": true,
+    "fail_closed_truthfulness": true
+  }
+}

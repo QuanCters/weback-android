@@ -1,0 +1,40 @@
+{
+  "audit_label": "post_actual_map_before_force_stop",
+  "timestamp_utc": "2026-11-29T11:06:03Z",
+  "audited_pid": "30648",
+  "app_log_line_count": 1454,
+  "total_logcat_line_count": 98078,
+  "sandbox_ls_excerpt": [
+    "ls: databases: No such file or directory",
+    "ls: no_backup: No such file or directory",
+    "cache:",
+    "total 6",
+    "drwxrws--x 2 u0_a542 u0_a542_cache 3452 2026-11-29 08:54 .",
+    "drwx------ 6 u0_a542 u0_a542       3452 2026-11-29 08:55 ..",
+    "",
+    "files:",
+    "total 10",
+    "drwxrwx--x 2 u0_a542 u0_a542 3452 2026-11-29 15:22 .",
+    "drwx------ 6 u0_a542 u0_a542 3452 2026-11-29 08:55 ..",
+    "-rw------- 1 u0_a542 u0_a542   24 2026-11-29 15:22 profileInstalled",
+    "",
+    "shared_prefs:",
+    "total 10",
+    "drwxrwx--x 2 u0_a542 u0_a542 3452 2026-11-29 15:22 .",
+    "drwx------ 6 u0_a542 u0_a542 3452 2026-11-29 08:55 ..",
+    "-rw-rw---- 1 u0_a542 u0_a542  108 2026-11-29 15:22 android.app.ActivityThread.IDS.xml"
+  ],
+  "leak_scan_counts": {
+    "confirmed_robot_ip_in_app_logs": 0,
+    "phone_lan_ip_in_app_logs": 0,
+    "port_9999_in_app_logs": 0,
+    "hoslam_magic_in_app_logs": 0,
+    "socket_exception_urls_in_app_logs": 0,
+    "credentials_tokens_or_ssid_in_app_logs": 0,
+    "confirmed_robot_ip_in_sandbox": 0,
+    "phone_lan_ip_in_sandbox": 0,
+    "hoslam_magic_in_sandbox": 0
+  },
+  "in_memory_logger_limitation": "In-memory LocalDiagnosticLogger cannot be read externally via IPC; verified structurally via unit/redaction tests and zero external leakage.",
+  "verdict": "PASS"
+}

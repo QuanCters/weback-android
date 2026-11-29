@@ -1,0 +1,2181 @@
+=== policies/quality-gates.md ===
+# Quality Gates Policy — WeBack Android Project
+
+**Document ID:** POL-GATE-01  
+**Version:** 1.0.0 (Proposed Baseline)  
+**Effective Date:** 2026-11-24  
+**Author:** Verification Architect & Engineering Governance Advisor  
+**Playbook Reference:** SDD 2.0 Playbook, Section 3  
+
+---
+
+## 1. The Quality Gate Lifecycle (G0 through G8)
+
+Every engineering deliverable must progress sequentially through defined Quality Gates. State transitions require verifiable evidence and designated human authority.
+
+```text
+DRAFT → [G0] → SPEC_APPROVED → [G1] → DESIGN_READY → [G2] → IMPLEMENTATION_READY → [G3]
+      → IN_PROGRESS → VERIFYING → [G4] → REVIEWING → [G5] → MERGE_READY → [G6]
+      → MERGED → RELEASE_CANDIDATE → [G7] → RELEASE_VERIFIED → [G8]
+```
+
+---
+
+## 2. Gate Definitions & Exit Criteria
+
+| Gate | Name | Mandatory Conditions & Required Evidence | Decision Maker |
+| :--- | :--- | :--- | :--- |
+| **G0** | **Scope Ready** | Problem statement, target user, desired outcome, explicit non-goals, and proposed Risk Tier (T0–T4) documented. | Product Owner |
+| **G1** | **Spec Approved** | Functional requirements with persistent IDs (`REQ-xxx`), observable Acceptance Criteria (`AC-xxx`), zero unresolved blocking ambiguities. | Product Owner |
+| **G2** | **Design Ready** | Interface boundaries, data models, state machines (FSM), error recovery states, and Threat Model (for T3/T4) approved. | Lead Maintainer |
+| **G3** | **Implementation Ready** | Work decomposed into vertical slices (`tasks.md`), independent test oracles specified (`validation.md`), traceability map complete (`traceability.json`). | Lead Maintainer & Verification Agent |
+| **G4** | **Verification Passed** | 100% of required checks in `policies/checks.json` pass with exit code 0 on a clean git checkout. Any required check resulting in `SKIP`, `ERROR`, `NOT_RUN`, or `TIMEOUT` strictly blocks the gate while retaining its accurate classification. Evidence report generated. *G4 PASS alone does not authorize skipping review (G5) or merge (G6) gates.* | Automated Verification Harness |
+| **G5** | **Review Passed** | Multi-perspective independent review complete (Correctness, Security, Architecture, Verification Integrity). All P0/P1 findings resolved. | Independent Reviewer |
+| **G6** | **Merge Authorized** | Target base up to date, required CI status checks passing, zero policy modifications without approval, PR squash-merge prepared. | Lead Maintainer |
+| **G7** | **Release Authorized** | Deterministic APK artifact built, SHA-256 sidecar verified, manual UAT passed, controlled pilot authorization signed. | Product Owner |
+| **G8** | **Release Verified** | Smoke tests pass on target hardware within the observation window; zero critical telemetry alerts. | Product Owner & Release Operator |
+
+---
+
+## 3. Definition of Ready (DoR) & Definition of Done (DoD)
+
+### 3.1 Definition of Ready (Gate G3 Exit)
+A task slice is Ready for Implementation only when:
+1. The active specification revision is approved and committed.
+2. The Risk Tier is assigned and accepted.
+3. Every requirement has observable acceptance criteria and an independent test oracle.
+4. The allowed modification scope (files/modules) is explicitly bounded.
+
+### 3.2 Definition of Done (Gate G6 Exit)
+A task slice is Done only when:
+1. Application source code and test code are fully synchronized with the spec.
+2. All required checks pass via `verification/run.py` on the exact candidate commit SHA.
+3. Traceability report confirms 100% of mandatory acceptance criteria are verified.
+4. Independent code review blockers are closed.
+5. Canonical specifications (`specs/capabilities/`) are updated within the same PR.
+
+---
+
+## 4. Policy Waiver Governance
+
+1. **Waiver Authority:** Only the Product Owner and Lead Maintainer can grant an exceptional waiver. AI Agents cannot grant waivers.
+2. **Mandatory Waiver Record:** Must be filed as a formal record stating:
+   - Waiver ID, affected check/requirement, commit SHA, technical rationale, residual risk analysis, compensating control, expiration date, and tracking issue.
+3. **No False Passes:** A waiver does not convert `FAIL` to `PASS`. The harness report retains `WAIVED` status, and the gate aggregator records the exception.
+4. **Non-Waivable Invariants:** Secret exposure, verification tampering, and zero-evidence assertions can never be waived.
+=== policies/risk-tiers.md ===
+# Risk Classification Policy — WeBack Android Project
+
+**Document ID:** POL-RISK-01  
+**Version:** 1.0.0 (Proposed Baseline)  
+**Effective Date:** 2026-11-24  
+**Author:** Verification Architect & Engineering Governance Advisor  
+**Playbook Reference:** SDD 2.0 Playbook, Section 3  
+
+---
+
+## 1. Risk Tier Framework (T0 through T4)
+
+Every proposed change in the WeBack Android repository must be assigned an explicit **Risk Tier** during discovery (Gate G0). The tier dictates the minimum verification rigor, required reviews, and approval thresholds.
+
+```mermaid
+graph TD
+    T0["T0: Trivial (Docs / Comments)"]
+    T1["T1: Low (Minor UI styling / Internal refactor)"]
+    T2["T2: Medium (Standard Feature / Internal API change)"]
+    T3["T3: High (Network protocols / Storage / Auth)"]
+    T4["T4: Critical (Credentials / Permissions / Harness integrity)"]
+
+    T0 --> T1 --> T2 --> T3 --> T4
+```
+
+| Tier | Classification | Definition & Scope Examples | Minimum Required Verification Controls |
+| :--- | :--- | :--- | :--- |
+| **T0** | **Trivial** | Markdown documentation typos, code comment clarification, `.gitignore` maintenance. | Self-check, format/lint check, diff review. |
+| **T1** | **Low** | Non-functional UI color tweaks, localized refactoring with zero contract or model changes. | Mini-spec, localized unit tests, baseline CI build. |
+| **T2** | **Medium** | Standard feature additions, internal ViewModel refactoring, UI composables, new domain use cases. | Full Feature Spec (`specs/changes/`), unit & contract tests, traceability mapping, independent review, required CI. |
+| **T3** | **High** | Network protocol serializers, WebSocket/REST clients, binary map decoders, local database schema migrations. | T2 requirements + Threat Model, negative regression tests, fault injection tests, independent security review, maintainer approval. |
+| **T4** | **Critical** | Authentication token management, Android Keystore cryptography, Wi-Fi provisioning, hardware pilot testing, modifications to `policies/` or `verification/run.py`. | T3 requirements + Strict verification integrity review, manual UAT sign-off, dual approval (Product Owner + Lead Maintainer). |
+
+---
+
+## 2. Risk Determination Rules
+
+1. **Impact Over Diff Size:** Risk tier is determined by the **potential failure impact and security blast radius**, never by the number of modified lines of code. A 2-line change to Keystore encryption or verification policies is strictly **T4**.
+2. **Elevated Default:** If ambiguity exists regarding whether a change is T2 or T3, the change must be classified as **T3** until justified otherwise.
+3. **Anti-Downgrading Prohibition:** The Implementation Agent is strictly forbidden from self-downgrading a change's risk tier to evade required checks.
+=== .github/workflows/ci.yml ===
+name: Verification Harness CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Candidate Verification Lane
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout candidate repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Provision Android SDK Platform 35
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Cache Gradle Packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Validate Gradle Wrapper Integrity
+        run: |
+          python3 verification/checks/gradle_wrapper_check.py
+
+      - name: Pre-warm Gradle Dependencies
+        run: |
+          ./gradlew testDebugUnitTest --no-daemon
+
+      - name: Install verification test dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install pyyaml==6.0.2
+
+      - name: Compute CI Verification Context
+        id: context
+        env:
+          TRANSITION_AUTHORIZATION: ${{ vars.TRANSITION_AUTHORIZATION }}
+          APPROVED_POLICY_SHA256: ${{ vars.APPROVED_POLICY_SHA256 }}
+        run: |
+          # Context resolution for pull_request and push events
+          # Derives candidate_sha, base_sha, base_ref, run_id, report_path, policy_file
+          python3 verification/checks/transition.py resolve-context \
+            --event-name "${{ github.event_name }}" \
+            --pr-head "${{ github.event.pull_request.head.sha }}" \
+            --pr-base "${{ github.event.pull_request.base.sha }}" \
+            --pr-base-ref "${{ github.event.pull_request.base.ref }}" \
+            --push-sha "${{ github.sha }}" \
+            --push-before "${{ github.event.before }}" \
+            --run-id "ci-${{ github.run_id }}-${{ github.run_attempt }}" \
+            --output-github-env "$GITHUB_OUTPUT"
+
+      - name: Run Candidate Verification Lane
+        env:
+          TRANSITION_AUTHORIZATION: ${{ vars.TRANSITION_AUTHORIZATION }}
+          APPROVED_POLICY_SHA256: ${{ vars.APPROVED_POLICY_SHA256 }}
+        run: |
+          python3 verification/run.py \
+            --lane candidate \
+            --event-name "${{ github.event_name }}" \
+            --config "${{ steps.context.outputs.policy_file }}" \
+            --base-ref "${{ steps.context.outputs.base_sha }}" \
+            --run-id "${{ steps.context.outputs.run_id }}"
+
+      - name: Run Diagnostic Proposed Checks
+        if: steps.context.outputs.is_transition == 'false'
+        run: |
+          python3 verification/run.py \
+            --lane fast \
+            --config policies/checks.json \
+            --run-id "${{ steps.context.outputs.run_id }}-diagnostic"
+
+      - name: Authoritative Evidence Audit (Approved Policy Enforcement)
+        env:
+          TRANSITION_AUTHORIZATION: ${{ vars.TRANSITION_AUTHORIZATION }}
+        run: |
+          REPORT_PATH="${{ steps.context.outputs.report_path }}"
+          if [ ! -f "$REPORT_PATH" ]; then
+            echo "Error: Expected authoritative evidence report not found at $REPORT_PATH" >&2
+            exit 1
+          fi
+          echo "Auditing candidate evidence report: $REPORT_PATH"
+          python3 verification/checks/evidence.py \
+            --report "$REPORT_PATH" \
+            --require-candidate \
+            --expected-run-id "${{ steps.context.outputs.run_id }}" \
+            --expected-sha "${{ steps.context.outputs.candidate_sha }}" \
+            --expected-base-sha "${{ steps.context.outputs.base_sha }}" \
+            --expected-policy-sha256 "${{ vars.APPROVED_POLICY_SHA256 }}" \
+            --expected-required-checks ${{ steps.context.outputs.expected_required_checks }} \
+            --policy "${{ steps.context.outputs.policy_file }}" \
+            --event-name "${{ github.event_name }}" \
+            --expected-tree-sha "${{ steps.context.outputs.tree_sha }}" \
+            --parent-shas ${{ steps.context.outputs.parent_shas }}
+
+      - name: Audit Diagnostic Android Evidence Report
+        if: steps.context.outputs.is_transition == 'false'
+        run: |
+          DIAG_REPORT="artifacts/verification/${{ steps.context.outputs.run_id }}-diagnostic/report.json"
+          if [ ! -f "$DIAG_REPORT" ]; then
+            echo "Error: Expected diagnostic evidence report not found at $DIAG_REPORT" >&2
+            exit 1
+          fi
+          echo "Auditing diagnostic FCT-001 evidence report: $DIAG_REPORT"
+          python3 verification/checks/evidence.py \
+            --report "$DIAG_REPORT" \
+            --policy policies/checks.json
+
+      - name: Upload Verification Evidence Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-evidence
+          path: artifacts/verification/
+          if-no-files-found: ignore
+=== app/src/main/java/com/weback/robot/core/AppContainer.kt ===
+package com.weback.robot.core
+
+import android.content.Context
+import com.weback.robot.BuildConfig
+import com.weback.robot.app.pilot.PilotSessionController
+import com.weback.robot.app.session.DeviceInventoryRepository
+import com.weback.robot.app.session.SessionCoordinator
+import com.weback.robot.domain.model.AuthFailureReason
+import com.weback.robot.domain.model.ConnectivityError
+import com.weback.robot.domain.model.PersistedSessionRecord
+import com.weback.robot.domain.pilot.ExpectedCandidateIdentity
+import com.weback.robot.domain.pilot.GateActivationResult
+import com.weback.robot.domain.pilot.PilotAbortReason
+import com.weback.robot.domain.pilot.PilotAccountScope
+import com.weback.robot.domain.pilot.PilotAccountScopeType
+import com.weback.robot.domain.pilot.PilotAuthorizationContext
+import com.weback.robot.domain.pilot.PilotAuthorizationGate
+import com.weback.robot.domain.pilot.PilotClock
+import com.weback.robot.domain.pilot.PilotEndpointConfig
+import com.weback.robot.domain.pilot.PilotEnvironment
+import com.weback.robot.domain.pilot.PilotExternalApproval
+import com.weback.robot.domain.pilot.PilotOperation
+import com.weback.robot.domain.pilot.PilotRequestBudgets
+import com.weback.robot.domain.pilot.PilotTargetDevice
+import com.weback.robot.domain.pilot.RuntimeAppIdentity
+import com.weback.robot.protocol.RobotTransport
+import com.weback.robot.protocol.SimulatorRobotTransport
+import com.weback.robot.protocol.auth.AuthEnvelopeConfig
+import com.weback.robot.protocol.auth.AuthGateway
+import com.weback.robot.protocol.auth.DisabledPasswordlessRefreshStrategy
+import com.weback.robot.protocol.auth.OfflineFixtureAuthGateway
+import com.weback.robot.protocol.auth.RegionEndpointRouter
+import com.weback.robot.protocol.inventory.DeviceInventoryGateway
+import com.weback.robot.protocol.inventory.OfflineFixtureInventoryGateway
+import com.weback.robot.protocol.inventory.OkHttpDeviceInventoryGateway
+import com.weback.robot.protocol.pilot.PilotCapabilityRestrictedAuthGateway
+import com.weback.robot.protocol.pilot.PilotCapabilityRestrictedInventoryGateway
+import com.weback.robot.protocol.pilot.PilotReadOnlyFixtureTransport
+import com.weback.robot.protocol.ws.ConnectionConfig
+import com.weback.robot.protocol.ws.OfflineFixtureRealtimeTransport
+import com.weback.robot.protocol.ws.OkHttpWebSocketTransport
+import com.weback.robot.protocol.ws.RealtimeSessionTransport
+import com.weback.robot.security.AndroidInstalledApkVerifier
+import com.weback.robot.security.AndroidKeystoreAeadCipherProvider
+import com.weback.robot.security.AuthorizedPilotEndpointTrustPolicy
+import com.weback.robot.security.ConsumeAuthorizationResult
+import com.weback.robot.security.DiagnosticLogger
+import com.weback.robot.security.EndpointTrustPolicy
+import com.weback.robot.security.ExternalPilotAuthorizationLoader
+import com.weback.robot.security.FileBackedProvisionedPilotAuthorizationStore
+import com.weback.robot.security.InMemoryProvisionedPilotAuthorizationStore
+import com.weback.robot.security.InstalledApkVerification
+import com.weback.robot.security.InstalledApkVerifier
+import com.weback.robot.security.KeystoreAeadTokenStore
+import com.weback.robot.security.NoOpDiagnosticLogger
+import com.weback.robot.security.PilotActiveCallRegistry
+import com.weback.robot.security.PilotClientFactory
+import com.weback.robot.security.ProductionEndpointTrustPolicy
+import com.weback.robot.security.ProvisionedActivationPreparation
+import com.weback.robot.security.ProvisionedAuthorizationLoadResult
+import com.weback.robot.security.ProvisionedPilotAuthorizationStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import com.weback.robot.security.TokenClearResult
+import com.weback.robot.security.TokenLoadResult
+import com.weback.robot.security.TokenSaveResult
+import com.weback.robot.security.TokenStore
+import java.io.File
+
+data class PilotContainerTestHooks(
+    val routerOverride: RegionEndpointRouter? = null,
+    val trustPolicyOverride: AuthorizedPilotEndpointTrustPolicy? = null,
+    val gatewayTrustPolicyOverride: EndpointTrustPolicy? = null,
+    val allowedAuthOriginsOverride: Set<String>? = null,
+    val expectedRuntimeIdentityOverride: ExpectedCandidateIdentity? = null,
+    val runtimeAppIdentityOverride: RuntimeAppIdentity? = null,
+    val enableUiCountdownTicker: Boolean = false,
+    val installedApkVerificationOverride: InstalledApkVerification? = null,
+    val provisionedAuthStoreOverride: ProvisionedPilotAuthorizationStore? = null,
+    val allowUnsupportedInstalledApkForHostTests: Boolean = false
+)
+
+/**
+ * Manual dependency container owning transport, session, inventory, security, dispatcher, and clock lifecycles.
+ * Preserves offline [SimulatorRobotTransport] as the default FCT-002/FCT-003 robot control path.
+ */
+interface AppContainer : AutoCloseable {
+    val robotTransport: RobotTransport
+    val dispatcherProvider: DispatcherProvider
+    val clock: MonotonicClock
+    val endpointTrustPolicy: EndpointTrustPolicy
+    val diagnosticLogger: DiagnosticLogger
+    val sessionCoordinator: SessionCoordinator
+    val inventoryRepository: DeviceInventoryRepository
+    val realtimeTransport: RealtimeSessionTransport
+    val pilotAuthorizationGate: PilotAuthorizationGate
+    val pilotSessionController: PilotSessionController
+    val offlineMockAuthorizationGate: PilotAuthorizationGate
+    val offlineMockPilotController: PilotSessionController
+    val isLivePilotSupported: Boolean
+        get() = BuildConfig.PILOT_INTERNET_CAPABLE
+    fun startOfflineMockPilot(
+        observationWindowMs: Long = PilotRequestBudgets.MAX_OBSERVATION_WINDOW_MS
+    ): GateActivationResult
+    fun loadProvisionedLiveAuthorization(): ProvisionedAuthorizationLoadResult =
+        ProvisionedAuthorizationLoadResult.Missing("Live pilot authorization is not configured")
+    fun activateLivePilot(expectedRecordSha256: String): GateActivationResult =
+        GateActivationResult.Rejected(PilotAbortReason.AuthorizationExpiredOrInvalid, "Live pilot not implemented")
+    override fun close() {}
+}
+
+class DefaultAppContainer(
+    override val dispatcherProvider: DispatcherProvider = DefaultDispatcherProvider(),
+    override val clock: MonotonicClock = SystemMonotonicClock,
+    private val context: Context? = null,
+    private val authClock: AuthMonotonicClock = AndroidAuthMonotonicClock,
+    private val timeProviderOverride: BootSessionTimeProvider? = null,
+    private val tokenStoreOverride: TokenStore? = null,
+    override val endpointTrustPolicy: EndpointTrustPolicy = ProductionEndpointTrustPolicy,
+    override val diagnosticLogger: DiagnosticLogger = NoOpDiagnosticLogger,
+    private val authGatewayOverride: AuthGateway? = null,
+    private val inventoryGatewayOverride: DeviceInventoryGateway? = null,
+    private val realtimeTransportOverride: RealtimeSessionTransport? = null,
+    private val pilotTestHooks: PilotContainerTestHooks? = null
+) : AppContainer {
+
+    private val timeProvider: BootSessionTimeProvider by lazy {
+        timeProviderOverride ?: context?.let {
+            AndroidBootSessionTimeProvider(context = it, authClock = authClock)
+        } ?: BootSessionTimeProvider {
+            BootTimeSnapshot(
+                bootGenerationId = null,
+                elapsedRealtimeMs = authClock.elapsedRealtimeMs(),
+                wallEpochMs = System.currentTimeMillis()
+            )
+        }
+    }
+
+    private val tokenStore: TokenStore by lazy {
+        tokenStoreOverride ?: context?.let { appCtx ->
+            KeystoreAeadTokenStore(
+                storageDir = File(appCtx.noBackupFilesDir, "auth_session_store"),
+                cipherProvider = AndroidKeystoreAeadCipherProvider(),
+                allowLoopbackHttp = false
+            )
+        } ?: NonPersistentSessionStore
+    }
+
+    private val authGateway: AuthGateway by lazy {
+        authGatewayOverride ?: OfflineFixtureAuthGateway(authClock = authClock)
+    }
+
+    private val inventoryGateway: DeviceInventoryGateway by lazy {
+        inventoryGatewayOverride ?: OfflineFixtureInventoryGateway()
+    }
+
+    override val realtimeTransport: RealtimeSessionTransport by lazy {
+        realtimeTransportOverride ?: OfflineFixtureRealtimeTransport()
+    }
+
+    override val sessionCoordinator: SessionCoordinator by lazy {
+        SessionCoordinator(
+            authGateway = authGateway,
+            tokenStore = tokenStore,
+            timeProvider = timeProvider,
+            refreshStrategy = DisabledPasswordlessRefreshStrategy,
+            logger = diagnosticLogger
+        ).also { coordinator ->
+            coordinator.registerOnSessionInvalidated { oldEpoch, reason ->
+                val connErr = when (reason) {
+                    com.weback.robot.domain.model.AuthFailureReason.UntrustedEndpoint -> ConnectivityError.UntrustedEndpoint
+                    com.weback.robot.domain.model.AuthFailureReason.RedirectRejected -> ConnectivityError.RedirectRejected
+                    com.weback.robot.domain.model.AuthFailureReason.StorageFailure -> ConnectivityError.StorageFailure
+                    com.weback.robot.domain.model.AuthFailureReason.TokenExpiredOrRevoked -> ConnectivityError.TokenExpired
+                    else -> ConnectivityError.Unauthenticated
+                }
+                realtimeTransport.invalidateForEpoch(
+                    expectedEpoch = oldEpoch,
+                    reason = connErr
+                )
+            }
+        }
+    }
+
+    override val inventoryRepository: DeviceInventoryRepository by lazy {
+        DeviceInventoryRepository(
+            sessionCoordinator = sessionCoordinator,
+            inventoryGateway = inventoryGateway
+        )
+    }
+
+    override val robotTransport: RobotTransport by lazy {
+        SimulatorRobotTransport(
+            dispatcherProvider = dispatcherProvider,
+            clock = clock
+        )
+    }
+
+    override val pilotAuthorizationGate: PilotAuthorizationGate by lazy {
+        PilotAuthorizationGate(
+            allowedAuthOrigins = pilotTestHooks?.allowedAuthOriginsOverride
+                ?: PilotAuthorizationGate.CANONICAL_AUTH_ORIGINS,
+            clock = PilotClock { authClock.elapsedRealtimeMs() }
+        )
+    }
+
+    private val pilotEndpointTrustPolicy: AuthorizedPilotEndpointTrustPolicy by lazy {
+        pilotTestHooks?.trustPolicyOverride ?: AuthorizedPilotEndpointTrustPolicy(
+            endpointConfig = PilotEndpointConfig(
+                approvedAuthOrigin = "https://user.grit-cloud.com:443",
+                approvedAuthPath = "/prod/oauth",
+                requireProvenanceVerification = true
+            ),
+            allowLoopbackForHermeticTests = false
+        )
+    }
+
+    private val pilotGatewayTrustPolicy: EndpointTrustPolicy by lazy {
+        pilotTestHooks?.gatewayTrustPolicyOverride ?: pilotEndpointTrustPolicy
+    }
+
+    private val pilotActiveCallRegistry: PilotActiveCallRegistry by lazy {
+        PilotActiveCallRegistry()
+    }
+
+    private val pilotScope: CoroutineScope by lazy {
+        CoroutineScope(SupervisorJob() + dispatcherProvider.default)
+    }
+
+    private val pilotHttpClient by lazy {
+        PilotClientFactory.buildPilotOkHttpClient(
+            trustPolicy = pilotEndpointTrustPolicy,
+            activeCallRegistry = pilotActiveCallRegistry,
+            admissionGate = pilotAuthorizationGate,
+            authClock = authClock
+        )
+    }
+
+    private val restrictedPilotAuth: PilotCapabilityRestrictedAuthGateway by lazy {
+        PilotCapabilityRestrictedAuthGateway(
+            router = pilotTestHooks?.routerOverride ?: RegionEndpointRouter(),
+            trustPolicy = pilotGatewayTrustPolicy,
+            authClock = authClock,
+            logger = diagnosticLogger,
+            dispatchers = dispatcherProvider,
+            envelopeConfig = AuthEnvelopeConfig(),
+            baseClient = pilotHttpClient,
+            pilotEndpointTrustPolicy = pilotEndpointTrustPolicy,
+            admissionGate = pilotAuthorizationGate
+        )
+    }
+
+    private val restrictedPilotInventory: PilotCapabilityRestrictedInventoryGateway by lazy {
+        PilotCapabilityRestrictedInventoryGateway(
+            delegate = OkHttpDeviceInventoryGateway(
+                trustPolicy = pilotGatewayTrustPolicy,
+                authClock = authClock,
+                dispatchers = dispatcherProvider,
+                logger = diagnosticLogger,
+                client = pilotHttpClient
+            ),
+            admissionGate = pilotAuthorizationGate,
+            authClock = authClock,
+            pilotEndpointTrustPolicy = pilotEndpointTrustPolicy
+        )
+    }
+
+    private val pilotSessionCoordinator: SessionCoordinator by lazy {
+        SessionCoordinator(
+            authGateway = restrictedPilotAuth,
+            tokenStore = tokenStore,
+            timeProvider = timeProvider,
+            refreshStrategy = DisabledPasswordlessRefreshStrategy,
+            logger = diagnosticLogger
+        ).also { coordinator ->
+            coordinator.registerOnSessionInvalidated { oldEpoch, reason ->
+                val connErr = when (reason) {
+                    AuthFailureReason.UntrustedEndpoint -> ConnectivityError.UntrustedEndpoint
+                    AuthFailureReason.RedirectRejected -> ConnectivityError.RedirectRejected
+                    AuthFailureReason.StorageFailure -> ConnectivityError.StorageFailure
+                    AuthFailureReason.TokenExpiredOrRevoked -> ConnectivityError.TokenExpired
+                    else -> ConnectivityError.Unauthenticated
+                }
+                pilotWsDelegate.invalidateForEpoch(expectedEpoch = oldEpoch, reason = connErr)
+            }
+        }
+    }
+
+    private val pilotInventoryRepository: DeviceInventoryRepository by lazy {
+        DeviceInventoryRepository(
+            sessionCoordinator = pilotSessionCoordinator,
+            inventoryGateway = restrictedPilotInventory
+        )
+    }
+
+    private val pilotWsDelegate: OkHttpWebSocketTransport by lazy {
+        OkHttpWebSocketTransport(
+            trustPolicy = pilotGatewayTrustPolicy,
+            authClock = authClock,
+            dispatchers = dispatcherProvider,
+            connectionConfig = ConnectionConfig(reconnectDelayMs = 4_000L, maxReconnectAttempts = 3),
+            logger = diagnosticLogger,
+            client = pilotHttpClient,
+            onSessionInvalidated = { oldEpoch, reason ->
+                val abortReason = when (reason) {
+                    AuthFailureReason.UntrustedEndpoint -> PilotAbortReason.UntrustedOriginRejected
+                    AuthFailureReason.ChallengeRequired -> PilotAbortReason.ChallengeRequired
+                    else -> PilotAbortReason.AuthRejected
+                }
+                pilotScope.launch {
+                    pilotSessionController.emergencyDisconnectForSessionEpoch(abortReason, oldEpoch)
+                }
+            },
+            resetReconnectAttemptOnOpen = false
+        )
+    }
+
+    // Runtime identity derived from BuildConfig without embedding a self-referential APK SHA-256 (`FCT-004B`)
+    private val runtimeLiveIdentity = RuntimeAppIdentity(
+        applicationId = BuildConfig.APPLICATION_ID,
+        versionName = BuildConfig.VERSION_NAME,
+        versionCode = BuildConfig.VERSION_CODE,
+        pilotBuildEnabled = BuildConfig.PILOT_INTERNET_CAPABLE
+    )
+
+    override val pilotSessionController: PilotSessionController by lazy {
+        PilotSessionController(
+            gate = pilotAuthorizationGate,
+            expectedRuntimeIdentity = pilotTestHooks?.expectedRuntimeIdentityOverride,
+            trustPolicy = pilotEndpointTrustPolicy,
+            sessionCoordinator = pilotSessionCoordinator,
+            inventoryRepository = pilotInventoryRepository,
+            pilotAuthGateway = restrictedPilotAuth,
+            pilotWsDelegate = pilotWsDelegate,
+            simulatorTransport = robotTransport,
+            authClock = authClock,
+            dispatchers = dispatcherProvider,
+            logger = diagnosticLogger,
+            activeCallRegistry = pilotActiveCallRegistry,
+            scope = pilotScope,
+            ownsScope = true,
+            modeLabel = if (isLivePilotSupported) {
+                "PILOT BUILD (${BuildConfig.APPLICATION_ID}) — CONTROLLED AUTH & SINGLE INVENTORY (ZERO WS)"
+            } else {
+                "OFFLINE_BUILD_LIVE_PILOT_DISABLED"
+            },
+            enableUiCountdownTicker = pilotTestHooks?.enableUiCountdownTicker ?: true,
+            runtimeAppIdentity = pilotTestHooks?.runtimeAppIdentityOverride ?: runtimeLiveIdentity
+        )
+    }
+
+    // Separate in-process offline mock workflow (`FIX-404`) incapable of authorizing live cloud access
+    private val mockIdentity = ExpectedCandidateIdentity(
+        candidateCommitSha = "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+        applicationId = "com.weback.robot.mock",
+        versionName = "0.1.0-alpha-mock",
+        apkSha256 = "a".repeat(64)
+    )
+    private var mockActivationSeq = 0L
+
+    override val offlineMockAuthorizationGate: PilotAuthorizationGate by lazy {
+        PilotAuthorizationGate(
+            allowedAuthOrigins = setOf("https://loopback.offline.invalid:443"),
+            allowedEnvironment = PilotEnvironment.OFFLINE_MOCK_FIXTURE,
+            clock = PilotClock { authClock.elapsedRealtimeMs() }
+        )
+    }
+
+    private val offlineMockTrustPolicy: AuthorizedPilotEndpointTrustPolicy by lazy {
+        AuthorizedPilotEndpointTrustPolicy(
+            endpointConfig = PilotEndpointConfig(
+                approvedAuthOrigin = "https://loopback.offline.invalid:443",
+                approvedAuthPath = "/prod/oauth",
+                pinnedApiOrigin = "https://loopback.offline.invalid:443",
+                pinnedWssOrigin = "wss://loopback.offline.invalid:443",
+                requireProvenanceVerification = true
+            ),
+            allowedAuthOrigins = setOf("https://loopback.offline.invalid:443"),
+            allowLoopbackForHermeticTests = false
+        )
+    }
+
+    private val offlineMockFixtureTransport: OfflineFixtureRealtimeTransport by lazy {
+        OfflineFixtureRealtimeTransport()
+    }
+
+    private val offlineMockSessionCoordinator: SessionCoordinator by lazy {
+        SessionCoordinator(
+            authGateway = OfflineFixtureAuthGateway(authClock = authClock),
+            tokenStore = InMemoryMockTokenStore(),
+            timeProvider = timeProvider,
+            refreshStrategy = DisabledPasswordlessRefreshStrategy,
+            logger = diagnosticLogger
+        ).also { coordinator ->
+            coordinator.registerOnSessionInvalidated { oldEpoch, reason ->
+                val connErr = when (reason) {
+                    AuthFailureReason.UntrustedEndpoint -> ConnectivityError.UntrustedEndpoint
+                    AuthFailureReason.RedirectRejected -> ConnectivityError.RedirectRejected
+                    AuthFailureReason.StorageFailure -> ConnectivityError.StorageFailure
+                    AuthFailureReason.TokenExpiredOrRevoked -> ConnectivityError.TokenExpired
+                    else -> ConnectivityError.Unauthenticated
+                }
+                offlineMockFixtureTransport.invalidateForEpoch(expectedEpoch = oldEpoch, reason = connErr)
+            }
+        }
+    }
+
+    private val offlineMockInventoryRepository: DeviceInventoryRepository by lazy {
+        DeviceInventoryRepository(
+            sessionCoordinator = offlineMockSessionCoordinator,
+            inventoryGateway = OfflineFixtureInventoryGateway()
+        )
+    }
+
+    override val offlineMockPilotController: PilotSessionController by lazy {
+        PilotSessionController(
+            gate = offlineMockAuthorizationGate,
+            expectedRuntimeIdentity = mockIdentity,
+            trustPolicy = offlineMockTrustPolicy,
+            sessionCoordinator = offlineMockSessionCoordinator,
+            inventoryRepository = offlineMockInventoryRepository,
+            pilotAuthGateway = null,
+            pilotWsDelegate = null,
+            simulatorTransport = robotTransport,
+            authClock = authClock,
+            dispatchers = dispatcherProvider,
+            logger = diagnosticLogger,
+            activeCallRegistry = null,
+            scope = pilotScope,
+            ownsScope = false,
+            telemetryTransportOverride = PilotReadOnlyFixtureTransport(
+                delegate = offlineMockFixtureTransport,
+                onUnexpectedOutboundAttempt = { detail ->
+                    diagnosticLogger.log(
+                        com.weback.robot.security.DiagnosticEvent(
+                            category = "MOCK_PILOT_OUTBOUND_BLOCKED",
+                            errorCategory = detail
+                        )
+                    )
+                }
+            ),
+            modeLabel = "OFFLINE_MOCK_FIXTURE_ONLY_NO_NETWORK",
+            enableUiCountdownTicker = true
+        )
+    }
+
+    override fun startOfflineMockPilot(observationWindowMs: Long): GateActivationResult {
+        if (pilotAuthorizationGate.isAuthorized ||
+            pilotAuthorizationGate.hasInFlightOrIncompleteCleanup() ||
+            pilotSessionController.isOperationInFlight.value
+        ) {
+            return GateActivationResult.Rejected(
+                PilotAbortReason.AuthorizationExpiredOrInvalid,
+                "Cannot switch to offline mock pilot while live session or cleanup is unresolved"
+            )
+        }
+        if (observationWindowMs !in 1L..PilotRequestBudgets.MAX_OBSERVATION_WINDOW_MS) {
+            return GateActivationResult.Rejected(
+                PilotAbortReason.AuthorizationExpiredOrInvalid,
+                "Mock pilot observation window must be between 1 ms and 30 minutes (1800000 ms)"
+            )
+        }
+        val nowMs = authClock.elapsedRealtimeMs()
+        val seq = ++mockActivationSeq
+        val ctx = PilotAuthorizationContext(
+            authorizationId = "MOCK-OFFLINE-PILOT-$seq",
+            candidateIdentity = mockIdentity,
+            accountScope = PilotAccountScope(
+                scopeType = PilotAccountScopeType.DEDICATED_ISOLATED_TEST_ACCOUNT,
+                regionCallingCode = "+1",
+                authorizedAccountAlias = "m***@offline.invalid",
+                authorizedAccountIdentifier = "mock-pilot@offline.invalid"
+            ),
+            targetDevice = PilotTargetDevice(
+                expectedSubTypeFamily = "LaserSlam",
+                expectedTargetThingName = "offline_laser_01",
+                redactedTag = "MOCK_LASER_01"
+            ),
+            permittedOperations = setOf(
+                PilotOperation.LOGIN,
+                PilotOperation.USER_THING_LIST_GET,
+                PilotOperation.WS_TELEMETRY_OBSERVE
+            ),
+            endpointConfig = PilotEndpointConfig(
+                approvedAuthOrigin = "https://loopback.offline.invalid:443",
+                approvedAuthPath = "/prod/oauth",
+                pinnedApiOrigin = "https://loopback.offline.invalid:443",
+                pinnedWssOrigin = "wss://loopback.offline.invalid:443",
+                requireProvenanceVerification = true
+            ),
+            readOnlyMode = true,
+            physicalRobotCommandsPermitted = false,
+            budgets = PilotRequestBudgets(observationWindowMs = observationWindowMs),
+            authorizedAtElapsedMs = nowMs,
+            observationDeadlineElapsedMs = nowMs + observationWindowMs,
+            externalApproval = PilotExternalApproval(
+                approvedByProductOwner = "SYNTHETIC_MOCK_WORKFLOW_ONLY",
+                approvedByLeadMaintainer = "SYNTHETIC_MOCK_WORKFLOW_ONLY",
+                externalRecordRef = "MOCK-FIXTURE-$seq"
+            ),
+            uiConsentCheckedOnly = false,
+            environment = PilotEnvironment.OFFLINE_MOCK_FIXTURE
+        )
+        return offlineMockPilotController.activatePilot(ctx)
+    }
+
+    private val provisionedAuthStore: ProvisionedPilotAuthorizationStore by lazy {
+        pilotTestHooks?.provisionedAuthStoreOverride ?: context?.let { appCtx ->
+            FileBackedProvisionedPilotAuthorizationStore(
+                File(
+                    appCtx.noBackupFilesDir,
+                    FileBackedProvisionedPilotAuthorizationStore.DIRECTORY_NAME
+                )
+            )
+        } ?: InMemoryProvisionedPilotAuthorizationStore()
+    }
+
+    private val installedApkVerifier: InstalledApkVerifier by lazy {
+        val override = pilotTestHooks?.installedApkVerificationOverride
+        when {
+            override != null -> InstalledApkVerifier { override }
+            context != null -> AndroidInstalledApkVerifier(context)
+            else -> InstalledApkVerifier {
+                InstalledApkVerification(
+                    supported = false,
+                    actualApkSha256 = null,
+                    detail = "UNSUPPORTED_NO_ANDROID_CONTEXT"
+                )
+            }
+        }
+    }
+
+    private val liveActivationLock = Any()
+
+    override fun loadProvisionedLiveAuthorization(): ProvisionedAuthorizationLoadResult {
+        if (!isLivePilotSupported) {
+            return ProvisionedAuthorizationLoadResult.Invalid("Live pilot authorization is disabled on offline build")
+        }
+        return ExternalPilotAuthorizationLoader.loadForReview(
+            store = provisionedAuthStore,
+            runtimeAppIdentity = pilotTestHooks?.runtimeAppIdentityOverride ?: runtimeLiveIdentity,
+            expectedRuntimeIdentity = pilotTestHooks?.expectedRuntimeIdentityOverride,
+            installedApkVerifier = installedApkVerifier,
+            allowedAuthOrigins = pilotTestHooks?.allowedAuthOriginsOverride
+                ?: PilotAuthorizationGate.CANONICAL_AUTH_ORIGINS,
+            allowUnsupportedInstalledApk = pilotTestHooks?.allowUnsupportedInstalledApkForHostTests ?: false
+        )
+    }
+
+    override fun activateLivePilot(expectedRecordSha256: String): GateActivationResult {
+        if (!isLivePilotSupported) {
+            return GateActivationResult.Rejected(
+                PilotAbortReason.AuthorizationExpiredOrInvalid,
+                "Live pilot authorization is disabled on offline build"
+            )
+        }
+        return synchronized(liveActivationLock) {
+            val nowMs = authClock.elapsedRealtimeMs()
+            val prep = ExternalPilotAuthorizationLoader.prepareActivation(
+                store = provisionedAuthStore,
+                expectedRecordSha256 = expectedRecordSha256,
+                runtimeAppIdentity = pilotTestHooks?.runtimeAppIdentityOverride ?: runtimeLiveIdentity,
+                expectedRuntimeIdentity = pilotTestHooks?.expectedRuntimeIdentityOverride,
+                installedApkVerifier = installedApkVerifier,
+                allowedAuthOrigins = pilotTestHooks?.allowedAuthOriginsOverride
+                    ?: PilotAuthorizationGate.CANONICAL_AUTH_ORIGINS,
+                nowElapsedMs = nowMs,
+                allowUnsupportedInstalledApk = pilotTestHooks?.allowUnsupportedInstalledApkForHostTests ?: false
+            )
+            when (prep) {
+                is ProvisionedActivationPreparation.Rejected ->
+                    GateActivationResult.Rejected(prep.reason, prep.safeMessage)
+                is ProvisionedActivationPreparation.Ready -> {
+                    when (
+                        val consumeRes = provisionedAuthStore.reserveAndConsume(
+                            authorizationId = prep.context.authorizationId,
+                            recordSha256 = prep.recordSha256
+                        )
+                    ) {
+                        is ConsumeAuthorizationResult.AlreadyConsumed ->
+                            GateActivationResult.Rejected(
+                                PilotAbortReason.AuthorizationExpiredOrInvalid,
+                                consumeRes.safeMessage
+                            )
+                        is ConsumeAuthorizationResult.Failed ->
+                            GateActivationResult.Rejected(
+                                PilotAbortReason.AuthorizationExpiredOrInvalid,
+                                consumeRes.safeMessage
+                            )
+                        is ConsumeAuthorizationResult.Consumed -> {
+                            if (!consumeRes.pendingRecordDeleted) {
+                                GateActivationResult.Rejected(
+                                    PilotAbortReason.AuthorizationExpiredOrInvalid,
+                                    consumeRes.warningMessage
+                                        ?: "Durable consumption succeeded, but pending approval record deletion failed"
+                                )
+                            } else {
+                                pilotSessionController.activatePilot(prep.context)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    override fun close() {
+        (robotTransport as? AutoCloseable)?.close()
+        realtimeTransport.close()
+        offlineMockPilotController.close()
+        pilotSessionController.close()
+    }
+}
+
+private class InMemoryMockTokenStore : TokenStore {
+    private var saved: PersistedSessionRecord? = null
+    override suspend fun save(record: PersistedSessionRecord): TokenSaveResult {
+        saved = record
+        return TokenSaveResult.Success
+    }
+    override suspend fun load(): TokenLoadResult =
+        saved?.let { TokenLoadResult.Loaded(it) } ?: TokenLoadResult.Empty
+    override suspend fun clear(): TokenClearResult {
+        saved = null
+        return TokenClearResult.Success
+    }
+}
+
+/**
+ * Used ONLY when [DefaultAppContainer] is instantiated in context-less pure-JVM unit tests;
+ * performs zero disk writes and never provides software-key cryptographic storage fallback.
+ */
+private object NonPersistentSessionStore : TokenStore {
+    override suspend fun save(record: PersistedSessionRecord): TokenSaveResult =
+        TokenSaveResult.Failure("NO_ANDROID_CONTEXT")
+
+    override suspend fun load(): TokenLoadResult = TokenLoadResult.Empty
+
+    override suspend fun clear(): TokenClearResult = TokenClearResult.Success
+}
+=== app/src/main/java/com/weback/robot/MainActivity.kt ===
+package com.weback.robot
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import com.weback.robot.domain.pilot.GateActivationResult
+import com.weback.robot.domain.pilot.PilotAbortReason
+import com.weback.robot.domain.pilot.PilotModeState
+import com.weback.robot.security.ProvisionedAuthorizationLoadResult
+import com.weback.robot.ui.DashboardViewModel
+import com.weback.robot.ui.pilot.EphemeralPasswordBuffer
+import com.weback.robot.ui.pilot.PilotReadinessSheet
+import com.weback.robot.ui.pilot.PilotSheetUiState
+import com.weback.robot.ui.screens.DashboardScreen
+import com.weback.robot.ui.theme.WeBackTheme
+import kotlinx.coroutines.launch
+
+private enum class PilotUiWorkflow {
+    MOCK,
+    LIVE
+}
+
+class MainActivity : ComponentActivity() {
+
+    private val viewModel: DashboardViewModel by viewModels {
+        val app = application as WeBackApplication
+        DashboardViewModel.Factory(
+            robotTransport = app.container.robotTransport,
+            dispatchers = app.container.dispatcherProvider,
+            clock = app.container.clock,
+            appVersion = getString(R.string.app_version)
+        )
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val app = application as? WeBackApplication ?: return
+        lifecycleScope.launch {
+            app.container.pilotSessionController.enforceDeadlineIfExpired()
+            app.container.offlineMockPilotController.enforceDeadlineIfExpired()
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            val app = application as WeBackApplication
+            val mockPilotController = app.container.offlineMockPilotController
+            val livePilotController = app.container.pilotSessionController
+            val isLivePilotSupported = app.container.isLivePilotSupported
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+            val livePilotMode by livePilotController.pilotModeState.collectAsStateWithLifecycle()
+            val liveOperationInFlight by livePilotController.isOperationInFlight.collectAsStateWithLifecycle()
+            val liveLastDisconnect by livePilotController.lastDisconnectResult.collectAsStateWithLifecycle()
+            val liveCleanupInFlightOrIncomplete = isLivePilotSupported && (
+                app.container.pilotAuthorizationGate.hasInFlightOrIncompleteCleanup() ||
+                    liveLastDisconnect?.storageCleared == false
+                )
+            val liveSessionActive = isLivePilotSupported && (
+                app.container.pilotAuthorizationGate.isAuthorized ||
+                    liveOperationInFlight ||
+                    (livePilotMode !is PilotModeState.OfflineDefault && livePilotMode !is PilotModeState.Aborted)
+                )
+            val hasUnresolvedLiveSession = liveSessionActive || liveCleanupInFlightOrIncomplete
+
+            var showPilotSheet by remember { mutableStateOf(hasUnresolvedLiveSession) }
+            var activeWorkflow by remember {
+                mutableStateOf(if (hasUnresolvedLiveSession) PilotUiWorkflow.LIVE else PilotUiWorkflow.MOCK)
+            }
+            var showLiveAuthReview by remember { mutableStateOf(false) }
+            var provisionedAuthResult by remember { mutableStateOf<ProvisionedAuthorizationLoadResult?>(null) }
+            var liveAuthValidationError by remember { mutableStateOf<String?>(null) }
+            var liveLifecycleNotice by remember { mutableStateOf<String?>(null) }
+
+            LaunchedEffect(hasUnresolvedLiveSession) {
+                if (hasUnresolvedLiveSession) {
+                    activeWorkflow = PilotUiWorkflow.LIVE
+                }
+            }
+            LaunchedEffect(liveSessionActive) {
+                if (liveSessionActive) {
+                    showPilotSheet = true
+                }
+            }
+
+            val activeController = if (isLivePilotSupported && activeWorkflow == PilotUiWorkflow.LIVE) {
+                livePilotController
+            } else {
+                mockPilotController
+            }
+            val activeGate = if (isLivePilotSupported && activeWorkflow == PilotUiWorkflow.LIVE) {
+                app.container.pilotAuthorizationGate
+            } else {
+                app.container.offlineMockAuthorizationGate
+            }
+
+            val pilotMode by activeController.pilotModeState.collectAsStateWithLifecycle()
+            val remainingMs by activeController.remainingObservationMs.collectAsStateWithLifecycle()
+            val connectionState by activeController.connectionState.collectAsStateWithLifecycle()
+            val inventoryState by activeController.inventoryState.collectAsStateWithLifecycle()
+            val selectedDevice by activeController.selectedDevice.collectAsStateWithLifecycle()
+            val lastAbort by activeController.lastAbortReason.collectAsStateWithLifecycle()
+            val lastDisconnect by activeController.lastDisconnectResult.collectAsStateWithLifecycle()
+            val lastObservedOrigins by activeController.lastObservedOrigins.collectAsStateWithLifecycle()
+            val lastTargetInventory by activeController.lastTargetInventory.collectAsStateWithLifecycle()
+
+            val passwordBuffer = remember { EphemeralPasswordBuffer() }
+            val coroutineScope = rememberCoroutineScope()
+
+            val cleanupFailureNotice = if (isLivePilotSupported &&
+                (app.container.pilotAuthorizationGate.hasIncompleteCleanup() || liveLastDisconnect?.storageCleared == false)
+            ) {
+                "Live pilot storage cleanup incomplete (${liveLastDisconnect?.incompleteStorageReason ?: "STORAGE_CLEAR_PENDING"}). " +
+                    "Mock switching and live reactivation remain blocked until resolved."
+            } else {
+                null
+            }
+
+            BackHandler(enabled = showPilotSheet) {
+                when {
+                    showLiveAuthReview -> {
+                        showLiveAuthReview = false
+                        liveAuthValidationError = null
+                        liveLifecycleNotice = null
+                        if (!hasUnresolvedLiveSession && lastObservedOrigins == null && lastAbort == null) {
+                            activeWorkflow = PilotUiWorkflow.MOCK
+                        }
+                    }
+                    isLivePilotSupported && activeWorkflow == PilotUiWorkflow.LIVE && hasUnresolvedLiveSession -> {
+                        liveLifecycleNotice =
+                            "Active or unresolved live pilot session cannot be hidden with Back; use Emergency Disconnect & Wipe or Close."
+                    }
+                    else -> {
+                        showLiveAuthReview = false
+                        liveAuthValidationError = null
+                        liveLifecycleNotice = null
+                        showPilotSheet = false
+                    }
+                }
+            }
+
+            WeBackTheme {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    DashboardScreen(
+                        uiState = uiState,
+                        onIntent = viewModel::onIntent,
+                        onOpenPilotSheet = {
+                            if (hasUnresolvedLiveSession) {
+                                activeWorkflow = PilotUiWorkflow.LIVE
+                            }
+                            showPilotSheet = true
+                        },
+                        pilotButtonLabel = if (isLivePilotSupported) {
+                            "Pilot Readiness (Offline / Live Review)"
+                        } else {
+                            "Pilot Readiness (Offline / Mock)"
+                        },
+                        unresolvedCleanupNotice = cleanupFailureNotice
+                    )
+
+                    if (showPilotSheet) {
+                        Surface(modifier = Modifier.fillMaxSize()) {
+                            PilotReadinessSheet(
+                                state = PilotSheetUiState(
+                                    modeState = pilotMode,
+                                    authorizationId = activeGate.currentContext?.authorizationId
+                                        ?: "DISABLED (OFFLINE)",
+                                    modeLabel = if (isLivePilotSupported && activeWorkflow == PilotUiWorkflow.LIVE) {
+                                        "PILOT BUILD (${BuildConfig.APPLICATION_ID}) — CONTROLLED AUTH & SINGLE INVENTORY (ZERO WS)"
+                                    } else if (BuildConfig.PILOT_INTERNET_CAPABLE) {
+                                        "PILOT BUILD (${BuildConfig.APPLICATION_ID}) — OFFLINE DEFAULT / SYNTHETIC MOCK WORKFLOW ONLY"
+                                    } else {
+                                        "OFFLINE / MOCK PILOT WORKFLOW — SYNTHETIC FIXTURES ONLY (NO NETWORK)"
+                                    },
+                                    approvedAuthOrigin = activeGate.currentContext
+                                        ?.endpointConfig?.approvedAuthOrigin ?: "DISABLED",
+                                    pinnedApiOrigin = activeGate.currentContext
+                                        ?.endpointConfig?.pinnedApiOrigin,
+                                    pinnedWssOrigin = activeGate.currentContext
+                                        ?.endpointConfig?.pinnedWssOrigin,
+                                    quarantinedSummary = (pilotMode as? PilotModeState.AwaitingOriginConfirmation)?.observedOrigins
+                                        ?: lastObservedOrigins,
+                                    remainingObservationMs = remainingMs,
+                                    connectionState = connectionState,
+                                    inventoryState = inventoryState,
+                                    selectedDevice = selectedDevice,
+                                    lastAbortReason = lastAbort,
+                                    lastDisconnectResult = lastDisconnect,
+                                    isLivePilotSupported = isLivePilotSupported,
+                                    isLiveWorkflowActive = isLivePilotSupported && activeWorkflow == PilotUiWorkflow.LIVE,
+                                    showLiveAuthReview = showLiveAuthReview,
+                                    provisionedAuthLoadResult = provisionedAuthResult,
+                                    liveAuthValidationError = liveAuthValidationError,
+                                    isLiveOperationInFlight = isLivePilotSupported && liveOperationInFlight,
+                                    hasUnresolvedLiveSession = hasUnresolvedLiveSession,
+                                    liveLifecycleNotice = liveLifecycleNotice,
+                                    targetInventorySummary = (pilotMode as? PilotModeState.InventoryVerified)?.targetSummary
+                                        ?: lastTargetInventory
+                                ),
+                                passwordBuffer = passwordBuffer,
+                                onSubmitCredentials = { creds ->
+                                    liveLifecycleNotice = null
+                                    coroutineScope.launch {
+                                        activeController.submitCredentials(creds)
+                                    }
+                                },
+                                onCancelCredentialEntry = {
+                                    liveLifecycleNotice = null
+                                    activeController.revokeAndBeginCleanupAsync(PilotAbortReason.UserEmergencyDisconnect)
+                                },
+                                onRefreshInventory = {
+                                    coroutineScope.launch {
+                                        activeController.refreshReadOnlyInventory()
+                                    }
+                                },
+                                onSelectDevice = { thingName ->
+                                    activeController.selectAndObserveDevice(thingName)
+                                },
+                                onEmergencyDisconnect = {
+                                    liveLifecycleNotice = null
+                                    if (activeController === livePilotController &&
+                                        (app.container.pilotAuthorizationGate.hasIncompleteCleanup() ||
+                                            liveLastDisconnect?.storageCleared == false)
+                                    ) {
+                                        coroutineScope.launch {
+                                            activeController.emergencyDisconnectAndWipe(PilotAbortReason.UserEmergencyDisconnect)
+                                        }
+                                    } else {
+                                        activeController.revokeAndBeginCleanupAsync(PilotAbortReason.UserEmergencyDisconnect)
+                                    }
+                                },
+                                onDismissSheet = {
+                                    if (isLivePilotSupported && activeWorkflow == PilotUiWorkflow.LIVE) {
+                                        if (liveSessionActive) {
+                                            livePilotController.revokeAndBeginCleanupAsync(PilotAbortReason.UserEmergencyDisconnect)
+                                        }
+                                        if (app.container.pilotAuthorizationGate.hasIncompleteCleanup() ||
+                                            liveLastDisconnect?.storageCleared == false
+                                        ) {
+                                            liveLifecycleNotice =
+                                                "Live storage cleanup failed; resolve cleanup before dismissing."
+                                            return@PilotReadinessSheet
+                                        }
+                                    }
+                                    showLiveAuthReview = false
+                                    liveAuthValidationError = null
+                                    liveLifecycleNotice = null
+                                    showPilotSheet = false
+                                },
+                                onStartMockPilot = {
+                                    if (hasUnresolvedLiveSession) {
+                                        liveLifecycleNotice =
+                                            "Cannot switch to offline mock pilot while live session or cleanup is unresolved."
+                                        return@PilotReadinessSheet
+                                    }
+                                    activeWorkflow = PilotUiWorkflow.MOCK
+                                    showLiveAuthReview = false
+                                    liveAuthValidationError = null
+                                    liveLifecycleNotice = null
+                                    app.container.startOfflineMockPilot()
+                                },
+                                onStartShortMockPilot = {
+                                    if (hasUnresolvedLiveSession) {
+                                        liveLifecycleNotice =
+                                            "Cannot switch to offline mock pilot while live session or cleanup is unresolved."
+                                        return@PilotReadinessSheet
+                                    }
+                                    activeWorkflow = PilotUiWorkflow.MOCK
+                                    showLiveAuthReview = false
+                                    liveAuthValidationError = null
+                                    liveLifecycleNotice = null
+                                    app.container.startOfflineMockPilot(observationWindowMs = 60_000L)
+                                },
+                                onOpenLiveAuthReview = if (isLivePilotSupported) {
+                                    {
+                                        activeWorkflow = PilotUiWorkflow.LIVE
+                                        showLiveAuthReview = true
+                                        liveAuthValidationError = null
+                                        provisionedAuthResult = app.container.loadProvisionedLiveAuthorization()
+                                    }
+                                } else {
+                                    null
+                                },
+                                onRefreshProvisionedAuth = if (isLivePilotSupported) {
+                                    {
+                                        liveAuthValidationError = null
+                                        provisionedAuthResult = app.container.loadProvisionedLiveAuthorization()
+                                    }
+                                } else {
+                                    null
+                                },
+                                onCancelLiveAuthReview = {
+                                    showLiveAuthReview = false
+                                    liveAuthValidationError = null
+                                    if (!app.container.pilotAuthorizationGate.isAuthorized &&
+                                        lastObservedOrigins == null &&
+                                        lastAbort == null
+                                    ) {
+                                        activeWorkflow = PilotUiWorkflow.MOCK
+                                    }
+                                },
+                                onActivateLivePilot = if (isLivePilotSupported) {
+                                    { expectedSha ->
+                                        when (val res = app.container.activateLivePilot(expectedSha)) {
+                                            is GateActivationResult.Activated -> {
+                                                activeWorkflow = PilotUiWorkflow.LIVE
+                                                showLiveAuthReview = false
+                                                liveAuthValidationError = null
+                                                provisionedAuthResult = null
+                                            }
+                                            is GateActivationResult.Rejected -> {
+                                                liveAuthValidationError = res.safeMessage
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    null
+                                },
+                                onFetchTargetInventory = if (isLivePilotSupported) {
+                                    {
+                                        coroutineScope.launch {
+                                            livePilotController.fetchAndValidateTargetInventory()
+                                        }
+                                    }
+                                } else {
+                                    null
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+=== app/src/main/java/com/weback/robot/ui/screens/DashboardScreen.kt ===
+package com.weback.robot.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.weback.robot.R
+import com.weback.robot.domain.model.CommandExecutionState
+import com.weback.robot.ui.DashboardIntent
+import com.weback.robot.ui.DashboardViewModel
+import com.weback.robot.ui.RobotUiState
+
+@Composable
+fun DashboardScreen(
+    viewModel: DashboardViewModel,
+    modifier: Modifier = Modifier,
+    onOpenPilotSheet: (() -> Unit)? = null,
+    pilotButtonLabel: String = "Pilot Readiness (Offline / Mock)"
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    DashboardScreen(
+        uiState = uiState,
+        onIntent = viewModel::onIntent,
+        modifier = modifier,
+        onOpenPilotSheet = onOpenPilotSheet,
+        pilotButtonLabel = pilotButtonLabel
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DashboardScreen(
+    uiState: RobotUiState,
+    onIntent: (DashboardIntent) -> Unit,
+    modifier: Modifier = Modifier,
+    onOpenPilotSheet: (() -> Unit)? = null,
+    pilotButtonLabel: String = "Pilot Readiness (Offline / Mock)",
+    unresolvedCleanupNotice: String? = null
+) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = stringResource(id = R.string.app_name),
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            )
+        },
+        modifier = modifier.fillMaxSize()
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                SimulatorBadgeSection()
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                HeaderSection(uiState = uiState)
+                if (unresolvedCleanupNotice != null) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("live_cleanup_failure_banner")
+                    ) {
+                        Text(
+                            text = unresolvedCleanupNotice,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(12.dp)
+                        )
+                    }
+                }
+                TelemetryCard(uiState = uiState)
+                ControlsCard(uiState = uiState, onIntent = onIntent)
+                CommandFeedbackCard(uiState = uiState, onIntent = onIntent)
+                if (onOpenPilotSheet != null) {
+                    OutlinedButton(
+                        onClick = onOpenPilotSheet,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("btn_open_pilot_readiness")
+                    ) {
+                        Text(text = pilotButtonLabel)
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+        }
+    }
+}
+
+@Composable
+fun HeaderSection(uiState: RobotUiState) {
+    Column {
+        Text(
+            text = uiState.robotName,
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = uiState.appVersion,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("app_version_text")
+        )
+    }
+}
+
+@Composable
+fun SimulatorBadgeSection() {
+    Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        shape = RoundedCornerShape(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("simulator_badge")
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .padding(end = 8.dp)
+                        .background(
+                            color = MaterialTheme.colorScheme.secondary,
+                            shape = RoundedCornerShape(4.dp)
+                        )
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.simulator_badge_tag),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSecondary
+                    )
+                }
+                Text(
+                    text = stringResource(id = R.string.simulator_badge),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+            }
+            Text(
+                text = stringResource(id = R.string.simulator_disclaimer),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSecondaryContainer
+            )
+        }
+    }
+}
+
+@Composable
+fun TelemetryCard(uiState: RobotUiState) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        ),
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = stringResource(id = R.string.telemetry_title),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            TelemetryRow(
+                label = stringResource(id = R.string.telemetry_battery),
+                value = "${uiState.batteryPercentage}%",
+                valueTag = "robot_battery_text"
+            )
+
+            TelemetryRow(
+                label = stringResource(id = R.string.telemetry_status),
+                value = if (uiState.isDocked) {
+                    stringResource(id = R.string.status_docked)
+                } else {
+                    stringResource(id = R.string.status_undocked)
+                },
+                valueTag = "robot_dock_status_text"
+            )
+
+            TelemetryRow(
+                label = stringResource(id = R.string.telemetry_dustbin),
+                value = if (uiState.isDustbinClean) {
+                    stringResource(id = R.string.status_clean)
+                } else {
+                    stringResource(id = R.string.status_full)
+                }
+            )
+
+            TelemetryRow(
+                label = stringResource(id = R.string.telemetry_mode),
+                value = uiState.mode.name,
+                valueTag = "robot_mode_text"
+            )
+
+            if (uiState.isFault || uiState.errorCode != 0) {
+                TelemetryRow(
+                    label = stringResource(id = R.string.telemetry_error),
+                    value = stringResource(id = R.string.error_code_format, uiState.errorCode),
+                    valueTag = "robot_error_text"
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun TelemetryRow(
+    label: String,
+    value: String,
+    valueTag: String? = null
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = if (valueTag != null) Modifier.testTag(valueTag) else Modifier
+        )
+    }
+}
+
+@Composable
+fun ControlsCard(
+    uiState: RobotUiState,
+    onIntent: (DashboardIntent) -> Unit
+) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        ),
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = stringResource(id = R.string.controls_title),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Button(
+                    onClick = { onIntent(DashboardIntent.Clean) },
+                    enabled = uiState.controls.canClean,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .testTag("btn_clean")
+                ) {
+                    Text(text = stringResource(id = R.string.action_clean))
+                }
+
+                FilledTonalButton(
+                    onClick = { onIntent(DashboardIntent.Pause) },
+                    enabled = uiState.controls.canPause,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .testTag("btn_pause")
+                ) {
+                    Text(text = stringResource(id = R.string.action_pause))
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                FilledTonalButton(
+                    onClick = { onIntent(DashboardIntent.Resume) },
+                    enabled = uiState.controls.canResume,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .testTag("btn_resume")
+                ) {
+                    Text(text = stringResource(id = R.string.action_resume))
+                }
+
+                OutlinedButton(
+                    onClick = { onIntent(DashboardIntent.Dock) },
+                    enabled = uiState.controls.canDock,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .testTag("btn_dock")
+                ) {
+                    Text(text = stringResource(id = R.string.action_dock))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun CommandFeedbackCard(
+    uiState: RobotUiState,
+    onIntent: (DashboardIntent) -> Unit
+) {
+    val cmdState = uiState.commandState
+    val isError = cmdState is CommandExecutionState.Rejected
+    val containerColor = when {
+        isError -> MaterialTheme.colorScheme.errorContainer
+        cmdState is CommandExecutionState.Acknowledged -> MaterialTheme.colorScheme.primaryContainer
+        else -> MaterialTheme.colorScheme.surfaceVariant
+    }
+    val contentColor = when {
+        isError -> MaterialTheme.colorScheme.onErrorContainer
+        cmdState is CommandExecutionState.Acknowledged -> MaterialTheme.colorScheme.onPrimaryContainer
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    val statusText = when (cmdState) {
+        CommandExecutionState.Idle -> stringResource(id = R.string.command_status_idle)
+        is CommandExecutionState.Pending -> stringResource(
+            id = R.string.command_status_pending,
+            cmdState.command.name,
+            cmdState.commandId
+        )
+        is CommandExecutionState.Acknowledged -> stringResource(
+            id = R.string.command_status_acknowledged,
+            cmdState.command.name,
+            cmdState.commandId
+        )
+        is CommandExecutionState.Rejected -> stringResource(
+            id = R.string.command_status_rejected,
+            cmdState.reason.name,
+            cmdState.message
+        )
+    }
+
+    val canDismiss = cmdState is CommandExecutionState.Acknowledged ||
+        cmdState is CommandExecutionState.Rejected ||
+        uiState.busyConflictNotice != null
+
+    Card(
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
+            ) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("command_status_banner")
+                        .semantics(mergeDescendants = true) {},
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (cmdState is CommandExecutionState.Pending) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                        }
+                        Text(
+                            text = stringResource(id = R.string.command_status_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = contentColor
+                        )
+                    }
+                    Text(
+                        text = statusText,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = contentColor
+                    )
+                }
+
+                if (canDismiss) {
+                    TextButton(
+                        onClick = { onIntent(DashboardIntent.DismissCommandFeedback) },
+                        modifier = Modifier.testTag("btn_dismiss_feedback")
+                    ) {
+                        Text(
+                            text = stringResource(id = R.string.action_dismiss),
+                            color = contentColor
+                        )
+                    }
+                }
+            }
+
+            uiState.busyConflictNotice?.let { notice ->
+                Surface(
+                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("busy_conflict_banner")
+                ) {
+                    Text(
+                        text = notice,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        modifier = Modifier.padding(10.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+=== app/src/main/java/com/weback/robot/ui/DashboardViewModel.kt ===
+package com.weback.robot.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.weback.robot.core.DispatcherProvider
+import com.weback.robot.core.MonotonicClock
+import com.weback.robot.core.SystemMonotonicClock
+import com.weback.robot.domain.control.RobotStateMachine
+import com.weback.robot.domain.control.TransitionDecision
+import com.weback.robot.domain.model.CommandExecutionState
+import com.weback.robot.domain.model.CommandRejectionReason
+import com.weback.robot.domain.model.CommandResult
+import com.weback.robot.domain.model.ControlAvailability
+import com.weback.robot.domain.model.RobotCommand
+import com.weback.robot.domain.model.RobotMode
+import com.weback.robot.domain.model.RobotState
+import com.weback.robot.protocol.RobotTransport
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
+
+/**
+ * Unidirectional user intents accepted by [DashboardViewModel].
+ */
+sealed interface DashboardIntent {
+    data object Clean : DashboardIntent
+    data object Pause : DashboardIntent
+    data object Resume : DashboardIntent
+    data object Dock : DashboardIntent
+    data object DismissCommandFeedback : DashboardIntent
+}
+
+/**
+ * Immutable UI state preserving FCT-001 telemetry fields while adding FCT-002 control lifecycle.
+ */
+data class RobotUiState(
+    val robotName: String = "WeBack Simulator Robot",
+    val batteryPercentage: Int = 100,
+    val mode: RobotMode = RobotMode.DOCK,
+    val isDocked: Boolean = true,
+    val isDustbinClean: Boolean = true,
+    val isSimulator: Boolean = true,
+    val appVersion: String = DashboardViewModel.DEFAULT_APP_VERSION,
+    val errorCode: Int = 0,
+    val isFault: Boolean = false,
+    val statusSummary: String = "Simulator Active (Offline)",
+    val commandState: CommandExecutionState = CommandExecutionState.Idle,
+    val busyConflictNotice: String? = null,
+    val controls: ControlAvailability = ControlAvailability.from(RobotState(), CommandExecutionState.Idle)
+)
+
+/**
+ * Single-writer MVI ViewModel synchronizing telemetry emissions, atomic Pending command admission,
+ * bounded timeouts, cancellation cleanup, and identity-correlated settlement.
+ */
+class DashboardViewModel(
+    private val robotTransport: RobotTransport,
+    private val dispatchers: DispatcherProvider,
+    coroutineScope: CoroutineScope? = null,
+    private val clock: MonotonicClock = SystemMonotonicClock,
+    private val commandTimeoutMs: Long = DEFAULT_COMMAND_TIMEOUT_MS,
+    private val appVersion: String = DEFAULT_APP_VERSION
+) : ViewModel() {
+
+    init {
+        require(commandTimeoutMs > 0L) { "commandTimeoutMs must be > 0, got $commandTimeoutMs" }
+    }
+
+    private val scope = coroutineScope ?: viewModelScope
+    private val stateLock = Any()
+
+    private var nextCommandId: Long = 1L
+    private var telemetryVersion: Long = 0L
+    private var committedRobotState: RobotState = robotTransport.robotState.value
+    private var activePendingSnapshot: PendingSnapshot? = null
+
+    private data class PendingSnapshot(
+        val commandId: Long,
+        val submittedState: RobotState,
+        val submittedTelemetryVersion: Long
+    )
+
+    private val _uiState = MutableStateFlow(
+        buildUiState(
+            robotState = committedRobotState,
+            commandState = CommandExecutionState.Idle,
+            busyConflictNotice = null
+        )
+    )
+    val uiState: StateFlow<RobotUiState> = _uiState.asStateFlow()
+
+    init {
+        scope.launch(dispatchers.main) {
+            robotTransport.robotState.collect { newState ->
+                synchronized(stateLock) {
+                    if (newState != committedRobotState) {
+                        telemetryVersion += 1L
+                    }
+                    committedRobotState = newState
+                    val current = _uiState.value
+                    _uiState.value = buildUiState(
+                        robotState = newState,
+                        commandState = current.commandState,
+                        busyConflictNotice = current.busyConflictNotice
+                    )
+                }
+            }
+        }
+    }
+
+    fun onIntent(intent: DashboardIntent) {
+        val command = when (intent) {
+            DashboardIntent.Clean -> RobotCommand.CLEAN
+            DashboardIntent.Pause -> RobotCommand.PAUSE
+            DashboardIntent.Resume -> RobotCommand.RESUME
+            DashboardIntent.Dock -> RobotCommand.DOCK
+            DashboardIntent.DismissCommandFeedback -> {
+                handleDismissFeedback()
+                return
+            }
+        }
+
+        val pendingCommandId: Long? = synchronized(stateLock) {
+            if (!scope.isActive) {
+                return@synchronized null
+            }
+            val latestTransport = robotTransport.robotState.value
+            if (latestTransport != committedRobotState) {
+                telemetryVersion += 1L
+                committedRobotState = latestTransport
+            }
+            val current = _uiState.value
+            val currentCmd = current.commandState
+            if (currentCmd is CommandExecutionState.Pending) {
+                if (currentCmd.command != command) {
+                    _uiState.value = buildUiState(
+                        robotState = committedRobotState,
+                        commandState = currentCmd,
+                        busyConflictNotice = "${CommandRejectionReason.COMMAND_IN_FLIGHT.name}: ${currentCmd.command.name} is still pending; ${command.name} blocked."
+                    )
+                }
+                return@synchronized null
+            }
+
+            val cmdId = nextCommandId++
+            val nowMs = clock.elapsedMs()
+            when (val decision = RobotStateMachine.evaluateTransition(committedRobotState, command)) {
+                is TransitionDecision.Rejected -> {
+                    _uiState.value = buildUiState(
+                        robotState = committedRobotState,
+                        commandState = CommandExecutionState.Rejected(
+                            command = command,
+                            commandId = cmdId,
+                            reason = decision.reason,
+                            message = decision.message,
+                            settledAtMs = nowMs
+                        ),
+                        busyConflictNotice = null
+                    )
+                    null
+                }
+                is TransitionDecision.Accepted -> {
+                    activePendingSnapshot = PendingSnapshot(
+                        commandId = cmdId,
+                        submittedState = committedRobotState,
+                        submittedTelemetryVersion = telemetryVersion
+                    )
+                    _uiState.value = buildUiState(
+                        robotState = committedRobotState,
+                        commandState = CommandExecutionState.Pending(
+                            command = command,
+                            commandId = cmdId,
+                            submittedAtMs = nowMs
+                        ),
+                        busyConflictNotice = null
+                    )
+                    cmdId
+                }
+            }
+        }
+
+        if (pendingCommandId != null) {
+            dispatchPendingCommand(command, pendingCommandId)
+        }
+    }
+
+    private fun handleDismissFeedback() {
+        synchronized(stateLock) {
+            val current = _uiState.value
+            when (current.commandState) {
+                is CommandExecutionState.Pending -> {
+                    // Dismissing feedback while Pending clears only transient conflict notice without releasing lock.
+                    _uiState.value = buildUiState(
+                        robotState = committedRobotState,
+                        commandState = current.commandState,
+                        busyConflictNotice = null
+                    )
+                }
+                is CommandExecutionState.Acknowledged,
+                is CommandExecutionState.Rejected -> {
+                    _uiState.value = buildUiState(
+                        robotState = committedRobotState,
+                        commandState = CommandExecutionState.Idle,
+                        busyConflictNotice = null
+                    )
+                }
+                CommandExecutionState.Idle -> {
+                    if (current.busyConflictNotice != null) {
+                        _uiState.value = buildUiState(
+                            robotState = committedRobotState,
+                            commandState = CommandExecutionState.Idle,
+                            busyConflictNotice = null
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun dispatchPendingCommand(command: RobotCommand, commandId: Long) {
+        val job = scope.launch(dispatchers.main) {
+            try {
+                val result = withTimeout(commandTimeoutMs) {
+                    robotTransport.sendCommand(command)
+                }
+                settleCommandResult(command, commandId, result)
+            } catch (timeout: TimeoutCancellationException) {
+                if (!coroutineContext.isActive) {
+                    cleanupCancelledPending(commandId)
+                    throw timeout
+                }
+                settleRejection(
+                    command = command,
+                    commandId = commandId,
+                    reason = CommandRejectionReason.TIMEOUT,
+                    message = timeout.message?.takeIf { it.isNotBlank() }
+                        ?: "Command ${command.name} timed out after ${commandTimeoutMs}ms."
+                )
+            } catch (ce: CancellationException) {
+                cleanupCancelledPending(commandId)
+                throw ce
+            } catch (throwable: Throwable) {
+                settleRejection(
+                    command = command,
+                    commandId = commandId,
+                    reason = CommandRejectionReason.TRANSPORT_ERROR,
+                    message = throwable.message?.takeIf { it.isNotBlank() }
+                        ?: "Unexpected transport failure: ${throwable::class.simpleName}"
+                )
+            }
+        }
+        job.invokeOnCompletion { cause ->
+            if (cause is CancellationException) {
+                cleanupCancelledPending(commandId)
+            }
+        }
+    }
+
+    internal fun settleCommandResult(
+        command: RobotCommand,
+        commandId: Long,
+        result: CommandResult
+    ) {
+        synchronized(stateLock) {
+            val currentCmd = _uiState.value.commandState
+            if (currentCmd !is CommandExecutionState.Pending || currentCmd.commandId != commandId) {
+                return
+            }
+            val snapshot = activePendingSnapshot
+            activePendingSnapshot = null
+
+            when (result) {
+                is CommandResult.Acknowledged -> {
+                    val latestTransport = robotTransport.robotState.value
+                    val telemetryMovedForward = snapshot != null &&
+                        (telemetryVersion > snapshot.submittedTelemetryVersion || latestTransport != snapshot.submittedState)
+                    committedRobotState = if (telemetryMovedForward) {
+                        latestTransport
+                    } else {
+                        result.resultingState
+                    }
+                    _uiState.value = buildUiState(
+                        robotState = committedRobotState,
+                        commandState = CommandExecutionState.Acknowledged(
+                            command = command,
+                            commandId = commandId,
+                            settledAtMs = clock.elapsedMs()
+                        ),
+                        busyConflictNotice = null
+                    )
+                }
+                is CommandResult.Rejected -> {
+                    committedRobotState = robotTransport.robotState.value
+                    _uiState.value = buildUiState(
+                        robotState = committedRobotState,
+                        commandState = CommandExecutionState.Rejected(
+                            command = command,
+                            commandId = commandId,
+                            reason = result.reason,
+                            message = result.message,
+                            settledAtMs = clock.elapsedMs()
+                        ),
+                        busyConflictNotice = null
+                    )
+                }
+            }
+        }
+    }
+
+    private fun settleRejection(
+        command: RobotCommand,
+        commandId: Long,
+        reason: CommandRejectionReason,
+        message: String
+    ) {
+        synchronized(stateLock) {
+            val currentCmd = _uiState.value.commandState
+            if (currentCmd !is CommandExecutionState.Pending || currentCmd.commandId != commandId) {
+                return
+            }
+            activePendingSnapshot = null
+            committedRobotState = robotTransport.robotState.value
+            _uiState.value = buildUiState(
+                robotState = committedRobotState,
+                commandState = CommandExecutionState.Rejected(
+                    command = command,
+                    commandId = commandId,
+                    reason = reason,
+                    message = message,
+                    settledAtMs = clock.elapsedMs()
+                ),
+                busyConflictNotice = null
+            )
+        }
+    }
+
+    private fun cleanupCancelledPending(commandId: Long) {
+        synchronized(stateLock) {
+            val currentCmd = _uiState.value.commandState
+            if (currentCmd !is CommandExecutionState.Pending || currentCmd.commandId != commandId) {
+                return
+            }
+            activePendingSnapshot = null
+            committedRobotState = robotTransport.robotState.value
+            _uiState.value = buildUiState(
+                robotState = committedRobotState,
+                commandState = CommandExecutionState.Idle,
+                busyConflictNotice = null
+            )
+        }
+    }
+
+    private fun buildUiState(
+        robotState: RobotState,
+        commandState: CommandExecutionState,
+        busyConflictNotice: String?
+    ): RobotUiState {
+        val summary = if (robotState.isFault) {
+            "Simulator Fault (Error ${robotState.errorCode}) — Offline"
+        } else {
+            "Simulator Active (Offline)"
+        }
+        return RobotUiState(
+            robotName = robotState.name,
+            batteryPercentage = robotState.batteryPercentage,
+            mode = robotState.mode,
+            isDocked = robotState.isDocked,
+            isDustbinClean = robotState.isDustbinClean,
+            isSimulator = true,
+            appVersion = appVersion,
+            errorCode = robotState.errorCode,
+            isFault = robotState.isFault,
+            statusSummary = summary,
+            commandState = commandState,
+            busyConflictNotice = busyConflictNotice,
+            controls = ControlAvailability.from(robotState, commandState)
+        )
+    }
+
+    companion object {
+        const val DEFAULT_COMMAND_TIMEOUT_MS = 5_000L
+        const val DEFAULT_APP_VERSION = "v0.1.0-alpha (FCT-002 Simulated Robot Control)"
+    }
+
+    class Factory(
+        private val robotTransport: RobotTransport,
+        private val dispatchers: DispatcherProvider,
+        private val clock: MonotonicClock = SystemMonotonicClock,
+        private val commandTimeoutMs: Long = DEFAULT_COMMAND_TIMEOUT_MS,
+        private val appVersion: String = DEFAULT_APP_VERSION
+    ) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            return DashboardViewModel(
+                robotTransport = robotTransport,
+                dispatchers = dispatchers,
+                clock = clock,
+                commandTimeoutMs = commandTimeoutMs,
+                appVersion = appVersion
+            ) as T
+        }
+    }
+}
+=== app/src/main/res/values/strings.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WeBack Robot Control</string>
+    <string name="app_version">v0.1.0-alpha (FCT-002 Simulated Robot Control)</string>
+    <string name="simulator_badge">Simulator Mode (Offline)</string>
+    <string name="simulator_badge_tag">OFFLINE</string>
+    <string name="simulator_disclaimer">Local simulated execution only — no live cloud or physical robot connected.</string>
+    <string name="telemetry_title">Robot Telemetry</string>
+    <string name="telemetry_battery">Battery</string>
+    <string name="telemetry_status">Status</string>
+    <string name="telemetry_dustbin">Dustbin</string>
+    <string name="telemetry_mode">Mode</string>
+    <string name="telemetry_error">Simulator Fault Code</string>
+    <string name="status_docked">Docked</string>
+    <string name="status_undocked">Undocked</string>
+    <string name="status_clean">Clean</string>
+    <string name="status_full">Full</string>
+    <string name="controls_title">Robot Controls</string>
+    <string name="action_clean">Clean</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_dock">Dock</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="command_status_title">Command Status</string>
+    <string name="command_status_idle">Ready — awaiting simulated control command.</string>
+    <string name="command_status_pending">Pending: dispatching %1$s (#%2$d)…</string>
+    <string name="command_status_acknowledged">Acknowledged: %1$s (#%2$d) confirmed by simulator.</string>
+    <string name="command_status_rejected">Rejected (%1$s): %2$s</string>
+    <string name="error_code_format">Synthetic Error #%1$d</string>
+</resources>

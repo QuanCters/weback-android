@@ -1,0 +1,7 @@
+fbe13108d35b6ee727ae2fc8fb7161806633b67189fccf5d27e8a68e51ee5133  /home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/test_local_509_runner_v2/run_test_local_509.py
+4c59720fbd5b9ec11e2d76cfb43d8ee7c63abb51adb66c63d0aba93c4d071aa6  /home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/test_local_509_runner_v2/OwnerDifferentialDriver.kt
+3d824265c2a07b5eb42c8941234fedd9f3ad6f343c6d58d0d9a2e3dc7ab09e3a  /home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/test_local_509_runner_v2/verify_capture.py
+b8238a9a2c26cc856b2e37ac1145ac564d47807e6cac28342f3ffe3d6f890aa7  /home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/test_local_509_runner_v2/test_oracle_regression.py
+255bbdde21e2df00d156d9c2f2eb82f263b751932866993db5327f883af7b3f9  /home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/synthetic_validation_evidence_v2.json
+1cf9be4fcdc82074c13f7b19d197d0f00894f5f9ab89fb99b18d5989d6938f7e  /home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/regression_red_evidence_v1.txt
+d4dc4092724e9d90d1edc7e24100fef5b7913506d8c13f0bf98f53cd527c59be  /home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/regression_green_evidence_v2.txt

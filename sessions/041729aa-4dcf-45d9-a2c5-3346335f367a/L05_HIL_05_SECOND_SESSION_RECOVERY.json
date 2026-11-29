@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-11-29T02:18:40Z",
+  "gate": "L05_HIL_05_SECOND_SESSION_RECOVERY",
+  "status": "NOT_RUN_DEPENDS_ON_HIL_02",
+  "preconditions": {
+    "prior_session_terminated": true,
+    "parent_phase_status": "HIL-02 NOT_RUN"
+  },
+  "acceptance_criteria": {
+    "zero_automatic_reconnect": {
+      "requirement": "Application remains in IDLE without background retry loop",
+      "status": "NOT_RUN"
+    },
+    "fresh_consent_gate": {
+      "requirement": "Connect Live remains disabled until user re-checks consent checkbox",
+      "status": "NOT_RUN"
+    },
+    "new_session_establishment": {
+      "requirement": "Explicit user tap starts new session with clean generation counter",
+      "status": "NOT_RUN"
+    },
+    "new_valid_map_reception": {
+      "requirement": ">= 1 new valid map frame accepted and rendered",
+      "status": "NOT_RUN"
+    },
+    "clean_teardown": {
+      "requirement": "Stop Live cleanly terminates second session to IDLE with cleared canvas",
+      "status": "NOT_RUN"
+    }
+  }
+}

@@ -1,0 +1,263 @@
+{
+  "schema_version": "l04b-r2-mutation-evidence-v1",
+  "generated_at_utc": "2026-11-28T18:21:52.700675+00:00",
+  "source_worktree": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b",
+  "tested_sha": "0eef66be8545064279766e0cef7642c44f698a9b",
+  "tested_tree_sha": "cb7dbf916d2cb759f5f39b977852264ae6489d9b",
+  "prior_parent_sha": "4d0c8205e625d670bc933013d65a2993ecdbc8d6",
+  "prior_mutation_evidence_file": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/L04B_MUTATION_EVIDENCE.json",
+  "r2_executed_mutants": 15,
+  "r2_killed_behaviorally": 15,
+  "reused_unaffected_mutants": 8,
+  "reused_killed_behaviorally": 8,
+  "combined_effective_coverage": "23/23",
+  "all_killed": true,
+  "executed_mutants": [
+    {
+      "id": "M-L04B-06",
+      "category": "REVALIDATED_PRIOR",
+      "description": "Write 1 outbound ping byte on socket before receiving frames",
+      "file": "app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt",
+      "test_filter": "com.weback.robot.protocol.local.ReceiveOnlyTcpBoundaryTest",
+      "exit_code": 1,
+      "compiled_cleanly": true,
+      "killed_behaviorally": true,
+      "unified_diff": "--- a/app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt\n+++ b/app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt\n@@ -139,6 +139,7 @@\n                 }\n \n                 send(LocalTelemetryEvent.Connected(peerVerified = true))\n+                openedSocket.getOutputStream().write(0)\n \n                 val input = openedSocket.getInputStream()\n                 val buffer = ByteArray(readChunkSizeBytes)\n",
+      "failure_excerpt": "ReceiveOnlyTcpBoundaryTest > generationSafeCloseDoesNotCloseNewerSessionSocketAndMismatchedPeerIsRejected FAILED\n    java.lang.AssertionError at ReceiveOnlyTcpBoundaryTest.kt:168\nReceiveOnlyTcpBoundaryTest > closeRacingWithBlockedUnconnectedFactoryClosesLateSocketAndVariantStreamSourcePreservesNewerGeneration FAILED\n    java.lang.AssertionError at ReceiveOnlyTcpBoundaryTest.kt:365\nReceiveOnlyTcpBoundaryTest > cancellationAndCloseUnblockBlockedReadPromptlyWithZeroOutboundBytes FAILED\n    java.lang.AssertionError at ReceiveOnlyTcpBoundaryTest.kt:124\nReceiveOnlyTcpBoundaryTest > loopbackServerReceivesZeroApplicationBytesAcrossValidStreamEofAndCodecErrors FAILED\n    java.lang.AssertionError at ReceiveOnlyTcpBoundaryTest.kt:69\n6 tests completed, 4 failed\n> Task :app:testLocalUnitTest FAILED\nBUILD FAILED in 1m 4s"
+    },
+    {
+      "id": "M-L04B-07",
+      "category": "REVALIDATED_PRIOR",
+      "description": "Bypass pre-connect trust validation check and invoke socketOpener for 8.8.8.8",
+      "file": "app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt",
+      "test_filter": "com.weback.robot.protocol.local.ReceiveOnlyTcpBoundaryTest",
+      "exit_code": 1,
+      "compiled_cleanly": true,
+      "killed_behaviorally": true,
+      "unified_diff": "--- a/app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt\n+++ b/app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt\n@@ -91,12 +91,11 @@\n         val readerJob = launch(ioDispatcher) {\n             try {\n                 val validation = trustPolicy.validate(targetHost, targetPort)\n-                if (validation !is LocalLanTrustPolicy.ValidationResult.Accepted) {\n-                    send(LocalTelemetryEvent.StreamFailure(LocalStreamFailureCode.TRUST_REJECTED))\n-                    return@launch\n-                }\n-\n-                val endpoint = validation.endpoint\n+                val endpoint = if (validation is LocalLanTrustPolicy.ValidationResult.Accepted) {\n+                    validation.endpoint\n+                } else {\n+                    LocalLanTrustPolicy.ValidatedEndpoint(targetHost, targetPort, byteArrayOf(8, 8, 8, 8))\n+                }\n                 if (session.isClosed() || !isActive) {\n                     return@launch\n                 }\n",
+      "failure_excerpt": "ReceiveOnlyTcpBoundaryTest > generationSafeCloseDoesNotCloseNewerSessionSocketAndMismatchedPeerIsRejected FAILED\n    java.lang.AssertionError at ReceiveOnlyTcpBoundaryTest.kt:168\nReceiveOnlyTcpBoundaryTest > structuralApiHasZeroOutboundWriteMethodsAndZeroSimulatorOrCloudFallbackWithPositiveControl FAILED\n    java.lang.AssertionError at ReceiveOnlyTcpBoundaryTest.kt:253\n6 tests completed, 2 failed\n> Task :app:testLocalUnitTest FAILED\nBUILD FAILED in 36s"
+    },
+    {
+      "id": "M-L04B-08",
+      "category": "REVALIDATED_PRIOR",
+      "description": "Close all generations on awaitClose instead of only cancelled sessionGeneration",
+      "file": "app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt",
+      "test_filter": "com.weback.robot.protocol.local.ReceiveOnlyTcpBoundaryTest",
+      "exit_code": 1,
+      "compiled_cleanly": true,
+      "killed_behaviorally": true,
+      "unified_diff": "--- a/app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt\n+++ b/app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt\n@@ -167,7 +167,7 @@\n         }\n \n         awaitClose {\n-            closeSession(sessionGeneration, session)\n+            this@ReceiveOnlyTcpSource.close()\n             readerJob.cancel()\n         }\n     }\n",
+      "failure_excerpt": "ReceiveOnlyTcpBoundaryTest > generationSafeCloseDoesNotCloseNewerSessionSocketAndMismatchedPeerIsRejected FAILED\n    java.lang.AssertionError at ReceiveOnlyTcpBoundaryTest.kt:168\n6 tests completed, 1 failed\n> Task :app:testLocalUnitTest FAILED\nBUILD FAILED in 35s"
+    },
+    {
+      "id": "M-L04B-10",
+      "category": "REVALIDATED_PRIOR",
+      "description": "Skip inline G5-P2-3 STALE promotion inside handleBytesChunkLocked",
+      "file": "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt",
+      "test_filter": "com.weback.robot.app.local.LocalTimeoutAndEofTest",
+      "exit_code": 1,
+      "compiled_cleanly": true,
+      "killed_behaviorally": true,
+      "unified_diff": "--- a/app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt\n+++ b/app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt\n@@ -431,7 +431,6 @@\n                     }\n                 }\n                 evaluatePartialFrameDeadlineLocked(expectedGen, nowMs)\n-                updateMapAgeAndStalenessLocked(expectedGen, nowMs)\n             }\n \n             is HoslamFeedResult.Failed -> {\n",
+      "failure_excerpt": "LocalTimeoutAndEofTest > staleTransitionsRecoverOnValidMapAndPreserveStaleAcrossAuxTrajErrorAndEofIncludingClockJump FAILED\n    java.lang.AssertionError at LocalTimeoutAndEofTest.kt:140\n5 tests completed, 1 failed\n> Task :app:testLocalUnitTest FAILED\nBUILD FAILED in 39s"
+    },
+    {
+      "id": "M-L04B-11",
+      "category": "REVALIDATED_PRIOR",
+      "description": "Omit G5-P2-1 codecError/codecErrorCode reset in disconnectAndClearSnapshotLocked",
+      "file": "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt",
+      "test_filter": "com.weback.robot.app.local.LocalLifecycleTeardownTest",
+      "exit_code": 1,
+      "compiled_cleanly": true,
+      "killed_behaviorally": true,
+      "unified_diff": "--- a/app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt\n+++ b/app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt\n@@ -724,8 +724,6 @@\n         val next = current.copy(\n             connectionState = LocalMapConnectionState.DISCONNECTED,\n             terminalReason = reason,\n-            codecError = null,\n-            codecErrorCode = LocalCodecErrorCode.NONE,\n             streamErrorCode = null,\n             replayState = SyntheticReplayPlaybackState.IDLE,\n             currentSnapshot = null,\n",
+      "failure_excerpt": "LocalLifecycleTeardownTest > blockedLoopbackReadTearsDownWithin1000msAcrossStopTargetExitBackgroundRotationAndPreventsStaleCodecTags FAILED\n    java.lang.AssertionError at LocalLifecycleTeardownTest.kt:66\n4 tests completed, 1 failed\n> Task :app:testLocalUnitTest FAILED\nBUILD FAILED in 54s"
+    },
+    {
+      "id": "M-L04B-12",
+      "category": "REVALIDATED_PRIOR_REFACTORED",
+      "description": "Omit overdue IN_FRAME_TIMEOUT evaluation in evaluateDueDeadlinesLocked allowing late chunk rescue",
+      "file": "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt",
+      "test_filter": "com.weback.robot.app.local.LocalTimeoutAndEofTest",
+      "exit_code": 1,
+      "compiled_cleanly": true,
+      "killed_behaviorally": true,
+      "unified_diff": "--- a/app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt\n+++ b/app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt\n@@ -825,8 +825,10 @@\n                     consider(DueDeadlineKind.FIRST_MAP_TIMEOUT, connectedAt + FIRST_MAP_TIMEOUT_MS)\n                 }\n             }\n-            partialFrameStartedElapsedMs?.let { firstByteAt ->\n-                consider(DueDeadlineKind.IN_FRAME_TIMEOUT, firstByteAt + IN_FRAME_TIMEOUT_MS)\n+            if (false) {\n+                partialFrameStartedElapsedMs?.let { firstByteAt ->\n+                    consider(DueDeadlineKind.IN_FRAME_TIMEOUT, firstByteAt + IN_FRAME_TIMEOUT_MS)\n+                }\n             }\n             connectedElapsedMs?.let { connectedAt ->\n                 consider(DueDeadlineKind.SESSION_CAP, connectedAt + SESSION_CAP_MS)\n",
+      "failure_excerpt": "LocalTimeoutAndEofTest > coalescedAuxAndTrajectoryCompletionResetsInFrameDeadlineForTrailingPartialBytes FAILED\n    java.lang.AssertionError at LocalTimeoutAndEofTest.kt:434\nLocalTimeoutAndEofTest > enforcesAllEightInFrameDeadlineAndPartialBoundaryCasesAnd180sSessionCapVsErrorRace FAILED\n    java.lang.AssertionError at LocalTimeoutAndEofTest.kt:224\n5 tests completed, 2 failed\n> Task :app:testLocalUnitTest FAILED\nBUILD FAILED in 54s"
+    },
+    {
+      "id": "M-L04B-13",
+      "category": "REVALIDATED_PRIOR",
+      "description": "Retain household raster snapshot across live background/config-change disconnect",
+      "file": "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt",
+      "test_filter": "com.weback.robot.app.local.LocalLifecycleTeardownTest",
+      "exit_code": 1,
+      "compiled_cleanly": true,
+      "killed_behaviorally": true,
+      "unified_diff": "--- a/app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt\n+++ b/app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt\n@@ -728,7 +728,7 @@\n             codecErrorCode = LocalCodecErrorCode.NONE,\n             streamErrorCode = null,\n             replayState = SyntheticReplayPlaybackState.IDLE,\n-            currentSnapshot = null,\n+            currentSnapshot = current.currentSnapshot,\n             lastValidMapElapsedMs = null,\n             mapAgeMs = 0L,\n             mapViewAccepted = false,\n",
+      "failure_excerpt": "LocalLifecycleTeardownTest > activityNavigationSystemBackRotationAndBackgroundRequireExplicitConsentAndZeroAutoConnect FAILED\n    java.lang.AssertionError at LocalLifecycleTeardownTest.kt:289\nLocalLifecycleTeardownTest > blockedLoopbackReadTearsDownWithin1000msAcrossStopTargetExitBackgroundRotationAndPreventsStaleCodecTags FAILED\n    java.lang.AssertionError at LocalLifecycleTeardownTest.kt:66\n4 tests completed, 2 failed\n> Task :app:testLocalUnitTest FAILED\nBUILD FAILED in 1m 2s"
+    },
+    {
+      "id": "M-L04B-16",
+      "category": "REVALIDATED_PRIOR",
+      "description": "Reintroduce P1-1 L03A-R1-OBS-PARTIAL-FRAME bug by clearing partialFrameStartedElapsedMs only for Map frames",
+      "file": "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt",
+      "test_filter": "com.weback.robot.app.local.LocalTimeoutAndEofTest",
+      "exit_code": 1,
+      "compiled_cleanly": true,
+      "killed_behaviorally": true,
+      "unified_diff": "--- a/app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt\n+++ b/app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt\n@@ -459,16 +459,14 @@\n             }\n \n             is HoslamDecodeResult.Decoded -> {\n-                // Any previously accumulated partial frame just completed; clear its deadline so\n-                // evaluatePartialFrameDeadlineLocked anchors any trailing bytes to the new frame.\n-                partialFrameStartedElapsedMs = null\n-                inFrameJob?.cancel()\n-                inFrameJob = null\n                 when (val frame = decoded.frame) {\n                     is HoslamFrame.Map -> {\n                         frameGenerationCounter = candidateGeneration\n                         firstMapJob?.cancel()\n                         firstMapJob = null\n+                        partialFrameStartedElapsedMs = null\n+                        inFrameJob?.cancel()\n+                        inFrameJob = null\n \n                         val wasStale = current.connectionState == LocalMapConnectionState.STALE\n                         val nextState = current.copy(\n",
+      "failure_excerpt": "LocalTimeoutAndEofTest > coalescedAuxAndTrajectoryCompletionResetsInFrameDeadlineForTrailingPartialBytes FAILED\n    java.lang.AssertionError at LocalTimeoutAndEofTest.kt:434\n5 tests completed, 1 failed\n> Task :app:testLocalUnitTest FAILED\nBUILD FAILED in 52s"
+    },
+    {
+      "id": "M-L04B-17",
+      "category": "REVALIDATED_PRIOR_REFACTORED",
+      "description": "Reintroduce P1-2 blocked-connect teardown gap by registering socket only after connect() returns",
+      "file": "app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt",
+      "test_filter": "com.weback.robot.protocol.local.ReceiveOnlyTcpBoundaryTest",
+      "exit_code": 1,
+      "compiled_cleanly": true,
+      "killed_behaviorally": true,
+      "unified_diff": "--- a/app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt\n+++ b/app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt\n@@ -110,19 +110,15 @@\n                     customSocket\n                 } else {\n                     val rawSocket = unconnectedSocketFactory()\n+                    try {\n+                        rawSocket.connect(endpoint.toSocketAddress(), connectTimeoutMs)\n+                    } catch (t: Throwable) {\n+                        closeQuietly(rawSocket)\n+                        throw t\n+                    }\n                     if (!session.attachSocketIfOpen(rawSocket)) {\n                         closeQuietly(rawSocket)\n                         return@launch\n-                    }\n-                    if (session.isClosed() || !isActive) {\n-                        closeSession(sessionGeneration, session)\n-                        return@launch\n-                    }\n-                    try {\n-                        rawSocket.connect(endpoint.toSocketAddress(), connectTimeoutMs)\n-                    } catch (t: Throwable) {\n-                        closeQuietly(session.detachSocket(rawSocket))\n-                        throw t\n                     }\n                     rawSocket\n                 }\n",
+      "failure_excerpt": "ReceiveOnlyTcpBoundaryTest > connectingBlockedSocketClosesWithin1000msOnCancellationAndFailingConnectClosesSocket FAILED\n    java.lang.AssertionError at ReceiveOnlyTcpBoundaryTest.kt:303\nReceiveOnlyTcpBoundaryTest > closeRacingWithBlockedUnconnectedFactoryClosesLateSocketAndVariantStreamSourcePreservesNewerGeneration FAILED\n    java.lang.AssertionError at ReceiveOnlyTcpBoundaryTest.kt:365\n6 tests completed, 2 failed\n> Task :app:testLocalUnitTest FAILED\nBUILD FAILED in 1m"
+    },
+    {
+      "id": "M-L04B-18",
+      "category": "NEW_R2_P1_01",
+      "description": "Reintroduce R2-P1-01 late-created socket leak by omitting closeQuietly(rawSocket) when attachSocketIfOpen fails after concurrent close()",
+      "file": "app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt",
+      "test_filter": "com.weback.robot.protocol.local.ReceiveOnlyTcpBoundaryTest",
+      "exit_code": 1,
+      "compiled_cleanly": true,
+      "killed_behaviorally": true,
+      "unified_diff": "--- a/app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt\n+++ b/app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt\n@@ -111,7 +111,7 @@\n                 } else {\n                     val rawSocket = unconnectedSocketFactory()\n                     if (!session.attachSocketIfOpen(rawSocket)) {\n-                        closeQuietly(rawSocket)\n+                        // mutation: omit closeQuietly(rawSocket) leaving late factory socket open\n                         return@launch\n                     }\n                     if (session.isClosed() || !isActive) {\n",
+      "failure_excerpt": "ReceiveOnlyTcpBoundaryTest > closeRacingWithBlockedUnconnectedFactoryClosesLateSocketAndVariantStreamSourcePreservesNewerGeneration FAILED\n    java.lang.AssertionError at ReceiveOnlyTcpBoundaryTest.kt:365\n6 tests completed, 1 failed\n> Task :app:testLocalUnitTest FAILED\nBUILD FAILED in 1m 13s"
+    },
+    {
+      "id": "M-L04B-19",
+      "category": "NEW_R2_P1_01",
+      "description": "Reintroduce R2-P1-01 VariantStreamSource non-atomic clear removing newer activeHandle on old delegate completion",
+      "file": "app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt",
+      "test_filter": "com.weback.robot.protocol.local.ReceiveOnlyTcpBoundaryTest",
+      "exit_code": 1,
+      "compiled_cleanly": true,
+      "killed_behaviorally": true,
+      "unified_diff": "--- a/app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt\n+++ b/app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt\n@@ -294,9 +294,7 @@\n             }.onCompletion {\n                 handle.cancelAndClose()\n                 synchronized(ownershipLock) {\n-                    if (activeHandle === handle) {\n-                        activeHandle = null\n-                    }\n+                    activeHandle = null\n                 }\n             }\n         }\n",
+      "failure_excerpt": "ReceiveOnlyTcpBoundaryTest > closeRacingWithBlockedUnconnectedFactoryClosesLateSocketAndVariantStreamSourcePreservesNewerGeneration FAILED\n    java.lang.AssertionError at ReceiveOnlyTcpBoundaryTest.kt:365\n6 tests completed, 1 failed\n> Task :app:testLocalUnitTest FAILED\nBUILD FAILED in 53s"
+    },
+    {
+      "id": "M-L04B-20",
+      "category": "NEW_R2_P1_02",
+      "description": "Omit CONNECT_TIMEOUT evaluation in evaluateDueDeadlinesLocked (R2-P1-02 Subcase A)",
+      "file": "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt",
+      "test_filter": "com.weback.robot.app.local.LocalTimeoutAndEofTest",
+      "exit_code": 1,
+      "compiled_cleanly": true,
+      "killed_behaviorally": true,
+      "unified_diff": "--- a/app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt\n+++ b/app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt\n@@ -816,8 +816,10 @@\n         }\n \n         if (current.connectionState == LocalMapConnectionState.CONNECTING) {\n-            connectDeadlineStartedElapsedMs?.let { started ->\n-                consider(DueDeadlineKind.CONNECT_TIMEOUT, started + CONNECT_TIMEOUT_MS)\n+            if (false) {\n+                connectDeadlineStartedElapsedMs?.let { started ->\n+                    consider(DueDeadlineKind.CONNECT_TIMEOUT, started + CONNECT_TIMEOUT_MS)\n+                }\n             }\n         } else {\n             if (current.connectionState == LocalMapConnectionState.WAITING_FOR_MAP) {\n",
+      "failure_excerpt": "LocalTimeoutAndEofTest > connectTimeout5sAndUntrustedPeerAndFirstMap30sTimeoutEnforcedWithNonResetByAuxOrTraj FAILED\n    java.lang.AssertionError at LocalTimeoutAndEofTest.kt:59\nLocalTimeoutAndEofTest > enforcesAbsoluteDeadlinesAtStreamEventBoundariesBeforeWatchdogCoroutinesResume FAILED\n    java.lang.AssertionError at LocalTimeoutAndEofTest.kt:516\n5 tests completed, 2 failed\n> Task :app:testLocalUnitTest FAILED\nBUILD FAILED in 56s"
+    },
+    {
+      "id": "M-L04B-21",
+      "category": "NEW_R2_P1_02",
+      "description": "Omit FIRST_MAP_TIMEOUT evaluation in evaluateDueDeadlinesLocked (R2-P1-02 Subcase B)",
+      "file": "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt",
+      "test_filter": "com.weback.robot.app.local.LocalTimeoutAndEofTest",
+      "exit_code": 1,
+      "compiled_cleanly": true,
+      "killed_behaviorally": true,
+      "unified_diff": "--- a/app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt\n+++ b/app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt\n@@ -820,7 +820,7 @@\n                 consider(DueDeadlineKind.CONNECT_TIMEOUT, started + CONNECT_TIMEOUT_MS)\n             }\n         } else {\n-            if (current.connectionState == LocalMapConnectionState.WAITING_FOR_MAP) {\n+            if (false && current.connectionState == LocalMapConnectionState.WAITING_FOR_MAP) {\n                 connectedElapsedMs?.let { connectedAt ->\n                     consider(DueDeadlineKind.FIRST_MAP_TIMEOUT, connectedAt + FIRST_MAP_TIMEOUT_MS)\n                 }\n",
+      "failure_excerpt": "LocalTimeoutAndEofTest > connectTimeout5sAndUntrustedPeerAndFirstMap30sTimeoutEnforcedWithNonResetByAuxOrTraj FAILED\n    java.lang.AssertionError at LocalTimeoutAndEofTest.kt:59\nLocalTimeoutAndEofTest > enforcesAbsoluteDeadlinesAtStreamEventBoundariesBeforeWatchdogCoroutinesResume FAILED\n    java.lang.AssertionError at LocalTimeoutAndEofTest.kt:516\n5 tests completed, 2 failed\n> Task :app:testLocalUnitTest FAILED\nBUILD FAILED in 54s"
+    },
+    {
+      "id": "M-L04B-22",
+      "category": "NEW_R2_P1_02",
+      "description": "Omit SESSION_CAP evaluation in evaluateDueDeadlinesLocked (R2-P1-02 Subcases C & D)",
+      "file": "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt",
+      "test_filter": "com.weback.robot.app.local.LocalTimeoutAndEofTest",
+      "exit_code": 1,
+      "compiled_cleanly": true,
+      "killed_behaviorally": true,
+      "unified_diff": "--- a/app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt\n+++ b/app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt\n@@ -828,8 +828,10 @@\n             partialFrameStartedElapsedMs?.let { firstByteAt ->\n                 consider(DueDeadlineKind.IN_FRAME_TIMEOUT, firstByteAt + IN_FRAME_TIMEOUT_MS)\n             }\n-            connectedElapsedMs?.let { connectedAt ->\n-                consider(DueDeadlineKind.SESSION_CAP, connectedAt + SESSION_CAP_MS)\n+            if (false) {\n+                connectedElapsedMs?.let { connectedAt ->\n+                    consider(DueDeadlineKind.SESSION_CAP, connectedAt + SESSION_CAP_MS)\n+                }\n             }\n         }\n \n",
+      "failure_excerpt": "LocalTimeoutAndEofTest > enforcesAllEightInFrameDeadlineAndPartialBoundaryCasesAnd180sSessionCapVsErrorRace FAILED\n    java.lang.AssertionError at LocalTimeoutAndEofTest.kt:224\nLocalTimeoutAndEofTest > enforcesAbsoluteDeadlinesAtStreamEventBoundariesBeforeWatchdogCoroutinesResume FAILED\n    java.lang.AssertionError at LocalTimeoutAndEofTest.kt:516\n5 tests completed, 2 failed\n> Task :app:testLocalUnitTest FAILED\nBUILD FAILED in 56s"
+    },
+    {
+      "id": "M-L04B-23",
+      "category": "NEW_R2_V01",
+      "description": "Freeze published frameGeneration to 1L on MAP decode (undetected by old <=20L predicate, killed by strengthened latest-gen oracle)",
+      "file": "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt",
+      "test_filter": "com.weback.robot.app.local.LocalBackpressureBoundsTest",
+      "exit_code": 1,
+      "compiled_cleanly": true,
+      "killed_behaviorally": true,
+      "unified_diff": "--- a/app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt\n+++ b/app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt\n@@ -478,7 +478,7 @@\n                             codecErrorCode = LocalCodecErrorCode.NONE,\n                             streamErrorCode = null,\n                             currentSnapshot = frame.snapshot,\n-                            frameGeneration = frame.snapshot.frameGeneration,\n+                            frameGeneration = 1L,\n                             mapCount = current.mapCount + 1L,\n                             lastValidMapElapsedMs = nowMs,\n                             mapAgeMs = 0L,\n",
+      "failure_excerpt": "LocalBackpressureBoundsTest > streamsBurstIncludingMaxCap1024x1024FramesWithSlowCollectorZeroMainThreadIoAndBoundedState FAILED\n    java.lang.AssertionError at LocalBackpressureBoundsTest.kt:45\n2 tests completed, 1 failed\n> Task :app:testLocalUnitTest FAILED\nBUILD FAILED in 1m 3s"
+    }
+  ],
+  "reused_prior_mutants": [
+    {
+      "id": "M-L04B-01",
+      "category": "REUSED_UNAFFECTED_FROM_4D0C8205",
+      "prior_tested_sha": "4d0c8205e625d670bc933013d65a2993ecdbc8d6",
+      "killed_behaviorally": true,
+      "compiled_cleanly": true,
+      "reuse_rationale": "LocalLanTrustPolicy.kt & LocalLanTrustPolicyTest.kt unmodified in R2"
+    },
+    {
+      "id": "M-L04B-02",
+      "category": "REUSED_UNAFFECTED_FROM_4D0C8205",
+      "prior_tested_sha": "4d0c8205e625d670bc933013d65a2993ecdbc8d6",
+      "killed_behaviorally": true,
+      "compiled_cleanly": true,
+      "reuse_rationale": "LocalLanTrustPolicy.kt & LocalLanTrustPolicyTest.kt unmodified in R2"
+    },
+    {
+      "id": "M-L04B-03",
+      "category": "REUSED_UNAFFECTED_FROM_4D0C8205",
+      "prior_tested_sha": "4d0c8205e625d670bc933013d65a2993ecdbc8d6",
+      "killed_behaviorally": true,
+      "compiled_cleanly": true,
+      "reuse_rationale": "LocalLanTrustPolicy.kt & LocalLanTrustPolicyTest.kt unmodified in R2"
+    },
+    {
+      "id": "M-L04B-04",
+      "category": "REUSED_UNAFFECTED_FROM_4D0C8205",
+      "prior_tested_sha": "4d0c8205e625d670bc933013d65a2993ecdbc8d6",
+      "killed_behaviorally": true,
+      "compiled_cleanly": true,
+      "reuse_rationale": "LocalLanTrustPolicy.kt & LocalLanTrustPolicyTest.kt unmodified in R2"
+    },
+    {
+      "id": "M-L04B-05",
+      "category": "REUSED_UNAFFECTED_FROM_4D0C8205",
+      "prior_tested_sha": "4d0c8205e625d670bc933013d65a2993ecdbc8d6",
+      "killed_behaviorally": true,
+      "compiled_cleanly": true,
+      "reuse_rationale": "LocalLanTrustPolicy.kt & LocalLanTrustPolicyTest.kt unmodified in R2"
+    },
+    {
+      "id": "M-L04B-09",
+      "category": "REUSED_UNAFFECTED_FROM_4D0C8205",
+      "prior_tested_sha": "4d0c8205e625d670bc933013d65a2993ecdbc8d6",
+      "killed_behaviorally": true,
+      "compiled_cleanly": true,
+      "reuse_rationale": "LocalDiagnosticSanitizer.kt & LocalPrivacyRedactionTest.kt unmodified in R2"
+    },
+    {
+      "id": "M-L04B-14",
+      "category": "REUSED_UNAFFECTED_FROM_4D0C8205",
+      "prior_tested_sha": "4d0c8205e625d670bc933013d65a2993ecdbc8d6",
+      "killed_behaviorally": true,
+      "compiled_cleanly": true,
+      "reuse_rationale": "MapScreen.kt & LocalLifecycleTeardownTest.kt unmodified in R2"
+    },
+    {
+      "id": "M-L04B-15",
+      "category": "REUSED_UNAFFECTED_FROM_4D0C8205",
+      "prior_tested_sha": "4d0c8205e625d670bc933013d65a2993ecdbc8d6",
+      "killed_behaviorally": true,
+      "compiled_cleanly": true,
+      "reuse_rationale": "MapViewModel.kt & LocalLifecycleTeardownTest.kt unmodified in R2"
+    }
+  ]
+}

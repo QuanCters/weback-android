@@ -1,0 +1,315 @@
+{
+  "schema_version": "1.0",
+  "artifact_id": "L02B_G6_EVIDENCE_IDENTITY_RECONCILIATION",
+  "stage": "L02B-G6",
+  "generated_at": "2026-11-27T17:27:00Z",
+  "pr_number": 19,
+  "repository": "QuanCters/weback-android",
+  "reconciliation_subject": "Cross-report blob SHA-1 discrepancy in L02B_I_MUTATION_EVIDENCE_REVALIDATION.json blob_invariance_audit.audited_blobs",
+  "candidate_commits": {
+    "original_reviewed_candidate": "b9c0bed06dfbfdf04cb94d356b1fef37df82ce2d",
+    "delivery_candidate": "2aa066103ff6b4d4b8729df0d1cf9379ad4dccc0",
+    "canonical_base": "075e4054338d78d702075210278adf4f08574cb4",
+    "original_base": "563732f2b0ae4b60f304d3d275918d144e48e429"
+  },
+  "tree_diff_b9c0bed_to_2aa0661": {
+    "changed_files": [
+      "specs/changes/LOC-001/validation.md",
+      "specs/changes/LOC-001/traceability.json"
+    ],
+    "changed_file_count": 2,
+    "kotlin_production_and_test_files_changed": 0,
+    "conclusion": "The diff between b9c0bed and 2aa0661 contains ONLY the two specification files (validation.md and traceability.json). No Kotlin source or test file was modified."
+  },
+  "authoritative_blob_inventory": {
+    "method": "git rev-parse <commit>:<path> for both b9c0bed and 2aa0661; git cat-file -t to verify type=blob in object store",
+    "blobs": [
+      {
+        "file": "app/src/main/java/com/weback/robot/domain/map/HoslamFrame.kt",
+        "git_sha1_blob_oid": "47150d15ee96658abec155e12f5f07233673675d",
+        "git_object_type": "blob",
+        "identical_in_both_commits": true,
+        "source": "primary git object store"
+      },
+      {
+        "file": "app/src/main/java/com/weback/robot/domain/map/LocalCodecError.kt",
+        "git_sha1_blob_oid": "181345b6e7f05d8cefe494efba26dbe8c0399464",
+        "git_object_type": "blob",
+        "identical_in_both_commits": true,
+        "source": "primary git object store"
+      },
+      {
+        "file": "app/src/main/java/com/weback/robot/domain/map/RasterSnapshot.kt",
+        "git_sha1_blob_oid": "e7621ddcb54b9e66af1db36f5760e917e004ef77",
+        "git_object_type": "blob",
+        "identical_in_both_commits": true,
+        "source": "primary git object store"
+      },
+      {
+        "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamDecodeResult.kt",
+        "git_sha1_blob_oid": "08fb8abe06851d50eaae3624a8e24d7849cb8429",
+        "git_object_type": "blob",
+        "identical_in_both_commits": true,
+        "source": "primary git object store"
+      },
+      {
+        "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt",
+        "git_sha1_blob_oid": "a70e85d587bbe2e6843c441af317214fc06c872f",
+        "git_object_type": "blob",
+        "identical_in_both_commits": true,
+        "source": "primary git object store"
+      },
+      {
+        "file": "app/src/test/java/com/weback/robot/protocol/local/codec/HoslamAuxAndTrajectoryTest.kt",
+        "git_sha1_blob_oid": "93f5e83150ea82598877ed2543471c3a85c9b3a7",
+        "git_object_type": "blob",
+        "identical_in_both_commits": true,
+        "source": "primary git object store"
+      },
+      {
+        "file": "app/src/test/java/com/weback/robot/protocol/local/codec/HoslamMapLayoutValidationTest.kt",
+        "git_sha1_blob_oid": "44d43a6ca521aad8dd1308dfa7355baef288ba45",
+        "git_object_type": "blob",
+        "identical_in_both_commits": true,
+        "source": "primary git object store"
+      },
+      {
+        "file": "app/src/test/java/com/weback/robot/protocol/local/codec/HoslamPropertyStressTest.kt",
+        "git_sha1_blob_oid": "7b209ab2721d4b8102c5876a0719196ce870e1e6",
+        "git_object_type": "blob",
+        "identical_in_both_commits": true,
+        "source": "primary git object store"
+      },
+      {
+        "file": "app/src/test/java/com/weback/robot/protocol/local/codec/HoslamRawRasterDecoderTest.kt",
+        "git_sha1_blob_oid": "3772a59cda1a3e15454875edb0f29f65dde8bb7b",
+        "git_object_type": "blob",
+        "identical_in_both_commits": true,
+        "source": "primary git object store"
+      },
+      {
+        "file": "app/src/test/java/com/weback/robot/protocol/local/codec/HoslamTestFixtures.kt",
+        "git_sha1_blob_oid": "e2c0a1119c0c0808cca6c0c8c501f1e8745df56f",
+        "git_object_type": "blob",
+        "identical_in_both_commits": true,
+        "source": "primary git object store"
+      },
+      {
+        "file": "app/src/test/java/com/weback/robot/protocol/local/codec/RawHoslamFrameContractTest.kt",
+        "git_sha1_blob_oid": "37fa17b45eeb2c6d8e6972bf8352aeed2a76a6e4",
+        "git_object_type": "blob",
+        "identical_in_both_commits": true,
+        "source": "primary git object store"
+      }
+    ],
+    "total_files": 11,
+    "all_identical": true
+  },
+  "discrepancy_analysis": {
+    "source_document": "L02B_I_MUTATION_EVIDENCE_REVALIDATION.json",
+    "discrepant_section": "blob_invariance_audit.audited_blobs",
+    "correct_entries": 2,
+    "wrong_entries": 9,
+    "wrong_entries_detail": [
+      {
+        "file": "RasterSnapshot.kt",
+        "reported_in_revalidation_json": "0fe3cf9fcb62d35bcfa2854378f4fb0df75ebfe3",
+        "authoritative_git_blob": "e7621ddcb54b9e66af1db36f5760e917e004ef77",
+        "reported_exists_in_git": false
+      },
+      {
+        "file": "HoslamDecodeResult.kt",
+        "reported_in_revalidation_json": "1ea6db904a29a0077977457d34199da20a322bb1",
+        "authoritative_git_blob": "08fb8abe06851d50eaae3624a8e24d7849cb8429",
+        "reported_exists_in_git": false
+      },
+      {
+        "file": "HoslamFrameDecoder.kt",
+        "reported_in_revalidation_json": "038384fdf50f38018e6900f6825c4efc57e62a53",
+        "authoritative_git_blob": "a70e85d587bbe2e6843c441af317214fc06c872f",
+        "reported_exists_in_git": false
+      },
+      {
+        "file": "HoslamAuxAndTrajectoryTest.kt",
+        "reported_in_revalidation_json": "95a62d5a37fc32d849202fbff626a5c13b35be9f",
+        "authoritative_git_blob": "93f5e83150ea82598877ed2543471c3a85c9b3a7",
+        "reported_exists_in_git": false
+      },
+      {
+        "file": "HoslamMapLayoutValidationTest.kt",
+        "reported_in_revalidation_json": "6fcf569df9bbfd2dd5f1d99fb35560944062f6b8",
+        "authoritative_git_blob": "44d43a6ca521aad8dd1308dfa7355baef288ba45",
+        "reported_exists_in_git": false
+      },
+      {
+        "file": "HoslamPropertyStressTest.kt",
+        "reported_in_revalidation_json": "b47bf47990ae09eb47796d1912a524e930f3c5b8",
+        "authoritative_git_blob": "7b209ab2721d4b8102c5876a0719196ce870e1e6",
+        "reported_exists_in_git": false
+      },
+      {
+        "file": "HoslamRawRasterDecoderTest.kt",
+        "reported_in_revalidation_json": "b6a83a0fc39c81944747c3cfd10665f84284d72e",
+        "authoritative_git_blob": "3772a59cda1a3e15454875edb0f29f65dde8bb7b",
+        "reported_exists_in_git": false
+      },
+      {
+        "file": "HoslamTestFixtures.kt",
+        "reported_in_revalidation_json": "8ce2e1329ee4fa43a41b53cbb620fc3eb7412b18",
+        "authoritative_git_blob": "e2c0a1119c0c0808cca6c0c8c501f1e8745df56f",
+        "reported_exists_in_git": false
+      },
+      {
+        "file": "RawHoslamFrameContractTest.kt",
+        "reported_in_revalidation_json": "e1f1a5ba85105e462f7902d8471be6559a4358bb",
+        "authoritative_git_blob": "37fa17b45eeb2c6d8e6972bf8352aeed2a76a6e4",
+        "reported_exists_in_git": false
+      }
+    ],
+    "root_cause": "The blob_invariance_audit.audited_blobs section of L02B_I_MUTATION_EVIDENCE_REVALIDATION.json was assembled manually by the implementation agent during Stage L02B-I report generation. The first two entries (HoslamFrame.kt, LocalCodecError.kt) were transcribed correctly; the remaining nine were fabricated/hallucinated SHA-1 identifiers that do not exist in the repository object store. The G5 reviewer (a8a08e6e) reproduced these identifiers from the JSON in its tabular summary but noted the discrepancy with the integration report. The implementation agent report (L02B_I_INTEGRATION_AND_DELIVERY_REPORT.md) listed the authoritative blob IDs derived independently from primary git objects.",
+    "defect_classification": "External report assembly defect \u2014 no production or test code was affected",
+    "impact_on_mutation_evidence": "NONE. The original mutation_results.json (candidate_sha: b9c0bed06dfbfdf04cb94d356b1fef37df82ce2d) was executed against the actual source files at their true blob OIDs. Because all 11 Kotlin blobs are byte-for-byte identical between b9c0bed and 2aa0661, the mutation test results remain fully valid for the delivery candidate 2aa0661.",
+    "impact_on_g5_endorsement": "NONE. The G5 reviewer's endorsement ENDORSED_FOR_G6_MERGE_APPROVAL remains valid. The reviewer correctly identified the discrepancy and noted it was an external report assembly defect. The 9 wrong IDs in the G5 reviewer's table were reproduced from the original JSON, not independently fabricated; the reviewer's overall integrity finding is consistent with this reconciliation."
+  },
+  "mutation_classification_confirmation": {
+    "evaluation_basis": "mutation_results.json (candidate_sha: b9c0bed06dfbfdf04cb94d356b1fef37df82ce2d, base_sha: 563732f2b0ae4b60f304d3d275918d144e48e429)",
+    "total_mutations_evaluated": 11,
+    "mutations": [
+      {
+        "id": "M01",
+        "name": "checksum_bypass",
+        "classification": "KILLED",
+        "exit_code": 1,
+        "compile_succeeded": true,
+        "junit_failures": 3
+      },
+      {
+        "id": "M02",
+        "name": "signed_byte_checksum",
+        "classification": "KILLED",
+        "exit_code": 1,
+        "compile_succeeded": true,
+        "junit_failures": 30
+      },
+      {
+        "id": "M03",
+        "name": "big_endian_u32_swap",
+        "classification": "KILLED",
+        "exit_code": 1,
+        "compile_succeeded": true,
+        "junit_failures": 46
+      },
+      {
+        "id": "M04",
+        "name": "frame_kind_map_to_aux",
+        "classification": "KILLED",
+        "exit_code": 1,
+        "compile_succeeded": true,
+        "junit_failures": 3
+      },
+      {
+        "id": "M05",
+        "name": "wh_int32_overflow_strict_under_approved_guards",
+        "classification": "EQUIVALENT",
+        "exit_code": 0,
+        "compile_succeeded": true,
+        "junit_failures": 0,
+        "disposition": "EQUIVALENT under PR#18 approved five-condition verification contract"
+      },
+      {
+        "id": "M06",
+        "name": "dimension_range_bypass",
+        "classification": "KILLED",
+        "exit_code": 1,
+        "compile_succeeded": true,
+        "junit_failures": ">=1"
+      },
+      {
+        "id": "M07",
+        "name": "padding_check_bypass",
+        "classification": "KILLED",
+        "exit_code": 1,
+        "compile_succeeded": true,
+        "junit_failures": ">=1"
+      },
+      {
+        "id": "M08",
+        "name": "total_length_aligned_plus_4_bypass",
+        "classification": "KILLED",
+        "exit_code": 1,
+        "compile_succeeded": true,
+        "junit_failures": 3,
+        "behavioral_oracle": "IllegalArgumentException (HoslamFrame.Map require() check) and IndexOutOfBoundsException (decoder range access) \u2014 both are domain contract violations, not infrastructure failures"
+      },
+      {
+        "id": "M09",
+        "name": "raster_buffer_alloc_bypass",
+        "classification": "KILLED",
+        "exit_code": 1,
+        "compile_succeeded": true,
+        "junit_failures": ">=1"
+      },
+      {
+        "id": "M10",
+        "name": "zlib_inflater_insertion",
+        "classification": "KILLED",
+        "exit_code": 1,
+        "compile_succeeded": true,
+        "junit_failures": 2,
+        "behavioral_oracle": "testValidZlibCompressedBytesInPayloadAreReturnedAsRawPixelsWithoutInflaterDecompression: IllegalArgumentException (behavioral failure); testCodecAndMapDomainSourcesContainZeroZlibOrCompressionReferences: AssertionError (structural source-scan assertion authorized by validation.md)"
+      },
+      {
+        "id": "M11a",
+        "name": "partial_or_failed_frame_publish_in_framer",
+        "classification": "KILLED",
+        "exit_code": 1,
+        "compile_succeeded": true,
+        "junit_failures": 3
+      }
+    ],
+    "m05_guard_supplemental": {
+      "id": "M05-GUARD",
+      "name": "M05-GUARD (dimension overflow outside approved guard range)",
+      "classification": "KILLED",
+      "exit_code": 1,
+      "compile_succeeded": true,
+      "junit_failures": 4,
+      "source_file": "l02b_f_probe_summary.json",
+      "candidate_sha": "b9c0bed06dfbfdf04cb94d356b1fef37df82ce2d"
+    },
+    "deferred": [
+      {
+        "id": "M11b",
+        "disposition": "DEFERRED_TO_L03A",
+        "reason": "M11b targets behavior accessible only in L03A scope"
+      },
+      {
+        "id": "TEST-LOCAL-509",
+        "disposition": "NOT_RUN",
+        "reason": "Requires owner-controlled private capture data"
+      },
+      {
+        "id": "TEST-LOCAL-523",
+        "disposition": "NOT_RUN",
+        "reason": "Requires owner-controlled private capture data"
+      }
+    ]
+  },
+  "original_artifact_sha256_preservation": {
+    "L02B_I_INTEGRATION_AND_DELIVERY_REPORT.md": "62931d2d7cb17d24b46e45b7c008cec7521c9831a44cbf2a365cfabf0aab8c97",
+    "L02B_I_MUTATION_EVIDENCE_REVALIDATION.json": "fcd6c23b3c9deeda2caf2184e43e2732556e9d34a183d70ba3e2d0448a0357c4",
+    "L02B_I_G5_FINDINGS_CLOSURE_REPORT.md": "42962bddfb4a1314e3dc5e2c85c41173afe19c1f0af8481dccc68f51e6d45432",
+    "note": "These three artifacts are PRESERVED UNCHANGED. The revalidation JSON discrepancy is documented here, not corrected in-place."
+  },
+  "reconciliation_verdict": "RECONCILED",
+  "reconciliation_conclusions": [
+    "Nine of eleven Kotlin blob SHA-1 identifiers in L02B_I_MUTATION_EVIDENCE_REVALIDATION.json blob_invariance_audit.audited_blobs are fabricated and do not exist in the git object store.",
+    "The two correct identifiers (HoslamFrame.kt, LocalCodecError.kt) match primary git objects.",
+    "All eleven authoritative blob SHA-1 identifiers from primary git objects are IDENTICAL between b9c0bed and 2aa0661.",
+    "The tree diff between b9c0bed and 2aa0661 touches only validation.md and traceability.json \u2014 zero Kotlin files.",
+    "The discrepancy is an external report assembly defect only. No production or test code was modified between the two commits.",
+    "Mutation test evidence in mutation_results.json was executed against b9c0bed with correct actual blobs. Results remain valid for 2aa0661 by blob identity.",
+    "G5 endorsement ENDORSED_FOR_G6_MERGE_APPROVAL is not invalidated by this reconciliation.",
+    "The reconciliation supports proceeding to controlled squash merge of PR #19."
+  ]
+}

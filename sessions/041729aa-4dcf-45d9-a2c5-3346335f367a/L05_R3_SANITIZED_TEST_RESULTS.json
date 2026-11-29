@@ -1,0 +1,97 @@
+{
+  "stage": "L05",
+  "revision": "R3",
+  "change_id": "LOC-001",
+  "spec_revision": "1.3.0",
+  "task_id": "Task 7",
+  "risk_tier": "T4",
+  "timestamp_utc": "2026-11-29T11:51:36Z",
+  "execution_owner": "041729aa-4dcf-45d9-a2c5-3346335f367a",
+  "prior_independent_reviewer_r2": "38bdde44-217d-4895-8dc2-bb92291409d9",
+  "baseline": {
+    "canonical_main": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
+    "canonical_tree": "cb7dbf916d2cb759f5f39b977852264ae6489d9b",
+    "application_id": "com.weback.robot.local",
+    "apk_sha256": "f490a36451650d1f1cd2812cfb0336d7619eb60b6b274f6e940785c84096e0c9",
+    "authorized_device_serial": "RFCX90EZP3X",
+    "device_model": "SM-S911B",
+    "authorized_robot_endpoint": "<OWNER_CONFIRMED_ROBOT_IP>:9999",
+    "prior_r2_manifest_sha256": "3b3181f87dbcf24cc3e6287da44c1875d1c5f564df17749a44238dfa420a080d"
+  },
+  "overall_l05_r3_verdict": "L05_AWAITING_OWNER_CAPTURE_PROVISIONING",
+  "preserved_prior_r2_verdict": "L05_FUNCTIONAL_PASS_AWAITING_NETWORK_EVIDENCE",
+  "r3_execution_summary": {
+    "phase_a_capture_feasibility": "COMPLETE_UNAVAILABLE",
+    "phase_b_capture_plan_review": "NOT_APPLICABLE_AWAITING_PROVISIONING",
+    "phase_c_live_captured_session": "NOT_RUN_BLOCKED_BY_PHASE_A",
+    "phase_d_hil03_wire_verification": "INCONCLUSIVE_NOT_RUN",
+    "phase_e_formal_raster_hashes": "INCONCLUSIVE_NOT_RUN",
+    "phase_f_teardown_timing_wire_sla": "INCONCLUSIVE_NOT_RUN",
+    "phase_g_residual_findings_reconciliation": "COMPLETE",
+    "production_code_changes": 0,
+    "live_sessions_executed_in_r3": 0
+  },
+  "gate_matrix": {
+    "HIL-01": {
+      "status": "PASS",
+      "score": "21/21",
+      "provenance": "Reused R0 L05_HIL_01_TRUST_AND_CONSENT.json (R0 manifest 8f74379b7425896f4e228ab89ca942c05eea9a3190e5cd74604d2e910b49ef10)"
+    },
+    "HIL-02_functional_map_reception": {
+      "status": "PASS",
+      "first_map_elapsed_ms": 3309,
+      "session_duration_sec": 80,
+      "ui_maps_progressed": "1 -> 3 -> 5 -> 35 (103x82 -> 104x84)",
+      "provenance": "Reused D1/R2 L05_R2_HIL_02_MAP_RECEPTION.json"
+    },
+    "HIL-02_formal_live_update_raster_hashes": {
+      "status": "INCONCLUSIVE",
+      "r3_execution": "NOT_RUN",
+      "provenance": "L05_R3_RASTER_HASH_EVIDENCE.json"
+    },
+    "HIL-03_bidirectional_wire_capture_zero_outbound": {
+      "status": "INCONCLUSIVE",
+      "r3_execution": "NOT_RUN",
+      "provenance": "L05_R3_HIL_03_WIRE_EVIDENCE.json"
+    },
+    "HIL-04_functional_lifecycle_teardown": {
+      "status": "PASS",
+      "score": "6/6",
+      "provenance": "Reused R2 L05_R2_HIL_04_LIFECYCLE_TEARDOWN.json"
+    },
+    "HIL-04_formal_wire_teardown_1000ms_sla": {
+      "status": "INCONCLUSIVE",
+      "r3_execution": "NOT_RUN",
+      "provenance": "L05_R3_TEARDOWN_TIMING_EVIDENCE.json"
+    },
+    "HIL-05_second_session_recovery": {
+      "status": "PASS",
+      "prior_generation": 79,
+      "session2_generations": "85 -> 88",
+      "session2_first_map_ms": 6152,
+      "provenance": "Reused R2 L05_R2_HIL_05_SECOND_SESSION_RECOVERY.json"
+    },
+    "Synthetic_Replay_and_Unsupported_Controls": {
+      "status": "PASS",
+      "residual_findings": ["R3-FIND-01 (automation timing artifact)", "R3-FIND-02 (10s STALE on PAUSED synthetic replay; deferred post-L05 spec/code fix)", "R3-FIND-03 (UI layout polish backlog)"],
+      "provenance": "Reused R2 r2_synthetic_replay_verified.json + L05_R3_RESIDUAL_FINDINGS_REGISTER.json"
+    },
+    "Post_MAP_Privacy_and_Sandbox_Audit": {
+      "status": "PASS",
+      "app_logcat_lines_tier3c": 4495,
+      "total_logcat_lines_tier3c": 253331,
+      "leaks_detected": 0,
+      "provenance": "Reused R2 L05_R2_POST_MAP_PRIVACY_REPORT.json"
+    },
+    "HIL-06_WAN_Isolation": {
+      "status": "NOT_RUN",
+      "note": "Explicitly excluded from L05; deferred to Stage L06 under separate authorization."
+    }
+  },
+  "sanitization_attestation": {
+    "raw_lan_ipv4_count": 0,
+    "raw_mac_count": 0,
+    "raw_ssid_bssid_count": 0,
+    "raw_hoslam_bytes_or_pixels": 0
+  }
+}

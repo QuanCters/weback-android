@@ -1,0 +1,60 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.10.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preLocalBuild UP-TO-DATE
+> Task :app:generateLocalBuildConfig UP-TO-DATE
+> Task :app:checkLocalAarMetadata UP-TO-DATE
+> Task :app:generateLocalResValues UP-TO-DATE
+> Task :app:mapLocalSourceSetPaths UP-TO-DATE
+> Task :app:generateLocalResources UP-TO-DATE
+> Task :app:mergeLocalResources UP-TO-DATE
+> Task :app:packageLocalResources UP-TO-DATE
+> Task :app:parseLocalLocalResources UP-TO-DATE
+> Task :app:createLocalCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksLocal UP-TO-DATE
+> Task :app:processLocalMainManifest UP-TO-DATE
+> Task :app:processLocalManifest UP-TO-DATE
+> Task :app:processLocalManifestForPackage UP-TO-DATE
+> Task :app:processLocalResources UP-TO-DATE
+> Task :app:compileLocalKotlin UP-TO-DATE
+> Task :app:javaPreCompileLocal UP-TO-DATE
+> Task :app:compileLocalJavaWithJavac UP-TO-DATE
+> Task :app:bundleLocalClassesToRuntimeJar UP-TO-DATE
+> Task :app:bundleLocalClassesToCompileJar UP-TO-DATE
+> Task :app:preLocalUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileLocalUnitTest UP-TO-DATE
+> Task :app:mergeLocalShaders UP-TO-DATE
+> Task :app:compileLocalShaders NO-SOURCE
+> Task :app:generateLocalAssets UP-TO-DATE
+> Task :app:mergeLocalAssets UP-TO-DATE
+> Task :app:packageLocalUnitTestForUnitTest UP-TO-DATE
+> Task :app:generateLocalUnitTestConfig UP-TO-DATE
+> Task :app:processLocalJavaRes UP-TO-DATE
+
+> Task :app:compileLocalUnitTestKotlin
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt:377:13 'connect' overrides nothing. Potential signatures for overriding:
+fun connect(p0: SocketAddress!): Unit
+fun connect(p0: SocketAddress!, p1: Int): Unit
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt:377:44 Unresolved reference 'SocketAddress'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt:393:13 No parameter with name 'unconnectedSocketFactory' found.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:328:13 No parameter with name 'unconnectedSocketFactory' found.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:357:13 No parameter with name 'unconnectedSocketFactory' found.
+
+> Task :app:compileLocalUnitTestKotlin FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileLocalUnitTestKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 49s
+26 actionable tasks: 1 executed, 25 up-to-date

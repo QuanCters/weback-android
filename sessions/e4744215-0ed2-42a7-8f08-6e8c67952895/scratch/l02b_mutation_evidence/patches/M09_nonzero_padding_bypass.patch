@@ -1,0 +1,11 @@
+--- a/app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt
++++ b/app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt
+@@ -107,7 +107,7 @@
+         val endInt = end.toInt()
+         val alignedInt = aligned.toInt()
+         for (padOffset in endInt until alignedInt) {
+-            if (rawFrame.frameByteAt(padOffset) != 0) {
++            if (false && rawFrame.frameByteAt(padOffset) != 0) {
+                 return HoslamDecodeResult.Failed(
+                     LocalCodecError.InvalidPadding(rawFrame.frameStartOffset)
+                 )

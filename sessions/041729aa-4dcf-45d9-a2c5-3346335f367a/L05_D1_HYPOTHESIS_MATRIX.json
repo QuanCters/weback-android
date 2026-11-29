@@ -1,0 +1,94 @@
+{
+  "stage": "L05-D1",
+  "phase": "G",
+  "generated_utc": "2026-11-29T10:37:00Z",
+  "verdict": "L05_D1_WINDOWS_AND_ANDROID_STREAMING_CONFIRMED",
+  "positive_control_summary": {
+    "windows_phase_c": "OUTCOME_A_VALID_MAP (connected 19 ms; TTFB 798 ms; 18,760 bytes = 2 map [89x103, 1 unique raster], 2 aux, 2 trajectory; verify_capture.py PASS; silent for remaining ~74s)",
+    "android_phase_e": "PASS (exact accepted APK f490a364...; first MAP 103x82 gen 1 at 3309 ms; streamed continuously to 35 maps / gen 35 / 104x84; clean Stop Live -> IDLE and [] sockets)"
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "title": "Robot-state / operating-mode gating (stream emitted or sustained only during active SLAM states)",
+      "status": "SUPPORTED",
+      "evidence": [
+        "L05-R1 HIL-02 established TCP :9999 (491 ms) on the exact same phone and APK yet received 0 bytes over 30,000 ms (FIRST_MAP_TIMEOUT).",
+        "L05-D1 Phase C (10:31:11Z) on Windows received 2 identical 89x103 MAP cycles (18,760 bytes, 1 unique raster) at 798 ms then 0 additional bytes for >74s.",
+        "L05-D1 Phase E (10:34:53Z..10:36Z) on the exact unchanged Android APK received 35 continuous MAP+AUX+TRAJ cycles whose map dimensions expanded from 89x103 (Windows) to 103x82 (Android start) to 104x84 (gen 35), directly indicating live SLAM map progression on the robot."
+      ],
+      "remaining_gap": "Physical robot mode during R1 vs Phase C vs Phase E (cleaning/mapping vs paused vs docked/standby) was not externally logged; owner operating-state correlation needed if R1 root cause timing must be mapped to exact robot states."
+    },
+    {
+      "id": "H2",
+      "title": "Client-triggered / protocol-expectation difference (outbound payload required from TCP :9999 client)",
+      "status": "DISPROVED",
+      "evidence": [
+        "L05-D1 Phase C Windows client issued 0 outbound application writes (write_calls_issued=0) and received 18,760 bytes (2 valid MAP+AUX+TRAJ cycles) in 798 ms.",
+        "L05-D1 Phase E Android client (ReceiveOnlyTcpSource.kt) transmits 0 application bytes and received 35 continuous MAP+AUX+TRAJ cycles starting within 3309 ms."
+      ],
+      "remaining_gap": "None for :9999 wire protocol (pure receive-only works cleanly when robot HOSLAM producer is active)."
+    },
+    {
+      "id": "H3",
+      "title": "Stream cadence / deadline mismatch (30s firstMapDeadlineMs, 10s staleAfterMs, 15s inFrameTimeoutMs)",
+      "status": "PARTIALLY_SUPPORTED_AND_NUANCED",
+      "evidence": [
+        "Slow-start component is DISPROVED when streaming: Windows TTFB/first MAP was 798 ms; Android first MAP rendered within 3309 ms and updated multiple times per ~2 seconds (Map Age 8-199 ms).",
+        "Post-burst silence / intermittent pause component is SUPPORTED by Phase C: Windows received a 2-cycle initial burst at 798 ms followed by >74s of silence without FIN, which on Android would transition STREAMING -> STALE after 10s (AC-508.1)."
+      ],
+      "remaining_gap": "Historical E-002 capture duration/cadence metadata is UNKNOWN (robot_2.pcap absent)."
+    },
+    {
+      "id": "H4",
+      "title": "Connection exclusivity / single-client or lingering half-closed TCP socket conflict on robot :9999",
+      "status": "UNRESOLVED",
+      "evidence": [
+        "Robot TCP stack behavior observed directly: when Windows closed its Phase C client socket, the robot ACKed FIN (entering Windows FinWait2) and did NOT immediately send its own FIN; FinWait2 persisted >54s and cleared by ~84s post-close.",
+        "Pre-session checks before R1, Phase C, and Phase E confirmed 0 sockets on our controlled hosts, and no concurrent sessions overlapped; however, third-party/cloud/router traffic was not captured (PktMon/router pcap unavailable)."
+      ],
+      "remaining_gap": "Whether R1 coincided with another LAN/daemon socket or robot-side half-open TCB recovery cannot be proven without a packet capture."
+    },
+    {
+      "id": "H5",
+      "title": "Android application defect (socket, coroutine, UI consent, parser, checksum, or lifecycle handling)",
+      "status": "DISPROVED",
+      "evidence": [
+        "Unmodified production/local APK (SHA-256 f490a36451650d1f1cd2812cfb0336d7619eb60b6b274f6e940785c84096e0c9) passed matched Phase E live comparison.",
+        "Parsed and rendered 35 live physical HOSLAM cycles (103x82 -> 104x84), maintained 8-199 ms Map Age, preserved 0 sandbox leaks, and cleanly transitioned to IDLE with [] :270F sockets on Stop Live.",
+        "Minor harness-only finding: L05_AUTOMATION_RUNNER.py scroll_to_top() swipes at x=540 inside MapCanvas pan area when scrolling back up from canvas; dragging at outer ScrollView x=120 cleanly scrolled to controls."
+      ],
+      "remaining_gap": "None for production code under L05-D1 scope."
+    },
+    {
+      "id": "H6",
+      "title": "Android device or Wi-Fi network-stack incompatibility (cellular routing, tcp6 IPv4-mapped sockets, AP isolation)",
+      "status": "DISPROVED",
+      "evidence": [
+        "Despite cellular interfaces (rmnet_data0/2) being active alongside wlan0 and Java sockets appearing as IPv4-mapped tcp6 in /proc/net/tcp6, SM-S911B established port 45402->9999 and received 35 continuous live HOSLAM cycles cleanly.",
+        "ARP resolved robot MAC prefix 34:20:03:<REDACTED> REACHABLE on wlan0."
+      ],
+      "remaining_gap": "Historical R1 RF/packet-level trace unavailable because non-rooted Android lacks tcpdump."
+    },
+    {
+      "id": "H7",
+      "title": "WSL2 vs native Windows network-stack difference",
+      "status": "SUPPORTED_FOR_U02_WSL_CONTEXT_DISPROVED_FOR_ANDROID",
+      "evidence": [
+        "Phase B confirmed WSL2 eth0 uses a separate /20 Hyper-V NAT subnet (MTU 1280) behind vEthernet (WSL), not directly bridged onto the /24 home Wi-Fi LAN.",
+        "Both Windows Wi-Fi and Android wlan0 reside directly on the /24 LAN subnet with the robot, and both successfully streamed from :9999."
+      ],
+      "remaining_gap": "Historical WSL error type (connect timeout vs 0-byte read) remains UNKNOWN (no preserved log)."
+    },
+    {
+      "id": "H8",
+      "title": "Wire framing or checksum divergence between historical E-002 / synthetic fixtures and live robot stream",
+      "status": "DISPROVED",
+      "evidence": [
+        "Phase C raw capture (18,760 bytes) passed docs/rapido_spec_pack/tools/verify_capture.py with 0 checksum errors and exact hoslmap/hoslcac/hosltraj framing (89x103, pad 1).",
+        "Phase E production HOSLAM codec accepted 35 live MAP, 35 AUX, and 35 TRAJ frames from the physical robot (103x82 -> 104x84)."
+      ],
+      "remaining_gap": "None."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "base_candidate_sha": "b9c0bed06dfbfdf04cb94d356b1fef37df82ce2d",
+  "validation_md_original_sha256": "ef7e039dcc402f5e7ccb5a46da6b91d5e81fb61e1554953b5831067d6795be5a",
+  "traceability_json_original_sha256": "2a5a624376438ca62d018103f42dafd681745bdb02978a24f875dbb0a2de481d",
+  "patches": {
+    "01_proposed_validation_md.patch": "b6c7396297fea0a167af86f7140d2086cddc45572c6133e52eb88fe0ac1091ce",
+    "02_proposed_traceability_json.patch": "fcd26c8c1ae0112fa5615d0d6d98d222e23cb8c9b7c56e8483ab984ca2802d36",
+    "02a_interim_blocked_traceability_json.patch": "944b66adef2b193d2083f6685e60e6504f7fed16336e2386e7c14bccc1c24a11",
+    "proposed_spec_correction.patch": "cc744a2d91dce09fb88bebbb241bbef437fa6aa848947053267801b7964e54fc"
+  },
+  "spec_validator_dry_run_log": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_f_evidence/spec_validator_dry_run.log",
+  "spec_validator_dry_run_log_sha256": "934f8e5097f3765e0f12bffab2cdda10001e976f32c90e3b77d6a736affead7c"
+}

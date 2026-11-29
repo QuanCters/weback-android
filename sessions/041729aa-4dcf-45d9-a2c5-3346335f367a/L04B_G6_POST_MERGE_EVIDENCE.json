@@ -1,0 +1,186 @@
+{
+  "artifact": "L04B_G6_POST_MERGE_EVIDENCE",
+  "version": "2.0-final-closure",
+  "supersedes_pre_transfer_record": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/L04B_G6_POST_MERGE_EVIDENCE.json",
+  "generated_at_utc": "2026-11-29T01:46:30Z",
+  "ownership_transfer": {
+    "current_execution_owner_conversation_id": "041729aa-4dcf-45d9-a2c5-3346335f367a",
+    "revoked_previous_owner_conversation_id": "a44e3eda-2eea-4e0d-bb7d-b0d43958765e",
+    "previous_owner_verified_idle": true,
+    "previous_owner_run_state": "RUN_STATE_IDLE",
+    "previous_owner_update_time": "2026-11-29T01:38:42.454632079Z",
+    "previous_owner_child_conversations_idle": [
+      "75d5ce05-905f-4296-b5c5-5177c76dac0c",
+      "da443915-b52f-4552-8730-39237eb9e3c9",
+      "cecd8011-e6eb-44b7-9004-529a0f4191fa",
+      "9c9cc951-cb07-43d9-8e79-a56274e81e1f"
+    ],
+    "previous_owner_process_tree_checked": "PID 705726 holds only idle MCP subprocesses (chrome-devtools-mcp, playwright-mcp, rea-agents) and zero active gradle/java/python/git/gh/adb tasks"
+  },
+  "repository": "QuanCters/weback-android",
+  "local_repo": "/home/quan/workspace/project/weback-android",
+  "worktree": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b",
+  "pr": {
+    "number": 23,
+    "url": "https://github.com/QuanCters/weback-android/pull/23",
+    "branch": "feature/loc-001-l04b-live-lan-map",
+    "base_branch": "main",
+    "merge_method": "SQUASH",
+    "state": "MERGED",
+    "merged_at": "2026-11-29T01:24:49Z",
+    "merged_by": "QuanCters",
+    "head_ref_oid": "0eef66be8545064279766e0cef7642c44f698a9b",
+    "head_tree_sha": "cb7dbf916d2cb759f5f39b977852264ae6489d9b",
+    "base_ref_oid": "d52d685de768cf187d7156a925e825f17ea91111"
+  },
+  "landed_main_provenance": {
+    "merged_commit_sha": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
+    "merged_tree_sha": "cb7dbf916d2cb759f5f39b977852264ae6489d9b",
+    "tree_matches_accepted_candidate": true,
+    "parent_shas": [
+      "d52d685de768cf187d7156a925e825f17ea91111"
+    ],
+    "sole_parent_matches_canonical_base": true,
+    "diff_file_count_vs_base": 18,
+    "diff_files_vs_base": [
+      "app/src/local/java/com/weback/robot/core/VariantAppContainerFactory.kt",
+      "app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt",
+      "app/src/local/java/com/weback/robot/security/LocalDiagnosticSanitizer.kt",
+      "app/src/local/java/com/weback/robot/security/LocalLanTrustPolicy.kt",
+      "app/src/main/java/com/weback/robot/app/local/LocalLiveLanCapability.kt",
+      "app/src/main/java/com/weback/robot/app/local/LocalMapModels.kt",
+      "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt",
+      "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt",
+      "app/src/main/java/com/weback/robot/ui/map/MapViewModel.kt",
+      "app/src/testLocal/java/com/weback/robot/app/local/LocalBackpressureBoundsTest.kt",
+      "app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt",
+      "app/src/testLocal/java/com/weback/robot/app/local/LocalTimeoutAndEofTest.kt",
+      "app/src/testLocal/java/com/weback/robot/core/LocalBuildSeparationTest.kt",
+      "app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt",
+      "app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt",
+      "app/src/testLocal/java/com/weback/robot/security/LocalPrivacyRedactionTest.kt",
+      "app/src/testLocal/java/com/weback/robot/security/LocalSourceSecurityScanTest.kt",
+      "specs/changes/LOC-001/traceability.json"
+    ],
+    "protected_or_excluded_files_changed": false,
+    "policy_file_sha256_on_main": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24",
+    "repository_variables": {
+      "APPROVED_POLICY_SHA256": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24",
+      "TRANSITION_AUTHORIZATION": null
+    },
+    "preserved_worktrees_and_heads": {
+      "l04b_worktree_head": "0eef66be8545064279766e0cef7642c44f698a9b",
+      "l04a_worktree_head": "0a732564935a7828712ce91db5c1f2315c090107",
+      "root_checkout_head": "51bdd70d0314a1bdf3a13a670ec5d418fc74879b"
+    }
+  },
+  "post_merge_ci": {
+    "github_run_id": 46211068027,
+    "github_job_id": 141184666486,
+    "attempt": 1,
+    "workflow_name": "Verification Harness CI",
+    "event_name": "push",
+    "head_branch": "main",
+    "head_sha": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/QuanCters/weback-android/actions/runs/46211068027",
+    "created_at": "2026-11-29T01:24:51Z",
+    "updated_at": "2026-11-29T01:37:16Z",
+    "report_id": "ci-46211068027-1",
+    "report_path_local": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/post-merge-ci-46211068027/artifacts/verification-evidence/ci-46211068027-1/report.json",
+    "report_sha256": "5f5a8eeffc08d357e4d8851e14edea7e7030c3bb75d3eaa948954208b2a20856",
+    "diagnostic_report_id": "ci-46211068027-1-diagnostic",
+    "diagnostic_report_path_local": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/post-merge-ci-46211068027/artifacts/verification-evidence/ci-46211068027-1-diagnostic/report.json",
+    "diagnostic_report_sha256": "3d2e385ba5f6c3b71fb10d4600b5d4d79db4e3242bcb79a65291a471fc817ff4",
+    "context": {
+      "tested_sha": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
+      "base_sha": "d52d685de768cf187d7156a925e825f17ea91111",
+      "tree_sha": "cb7dbf916d2cb759f5f39b977852264ae6489d9b",
+      "parent_shas": [
+        "d52d685de768cf187d7156a925e825f17ea91111"
+      ],
+      "policy_file": "policies/checks.json",
+      "policy_sha256": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24",
+      "is_transition": false,
+      "policy_modified_from_base": false
+    },
+    "verdict": "PASS",
+    "required_checks_passed": 15,
+    "required_checks_total": 15,
+    "test_suites": {
+      "harness-selftests": {
+        "total": 203,
+        "passed": 203,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "android-unit-tests": {
+        "total": 243,
+        "passed": 243,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "pilot-android-unit-tests": {
+        "total": 243,
+        "passed": 243,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "local-android-unit-tests": {
+        "total": 180,
+        "passed": 180,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "apk_validations_ci_logs": {
+      "offline": {
+        "status": "PASS",
+        "application_id": "com.weback.robot",
+        "size_bytes": 25738605,
+        "sha256": "58cbdba0e6dd9504dcde0570d131842b12ddc24fa2430c7f06f67087966a04e8"
+      },
+      "pilot": {
+        "status": "PASS",
+        "application_id": "com.weback.robot.pilot",
+        "size_bytes": 25738661,
+        "sha256": "e4c7b9f954a59250201e59a9cbaa7380123cab8de1b88150ad98df50c9b621dc"
+      },
+      "local": {
+        "status": "PASS",
+        "application_id": "com.weback.robot.local",
+        "size_bytes": 24870195,
+        "sha256": "232d8e8420dc9c2f3da1b92a275558ff40a5bc8414e237fc8f7f33cf83ea9176"
+      }
+    },
+    "remote_evidence_audit": "PASSED",
+    "remote_diagnostic_audit": "PASSED",
+    "local_evidence_audit_candidate_session_041729aa": "PASSED",
+    "local_evidence_audit_diagnostic_session_041729aa": "PASSED"
+  },
+  "phase_a_deadline_precedence_reconciliation": {
+    "status": "RECONCILED_NO_CONFLICT",
+    "source_lines": "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt:796-887",
+    "test_oracle": "app/src/testLocal/java/com/weback/robot/app/local/LocalTimeoutAndEofTest.kt:515-732 (Subcases A-E)",
+    "rules_verified": [
+      "Already-committed Error (non-active connectionState) returns early from evaluateDueDeadlinesLocked and transitionToSessionCapReachedLocked, so Error always wins over later 180s session cap (design.md §3.3).",
+      "Active session evaluates evaluateDueDeadlinesLocked at handleStreamEvent entry, so an expired 180s session cap commits SESSION_LIMIT_REACHED before concurrent post-cap BytesChunk, bad checksum, StreamFailure, or EndOfStream events can mutate state.",
+      "When a clock jump leaves multiple deadlines overdue, consider(kind, deadlineMs) selects the chronologically earliest expired deadline (deadlineMs < earliestDeadlineMs), breaking exact-millisecond ties (deadlineMs == earliestDeadlineMs) in favor of SESSION_CAP."
+    ]
+  },
+  "preserved_not_run_and_limitations": {
+    "test_local_523_ac_510_2": "NOT_RUN (awaiting human L05 HIL authorization)",
+    "ac_510_3_hil_06_wan_isolation": "NOT_RUN (unauthorized until separate Task 8 / L06 approval)",
+    "test_local_509_private_capture_ci": "NOT_RUN in CI (owner-local oracle only)",
+    "l05_measurement_limitations": [
+      "app-local.apk does not display or log rasterSha256 in UI or adb logcat; >=2 distinct raster SHA-256 verification for live updates requires offline decoding of the owner's private router/LAN capture.",
+      "app-local.apk contains no in-app diagnostic log viewer UI and LocalDiagnosticLogger does not emit to logcat or disk; device privacy checks inspect adb logcat and app sandbox directories via run-as.",
+      "app-local.apk emits no socket.close() millisecond timestamps to UI or logcat; <=1,000 ms teardown timing requires external correlation via the owner's router-side TCP FIN/RST capture."
+    ]
+  }
+}

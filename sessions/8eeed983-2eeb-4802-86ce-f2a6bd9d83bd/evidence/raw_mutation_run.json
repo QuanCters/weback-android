@@ -1,0 +1,852 @@
+{
+  "source_worktree": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l02b",
+  "test_command": "./gradlew testDebugUnitTest --tests com.weback.robot.domain.DomainPurityTest --tests com.weback.robot.protocol.local.codec.* --no-daemon",
+  "control": {
+    "exit_code": 0,
+    "compiled": true,
+    "log_file": "/home/quan/.gemini/antigravity-cli/brain/8eeed983-2eeb-4802-86ce-f2a6bd9d83bd/evidence/mutation_logs/control_unmodified.log",
+    "log_sha256": "5b0fa3d7497061706f90a685059f7d4b6ea2e7687fc0a1227b78cfde1539e6da",
+    "junit": {
+      "total": 60,
+      "passed": 60,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failing_tests": [],
+      "error_tests": []
+    }
+  },
+  "mutants": [
+    {
+      "mutant_id": "M01_checksum_bypass",
+      "mandatory_index": 1,
+      "requirement_mutant": "1. Checksum bypass",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamStreamFramer.kt",
+      "original_source": "        if (computedChecksum != expectedChecksum) {",
+      "mutated_source": "        if (false && computedChecksum != expectedChecksum) {",
+      "control_result": "PASS (60/60)",
+      "compilation_status": "COMPILED",
+      "executed_command": "./gradlew testDebugUnitTest --tests com.weback.robot.domain.DomainPurityTest --tests com.weback.robot.protocol.local.codec.* --no-daemon",
+      "expected_assertion_failure": "InvalidChecksum assertions fail RED in HoslamFramerNegativeTest & HoslamFramerEofTest",
+      "exit_status": 1,
+      "junit": {
+        "total": 60,
+        "passed": 57,
+        "failed": 3,
+        "errors": 0,
+        "skipped": 0,
+        "failing_tests": [
+          {
+            "test": "HoslamFramerEofTest.testTerminalFailureIsolationAcrossAllErrorKindsAndCleanResetRecovery",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Frames(frames=[RawHoslamFrame(kind=MAP, frameStartOffset=0, totalLength=44, checksum=1424)])>"
+          },
+          {
+            "test": "HoslamFramerNegativeTest.testInvalidChecksumFromBodyMutationOrChecksumWordMutation",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Frames(frames=[RawHoslamFrame(kind=AUX, frameStartOffset=0, totalLength=20, checksum=853)])>"
+          },
+          {
+            "test": "HoslamFramerNegativeTest.testSyntheticNegativeFixturesProduceExactErrorsAtOffset0",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Frames(frames=[RawHoslamFrame(kind=MAP, frameStartOffset=0, totalLength=44, checksum=1424)])>"
+          }
+        ],
+        "error_tests": []
+      },
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/8eeed983-2eeb-4802-86ce-f2a6bd9d83bd/evidence/mutation_logs/M01_checksum_bypass.log",
+      "log_sha256": "90806b224901d8b28ee5b878149b26f4e82e3ec4c8710ffd53f7a5bc2843896d",
+      "classification": "KILLED"
+    },
+    {
+      "mutant_id": "M02_signed_byte_checksum",
+      "mandatory_index": 2,
+      "requirement_mutant": "2. Signed Byte checksum",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamByteUtils.kt",
+      "original_source": "            sum += bytes[i].toLong() and 0xFFL",
+      "mutated_source": "            sum += bytes[i].toLong()",
+      "control_result": "PASS (60/60)",
+      "compilation_status": "COMPILED",
+      "executed_command": "./gradlew testDebugUnitTest --tests com.weback.robot.domain.DomainPurityTest --tests com.weback.robot.protocol.local.codec.* --no-daemon",
+      "expected_assertion_failure": "High-bit unsigned checksum assertions fail RED in HoslamFramerMagicChecksumTest & HoslamFramerChunkingTest",
+      "exit_status": 1,
+      "junit": {
+        "total": 60,
+        "passed": 30,
+        "failed": 30,
+        "errors": 0,
+        "skipped": 0,
+        "failing_tests": [
+          {
+            "test": "HoslamAuxAndTrajectoryTest.testArbitraryOpaqueBitPatternsIncludingIeee754NaNAndInfinityDecodeWithoutInterpretationOrCrash",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))"
+          },
+          {
+            "test": "HoslamAuxAndTrajectoryTest.testDefensiveEmpty16ByteAndValidNonEmptyTrajectoryFramesEmitExactOpaqueSlotCount",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Unexpected framer failure during test setup: InvalidChecksum(frameStartOffset=0)"
+          },
+          {
+            "test": "HoslamAuxAndTrajectoryTest.testValid20ByteAuxFramesSucceedWithOpaqueByteCount4",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Unexpected framer failure during test setup: InvalidChecksum(frameStartOffset=0)"
+          },
+          {
+            "test": "HoslamFramerChunkingTest.testCallerChunkArrayMutationAfterFeedDoesNotAffectFraming",
+            "kind": "failure",
+            "message": "java.lang.AssertionError"
+          },
+          {
+            "test": "HoslamFramerChunkingTest.testCoalescedValidMixedSingleChunkMatchesIndependentManifestExpectations",
+            "kind": "failure",
+            "message": "java.lang.AssertionError"
+          },
+          {
+            "test": "HoslamFramerChunkingTest.testFixedChunkSizes1Byte7Bytes12BytesProduceIdenticalValidMixedFrames",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Unexpected failure during chunked feed: Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0)) expected null, but was:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))>"
+          },
+          {
+            "test": "HoslamFramerChunkingTest.testEmptyChunksAndSliceOffsetsDoNotCorruptStream",
+            "kind": "failure",
+            "message": "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')"
+          },
+          {
+            "test": "HoslamFramerChunkingTest.testDeterministicSeededRandomChunkPartitionsProduceIdenticalFrames",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Unexpected failure during chunked feed: Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0)) expected null, but was:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))>"
+          },
+          {
+            "test": "HoslamFramerChunkingTest.testEverySplitPositionAcrossValidMixedAndSmallLiteralFrames",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Unexpected failure during chunked feed: Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0)) expected null, but was:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))>"
+          },
+          {
+            "test": "HoslamFramerEofTest.testTerminalFailureIsolationAcrossAllErrorKindsAndCleanResetRecovery",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Expected recovery after reset for InvalidMagic(frameStartOffset=0)"
+          },
+          {
+            "test": "HoslamFramerEofTest.testCleanBoundaryEndOfStreamIsIdempotent",
+            "kind": "failure",
+            "message": "java.lang.AssertionError"
+          },
+          {
+            "test": "HoslamFramerEofTest.testTruncationAtEveryRelevantByteOffsetAcrossValidMixedStream",
+            "kind": "failure",
+            "message": "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')"
+          },
+          {
+            "test": "HoslamFramerMagicChecksumTest.testSupportsAllThreeLiteralMagicHeadersWithExactChecksumAndOffsets",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Expected Frames result, got Failed(validFramesBeforeFailure=[RawHoslamFrame(kind=MAP, frameStartOffset=0, totalLength=16, checksum=772)], error=InvalidChecksum(frameStartOffset=16))"
+          },
+          {
+            "test": "HoslamFramerMagicChecksumTest.testHighBitUnsignedByteValuesInBodyAndLengthContributePositivelyToChecksum",
+            "kind": "failure",
+            "message": "java.lang.AssertionError"
+          },
+          {
+            "test": "HoslamFramerMagicChecksumTest.testAcceptsMaximumEnvelopeSize2MiBWithValidChecksum",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Expected max 2 MiB frame to pass L02A framing, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))"
+          },
+          {
+            "test": "HoslamFramerMagicChecksumTest.testFramingAcceptsValidEnvelopeFixturesBadPaddingAndZeroWidthForL02BRejection",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: bad_padding.bin has valid envelope/checksum; L02A must emit RawHoslamFrame and defer padding check to L02B"
+          },
+          {
+            "test": "HoslamMapLayoutValidationTest.testBadPaddingFixtureAndNonzeroPaddingAtEveryApplicablePositionEmitInvalidPadding",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))"
+          },
+          {
+            "test": "HoslamMapLayoutValidationTest.testAllFourValidPaddingLengthsDecodeCleanly",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))"
+          },
+          {
+            "test": "HoslamMapLayoutValidationTest.testMultiFaultLayoutPrecedenceAndExactFrameStartOffsetPropagation",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))"
+          },
+          {
+            "test": "HoslamMapLayoutValidationTest.testUnsignedHighBitAndOverflowProneDimensionsEmitInvalidDimensionsWithExactLongValues",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))"
+          },
+          {
+            "test": "HoslamMapLayoutValidationTest.testMaxValid1024x1024MapDimensionsPassLayoutValidation",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))"
+          },
+          {
+            "test": "HoslamMapLayoutValidationTest.testDimensionsExceeding1024FailWithInvalidDimensions",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))"
+          },
+          {
+            "test": "HoslamPropertyStressTest.testSeededValidStreamReassemblyMatchesSingleChunkBaselineAcross200Sessions",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Session 0 single-chunk failed: Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))"
+          },
+          {
+            "test": "HoslamPropertyStressTest.testSeededMutatedAndAdversarialStreamsFailClosedWithBoundedInternalBuffers",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Expected both clean and failed trials in stress run (failed=400, clean=0)"
+          },
+          {
+            "test": "HoslamPropertyStressTest.testMaximumValid1024x1024RasterDecodesWithinBoundedMemoryWithoutOom",
+            "kind": "failure",
+            "message": "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')"
+          },
+          {
+            "test": "HoslamPropertyStressTest.testSeededValidMixedMapAuxTrajectoryStreamsDecodeDeterministicallyAcross150Sessions",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Session 0 unexpected framer failure: Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))"
+          },
+          {
+            "test": "HoslamPropertyStressTest.testSeededMalformedMapAuxTrajLayoutsFailDeterministicallyAcross300Trials",
+            "kind": "failure",
+            "message": "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')"
+          },
+          {
+            "test": "HoslamRawRasterDecoderTest.testAsymmetricRasterDecodesInExactRowMajorTopLeftOrderWithoutFlipOrNormalization",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))"
+          },
+          {
+            "test": "HoslamRawRasterDecoderTest.testValidZlibCompressedBytesInPayloadAreReturnedAsRawPixelsWithoutInflaterDecompression",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))"
+          },
+          {
+            "test": "HoslamRawRasterDecoderTest.testValidMixedAllFourMapsMatchManifestGoldenPixelsAndSha256",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Unexpected framer failure during test setup: InvalidChecksum(frameStartOffset=0)"
+          }
+        ],
+        "error_tests": []
+      },
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/8eeed983-2eeb-4802-86ce-f2a6bd9d83bd/evidence/mutation_logs/M02_signed_byte_checksum.log",
+      "log_sha256": "01eab51dbec4d665dfaca2262c8776e8356ae5e4593448dfa69c1c8630edbeea",
+      "classification": "KILLED"
+    },
+    {
+      "mutant_id": "M03_big_endian_u32_swap",
+      "mandatory_index": 3,
+      "requirement_mutant": "3. Big-endian u32 swap",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamByteUtils.kt",
+      "original_source": "        return (bytes[offset].toLong() and 0xFFL) or\n            ((bytes[offset + 1].toLong() and 0xFFL) shl 8) or\n            ((bytes[offset + 2].toLong() and 0xFFL) shl 16) or\n            ((bytes[offset + 3].toLong() and 0xFFL) shl 24)",
+      "mutated_source": "        return ((bytes[offset].toLong() and 0xFFL) shl 24) or\n            ((bytes[offset + 1].toLong() and 0xFFL) shl 16) or\n            ((bytes[offset + 2].toLong() and 0xFFL) shl 8) or\n            (bytes[offset + 3].toLong() and 0xFFL)",
+      "control_result": "PASS (60/60)",
+      "compilation_status": "COMPILED",
+      "executed_command": "./gradlew testDebugUnitTest --tests com.weback.robot.domain.DomainPurityTest --tests com.weback.robot.protocol.local.codec.* --no-daemon",
+      "expected_assertion_failure": "Little-endian frame length, checksum, and map dimension decoding fail RED",
+      "exit_status": 1,
+      "junit": {
+        "total": 60,
+        "passed": 14,
+        "failed": 46,
+        "errors": 0,
+        "skipped": 0,
+        "failing_tests": [
+          {
+            "test": "HoslamAuxAndTrajectoryTest.testInvalidAuxLengthsFailWithUnsupportedLayout",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=268435456))"
+          },
+          {
+            "test": "HoslamAuxAndTrajectoryTest.testArbitraryOpaqueBitPatternsIncludingIeee754NaNAndInfinityDecodeWithoutInterpretationOrCrash",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=805306368))"
+          },
+          {
+            "test": "HoslamAuxAndTrajectoryTest.testDefensiveEmpty16ByteAndValidNonEmptyTrajectoryFramesEmitExactOpaqueSlotCount",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=268435456))"
+          },
+          {
+            "test": "HoslamAuxAndTrajectoryTest.testValid20ByteAuxFramesSucceedWithOpaqueByteCount4",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Unexpected framer failure during test setup: FrameTooLarge(frameStartOffset=0, declaredLength=738197504)"
+          },
+          {
+            "test": "HoslamAuxAndTrajectoryTest.testMisalignedTrajectoryLengthsFailWithUnsupportedLayout",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=285212672))"
+          },
+          {
+            "test": "HoslamFramerChunkingTest.testCallerChunkArrayMutationAfterFeedDoesNotAffectFraming",
+            "kind": "failure",
+            "message": "java.lang.AssertionError"
+          },
+          {
+            "test": "HoslamFramerChunkingTest.testCoalescedValidMixedSingleChunkMatchesIndependentManifestExpectations",
+            "kind": "failure",
+            "message": "java.lang.AssertionError"
+          },
+          {
+            "test": "HoslamFramerChunkingTest.testFixedChunkSizes1Byte7Bytes12BytesProduceIdenticalValidMixedFrames",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Unexpected failure during chunked feed: Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504)) expected null, but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504))>"
+          },
+          {
+            "test": "HoslamFramerChunkingTest.testEmptyChunksAndSliceOffsetsDoNotCorruptStream",
+            "kind": "failure",
+            "message": "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')"
+          },
+          {
+            "test": "HoslamFramerChunkingTest.testDeterministicSeededRandomChunkPartitionsProduceIdenticalFrames",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Unexpected failure during chunked feed: Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504)) expected null, but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504))>"
+          },
+          {
+            "test": "HoslamFramerChunkingTest.testEverySplitPositionAcrossValidMixedAndSmallLiteralFrames",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Unexpected failure during chunked feed: Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504)) expected null, but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504))>"
+          },
+          {
+            "test": "HoslamFramerEofTest.testTruncatedBinFixtureFailsWithTruncatedFrameAtOffset0And43BytesRead",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<Frames(frames=[])> but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504))>"
+          },
+          {
+            "test": "HoslamFramerEofTest.testTerminalFailureIsolationAcrossAllErrorKindsAndCleanResetRecovery",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Expected recovery after reset for InvalidMagic(frameStartOffset=0)"
+          },
+          {
+            "test": "HoslamFramerEofTest.testCleanBoundaryEndOfStreamIsIdempotent",
+            "kind": "failure",
+            "message": "java.lang.AssertionError"
+          },
+          {
+            "test": "HoslamFramerEofTest.testValidFrameFollowedByMalformedFramePreservesValidPrefixAndSuppressesTrailingFrames",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<1> but was:<0>"
+          },
+          {
+            "test": "HoslamFramerEofTest.testValidFrameFollowedByTruncatedFrameEmitsPriorFrameThenFailsAtFinish",
+            "kind": "failure",
+            "message": "java.lang.AssertionError"
+          },
+          {
+            "test": "HoslamFramerEofTest.testTruncationAtEveryRelevantByteOffsetAcrossValidMixedStream",
+            "kind": "failure",
+            "message": "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')"
+          },
+          {
+            "test": "HoslamFramerMagicChecksumTest.testSupportsAllThreeLiteralMagicHeadersWithExactChecksumAndOffsets",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Expected Frames result, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=268435456))"
+          },
+          {
+            "test": "HoslamFramerMagicChecksumTest.testReadU32LeUsesUnsignedMaskingAcrossAllFourByteLanes",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<16> but was:<268435456>"
+          },
+          {
+            "test": "HoslamFramerMagicChecksumTest.testHighBitUnsignedByteValuesInBodyAndLengthContributePositivelyToChecksum",
+            "kind": "failure",
+            "message": "java.lang.AssertionError"
+          },
+          {
+            "test": "HoslamFramerMagicChecksumTest.testAcceptsMaximumEnvelopeSize2MiBWithValidChecksum",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Expected max 2 MiB frame to pass L02A framing, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))"
+          },
+          {
+            "test": "HoslamFramerMagicChecksumTest.testFramingAcceptsValidEnvelopeFixturesBadPaddingAndZeroWidthForL02BRejection",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: bad_padding.bin has valid envelope/checksum; L02A must emit RawHoslamFrame and defer padding check to L02B"
+          },
+          {
+            "test": "HoslamFramerNegativeTest.testUnsignedHighBitAndAboveCapLengthsEmitStrictlyFrameTooLarge",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: High-bit/oversized length 2097153 must emit strictly FrameTooLarge (never InvalidLength) expected:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=2097153))> but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=16785408))>"
+          },
+          {
+            "test": "HoslamFramerNegativeTest.testDeterministicErrorPrecedenceWithMultipleSimultaneousDefects",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidLength(frameStartOffset=0, declaredLength=12))> but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=201326592))>"
+          },
+          {
+            "test": "HoslamFramerNegativeTest.testDeclaredLengthsBelow16EmitInvalidLengthWhile16Succeeds",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Expected InvalidLength for length 1 expected:<Failed(validFramesBeforeFailure=[], error=InvalidLength(frameStartOffset=0, declaredLength=1))> but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=16777216))>"
+          },
+          {
+            "test": "HoslamFramerNegativeTest.testInvalidChecksumFromBodyMutationOrChecksumWordMutation",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=335544320))>"
+          },
+          {
+            "test": "HoslamFramerNegativeTest.testSyntheticNegativeFixturesProduceExactErrorsAtOffset0",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504))>"
+          },
+          {
+            "test": "HoslamMapLayoutValidationTest.testBadPaddingFixtureAndNonzeroPaddingAtEveryApplicablePositionEmitInvalidPadding",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504))"
+          },
+          {
+            "test": "HoslamMapLayoutValidationTest.testAllFourValidPaddingLengthsDecodeCleanly",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504))"
+          },
+          {
+            "test": "HoslamMapLayoutValidationTest.testMultiFaultLayoutPrecedenceAndExactFrameStartOffsetPropagation",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=671088640))"
+          },
+          {
+            "test": "HoslamMapLayoutValidationTest.testUnsignedHighBitAndOverflowProneDimensionsEmitInvalidDimensionsWithExactLongValues",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=671088640))"
+          },
+          {
+            "test": "HoslamMapLayoutValidationTest.testMaxValid1024x1024MapDimensionsPassLayoutValidation",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=671092736))"
+          },
+          {
+            "test": "HoslamMapLayoutValidationTest.testMapTotalLengthBelow40EmitsUnsupportedLayoutAcrossAllShortEnvelopeSizes",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=268435456))"
+          },
+          {
+            "test": "HoslamMapLayoutValidationTest.testZeroWidthFixtureAndZeroHeightDimensionsEmitInvalidDimensions",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=671088640))"
+          },
+          {
+            "test": "HoslamMapLayoutValidationTest.testShortAndLongRasterLayoutsWithValidEnvelopeEmitLayoutMismatch",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=671088640))"
+          },
+          {
+            "test": "HoslamMapLayoutValidationTest.testDimensionsExceeding1024FailWithInvalidDimensions",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=671088640))"
+          },
+          {
+            "test": "HoslamPropertyStressTest.testSeededValidStreamReassemblyMatchesSingleChunkBaselineAcross200Sessions",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Session 0 single-chunk failed: Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=185532416))"
+          },
+          {
+            "test": "HoslamPropertyStressTest.testSeededMutatedAndAdversarialStreamsFailClosedWithBoundedInternalBuffers",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Expected both clean and failed trials in stress run (failed=400, clean=0)"
+          },
+          {
+            "test": "HoslamPropertyStressTest.testMaximumValid1024x1024RasterDecodesWithinBoundedMemoryWithoutOom",
+            "kind": "failure",
+            "message": "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')"
+          },
+          {
+            "test": "HoslamPropertyStressTest.testSeededValidMixedMapAuxTrajectoryStreamsDecodeDeterministicallyAcross150Sessions",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Session 0 unexpected framer failure: Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=335544320))"
+          },
+          {
+            "test": "HoslamPropertyStressTest.testSeededMalformedMapAuxTrajLayoutsFailDeterministicallyAcross300Trials",
+            "kind": "failure",
+            "message": "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')"
+          },
+          {
+            "test": "HoslamPropertyStressTest.testRepeatedMaxSizeFramesRespectSingleActiveBufferLifecycle",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<Frames(frames=[])> but was:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))>"
+          },
+          {
+            "test": "HoslamRawRasterDecoderTest.testRasterSnapshotAndDecoderRejectInvalidConstructorArguments",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=335544320))"
+          },
+          {
+            "test": "HoslamRawRasterDecoderTest.testAsymmetricRasterDecodesInExactRowMajorTopLeftOrderWithoutFlipOrNormalization",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=805306368))"
+          },
+          {
+            "test": "HoslamRawRasterDecoderTest.testValidZlibCompressedBytesInPayloadAreReturnedAsRawPixelsWithoutInflaterDecompression",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=872415232))"
+          },
+          {
+            "test": "HoslamRawRasterDecoderTest.testValidMixedAllFourMapsMatchManifestGoldenPixelsAndSha256",
+            "kind": "failure",
+            "message": "java.lang.IllegalStateException: Unexpected framer failure during test setup: FrameTooLarge(frameStartOffset=0, declaredLength=738197504)"
+          }
+        ],
+        "error_tests": []
+      },
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/8eeed983-2eeb-4802-86ce-f2a6bd9d83bd/evidence/mutation_logs/M03_big_endian_u32_swap.log",
+      "log_sha256": "4da49245fad3b99cfef223f0906826bd4ff18b6b8b6855f5cbeace7f69ee9eb2",
+      "classification": "KILLED"
+    },
+    {
+      "mutant_id": "M04_signed_int_frame_length",
+      "mandatory_index": 4,
+      "requirement_mutant": "4. Signed Int frame length",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamStreamFramer.kt",
+      "original_source": "        if (declaredLength < MIN_FRAME_BYTES) {",
+      "mutated_source": "        if (declaredLength.toInt() < MIN_FRAME_BYTES) {",
+      "control_result": "PASS (60/60)",
+      "compilation_status": "COMPILED",
+      "executed_command": "./gradlew testDebugUnitTest --tests com.weback.robot.domain.DomainPurityTest --tests com.weback.robot.protocol.local.codec.* --no-daemon",
+      "expected_assertion_failure": "0x80000010/0x80000000/0xFFFFFFFF emit InvalidLength instead of FrameTooLarge in HoslamFramerNegativeTest",
+      "exit_status": 1,
+      "junit": {
+        "total": 60,
+        "passed": 59,
+        "failed": 1,
+        "errors": 0,
+        "skipped": 0,
+        "failing_tests": [
+          {
+            "test": "HoslamFramerNegativeTest.testUnsignedHighBitAndAboveCapLengthsEmitStrictlyFrameTooLarge",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: High-bit/oversized length 2147483648 must emit strictly FrameTooLarge (never InvalidLength) expected:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=2147483648))> but was:<Failed(validFramesBeforeFailure=[], error=InvalidLength(frameStartOffset=0, declaredLength=2147483648))>"
+          }
+        ],
+        "error_tests": []
+      },
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/8eeed983-2eeb-4802-86ce-f2a6bd9d83bd/evidence/mutation_logs/M04_signed_int_frame_length.log",
+      "log_sha256": "43e8cba36855d25fb53347a120884407db54535641482f004b1e01eea2103890",
+      "classification": "KILLED"
+    },
+    {
+      "mutant_id": "M05_wh_int32_overflow_under_guard",
+      "mandatory_index": 5,
+      "requirement_mutant": "5. Width * height Int32 overflow (single-fault multiplication under 1..1024 guard)",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt",
+      "original_source": "        val pixelCount = width * height",
+      "mutated_source": "        val pixelCount = (width.toInt() * height.toInt()).toLong()",
+      "control_result": "PASS (60/60)",
+      "compilation_status": "COMPILED",
+      "executed_command": "./gradlew testDebugUnitTest --tests com.weback.robot.domain.DomainPurityTest --tests com.weback.robot.protocol.local.codec.* --no-daemon",
+      "expected_assertion_failure": "Investigated for mathematical equivalence/unreachability under mandatory 1..1024 per-dimension guards",
+      "exit_status": 0,
+      "junit": {
+        "total": 60,
+        "passed": 60,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "failing_tests": [],
+        "error_tests": []
+      },
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/8eeed983-2eeb-4802-86ce-f2a6bd9d83bd/evidence/mutation_logs/M05_wh_int32_overflow_under_guard.log",
+      "log_sha256": "60479352bbdfd9ffd62488a82b9635d6c0ba675ea6ad13b7cb1ecef13641f884",
+      "classification": "EQUIVALENT"
+    },
+    {
+      "mutant_id": "M05B_upper_dimension_guard_bypass",
+      "mandatory_index": null,
+      "requirement_mutant": "5B. Companion single-fault upper dimension bound bypass (width <= 1024 / height <= 1024 omitted)",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt",
+      "original_source": "        if (width !in MIN_DIMENSION..MAX_DIMENSION || height !in MIN_DIMENSION..MAX_DIMENSION) {",
+      "mutated_source": "        if (width < MIN_DIMENSION || height < MIN_DIMENSION) {",
+      "control_result": "PASS (60/60)",
+      "compilation_status": "COMPILED",
+      "executed_command": "./gradlew testDebugUnitTest --tests com.weback.robot.domain.DomainPurityTest --tests com.weback.robot.protocol.local.codec.* --no-daemon",
+      "expected_assertion_failure": "W=1025, H=1025, and 0xFFFFFFFFx0xFFFFFFFF fail InvalidDimensions assertions RED in HoslamMapLayoutValidationTest & HoslamPropertyStressTest",
+      "exit_status": 1,
+      "junit": {
+        "total": 60,
+        "passed": 56,
+        "failed": 4,
+        "errors": 0,
+        "skipped": 0,
+        "failing_tests": [
+          {
+            "test": "HoslamMapLayoutValidationTest.testMultiFaultLayoutPrecedenceAndExactFrameStartOffsetPropagation",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<Failed(error=InvalidDimensions(frameStartOffset=0, width=1025, height=1))> but was:<Failed(error=UnsupportedLayout(frameStartOffset=0, kind=MAP, reasonCode=MAP_LENGTH_LAYOUT_MISMATCH))>"
+          },
+          {
+            "test": "HoslamMapLayoutValidationTest.testUnsignedHighBitAndOverflowProneDimensionsEmitInvalidDimensionsWithExactLongValues",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: High-bit/overflow dimension (4294967295x4294967295) must emit exact Long InvalidDimensions expected:<Failed(error=InvalidDimensions(frameStartOffset=0, width=4294967295, height=4294967295))> but was:<Failed(error=UnsupportedLayout(frameStartOffset=0, kind=MAP, reasonCode=MAP_LENGTH_LAYOUT_MISMATCH))>"
+          },
+          {
+            "test": "HoslamMapLayoutValidationTest.testDimensionsExceeding1024FailWithInvalidDimensions",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Dimension (1025x1) must emit InvalidDimensions expected:<Failed(error=InvalidDimensions(frameStartOffset=0, width=1025, height=1))> but was:<Failed(error=UnsupportedLayout(frameStartOffset=0, kind=MAP, reasonCode=MAP_LENGTH_LAYOUT_MISMATCH))>"
+          },
+          {
+            "test": "HoslamPropertyStressTest.testSeededMalformedMapAuxTrajLayoutsFailDeterministicallyAcross300Trials",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Trial 13 exact error mismatch expected:<Failed(error=InvalidDimensions(frameStartOffset=20, width=4169, height=44))> but was:<Failed(error=UnsupportedLayout(frameStartOffset=20, kind=MAP, reasonCode=MAP_LENGTH_LAYOUT_MISMATCH))>"
+          }
+        ],
+        "error_tests": []
+      },
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/8eeed983-2eeb-4802-86ce-f2a6bd9d83bd/evidence/mutation_logs/M05B_upper_dimension_guard_bypass.log",
+      "log_sha256": "d42033e81749e740945e7dbd80bdbff09836c2872a8368138d5b42adf3f05893",
+      "classification": "KILLED"
+    },
+    {
+      "mutant_id": "M06_signed_byte_pixel_extension",
+      "mandatory_index": 6,
+      "requirement_mutant": "6. Signed Byte pixel extension",
+      "file": "app/src/main/java/com/weback/robot/domain/map/RasterSnapshot.kt",
+      "original_source": "        return pixels[y * width + x].toInt() and 0xFF",
+      "mutated_source": "        return pixels[y * width + x].toInt()",
+      "control_result": "PASS (60/60)",
+      "compilation_status": "COMPILED",
+      "executed_command": "./gradlew testDebugUnitTest --tests com.weback.robot.domain.DomainPurityTest --tests com.weback.robot.protocol.local.codec.* --no-daemon",
+      "expected_assertion_failure": "0x80/0xFF pixelAt unsigned 0..255 assertions fail RED in HoslamRawRasterDecoderTest & HoslamMapLayoutValidationTest",
+      "exit_status": 1,
+      "junit": {
+        "total": 60,
+        "passed": 55,
+        "failed": 5,
+        "errors": 0,
+        "skipped": 0,
+        "failing_tests": [
+          {
+            "test": "HoslamMapLayoutValidationTest.testMaxValid1024x1024MapDimensionsPassLayoutValidation",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<255> but was:<-1>"
+          },
+          {
+            "test": "HoslamPropertyStressTest.testMaximumValid1024x1024RasterDecodesWithinBoundedMemoryWithoutOom",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<243> but was:<-13>"
+          },
+          {
+            "test": "HoslamRawRasterDecoderTest.testRasterSnapshotDefensiveInputAndOutputMutationIsolationAndBoundsSafePixelAt",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<128> but was:<-128>"
+          },
+          {
+            "test": "HoslamRawRasterDecoderTest.testAsymmetricRasterDecodesInExactRowMajorTopLeftOrderWithoutFlipOrNormalization",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<128> but was:<-128>"
+          },
+          {
+            "test": "HoslamRawRasterDecoderTest.testValidMixedAllFourMapsMatchManifestGoldenPixelsAndSha256",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<128> but was:<-128>"
+          }
+        ],
+        "error_tests": []
+      },
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/8eeed983-2eeb-4802-86ce-f2a6bd9d83bd/evidence/mutation_logs/M06_signed_byte_pixel_extension.log",
+      "log_sha256": "a301579572d60d009d3451768ef5e13b568917b3e4d3a992b31d0601860b49fb",
+      "classification": "KILLED"
+    },
+    {
+      "mutant_id": "M07_pre_allocation_cap_bypass",
+      "mandatory_index": 7,
+      "requirement_mutant": "7. Pre-allocation cap bypass",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamStreamFramer.kt",
+      "original_source": "        if (declaredLength > MAX_FRAME_BYTES) {",
+      "mutated_source": "        if (declaredLength > MAX_FRAME_BYTES * 2L) {",
+      "control_result": "PASS (60/60)",
+      "compilation_status": "COMPILED",
+      "executed_command": "./gradlew testDebugUnitTest --tests com.weback.robot.domain.DomainPurityTest --tests com.weback.robot.protocol.local.codec.* --no-daemon",
+      "expected_assertion_failure": "2_097_153L oversized_header.bin fails FrameTooLarge assertions RED in HoslamFramerNegativeTest",
+      "exit_status": 1,
+      "junit": {
+        "total": 60,
+        "passed": 56,
+        "failed": 4,
+        "errors": 0,
+        "skipped": 0,
+        "failing_tests": [
+          {
+            "test": "HoslamFramerEofTest.testTerminalFailureIsolationAcrossAllErrorKindsAndCleanResetRecovery",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=2097153))> but was:<Frames(frames=[])>"
+          },
+          {
+            "test": "HoslamFramerNegativeTest.testUnsignedHighBitAndAboveCapLengthsEmitStrictlyFrameTooLarge",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: High-bit/oversized length 2097153 must emit strictly FrameTooLarge (never InvalidLength) expected:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=2097153))> but was:<Frames(frames=[])>"
+          },
+          {
+            "test": "HoslamFramerNegativeTest.testDeterministicErrorPrecedenceWithMultipleSimultaneousDefects",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=2097153))> but was:<Frames(frames=[])>"
+          },
+          {
+            "test": "HoslamFramerNegativeTest.testSyntheticNegativeFixturesProduceExactErrorsAtOffset0",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=2097153))> but was:<Frames(frames=[])>"
+          }
+        ],
+        "error_tests": []
+      },
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/8eeed983-2eeb-4802-86ce-f2a6bd9d83bd/evidence/mutation_logs/M07_pre_allocation_cap_bypass.log",
+      "log_sha256": "7cd80f4fe4eaa658fb421d25a7d96da9d3a16433b619e02fca575233a0f07e0d",
+      "classification": "KILLED"
+    },
+    {
+      "mutant_id": "M08_layout_length_validation_bypass",
+      "mandatory_index": 8,
+      "requirement_mutant": "8. Layout length validation bypass",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt",
+      "original_source": "        if (rawFrame.totalLength.toLong() != aligned + RawHoslamFrame.CHECKSUM_BYTES.toLong()) {",
+      "mutated_source": "        if (false && rawFrame.totalLength.toLong() != aligned + RawHoslamFrame.CHECKSUM_BYTES.toLong()) {",
+      "control_result": "PASS (60/60)",
+      "compilation_status": "COMPILED",
+      "executed_command": "./gradlew testDebugUnitTest --tests com.weback.robot.domain.DomainPurityTest --tests com.weback.robot.protocol.local.codec.* --no-daemon",
+      "expected_assertion_failure": "Short/long MAP_LENGTH_LAYOUT_MISMATCH tests fail RED in HoslamMapLayoutValidationTest & HoslamPropertyStressTest",
+      "exit_status": 1,
+      "junit": {
+        "total": 60,
+        "passed": 57,
+        "failed": 3,
+        "errors": 0,
+        "skipped": 0,
+        "failing_tests": [
+          {
+            "test": "HoslamMapLayoutValidationTest.testMultiFaultLayoutPrecedenceAndExactFrameStartOffsetPropagation",
+            "kind": "failure",
+            "message": "java.lang.IllegalArgumentException: Map totalLength (48) must equal aligned+4 (44)"
+          },
+          {
+            "test": "HoslamMapLayoutValidationTest.testShortAndLongRasterLayoutsWithValidEnvelopeEmitLayoutMismatch",
+            "kind": "failure",
+            "message": "java.lang.IndexOutOfBoundsException: toIndex (52) is greater than size (40)."
+          },
+          {
+            "test": "HoslamPropertyStressTest.testSeededMalformedMapAuxTrajLayoutsFailDeterministicallyAcross300Trials",
+            "kind": "failure",
+            "message": "java.lang.IndexOutOfBoundsException: toIndex (108) is greater than size (40)."
+          }
+        ],
+        "error_tests": []
+      },
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/8eeed983-2eeb-4802-86ce-f2a6bd9d83bd/evidence/mutation_logs/M08_layout_length_validation_bypass.log",
+      "log_sha256": "d08c8d6f8760ab7a581ad1a04a3afb31c647988f4314b21db22e95dc69f95ed4",
+      "classification": "KILLED"
+    },
+    {
+      "mutant_id": "M09_nonzero_padding_validation_bypass",
+      "mandatory_index": 9,
+      "requirement_mutant": "9. Nonzero padding validation bypass",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt",
+      "original_source": "            if (rawFrame.frameByteAt(padOffset) != 0) {",
+      "mutated_source": "            if (false && rawFrame.frameByteAt(padOffset) != 0) {",
+      "control_result": "PASS (60/60)",
+      "compilation_status": "COMPILED",
+      "executed_command": "./gradlew testDebugUnitTest --tests com.weback.robot.domain.DomainPurityTest --tests com.weback.robot.protocol.local.codec.* --no-daemon",
+      "expected_assertion_failure": "bad_padding.bin and per-position nonzero padding tests fail InvalidPadding RED in HoslamMapLayoutValidationTest",
+      "exit_status": 1,
+      "junit": {
+        "total": 60,
+        "passed": 57,
+        "failed": 3,
+        "errors": 0,
+        "skipped": 0,
+        "failing_tests": [
+          {
+            "test": "HoslamMapLayoutValidationTest.testBadPaddingFixtureAndNonzeroPaddingAtEveryApplicablePositionEmitInvalidPadding",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<Failed(error=InvalidPadding(frameStartOffset=0))> but was:<Decoded(frame=Map(frameStartOffset=0, totalLength=44, checksum=1298, snapshot=RasterSnapshot(width=3, height=1, frameGeneration=0, rasterSha256=ef192b7af54e943f206ab27075ec1805384c972c9959fc5820f1fa7d5268fcef)))>"
+          },
+          {
+            "test": "HoslamMapLayoutValidationTest.testMultiFaultLayoutPrecedenceAndExactFrameStartOffsetPropagation",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<Failed(error=InvalidPadding(frameStartOffset=20))> but was:<Decoded(frame=Map(frameStartOffset=20, totalLength=44, checksum=1298, snapshot=RasterSnapshot(width=3, height=1, frameGeneration=0, rasterSha256=ef192b7af54e943f206ab27075ec1805384c972c9959fc5820f1fa7d5268fcef)))>"
+          },
+          {
+            "test": "HoslamPropertyStressTest.testSeededMalformedMapAuxTrajLayoutsFailDeterministicallyAcross300Trials",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Trial 3 exact error mismatch expected:<Failed(error=InvalidPadding(frameStartOffset=20))> but was:<Decoded(frame=Map(frameStartOffset=20, totalLength=44, checksum=878, snapshot=RasterSnapshot(width=1, height=1, frameGeneration=0, rasterSha256=6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d)))>"
+          }
+        ],
+        "error_tests": []
+      },
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/8eeed983-2eeb-4802-86ce-f2a6bd9d83bd/evidence/mutation_logs/M09_nonzero_padding_validation_bypass.log",
+      "log_sha256": "e9382de882f611ef37f848250bf735795c9df1056bd7731a3cd3205d0b1f83ba",
+      "classification": "KILLED"
+    },
+    {
+      "mutant_id": "M10_zlib_inflater_insertion",
+      "mandatory_index": 10,
+      "requirement_mutant": "10. ZLIB Inflater insertion",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt",
+      "original_source": "        val pixels = frameBytes.copyOfRange(MAP_RASTER_OFFSET, endInt)",
+      "mutated_source": "        val rawSlice = frameBytes.copyOfRange(MAP_RASTER_OFFSET, endInt)\n        val pixels = run {\n            val inf = java.util.zip.Inflater()\n            try {\n                inf.setInput(rawSlice)\n                val out = ByteArray(rawSlice.size)\n                val count = inf.inflate(out)\n                if (count > 0) out else rawSlice\n            } catch (_: Exception) {\n                rawSlice\n            } finally {\n                inf.end()\n            }\n        }",
+      "control_result": "PASS (60/60)",
+      "compilation_status": "COMPILED",
+      "executed_command": "./gradlew testDebugUnitTest --tests com.weback.robot.domain.DomainPurityTest --tests com.weback.robot.protocol.local.codec.* --no-daemon",
+      "expected_assertion_failure": "Crafted ZLIB-bytes behavioral oracle and source-scan Inflater prohibition fail RED in HoslamRawRasterDecoderTest",
+      "exit_status": 1,
+      "junit": {
+        "total": 60,
+        "passed": 58,
+        "failed": 2,
+        "errors": 0,
+        "skipped": 0,
+        "failing_tests": [
+          {
+            "test": "HoslamRawRasterDecoderTest.testValidZlibCompressedBytesInPayloadAreReturnedAsRawPixelsWithoutInflaterDecompression",
+            "kind": "failure",
+            "message": "Decoder must treat ZLIB-shaped bytes strictly as raw u8 grayscale without inflating: arrays first differed at element [0]; expected:<120> but was:<65>"
+          },
+          {
+            "test": "HoslamRawRasterDecoderTest.testCodecAndMapDomainSourcesContainZeroZlibOrCompressionReferences",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: Prohibited compression/ZLIB references found: [HoslamFrameDecoder.kt:121: val inf = java.util.zip.Inflater(), HoslamFrameDecoder.kt:121: val inf = java.util.zip.Inflater()]"
+          }
+        ],
+        "error_tests": []
+      },
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/8eeed983-2eeb-4802-86ce-f2a6bd9d83bd/evidence/mutation_logs/M10_zlib_inflater_insertion.log",
+      "log_sha256": "9636f4b1717c352ffb69b4f101363fb32354a8b6bd59968d5c7d0a88e63a61ab",
+      "classification": "KILLED"
+    },
+    {
+      "mutant_id": "M11_partial_or_failed_frame_publish",
+      "mandatory_index": 11,
+      "requirement_mutant": "11. Partial or failed frame publish (HoslamStreamFramer publication variant)",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamStreamFramer.kt",
+      "original_source": "        if (computedChecksum != expectedChecksum) {\n            return LocalCodecError.InvalidChecksum(currentFrameStartOffset)\n        }",
+      "mutated_source": "        if (computedChecksum != expectedChecksum) {\n            onFrame(RawHoslamFrame(activeFrameKind ?: HoslamFrameKind.MAP, currentFrameStartOffset, frameBuf))\n            return LocalCodecError.InvalidChecksum(currentFrameStartOffset)\n        }",
+      "control_result": "PASS (60/60)",
+      "compilation_status": "COMPILED",
+      "executed_command": "./gradlew testDebugUnitTest --tests com.weback.robot.domain.DomainPurityTest --tests com.weback.robot.protocol.local.codec.* --no-daemon",
+      "expected_assertion_failure": "Failed checksum frames erroneously published in validFramesBeforeFailure fail RED in HoslamFramerNegativeTest & HoslamFramerEofTest",
+      "exit_status": 1,
+      "junit": {
+        "total": 60,
+        "passed": 57,
+        "failed": 3,
+        "errors": 0,
+        "skipped": 0,
+        "failing_tests": [
+          {
+            "test": "HoslamFramerEofTest.testTerminalFailureIsolationAcrossAllErrorKindsAndCleanResetRecovery",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Failed(validFramesBeforeFailure=[RawHoslamFrame(kind=MAP, frameStartOffset=0, totalLength=44, checksum=1424)], error=InvalidChecksum(frameStartOffset=0))>"
+          },
+          {
+            "test": "HoslamFramerNegativeTest.testInvalidChecksumFromBodyMutationOrChecksumWordMutation",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Failed(validFramesBeforeFailure=[RawHoslamFrame(kind=AUX, frameStartOffset=0, totalLength=20, checksum=853)], error=InvalidChecksum(frameStartOffset=0))>"
+          },
+          {
+            "test": "HoslamFramerNegativeTest.testSyntheticNegativeFixturesProduceExactErrorsAtOffset0",
+            "kind": "failure",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Failed(validFramesBeforeFailure=[RawHoslamFrame(kind=MAP, frameStartOffset=0, totalLength=44, checksum=1424)], error=InvalidChecksum(frameStartOffset=0))>"
+          }
+        ],
+        "error_tests": []
+      },
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/8eeed983-2eeb-4802-86ce-f2a6bd9d83bd/evidence/mutation_logs/M11_partial_or_failed_frame_publish.log",
+      "log_sha256": "a05b4dabf41bd8c94ed92f05c786f2420a4d7adb250d685c7cf9575ef5340ffc",
+      "classification": "KILLED"
+    }
+  ]
+}

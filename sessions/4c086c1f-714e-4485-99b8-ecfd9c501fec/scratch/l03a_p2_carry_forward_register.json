@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "source_report": "Independent G5 Review Agent (fa4fe4cb-8f1f-4762-99b8-9bbbc6d12c7c) on commit 54df3dd685a0913f3343bf37ea60285449486cee",
+  "human_carry_forward_disposition_status": "UNAPPROVED_PENDING_HUMAN_PO_LEAD_DECISION",
+  "findings": [
+    {
+      "finding_id": "G5-P2-1 (raw G5 item #1; no pre-existing stable ID in fa4fe4cb report)",
+      "severity": "P2",
+      "source_location": "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt:531-541",
+      "confirmed_behavior": "disconnectAndClearSnapshotLocked copies current.copy(...) clearing currentSnapshot, lastValidMapElapsedMs, mapAgeMs, and mapViewAccepted, while leaving codecError and codecErrorCode populated from any prior ERROR state.",
+      "risk_and_impact": "In future L04B live LAN sessions, if backgrounding or configuration change disconnects a session after a prior CODEC_ERROR, SESSION_DISCONNECTED diagnostic logs could carry the stale codecErrorCode tag.",
+      "existing_mitigation": "In L03A, SyntheticReplayTelemetrySource returns early inside onLifecycleBackground() and onConfigurationChanged(), so disconnectAndClearSnapshotLocked is unreachable from UI flows; also startSession() resets codecError and codecErrorCode cleanly on reconnect.",
+      "why_non_blocking_for_l03a": "Does not violate Task 4 acceptance criteria (AC-501.3, AC-505.1, AC-505.2, AC-510.1) because L03A does not use LIVE_LAN_READ_ONLY config-change/background disconnection.",
+      "assigned_future_stage_and_closure_criteria": "Stage L04B (Task 6): clear codecError = null and codecErrorCode = LocalCodecErrorCode.NONE inside disconnectAndClearSnapshotLocked and verify SESSION_DISCONNECTED diagnostic event logs zero stale codec tags.",
+      "required_regression_or_challenge": "Add unit test in LocalLifecycleTeardownTest (L04B): trigger CODEC_ERROR on live source -> background/config-change -> assert codecError == null, codecErrorCode == NONE, and LocalDiagnosticLogger last entry has no codec= tag."
+    },
+    {
+      "finding_id": "G5-P2-2 (raw G5 item #2; no pre-existing stable ID in fa4fe4cb report)",
+      "severity": "P2",
+      "source_location": "app/src/main/java/com/weback/robot/MainActivity.kt:87, 182-194",
+      "confirmed_behavior": "Line 87 collects mapUiState by mapViewModel.uiState.collectAsStateWithLifecycle() without reading mapUiState (MapScreen collects viewModel.uiState directly); additionally BackHandler and onNavigateBack set showLocalMapViewer = false without invoking mapViewModel.onStopSession().",
+      "risk_and_impact": "In L03A offline synthetic replay, leaving replay running after back navigation is benign and preserves replay state; in L04B live LAN TCP observation, leaving an active ReceiveOnlyTcpSource socket running across ScreenExit violates AC-508.1 <= 1_000 ms socket teardown.",
+      "existing_mitigation": "L03A SyntheticReplayTelemetrySource holds zero network sockets, zero robot controls, and clean AppContainer.close() cancellation; explicit navigation returns to DashboardScreen without fallback.",
+      "why_non_blocking_for_l03a": "AC-505.1 / AC-505.2 require synthetic replay preservation across Activity.recreate() and explicit navigation; ScreenExit -> Idle socket teardown applies to L04B live TCP (AC-508.1).",
+      "assigned_future_stage_and_closure_criteria": "Stage L04B (Task 6): remove unused mapUiState collection on MainActivity.kt:87, and invoke onStopSession() on explicit ScreenExit/navigation away when sourceKind == LIVE_LAN_READ_ONLY (or per L04B ScreenExit rule).",
+      "required_regression_or_challenge": "LocalLifecycleTeardownTest / Activity test in L04B: navigate back from MapScreen while WaitingForMap/Streaming/Stale -> verify socket closes <= 1_000 ms, snapshot cleared, and state == IDLE."
+    },
+    {
+      "finding_id": "G5-P2-3 (raw G5 item #3; no pre-existing stable ID in fa4fe4cb report)",
+      "severity": "P2",
+      "source_location": "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt:277-280, 348-378",
+      "confirmed_behavior": "handleBytesChunkLocked and Aux/Trajectory branches compute mapAgeMs from clock.elapsedMs(), while state transitions from STREAMING to STALE rely on monitorStaleness coroutine delay() wakes or explicit refreshClock() calls.",
+      "risk_and_impact": "In L04B live LAN sessions under Android deep sleep where elapsedRealtime() advances faster than coroutine delay() suspension, incoming Aux/Trajectory chunks or UI foreground wake might briefly observe STREAMING before monitorStaleness wakes unless threshold evaluation executes inline.",
+      "existing_mitigation": "UI/ViewModel exposes refreshClock() and L03A synthetic replay completes deterministically; L03A LocalMapRepositoryTest advances scheduler and fake clock consistently across M11b checks.",
+      "why_non_blocking_for_l03a": "Task 4 synthetic replay operates without deep-sleep socket keepalives and passes fixed-clock Stale truthfulness tests (LocalMapTruthfulnessUiTest, LocalMapRepositoryTest).",
+      "assigned_future_stage_and_closure_criteria": "Stage L04B (Task 6): enforce inline mapAge > STALE_THRESHOLD_MS transition inside handleBytesChunkLocked / Aux / Trajectory (without resetting lastValidMapElapsedMs) and verify onResume refreshClock() / deep-sleep clock jump.",
+      "required_regression_or_challenge": "LocalTimeoutAndEofTest in L04B: jump ControllableClock > 10_000 ms without advancing coroutine delay -> deliver Aux/Traj/refresh -> verify immediate STALE transition with preserved mapAgeMs."
+    }
+  ]
+}

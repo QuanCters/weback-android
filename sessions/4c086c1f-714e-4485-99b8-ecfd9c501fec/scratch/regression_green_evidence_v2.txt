@@ -1,0 +1,10 @@
+test_1_stream_ending_in_map (__main__.TestLocal509OracleSelectionRegression.test_1_stream_ending_in_map) ... ok
+test_2_map_followed_by_aux_and_trajectory (__main__.TestLocal509OracleSelectionRegression.test_2_map_followed_by_aux_and_trajectory) ... ok
+test_3_multiple_maps_followed_by_aux_and_trajectory (__main__.TestLocal509OracleSelectionRegression.test_3_multiple_maps_followed_by_aux_and_trajectory) ... ok
+test_4_multiple_maps_sharing_additive_checksum (__main__.TestLocal509OracleSelectionRegression.test_4_multiple_maps_sharing_additive_checksum) ... ok
+test_5_stream_with_no_map_frames_fails_map_oracle (__main__.TestLocal509OracleSelectionRegression.test_5_stream_with_no_map_frames_fails_map_oracle) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 16.190s
+
+OK

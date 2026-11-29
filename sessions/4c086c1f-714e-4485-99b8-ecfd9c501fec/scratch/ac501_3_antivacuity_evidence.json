@@ -1,0 +1,70 @@
+{
+  "repo_dir": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l03a",
+  "probes": [
+    {
+      "id": "AV-1-CACHED-ROBOT-TRANSPORT-SELECTION",
+      "description": "Injects unauthorized cached AppContainer.robotTransport retrieval during MapScreen display without invoking RobotTransport.sendCommand() (tests cached singleton visibility)",
+      "target_file": "app/src/main/java/com/weback/robot/MainActivity.kt",
+      "exit_code": 1,
+      "compiled": true,
+      "detected_by_assertion": true,
+      "failures": [
+        {
+          "test": "syntheticReplaySurvivesRecreateAndExplicitNavigationHasZeroFallbackOnEmptyAndErrorStreams",
+          "type": "java.lang.AssertionError",
+          "message": "java.lang.AssertionError: valid_replay.enter: unexpected cached/lazy container resolution delta for ROBOT_TRANSPORT expected:<0> but was:<1>"
+        }
+      ]
+    },
+    {
+      "id": "AV-2-AUTH-GATEWAY-PROVIDER-RESOLUTION",
+      "description": "Injects unauthorized lazy AppContainer.sessionCoordinator / authGatewayProvider resolution during MapScreen display without calling AuthGateway.signIn()",
+      "target_file": "app/src/main/java/com/weback/robot/MainActivity.kt",
+      "exit_code": 1,
+      "compiled": true,
+      "detected_by_assertion": true,
+      "failures": [
+        {
+          "test": "syntheticReplaySurvivesRecreateAndExplicitNavigationHasZeroFallbackOnEmptyAndErrorStreams",
+          "type": "java.lang.AssertionError",
+          "message": "java.lang.AssertionError: valid_replay.enter: unexpected authGatewayProvider delta expected:<0> but was:<1>"
+        }
+      ]
+    },
+    {
+      "id": "AV-3-REALTIME-TRANSPORT-PROVIDER-RESOLUTION",
+      "description": "Injects unauthorized lazy AppContainer.realtimeTransport / realtimeTransportProvider resolution during MapScreen display without calling RealtimeSessionTransport.connect()",
+      "target_file": "app/src/main/java/com/weback/robot/MainActivity.kt",
+      "exit_code": 1,
+      "compiled": true,
+      "detected_by_assertion": true,
+      "failures": [
+        {
+          "test": "syntheticReplaySurvivesRecreateAndExplicitNavigationHasZeroFallbackOnEmptyAndErrorStreams",
+          "type": "java.lang.AssertionError",
+          "message": "java.lang.AssertionError: valid_replay.enter: unexpected realtimeTransportProvider delta expected:<0> but was:<1>"
+        }
+      ]
+    },
+    {
+      "id": "AV-4-AUTO-NAV-FALLBACK-ON-ZERO-MAP-EOF",
+      "description": "Injects unauthorized automatic fallback navigation back to Simulator UI on zero-map clean EOF",
+      "target_file": "app/src/main/java/com/weback/robot/MainActivity.kt",
+      "exit_code": 1,
+      "compiled": true,
+      "detected_by_assertion": true,
+      "failures": [
+        {
+          "test": "syntheticReplaySurvivesRecreateAndExplicitNavigationHasZeroFallbackOnEmptyAndErrorStreams",
+          "type": "java.lang.AssertionError",
+          "message": "java.lang.AssertionError: Failed to assert the following: (Text + EditableText contains 'Map View Not Accepted (0 valid maps received)' (ignoreCase: false))\nReason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'local_map_acceptance_status')\n"
+        }
+      ]
+    }
+  ],
+  "all_detected": true,
+  "control": {
+    "exit_code": 0,
+    "failures": []
+  }
+}

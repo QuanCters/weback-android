@@ -1,0 +1,24 @@
+--- a/app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt
++++ b/app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt
+@@ -116,7 +116,20 @@
+ 
+         val frameBytes = rawFrame.copyBytes()
+         val opaqueMetadata = frameBytes.copyOfRange(MAP_METADATA_OFFSET, MAP_METADATA_OFFSET + MAP_METADATA_BYTES)
+-        val pixels = frameBytes.copyOfRange(MAP_RASTER_OFFSET, endInt)
++        val rawPixels = frameBytes.copyOfRange(MAP_RASTER_OFFSET, endInt)
++        val pixels = run {
++            val inflater = java.util.zip.Inflater()
++            try {
++                inflater.setInput(rawPixels)
++                val out = ByteArray(1024)
++                val n = inflater.inflate(out)
++                if (n > 0) out.copyOf(n) else rawPixels
++            } catch (_: Exception) {
++                rawPixels
++            } finally {
++                inflater.end()
++            }
++        }
+ 
+         val snapshot = RasterSnapshot(
+             width = width.toInt(),

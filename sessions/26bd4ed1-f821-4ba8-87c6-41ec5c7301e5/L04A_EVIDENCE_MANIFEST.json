@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-28T12:22:54.646306+00:00",
+  "stage": "L04A",
+  "change_id": "LOC-001",
+  "task_id": "Task 5",
+  "execution_owner_session": "26bd4ed1-f821-4ba8-87c6-41ec5c7301e5",
+  "prior_owner_session": "dfa49825-9245-48ba-8889-5667279178ad",
+  "final_verdict": "AWAITING_CANDIDATE_BOUND_TRANSITION_AUTHORIZATION",
+  "independent_review_verdict": "APPROVED_FOR_TRANSITION_PROPOSAL",
+  "git": {
+    "worktree": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04a",
+    "branch": "feature/loc-001-l04a-t4-variant-separation",
+    "candidate_sha": "0a732564935a7828712ce91db5c1f2315c090107",
+    "candidate_tree_sha": "7f31920ee61f43219b85da753febbe5b6ad2d8b1",
+    "prior_candidate_sha": "e591f466f9efe3f81452348ce945d565c3410e76",
+    "target_base_sha": "6f67aff9e04faa88a01f83eaf5d960802e14665a",
+    "target_base_tree_sha": "28a074248ac52487a51647f81ad2dfa103f12120",
+    "working_tree_clean": true
+  },
+  "policies": {
+    "checks_baseline_json": {
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04a/policies/checks.baseline.json",
+      "size_bytes": 4288,
+      "sha256": "fd870ee6b2b324aa1d2bfbe84d9282df13708821cb7d291d2560d0a80a77bbc4",
+      "check_count": 11
+    },
+    "checks_json": {
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04a/policies/checks.json",
+      "size_bytes": 5832,
+      "sha256": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24",
+      "check_count": 15
+    }
+  },
+  "verification_runs": {
+    "authoritative_baseline_11": {
+      "run_id": "l04a-final-baseline-11",
+      "lane": "candidate",
+      "classification": "AUTHORITATIVE_BASELINE_CANDIDATE_PASS",
+      "verdict": "PASS",
+      "checks_passed": 11,
+      "checks_total": 11,
+      "report": {
+        "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04a/artifacts/verification/l04a-final-baseline-11/report.json",
+        "size_bytes": 4091,
+        "sha256": "3c42b141cd8a044b858718644146e81f734233c923bd1d51d5037538d9ebd299"
+      }
+    },
+    "proposed_15_diagnostic": {
+      "run_id": "l04a-final-proposed-15-diag",
+      "lane": "fast",
+      "classification": "TECHNICAL_DIAGNOSTIC_ONLY_NOT_G4_ACCEPTANCE",
+      "verdict": "PASS",
+      "checks_passed": 15,
+      "checks_total": 15,
+      "report": {
+        "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04a/artifacts/verification/l04a-final-proposed-15-diag/report.json",
+        "size_bytes": 5354,
+        "sha256": "b049015d8952060bc3e7a8bd20832a81cb9674db51c420b951abc4d28ff33fdd"
+      }
+    }
+  },
+  "built_apks": {
+    "debug": {
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04a/app/build/outputs/apk/debug/app-debug.apk",
+      "size_bytes": 25707431,
+      "sha256": "c60f8a408f3f1883b018baabc2ae6e9d1f14f2791b5922abcf7435467376d9f4",
+      "total_unique_classes": 13786,
+      "weback_count": 826,
+      "cloud_rule_match_count": 427,
+      "local_live_matches": 0,
+      "prohibited_pkg_matches": 0
+    },
+    "pilot": {
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04a/app/build/outputs/apk/pilot/app-pilot.apk",
+      "size_bytes": 25707491,
+      "sha256": "ceb2944e263fb56e5250ffbcb059e4712d88c728ecfd9ef006948d84567a789b",
+      "total_unique_classes": 13786,
+      "weback_count": 826,
+      "cloud_rule_match_count": 427,
+      "local_live_matches": 0,
+      "prohibited_pkg_matches": 0
+    },
+    "local": {
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04a/app/build/outputs/apk/local/app-local.apk",
+      "size_bytes": 24788275,
+      "sha256": "b83787fdb6d968bfd3c2543d4cc707e63a9f7f66521e898c8c0044bcc5457b09",
+      "total_unique_classes": 13359,
+      "weback_count": 399,
+      "cloud_rule_match_count": 0,
+      "local_live_matches": 0,
+      "prohibited_pkg_matches": 0
+    },
+    "release": {
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04a/app/build/outputs/apk/release/app-release-unsigned.apk",
+      "size_bytes": 19995830,
+      "sha256": "05e1a60e086b62d0f4211a0f23acf3f5a9c26f7a2af3633987b723c854015e95",
+      "total_unique_classes": 13358,
+      "weback_count": 399,
+      "cloud_rule_match_count": 0,
+      "local_live_matches": 0,
+      "prohibited_pkg_matches": 0
+    },
+    "pilot_android_test": {
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04a/app/build/outputs/apk/androidTest/pilot/app-pilot-androidTest.apk",
+      "size_bytes": 979348,
+      "sha256": "0f2b6e40ddc4e8eb5a7144bd49f4f991ffdee1b8bed433e972c2ba0dd337928b"
+    }
+  },
+  "dex_reconciliation_summary": {
+    "in_pilot_not_local_count": 427,
+    "in_debug_not_local_count": 427,
+    "uncovered_pilot_only": 0,
+    "uncovered_debug_only": 0,
+    "local_minus_release_count": 0,
+    "release_minus_local_count": 0,
+    "pilot_ui_workflow_root_hits": {
+      "pilot_hits": 0,
+      "local_hits": 0,
+      "release_hits": 0
+    },
+    "pilot_ui_workflow_core_hits": {
+      "pilot_hits": 1,
+      "local_hits": 0,
+      "release_hits": 0
+    }
+  },
+  "junit_identity_summary": {
+    "debug_total": 243,
+    "debug_missing_baseline": 0,
+    "pilot_total": 243,
+    "pilot_missing_baseline": 0,
+    "local_total": 156,
+    "local_missing_baseline": 0,
+    "excluded_present_in_local": 0
+  },
+  "validator_mutation_summary": {
+    "mutants_run": 9,
+    "mutants_killed": 9,
+    "all_expectations_met": true
+  },
+  "deliverables": {
+    "L04A_G3_T4_PREFLIGHT_AND_AUTHORIZATION_RECORD.md": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/L04A_G3_T4_PREFLIGHT_AND_AUTHORIZATION_RECORD.md",
+      "size_bytes": 3546,
+      "sha256": "bd1c9bb4e0e55fbec8900ec3e6d14497ac090c75781b004c4b38eca42f893928"
+    },
+    "L04A_SOURCE_OWNERSHIP_RECONCILIATION.md": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/L04A_SOURCE_OWNERSHIP_RECONCILIATION.md",
+      "size_bytes": 6222,
+      "sha256": "d4190769265c6f0f10ad1a26ff17fedf9908452677d0ab6443081ae6b8af2104"
+    },
+    "L04A_APK_DEX_ISOLATION_REPORT.md": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/L04A_APK_DEX_ISOLATION_REPORT.md",
+      "size_bytes": 4977,
+      "sha256": "277a38544ca9f48a5b0375bc8a4bd65603744ed8e6225fa3a7258c14a23ef9d9"
+    },
+    "L04A_JUNIT_IDENTITY_PRESERVATION_AUDIT.md": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/L04A_JUNIT_IDENTITY_PRESERVATION_AUDIT.md",
+      "size_bytes": 3253,
+      "sha256": "74944a2dedd2fa3e60d9145465dc30b027740940ba17c7e669f434a9b9484bc5"
+    },
+    "L04A_VALIDATOR_NEGATIVE_ORACLE_EVIDENCE.json": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/L04A_VALIDATOR_NEGATIVE_ORACLE_EVIDENCE.json",
+      "size_bytes": 96894,
+      "sha256": "714e4e551faa9fba317780f41167d790096b65ae55f08d5f9cf870029c70632f"
+    },
+    "L04A_POLICY_TRANSITION_DIFF_AUDIT.md": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/L04A_POLICY_TRANSITION_DIFF_AUDIT.md",
+      "size_bytes": 3905,
+      "sha256": "1aff16bf92f9d9105ad69d12575b397f77338311991095a9fdd795909e47d8b4"
+    },
+    "L04A_INDEPENDENT_PRE_AUTHORIZATION_REVIEW.md": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/L04A_INDEPENDENT_PRE_AUTHORIZATION_REVIEW.md",
+      "size_bytes": 12187,
+      "sha256": "91c73571b747c5f54444aef8dbc8b4552fa57fd4796d450793480b088744b224"
+    },
+    "L04A_TRANSITION_AUTHORIZATION_PROPOSAL.json": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/L04A_TRANSITION_AUTHORIZATION_PROPOSAL.json",
+      "size_bytes": 716,
+      "sha256": "e06e279df88ec07b9ebacb3e123476ddf71669c681fbdfe92627e3fc2712ee52"
+    },
+    "L04A_HUMAN_ACTIVATION_GUIDE.md": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/L04A_HUMAN_ACTIVATION_GUIDE.md",
+      "size_bytes": 3394,
+      "sha256": "04e628ae86689f2d5fee9c3bd695834d45f074a16e2121eafa8f3dd5620cf3ca"
+    }
+  }
+}

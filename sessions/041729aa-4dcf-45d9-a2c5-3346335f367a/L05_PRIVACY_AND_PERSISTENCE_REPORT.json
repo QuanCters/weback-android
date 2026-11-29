@@ -1,0 +1,48 @@
+{
+  "timestamp": "2026-11-29T02:10:20Z",
+  "gate": "L05_PHASE_J_PRIVACY_AND_PERSISTENCE",
+  "device_serial": "RFCX90EZP3X",
+  "package": "com.weback.robot.local",
+  "pid": 31583,
+  "inspection_method": "adb run-as com.weback.robot.local + logcat inspection",
+  "sandbox_inspection": {
+    "files_directory": {
+      "path": "/data/user/0/com.weback.robot.local/files/",
+      "contents": ["profileInstalled"],
+      "sensitive_files_found": 0,
+      "raw_maps_persisted": false,
+      "raw_hoslam_persisted": false
+    },
+    "cache_directory": {
+      "path": "/data/user/0/com.weback.robot.local/cache/",
+      "contents": [],
+      "sensitive_files_found": 0
+    },
+    "shared_prefs_directory": {
+      "path": "/data/user/0/com.weback.robot.local/shared_prefs/",
+      "contents": ["android.app.ActivityThread.IDS.xml"],
+      "persisted_endpoints": false,
+      "persisted_credentials": false
+    }
+  },
+  "logcat_inspection": {
+    "scanned_pid": 31583,
+    "leak_checks": {
+      "raw_ip_address_leaks": 0,
+      "port_9999_leaks": 0,
+      "hoslam_payload_leaks": 0,
+      "credentials_or_tokens": 0,
+      "raster_bytes_leaks": 0
+    },
+    "result": "PASS"
+  },
+  "in_memory_diagnostics": {
+    "component": "LocalDiagnosticLogger",
+    "buffer_limit": 200,
+    "string_sanitizer": "LocalDiagnosticSanitizer",
+    "exported_to_disk": false,
+    "exported_to_logcat": false,
+    "runtime_inspection_limitation": "No in-app UI or IPC export exists; verified via source audit and zero process leakage"
+  },
+  "verdict": "PASS"
+}

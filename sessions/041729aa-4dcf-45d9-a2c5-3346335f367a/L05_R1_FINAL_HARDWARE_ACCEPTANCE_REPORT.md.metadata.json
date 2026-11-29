@@ -1,0 +1,5 @@
+{
+  "summary":  "Stage L05 R1 Final Hardware Acceptance Report detailing HIL-02 live execution outcome (ERROR FIRST_MAP_TIMEOUT after clean TCP connect), HIL-03 capture gaps, blocked dependent tests, post-live-attempt privacy pass, and required remediation steps.",
+  "updatedAt":  "2026-11-29T10:14:50.406051210Z",
+  "userFacing":  true
+}

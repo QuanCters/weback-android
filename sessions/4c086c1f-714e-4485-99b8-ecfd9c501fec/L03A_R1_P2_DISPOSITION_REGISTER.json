@@ -1,0 +1,93 @@
+{
+  "schema_version": 2,
+  "supersedes_preserved_v1_register": {
+    "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/l03a_p2_carry_forward_register.json",
+    "sha256": "0066e7a10609a8bd60ffd63bb8c5f4e91dbb8dd3628a4845810c59b6cea49c57"
+  },
+  "source_report": "Independent G5 Review Agent (fa4fe4cb-8f1f-4762-99b8-9bbbc6d12c7c) on 54df3dd685a0913f3343bf37ea60285449486cee, audited under Stage L03A-R1 Phase 5 against corrected candidate 7a254b3d7ada8b93d883623a1d91376ebfff81bf",
+  "overall_human_disposition_status": "AWAITING_HUMAN_PO_LEAD_DISPOSITION",
+  "material_premise_discrepancy_detected": true,
+  "findings": [
+    {
+      "finding_id": "G5-P2-1",
+      "severity": "P2",
+      "source_location": "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt:531-541",
+      "exact_confirmed_behavior": "disconnectAndClearSnapshotLocked resets currentSnapshot, lastValidMapElapsedMs, mapAgeMs, and mapViewAccepted, while leaving codecError and codecErrorCode populated from any prior ERROR state.",
+      "task_4_applicability_check": {
+        "violates_task_4": false,
+        "rationale": "In L03A, SyntheticReplayTelemetrySource returns early in onLifecycleBackground() and onConfigurationChanged(), so disconnectAndClearSnapshotLocked is unreachable from Task 4 UI flows and startSession() resets both fields."
+      },
+      "prompt_conditional_premise_comparison": {
+        "matches_exact_finding": false,
+        "discrepancy_summary": "The Stage L03A-R1 conditional carry-forward prompt described G5-P2-1 as future live blocking stream cancellation, concurrent close callbacks, generation fencing, deadlock avoidance, and teardown SLA; the actual fa4fe4cb #1 finding concerns stale codecError/codecErrorCode retention in disconnectAndClearSnapshotLocked during future L04B background/config-change teardown. Both strictly concern future L04B live transport teardown, so both closure suites are specified below without claiming silent auto-waiver.",
+        "disposition_status": "AWAITING_HUMAN_PO_LEAD_CONFIRMATION_PREMISE_DELTA"
+      },
+      "assigned_future_stage": "L04B (Task 6)",
+      "required_closure_tests": {
+        "exact_finding_closure": [
+          "LocalLifecycleTeardownTest (L04B): trigger CODEC_ERROR on LIVE_LAN_READ_ONLY source -> background/config-change -> assert codecError == null, codecErrorCode == LocalCodecErrorCode.NONE, and LocalDiagnosticLogger SESSION_DISCONNECTED contains zero stale codec= tag."
+        ],
+        "prompt_requested_teardown_closure": [
+          "Blocking stream cancellation: close/stop while ReceiveOnlyTcpSource socket read is blocked -> unblock cleanly without leaking reader thread.",
+          "Concurrent close and callbacks: race stopSession()/onLifecycleBackground()/onConfigurationChanged() against concurrent stream emit & watchdog callbacks.",
+          "Generation fencing: verify late BytesChunk/EndOfStream/StreamFailure events from superseded generationId are discarded without mutating new session state.",
+          "No deadlock: stress concurrent close(), collect loop, and stateLock watchdogs under bounded timeout.",
+          "Required teardown SLA: assert ReceiveOnlyTcpSource socket.close() completes in <= 1_000 ms across Connecting/WaitingForMap/Streaming/Stale."
+        ]
+      }
+    },
+    {
+      "finding_id": "G5-P2-2",
+      "severity": "P2",
+      "source_location": "app/src/main/java/com/weback/robot/MainActivity.kt:87, 182-194",
+      "exact_confirmed_behavior": "MainActivity.kt:87 collects val mapUiState by mapViewModel.uiState.collectAsStateWithLifecycle() without reading it; additionally BackHandler (lines 182-184) and MapScreen(..., onNavigateBack = { showLocalMapViewer = false }) (lines 190-193) hide MapScreen without invoking mapViewModel.onStopSession().",
+      "task_4_applicability_check": {
+        "violates_task_4": false,
+        "rationale": "Verified both system Back (BackHandler) and MapScreen explicit btn_back_to_simulator (onNavigateBack). Under Task 4 (requirements.md AC-501.3/AC-505.1/AC-505.2, tasks.md Task 4, design.md §3.3), offline synthetic replay holds zero network sockets and preserves replay state across Activity.recreate() and explicit navigation; ScreenExit -> Idle socket teardown & snapshot clearing is AC-508.1, assigned strictly to Task 6 / L04B."
+      },
+      "prompt_conditional_premise_comparison": {
+        "matches_exact_finding": true,
+        "discrepancy_summary": "Exact finding #2 matches MainActivity.kt:87 and BackHandler/onNavigateBack ScreenExit behavior and exclusively concerns future L04B live transport integration.",
+        "disposition_status": "ELIGIBLE_CARRY_FORWARD_L04B_PENDING_HUMAN_SIGNOFF"
+      },
+      "assigned_future_stage": "L04B (Task 6)",
+      "required_closure_tests": {
+        "named_closure_test": "LocalLifecycleTeardownTest & MainActivity ScreenExit tests (TEST-LOCAL-519, L04B)",
+        "assertions": [
+          "System Back (BackHandler) while LIVE_LAN_READ_ONLY session is WaitingForMap/Streaming/Stale -> invoke onStopSession(), socket closes <= 1_000 ms, retained pixels cleared, state == IDLE.",
+          "Explicit btn_back_to_simulator (onNavigateBack) while LIVE_LAN_READ_ONLY session is active/terminal -> socket closes <= 1_000 ms, retained pixels cleared, state == IDLE.",
+          "Remove unused val mapUiState collection at MainActivity.kt:87 and confirm synthetic replay continuity across Activity.recreate() remains preserved."
+        ]
+      }
+    },
+    {
+      "finding_id": "G5-P2-3",
+      "severity": "P2",
+      "source_location": "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt:277-280, 348-378 (with related partial-frame boundary observation at lines 385-404)",
+      "exact_confirmed_behavior": "handleBytesChunkLocked and Aux/Trajectory handlers update mapAgeMs from clock.elapsedMs(), while STREAMING -> STALE transitions wait for monitorStaleness coroutine delay() wakeups or explicit refreshClock(). Under Android deep sleep where elapsedRealtime() advances faster than coroutine delay(), incoming Aux/Trajectory chunks or UI foreground resume might temporarily observe STREAMING rather than STALE. Separately, code inspection in L03A-R1 noted evaluatePartialFrameDeadlineLocked (lines 385-404) checks only activeFramer buffering at chunk end without resetting partialFrameStartedElapsedMs if Aux/Trajectory completed inside the same chunk before trailing partial bytes of a subsequent frame.",
+      "task_4_applicability_check": {
+        "violates_task_4": false,
+        "rationale": "L03A synthetic replay executes offline without live socket Doze/deep-sleep windows and passes fixed-clock STALE display & M11b non-reset tests in LocalMapRepositoryTest and LocalMapTruthfulnessUiTest."
+      },
+      "prompt_conditional_premise_comparison": {
+        "matches_exact_finding": false,
+        "material_difference": true,
+        "discrepancy_summary": "The Stage L03A-R1 prompt conditioned L04B acceptance on G5-P2-3 exclusively concerning future live partial-frame deadlines. In fact, exact original G5 finding #3 from fa4fe4cb concerns deep-sleep STREAMING -> STALE inline threshold checking (elapsedRealtime() advancing ahead of coroutine delay()), NOT partial-frame deadlines. Per Phase 5 governance ('If any exact finding differs materially from the proposed disposition, stop for human review of that finding'), this item is stopped for explicit human review rather than unilaterally marked approved.",
+        "disposition_status": "STOPPED_FOR_HUMAN_REVIEW_MATERIAL_FINDING_MISMATCH"
+      },
+      "assigned_future_stage": "L04B (Task 6)",
+      "required_closure_tests": {
+        "exact_finding_closure": [
+          "LocalTimeoutAndEofTest (TEST-LOCAL-518, L04B): advance ControllableClock > 10_000 ms without advancing coroutine scheduler delay() -> deliver Aux, Trajectory, or onResume refreshClock() -> assert immediate transition to STALE with preserved mapAgeMs."
+        ],
+        "prompt_requested_partial_frame_closure": [
+          "Completing an AUX or TRAJECTORY frame followed in the same session or same chunk by a new partial frame resets partialFrameStartedElapsedMs to the first byte timestamp of the new partial frame.",
+          "Multiple frame boundaries within one chunk track per-frame incomplete tail start timestamps independently.",
+          "Absolute 15_000 ms per-frame inFrame deadline triggers ERROR(IN_FRAME_TIMEOUT) deterministically.",
+          "Partial trickle input (1 byte every 2_000 ms) never extends or resets the active in-frame deadline.",
+          "Aux and Trajectory completion and partial bytes never perform false map freshness updates or reset STALE to STREAMING."
+        ]
+      }
+    }
+  ]
+}

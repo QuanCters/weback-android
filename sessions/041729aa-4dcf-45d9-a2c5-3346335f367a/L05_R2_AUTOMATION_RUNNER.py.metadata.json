@@ -1,0 +1,4 @@
+{
+  "summary":  "Capture PAUSED (SYNTHETIC REPLAY) within ~0.9s using single-shell Restart+Pause+ScrollUp+Dump well before 10s staleAfterMs fires, and attempt mid-flight PLAYING dump with top StatusCard visible.",
+  "updatedAt":  "2026-11-29T11:25:33.229249252Z"
+}

@@ -1,0 +1,5 @@
+{
+  "summary":  "Requirement-to-test coverage audit across REQ-LOCAL-501..510, AC-501.1..510.2, and TEST-LOCAL-501..523 identifying orphan/misbound oracles, unmeasurable ACs, missing tests, and hardware dependencies.",
+  "updatedAt":  "2026-11-27T07:52:05.171936906Z",
+  "userFacing":  true
+}

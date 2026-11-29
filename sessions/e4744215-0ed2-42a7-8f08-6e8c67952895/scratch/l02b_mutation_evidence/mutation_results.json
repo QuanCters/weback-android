@@ -1,0 +1,1749 @@
+{
+  "candidate_sha": "b9c0bed06dfbfdf04cb94d356b1fef37df82ce2d",
+  "base_sha": "563732f2b0ae4b60f304d3d275918d144e48e429",
+  "results": [
+    {
+      "id": "M01",
+      "name": "checksum_bypass",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamStreamFramer.kt",
+      "exit_code": 1,
+      "compile_succeeded": true,
+      "duration_seconds": 61.42,
+      "classification": "KILLED",
+      "junit": {
+        "total": 217,
+        "skipped": 0,
+        "failures": 3,
+        "errors": 0,
+        "failed_cases": [
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerEofTest",
+            "name": "testTerminalFailureIsolationAcrossAllErrorKindsAndCleanResetRecovery",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Frames(frames=[RawHoslamFrame(kind=MAP, frameStartOffset=0, totalLength=44, checksum=1424)])>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Frames(frames=[RawHoslamFrame(kind=MAP, frameStartOffset=0, totalLength=44, checksum=1424)])>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerEofTest.testTerminalFailureIsolationAcrossAllErrorKindsAndCleanResetRecovery(HoslamFramerEofTest.kt:170)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest",
+            "name": "testInvalidChecksumFromBodyMutationOrChecksumWordMutation",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Frames(frames=[RawHoslamFrame(kind=AUX, frameStartOffset=0, totalLength=20, checksum=853)])>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Frames(frames=[RawHoslamFrame(kind=AUX, frameStartOffset=0, totalLength=20, checksum=853)])>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest.testInvalidChecksumFromBodyMutationOrChecksumWordMutation(HoslamFramerNegativeTest.kt:96)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest",
+            "name": "testSyntheticNegativeFixturesProduceExactErrorsAtOffset0",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Frames(frames=[RawHoslamFrame(kind=MAP, frameStartOffset=0, totalLength=44, checksum=1424)])>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Frames(frames=[RawHoslamFrame(kind=MAP, frameStartOffset=0, totalLength=44, checksum=1424)])>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest.testSyntheticNegativeFixturesProduceExactErrorsAtOffset0(HoslamFramerNegativeTest.kt:24)"
+            ]
+          }
+        ]
+      },
+      "patch_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/patches/M01_checksum_bypass.patch",
+      "patch_sha256": "5946856d98c97073664da757e1513cd6ddce8b7e7c656ae8a15c023976dfa399",
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/logs/M01_checksum_bypass.log",
+      "log_sha256": "234e76b85950e9debc7961f290a2c4ee4289f6f7aaebe36e88bf444a7f37d237"
+    },
+    {
+      "id": "M02",
+      "name": "signed_byte_checksum",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamByteUtils.kt",
+      "exit_code": 1,
+      "compile_succeeded": true,
+      "duration_seconds": 59.98,
+      "classification": "KILLED",
+      "junit": {
+        "total": 217,
+        "skipped": 0,
+        "failures": 30,
+        "errors": 0,
+        "failed_cases": [
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest",
+            "name": "testArbitraryOpaqueBitPatternsIncludingIeee754NaNAndInfinityDecodeWithoutInterpretationOrCrash",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest.testArbitraryOpaqueBitPatternsIncludingIeee754NaNAndInfinityDecodeWithoutInterpretationOrCrash(HoslamAuxAndTrajectoryTest.kt:140)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest",
+            "name": "testDefensiveEmpty16ByteAndValidNonEmptyTrajectoryFramesEmitExactOpaqueSlotCount",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Unexpected framer failure during test setup: InvalidChecksum(frameStartOffset=0)",
+            "text_head": [
+              "java.lang.IllegalStateException: Unexpected framer failure during test setup: InvalidChecksum(frameStartOffset=0)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.decodeStreamFrames(HoslamTestFixtures.kt:92)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest.testDefensiveEmpty16ByteAndValidNonEmptyTrajectoryFramesEmitExactOpaqueSlotCount(HoslamAuxAndTrajectoryTest.kt:96)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest",
+            "name": "testValid20ByteAuxFramesSucceedWithOpaqueByteCount4",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Unexpected framer failure during test setup: InvalidChecksum(frameStartOffset=0)",
+            "text_head": [
+              "java.lang.IllegalStateException: Unexpected framer failure during test setup: InvalidChecksum(frameStartOffset=0)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.decodeStreamFrames(HoslamTestFixtures.kt:92)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest.testValid20ByteAuxFramesSucceedWithOpaqueByteCount4(HoslamAuxAndTrajectoryTest.kt:25)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest",
+            "name": "testCallerChunkArrayMutationAfterFeedDoesNotAffectFraming",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError",
+            "text_head": [
+              "java.lang.AssertionError",
+              "\tat org.junit.Assert.fail(Assert.java:87)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:53)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.testCallerChunkArrayMutationAfterFeedDoesNotAffectFraming(HoslamFramerChunkingTest.kt:170)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest",
+            "name": "testCoalescedValidMixedSingleChunkMatchesIndependentManifestExpectations",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError",
+            "text_head": [
+              "java.lang.AssertionError",
+              "\tat org.junit.Assert.fail(Assert.java:87)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:53)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.testCoalescedValidMixedSingleChunkMatchesIndependentManifestExpectations(HoslamFramerChunkingTest.kt:56)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest",
+            "name": "testFixedChunkSizes1Byte7Bytes12BytesProduceIdenticalValidMixedFrames",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: Unexpected failure during chunked feed: Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0)) expected null, but was:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))>",
+            "text_head": [
+              "java.lang.AssertionError: Unexpected failure during chunked feed: Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0)) expected null, but was:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotNull(Assert.java:756)",
+              "\tat org.junit.Assert.assertNull(Assert.java:738)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.assertChunkingMatches(HoslamFramerChunkingTest.kt:203)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.testFixedChunkSizes1Byte7Bytes12BytesProduceIdenticalValidMixedFrames(HoslamFramerChunkingTest.kt:102)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest",
+            "name": "testEmptyChunksAndSliceOffsetsDoNotCorruptStream",
+            "kind": "failure",
+            "type": "java.lang.ClassCastException",
+            "message": "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')",
+            "text_head": [
+              "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.testEmptyChunksAndSliceOffsetsDoNotCorruptStream(HoslamFramerChunkingTest.kt:145)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)",
+              "\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest",
+            "name": "testDeterministicSeededRandomChunkPartitionsProduceIdenticalFrames",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: Unexpected failure during chunked feed: Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0)) expected null, but was:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))>",
+            "text_head": [
+              "java.lang.AssertionError: Unexpected failure during chunked feed: Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0)) expected null, but was:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotNull(Assert.java:756)",
+              "\tat org.junit.Assert.assertNull(Assert.java:738)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.assertChunkingMatches(HoslamFramerChunkingTest.kt:203)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.testDeterministicSeededRandomChunkPartitionsProduceIdenticalFrames(HoslamFramerChunkingTest.kt:122)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest",
+            "name": "testEverySplitPositionAcrossValidMixedAndSmallLiteralFrames",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: Unexpected failure during chunked feed: Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0)) expected null, but was:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))>",
+            "text_head": [
+              "java.lang.AssertionError: Unexpected failure during chunked feed: Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0)) expected null, but was:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotNull(Assert.java:756)",
+              "\tat org.junit.Assert.assertNull(Assert.java:738)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.assertChunkingMatches(HoslamFramerChunkingTest.kt:203)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.testEverySplitPositionAcrossValidMixedAndSmallLiteralFrames(HoslamFramerChunkingTest.kt:67)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerEofTest",
+            "name": "testTerminalFailureIsolationAcrossAllErrorKindsAndCleanResetRecovery",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: Expected recovery after reset for InvalidMagic(frameStartOffset=0)",
+            "text_head": [
+              "java.lang.AssertionError: Expected recovery after reset for InvalidMagic(frameStartOffset=0)",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerEofTest.testTerminalFailureIsolationAcrossAllErrorKindsAndCleanResetRecovery(HoslamFramerEofTest.kt:179)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerEofTest",
+            "name": "testCleanBoundaryEndOfStreamIsIdempotent",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError",
+            "text_head": [
+              "java.lang.AssertionError",
+              "\tat org.junit.Assert.fail(Assert.java:87)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:53)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerEofTest.testCleanBoundaryEndOfStreamIsIdempotent(HoslamFramerEofTest.kt:31)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerEofTest",
+            "name": "testTruncationAtEveryRelevantByteOffsetAcrossValidMixedStream",
+            "kind": "failure",
+            "type": "java.lang.ClassCastException",
+            "message": "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')",
+            "text_head": [
+              "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerEofTest.testTruncationAtEveryRelevantByteOffsetAcrossValidMixedStream(HoslamFramerEofTest.kt:81)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)",
+              "\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest",
+            "name": "testSupportsAllThreeLiteralMagicHeadersWithExactChecksumAndOffsets",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: Expected Frames result, got Failed(validFramesBeforeFailure=[RawHoslamFrame(kind=MAP, frameStartOffset=0, totalLength=16, checksum=772)], error=InvalidChecksum(frameStartOffset=16))",
+            "text_head": [
+              "java.lang.AssertionError: Expected Frames result, got Failed(validFramesBeforeFailure=[RawHoslamFrame(kind=MAP, frameStartOffset=0, totalLength=16, checksum=772)], error=InvalidChecksum(frameStartOffset=16))",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest.testSupportsAllThreeLiteralMagicHeadersWithExactChecksumAndOffsets(HoslamFramerMagicChecksumTest.kt:61)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest",
+            "name": "testHighBitUnsignedByteValuesInBodyAndLengthContributePositivelyToChecksum",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError",
+            "text_head": [
+              "java.lang.AssertionError",
+              "\tat org.junit.Assert.fail(Assert.java:87)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:53)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest.testHighBitUnsignedByteValuesInBodyAndLengthContributePositivelyToChecksum(HoslamFramerMagicChecksumTest.kt:105)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest",
+            "name": "testAcceptsMaximumEnvelopeSize2MiBWithValidChecksum",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: Expected max 2 MiB frame to pass L02A framing, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+            "text_head": [
+              "java.lang.AssertionError: Expected max 2 MiB frame to pass L02A framing, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest.testAcceptsMaximumEnvelopeSize2MiBWithValidChecksum(HoslamFramerMagicChecksumTest.kt:153)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest",
+            "name": "testFramingAcceptsValidEnvelopeFixturesBadPaddingAndZeroWidthForL02BRejection",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: bad_padding.bin has valid envelope/checksum; L02A must emit RawHoslamFrame and defer padding check to L02B",
+            "text_head": [
+              "java.lang.AssertionError: bad_padding.bin has valid envelope/checksum; L02A must emit RawHoslamFrame and defer padding check to L02B",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest.testFramingAcceptsValidEnvelopeFixturesBadPaddingAndZeroWidthForL02BRejection(HoslamFramerMagicChecksumTest.kt:168)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+            "name": "testBadPaddingFixtureAndNonzeroPaddingAtEveryApplicablePositionEmitInvalidPadding",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testBadPaddingFixtureAndNonzeroPaddingAtEveryApplicablePositionEmitInvalidPadding(HoslamMapLayoutValidationTest.kt:217)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+            "name": "testAllFourValidPaddingLengthsDecodeCleanly",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testAllFourValidPaddingLengthsDecodeCleanly(HoslamMapLayoutValidationTest.kt:204)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+            "name": "testMultiFaultLayoutPrecedenceAndExactFrameStartOffsetPropagation",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testMultiFaultLayoutPrecedenceAndExactFrameStartOffsetPropagation(HoslamMapLayoutValidationTest.kt:307)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+            "name": "testUnsignedHighBitAndOverflowProneDimensionsEmitInvalidDimensionsWithExactLongValues",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testUnsignedHighBitAndOverflowProneDimensionsEmitInvalidDimensionsWithExactLongValues(HoslamMapLayoutValidationTest.kt:113)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+            "name": "testMaxValid1024x1024MapDimensionsPassLayoutValidation",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testMaxValid1024x1024MapDimensionsPassLayoutValidation(HoslamMapLayoutValidationTest.kt:356)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+            "name": "testDimensionsExceeding1024FailWithInvalidDimensions",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testDimensionsExceeding1024FailWithInvalidDimensions(HoslamMapLayoutValidationTest.kt:84)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamPropertyStressTest",
+            "name": "testSeededValidStreamReassemblyMatchesSingleChunkBaselineAcross200Sessions",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: Session 0 single-chunk failed: Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+            "text_head": [
+              "java.lang.AssertionError: Session 0 single-chunk failed: Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamPropertyStressTest.testSeededValidStreamReassemblyMatchesSingleChunkBaselineAcross200Sessions(HoslamPropertyStressTest.kt:44)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamPropertyStressTest",
+            "name": "testSeededMutatedAndAdversarialStreamsFailClosedWithBoundedInternalBuffers",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: Expected both clean and failed trials in stress run (failed=400, clean=0)",
+            "text_head": [
+              "java.lang.AssertionError: Expected both clean and failed trials in stress run (failed=400, clean=0)",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamPropertyStressTest.testSeededMutatedAndAdversarialStreamsFailClosedWithBoundedInternalBuffers(HoslamPropertyStressTest.kt:207)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamPropertyStressTest",
+            "name": "testMaximumValid1024x1024RasterDecodesWithinBoundedMemoryWithoutOom",
+            "kind": "failure",
+            "type": "java.lang.ClassCastException",
+            "message": "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')",
+            "text_head": [
+              "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')",
+              "\tat com.weback.robot.protocol.local.codec.HoslamPropertyStressTest.testMaximumValid1024x1024RasterDecodesWithinBoundedMemoryWithoutOom(HoslamPropertyStressTest.kt:401)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)",
+              "\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamPropertyStressTest",
+            "name": "testSeededValidMixedMapAuxTrajectoryStreamsDecodeDeterministicallyAcross150Sessions",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: Session 0 unexpected framer failure: Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+            "text_head": [
+              "java.lang.AssertionError: Session 0 unexpected framer failure: Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamPropertyStressTest.testSeededValidMixedMapAuxTrajectoryStreamsDecodeDeterministicallyAcross150Sessions(HoslamPropertyStressTest.kt:286)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamPropertyStressTest",
+            "name": "testSeededMalformedMapAuxTrajLayoutsFailDeterministicallyAcross300Trials",
+            "kind": "failure",
+            "type": "java.lang.ClassCastException",
+            "message": "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')",
+            "text_head": [
+              "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')",
+              "\tat com.weback.robot.protocol.local.codec.HoslamPropertyStressTest.testSeededMalformedMapAuxTrajLayoutsFailDeterministicallyAcross300Trials(HoslamPropertyStressTest.kt:377)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)",
+              "\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest",
+            "name": "testAsymmetricRasterDecodesInExactRowMajorTopLeftOrderWithoutFlipOrNormalization",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest.testAsymmetricRasterDecodesInExactRowMajorTopLeftOrderWithoutFlipOrNormalization(HoslamRawRasterDecoderTest.kt:117)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest",
+            "name": "testValidZlibCompressedBytesInPayloadAreReturnedAsRawPixelsWithoutInflaterDecompression",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest.testValidZlibCompressedBytesInPayloadAreReturnedAsRawPixelsWithoutInflaterDecompression(HoslamRawRasterDecoderTest.kt:177)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest",
+            "name": "testValidMixedAllFourMapsMatchManifestGoldenPixelsAndSha256",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Unexpected framer failure during test setup: InvalidChecksum(frameStartOffset=0)",
+            "text_head": [
+              "java.lang.IllegalStateException: Unexpected framer failure during test setup: InvalidChecksum(frameStartOffset=0)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.decodeStreamFrames(HoslamTestFixtures.kt:92)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest.testValidMixedAllFourMapsMatchManifestGoldenPixelsAndSha256(HoslamRawRasterDecoderTest.kt:29)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          }
+        ]
+      },
+      "patch_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/patches/M02_signed_byte_checksum.patch",
+      "patch_sha256": "b4a6627f6f60e39b7e21c3c5897d5bf4b9bf29610fae312edeb961e96f635fb3",
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/logs/M02_signed_byte_checksum.log",
+      "log_sha256": "cd6025ad4949f512523aeb09c6f01af911e79b42d0d934310ba773584a742e70"
+    },
+    {
+      "id": "M03",
+      "name": "big_endian_u32_swap",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamByteUtils.kt",
+      "exit_code": 1,
+      "compile_succeeded": true,
+      "duration_seconds": 58.71,
+      "classification": "KILLED",
+      "junit": {
+        "total": 217,
+        "skipped": 0,
+        "failures": 46,
+        "errors": 0,
+        "failed_cases": [
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest",
+            "name": "testInvalidAuxLengthsFailWithUnsupportedLayout",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=268435456))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=268435456))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest.testInvalidAuxLengthsFailWithUnsupportedLayout(HoslamAuxAndTrajectoryTest.kt:67)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest",
+            "name": "testArbitraryOpaqueBitPatternsIncludingIeee754NaNAndInfinityDecodeWithoutInterpretationOrCrash",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=805306368))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=805306368))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest.testArbitraryOpaqueBitPatternsIncludingIeee754NaNAndInfinityDecodeWithoutInterpretationOrCrash(HoslamAuxAndTrajectoryTest.kt:140)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest",
+            "name": "testDefensiveEmpty16ByteAndValidNonEmptyTrajectoryFramesEmitExactOpaqueSlotCount",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=268435456))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=268435456))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest.testDefensiveEmpty16ByteAndValidNonEmptyTrajectoryFramesEmitExactOpaqueSlotCount(HoslamAuxAndTrajectoryTest.kt:85)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest",
+            "name": "testValid20ByteAuxFramesSucceedWithOpaqueByteCount4",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Unexpected framer failure during test setup: FrameTooLarge(frameStartOffset=0, declaredLength=738197504)",
+            "text_head": [
+              "java.lang.IllegalStateException: Unexpected framer failure during test setup: FrameTooLarge(frameStartOffset=0, declaredLength=738197504)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.decodeStreamFrames(HoslamTestFixtures.kt:92)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest.testValid20ByteAuxFramesSucceedWithOpaqueByteCount4(HoslamAuxAndTrajectoryTest.kt:25)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest",
+            "name": "testMisalignedTrajectoryLengthsFailWithUnsupportedLayout",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=285212672))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=285212672))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest.testMisalignedTrajectoryLengthsFailWithUnsupportedLayout(HoslamAuxAndTrajectoryTest.kt:155)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest",
+            "name": "testCallerChunkArrayMutationAfterFeedDoesNotAffectFraming",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError",
+            "text_head": [
+              "java.lang.AssertionError",
+              "\tat org.junit.Assert.fail(Assert.java:87)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:53)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.testCallerChunkArrayMutationAfterFeedDoesNotAffectFraming(HoslamFramerChunkingTest.kt:170)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest",
+            "name": "testCoalescedValidMixedSingleChunkMatchesIndependentManifestExpectations",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError",
+            "text_head": [
+              "java.lang.AssertionError",
+              "\tat org.junit.Assert.fail(Assert.java:87)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:53)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.testCoalescedValidMixedSingleChunkMatchesIndependentManifestExpectations(HoslamFramerChunkingTest.kt:56)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest",
+            "name": "testFixedChunkSizes1Byte7Bytes12BytesProduceIdenticalValidMixedFrames",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: Unexpected failure during chunked feed: Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504)) expected null, but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504))>",
+            "text_head": [
+              "java.lang.AssertionError: Unexpected failure during chunked feed: Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504)) expected null, but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504))>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotNull(Assert.java:756)",
+              "\tat org.junit.Assert.assertNull(Assert.java:738)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.assertChunkingMatches(HoslamFramerChunkingTest.kt:203)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.testFixedChunkSizes1Byte7Bytes12BytesProduceIdenticalValidMixedFrames(HoslamFramerChunkingTest.kt:102)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest",
+            "name": "testEmptyChunksAndSliceOffsetsDoNotCorruptStream",
+            "kind": "failure",
+            "type": "java.lang.ClassCastException",
+            "message": "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')",
+            "text_head": [
+              "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.testEmptyChunksAndSliceOffsetsDoNotCorruptStream(HoslamFramerChunkingTest.kt:139)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)",
+              "\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest",
+            "name": "testDeterministicSeededRandomChunkPartitionsProduceIdenticalFrames",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: Unexpected failure during chunked feed: Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504)) expected null, but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504))>",
+            "text_head": [
+              "java.lang.AssertionError: Unexpected failure during chunked feed: Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504)) expected null, but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504))>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotNull(Assert.java:756)",
+              "\tat org.junit.Assert.assertNull(Assert.java:738)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.assertChunkingMatches(HoslamFramerChunkingTest.kt:203)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.testDeterministicSeededRandomChunkPartitionsProduceIdenticalFrames(HoslamFramerChunkingTest.kt:122)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest",
+            "name": "testEverySplitPositionAcrossValidMixedAndSmallLiteralFrames",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: Unexpected failure during chunked feed: Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504)) expected null, but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504))>",
+            "text_head": [
+              "java.lang.AssertionError: Unexpected failure during chunked feed: Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504)) expected null, but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504))>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotNull(Assert.java:756)",
+              "\tat org.junit.Assert.assertNull(Assert.java:738)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.assertChunkingMatches(HoslamFramerChunkingTest.kt:203)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.testEverySplitPositionAcrossValidMixedAndSmallLiteralFrames(HoslamFramerChunkingTest.kt:67)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerEofTest",
+            "name": "testTruncatedBinFixtureFailsWithTruncatedFrameAtOffset0And43BytesRead",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<Frames(frames=[])> but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504))>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<Frames(frames=[])> but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504))>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerEofTest.testTruncatedBinFixtureFailsWithTruncatedFrameAtOffset0And43BytesRead(HoslamFramerEofTest.kt:45)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerEofTest",
+            "name": "testTerminalFailureIsolationAcrossAllErrorKindsAndCleanResetRecovery",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: Expected recovery after reset for InvalidMagic(frameStartOffset=0)",
+            "text_head": [
+              "java.lang.AssertionError: Expected recovery after reset for InvalidMagic(frameStartOffset=0)",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerEofTest.testTerminalFailureIsolationAcrossAllErrorKindsAndCleanResetRecovery(HoslamFramerEofTest.kt:179)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerEofTest",
+            "name": "testCleanBoundaryEndOfStreamIsIdempotent",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError",
+            "text_head": [
+              "java.lang.AssertionError",
+              "\tat org.junit.Assert.fail(Assert.java:87)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:53)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerEofTest.testCleanBoundaryEndOfStreamIsIdempotent(HoslamFramerEofTest.kt:31)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerEofTest",
+            "name": "testValidFrameFollowedByMalformedFramePreservesValidPrefixAndSuppressesTrailingFrames",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<1> but was:<0>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<1> but was:<0>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerEofTest.testValidFrameFollowedByMalformedFramePreservesValidPrefixAndSuppressesTrailingFrames(HoslamFramerEofTest.kt:144)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerEofTest",
+            "name": "testValidFrameFollowedByTruncatedFrameEmitsPriorFrameThenFailsAtFinish",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError",
+            "text_head": [
+              "java.lang.AssertionError",
+              "\tat org.junit.Assert.fail(Assert.java:87)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:53)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerEofTest.testValidFrameFollowedByTruncatedFrameEmitsPriorFrameThenFailsAtFinish(HoslamFramerEofTest.kt:121)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerEofTest",
+            "name": "testTruncationAtEveryRelevantByteOffsetAcrossValidMixedStream",
+            "kind": "failure",
+            "type": "java.lang.ClassCastException",
+            "message": "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')",
+            "text_head": [
+              "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerEofTest.testTruncationAtEveryRelevantByteOffsetAcrossValidMixedStream(HoslamFramerEofTest.kt:81)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)",
+              "\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest",
+            "name": "testSupportsAllThreeLiteralMagicHeadersWithExactChecksumAndOffsets",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: Expected Frames result, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=268435456))",
+            "text_head": [
+              "java.lang.AssertionError: Expected Frames result, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=268435456))",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest.testSupportsAllThreeLiteralMagicHeadersWithExactChecksumAndOffsets(HoslamFramerMagicChecksumTest.kt:61)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest",
+            "name": "testReadU32LeUsesUnsignedMaskingAcrossAllFourByteLanes",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<16> but was:<268435456>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<16> but was:<268435456>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:647)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:633)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest.testReadU32LeUsesUnsignedMaskingAcrossAllFourByteLanes(HoslamFramerMagicChecksumTest.kt:19)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest",
+            "name": "testHighBitUnsignedByteValuesInBodyAndLengthContributePositivelyToChecksum",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError",
+            "text_head": [
+              "java.lang.AssertionError",
+              "\tat org.junit.Assert.fail(Assert.java:87)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:53)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest.testHighBitUnsignedByteValuesInBodyAndLengthContributePositivelyToChecksum(HoslamFramerMagicChecksumTest.kt:105)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest",
+            "name": "testAcceptsMaximumEnvelopeSize2MiBWithValidChecksum",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: Expected max 2 MiB frame to pass L02A framing, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+            "text_head": [
+              "java.lang.AssertionError: Expected max 2 MiB frame to pass L02A framing, got Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest.testAcceptsMaximumEnvelopeSize2MiBWithValidChecksum(HoslamFramerMagicChecksumTest.kt:153)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest",
+            "name": "testFramingAcceptsValidEnvelopeFixturesBadPaddingAndZeroWidthForL02BRejection",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: bad_padding.bin has valid envelope/checksum; L02A must emit RawHoslamFrame and defer padding check to L02B",
+            "text_head": [
+              "java.lang.AssertionError: bad_padding.bin has valid envelope/checksum; L02A must emit RawHoslamFrame and defer padding check to L02B",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest.testFramingAcceptsValidEnvelopeFixturesBadPaddingAndZeroWidthForL02BRejection(HoslamFramerMagicChecksumTest.kt:168)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest",
+            "name": "testUnsignedHighBitAndAboveCapLengthsEmitStrictlyFrameTooLarge",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: High-bit/oversized length 2097153 must emit strictly FrameTooLarge (never InvalidLength) expected:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=2097153))> but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=16785408))>",
+            "text_head": [
+              "java.lang.AssertionError: High-bit/oversized length 2097153 must emit strictly FrameTooLarge (never InvalidLength) expected:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=2097153))> but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=16785408))>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest.testUnsignedHighBitAndAboveCapLengthsEmitStrictlyFrameTooLarge(HoslamFramerNegativeTest.kt:68)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest",
+            "name": "testDeterministicErrorPrecedenceWithMultipleSimultaneousDefects",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidLength(frameStartOffset=0, declaredLength=12))> but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=201326592))>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidLength(frameStartOffset=0, declaredLength=12))> but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=201326592))>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest.testDeterministicErrorPrecedenceWithMultipleSimultaneousDefects(HoslamFramerNegativeTest.kt:142)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest",
+            "name": "testDeclaredLengthsBelow16EmitInvalidLengthWhile16Succeeds",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: Expected InvalidLength for length 1 expected:<Failed(validFramesBeforeFailure=[], error=InvalidLength(frameStartOffset=0, declaredLength=1))> but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=16777216))>",
+            "text_head": [
+              "java.lang.AssertionError: Expected InvalidLength for length 1 expected:<Failed(validFramesBeforeFailure=[], error=InvalidLength(frameStartOffset=0, declaredLength=1))> but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=16777216))>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest.testDeclaredLengthsBelow16EmitInvalidLengthWhile16Succeeds(HoslamFramerNegativeTest.kt:41)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest",
+            "name": "testInvalidChecksumFromBodyMutationOrChecksumWordMutation",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=335544320))>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=335544320))>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest.testInvalidChecksumFromBodyMutationOrChecksumWordMutation(HoslamFramerNegativeTest.kt:96)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest",
+            "name": "testSyntheticNegativeFixturesProduceExactErrorsAtOffset0",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504))>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504))>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest.testSyntheticNegativeFixturesProduceExactErrorsAtOffset0(HoslamFramerNegativeTest.kt:24)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+            "name": "testBadPaddingFixtureAndNonzeroPaddingAtEveryApplicablePositionEmitInvalidPadding",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testBadPaddingFixtureAndNonzeroPaddingAtEveryApplicablePositionEmitInvalidPadding(HoslamMapLayoutValidationTest.kt:217)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+            "name": "testAllFourValidPaddingLengthsDecodeCleanly",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=738197504))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testAllFourValidPaddingLengthsDecodeCleanly(HoslamMapLayoutValidationTest.kt:204)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+            "name": "testMultiFaultLayoutPrecedenceAndExactFrameStartOffsetPropagation",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=671088640))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=671088640))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testMultiFaultLayoutPrecedenceAndExactFrameStartOffsetPropagation(HoslamMapLayoutValidationTest.kt:293)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+            "name": "testUnsignedHighBitAndOverflowProneDimensionsEmitInvalidDimensionsWithExactLongValues",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=671088640))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=671088640))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testUnsignedHighBitAndOverflowProneDimensionsEmitInvalidDimensionsWithExactLongValues(HoslamMapLayoutValidationTest.kt:113)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+            "name": "testMaxValid1024x1024MapDimensionsPassLayoutValidation",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=671092736))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=671092736))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testMaxValid1024x1024MapDimensionsPassLayoutValidation(HoslamMapLayoutValidationTest.kt:356)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+            "name": "testMapTotalLengthBelow40EmitsUnsupportedLayoutAcrossAllShortEnvelopeSizes",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=268435456))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=268435456))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testMapTotalLengthBelow40EmitsUnsupportedLayoutAcrossAllShortEnvelopeSizes(HoslamMapLayoutValidationTest.kt:27)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+            "name": "testZeroWidthFixtureAndZeroHeightDimensionsEmitInvalidDimensions",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=671088640))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=671088640))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testZeroWidthFixtureAndZeroHeightDimensionsEmitInvalidDimensions(HoslamMapLayoutValidationTest.kt:50)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+            "name": "testShortAndLongRasterLayoutsWithValidEnvelopeEmitLayoutMismatch",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=671088640))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=671088640))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testShortAndLongRasterLayoutsWithValidEnvelopeEmitLayoutMismatch(HoslamMapLayoutValidationTest.kt:133)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+            "name": "testDimensionsExceeding1024FailWithInvalidDimensions",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=671088640))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=671088640))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testDimensionsExceeding1024FailWithInvalidDimensions(HoslamMapLayoutValidationTest.kt:84)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamPropertyStressTest",
+            "name": "testSeededValidStreamReassemblyMatchesSingleChunkBaselineAcross200Sessions",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: Session 0 single-chunk failed: Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=185532416))",
+            "text_head": [
+              "java.lang.AssertionError: Session 0 single-chunk failed: Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=185532416))",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamPropertyStressTest.testSeededValidStreamReassemblyMatchesSingleChunkBaselineAcross200Sessions(HoslamPropertyStressTest.kt:44)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamPropertyStressTest",
+            "name": "testSeededMutatedAndAdversarialStreamsFailClosedWithBoundedInternalBuffers",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: Expected both clean and failed trials in stress run (failed=400, clean=0)",
+            "text_head": [
+              "java.lang.AssertionError: Expected both clean and failed trials in stress run (failed=400, clean=0)",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamPropertyStressTest.testSeededMutatedAndAdversarialStreamsFailClosedWithBoundedInternalBuffers(HoslamPropertyStressTest.kt:207)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamPropertyStressTest",
+            "name": "testMaximumValid1024x1024RasterDecodesWithinBoundedMemoryWithoutOom",
+            "kind": "failure",
+            "type": "java.lang.ClassCastException",
+            "message": "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')",
+            "text_head": [
+              "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')",
+              "\tat com.weback.robot.protocol.local.codec.HoslamPropertyStressTest.testMaximumValid1024x1024RasterDecodesWithinBoundedMemoryWithoutOom(HoslamPropertyStressTest.kt:401)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)",
+              "\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamPropertyStressTest",
+            "name": "testSeededValidMixedMapAuxTrajectoryStreamsDecodeDeterministicallyAcross150Sessions",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: Session 0 unexpected framer failure: Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=335544320))",
+            "text_head": [
+              "java.lang.AssertionError: Session 0 unexpected framer failure: Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=335544320))",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamPropertyStressTest.testSeededValidMixedMapAuxTrajectoryStreamsDecodeDeterministicallyAcross150Sessions(HoslamPropertyStressTest.kt:286)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamPropertyStressTest",
+            "name": "testSeededMalformedMapAuxTrajLayoutsFailDeterministicallyAcross300Trials",
+            "kind": "failure",
+            "type": "java.lang.ClassCastException",
+            "message": "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')",
+            "text_head": [
+              "java.lang.ClassCastException: class com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed cannot be cast to class com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames (com.weback.robot.protocol.local.codec.HoslamFeedResult$Failed and com.weback.robot.protocol.local.codec.HoslamFeedResult$Frames are in unnamed module of loader 'app')",
+              "\tat com.weback.robot.protocol.local.codec.HoslamPropertyStressTest.testSeededMalformedMapAuxTrajLayoutsFailDeterministicallyAcross300Trials(HoslamPropertyStressTest.kt:377)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)",
+              "\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamPropertyStressTest",
+            "name": "testRepeatedMaxSizeFramesRespectSingleActiveBufferLifecycle",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<Frames(frames=[])> but was:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<Frames(frames=[])> but was:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamPropertyStressTest.testRepeatedMaxSizeFramesRespectSingleActiveBufferLifecycle(HoslamPropertyStressTest.kt:224)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest",
+            "name": "testRasterSnapshotAndDecoderRejectInvalidConstructorArguments",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=335544320))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=335544320))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest.testRasterSnapshotAndDecoderRejectInvalidConstructorArguments(HoslamRawRasterDecoderTest.kt:342)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest",
+            "name": "testAsymmetricRasterDecodesInExactRowMajorTopLeftOrderWithoutFlipOrNormalization",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=805306368))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=805306368))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest.testAsymmetricRasterDecodesInExactRowMajorTopLeftOrderWithoutFlipOrNormalization(HoslamRawRasterDecoderTest.kt:117)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest",
+            "name": "testValidZlibCompressedBytesInPayloadAreReturnedAsRawPixelsWithoutInflaterDecompression",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=872415232))",
+            "text_head": [
+              "java.lang.IllegalStateException: Expected single envelope-valid RawHoslamFrame, got Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=872415232))",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.rawDecodeViaFramer(HoslamTestFixtures.kt:150)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest.testValidZlibCompressedBytesInPayloadAreReturnedAsRawPixelsWithoutInflaterDecompression(HoslamRawRasterDecoderTest.kt:177)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest",
+            "name": "testValidMixedAllFourMapsMatchManifestGoldenPixelsAndSha256",
+            "kind": "failure",
+            "type": "java.lang.IllegalStateException",
+            "message": "java.lang.IllegalStateException: Unexpected framer failure during test setup: FrameTooLarge(frameStartOffset=0, declaredLength=738197504)",
+            "text_head": [
+              "java.lang.IllegalStateException: Unexpected framer failure during test setup: FrameTooLarge(frameStartOffset=0, declaredLength=738197504)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamTestFixtures.decodeStreamFrames(HoslamTestFixtures.kt:92)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest.testValidMixedAllFourMapsMatchManifestGoldenPixelsAndSha256(HoslamRawRasterDecoderTest.kt:29)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+              "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+            ]
+          }
+        ]
+      },
+      "patch_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/patches/M03_big_endian_u32_swap.patch",
+      "patch_sha256": "1f44a2fea89ba5b0cd8773257958c309f355655500dd950a6321daad04c4ddb0",
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/logs/M03_big_endian_u32_swap.log",
+      "log_sha256": "1e8b6b5fb947e3c424fba1e440e32626208d363b4f5ff15b50def881af054616"
+    },
+    {
+      "id": "M04",
+      "name": "signed_int_frame_length_0x80000010",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamStreamFramer.kt",
+      "exit_code": 1,
+      "compile_succeeded": true,
+      "duration_seconds": 60.46,
+      "classification": "KILLED",
+      "junit": {
+        "total": 217,
+        "skipped": 0,
+        "failures": 1,
+        "errors": 0,
+        "failed_cases": [
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest",
+            "name": "testUnsignedHighBitAndAboveCapLengthsEmitStrictlyFrameTooLarge",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: High-bit/oversized length 2147483648 must emit strictly FrameTooLarge (never InvalidLength) expected:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=2147483648))> but was:<Failed(validFramesBeforeFailure=[], error=InvalidLength(frameStartOffset=0, declaredLength=-2147483648))>",
+            "text_head": [
+              "java.lang.AssertionError: High-bit/oversized length 2147483648 must emit strictly FrameTooLarge (never InvalidLength) expected:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=2147483648))> but was:<Failed(validFramesBeforeFailure=[], error=InvalidLength(frameStartOffset=0, declaredLength=-2147483648))>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest.testUnsignedHighBitAndAboveCapLengthsEmitStrictlyFrameTooLarge(HoslamFramerNegativeTest.kt:68)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)"
+            ]
+          }
+        ]
+      },
+      "patch_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/patches/M04_signed_int_frame_length_0x80000010.patch",
+      "patch_sha256": "35180a2570f60c68f4954435d4765f885ac96ad587a54274ffd597ff47070a16",
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/logs/M04_signed_int_frame_length_0x80000010.log",
+      "log_sha256": "354370c9ce49886904382c5e1bec5ce12302c82227b721fc08442064193120d0"
+    },
+    {
+      "id": "M05",
+      "name": "wh_int32_overflow_strict_under_approved_guards",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt",
+      "exit_code": 0,
+      "compile_succeeded": true,
+      "duration_seconds": 61.62,
+      "classification": "EQUIVALENT",
+      "junit": {
+        "total": 217,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "failed_cases": []
+      },
+      "patch_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/patches/M05_wh_int32_overflow_strict_under_approved_guards.patch",
+      "patch_sha256": "662d4903f627646a0b69336e8e7a849964c956e320554861dee633c41025d13e",
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/logs/M05_wh_int32_overflow_strict_under_approved_guards.log",
+      "log_sha256": "c75fa197267cc4848cf6294d42229d1878f468b4278ec8875cf7b1ede635ea7c"
+    },
+    {
+      "id": "M06",
+      "name": "signed_byte_pixel_extension",
+      "file": "app/src/main/java/com/weback/robot/domain/map/RasterSnapshot.kt",
+      "exit_code": 1,
+      "compile_succeeded": true,
+      "duration_seconds": 60.94,
+      "classification": "KILLED",
+      "junit": {
+        "total": 217,
+        "skipped": 0,
+        "failures": 5,
+        "errors": 0,
+        "failed_cases": [
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+            "name": "testMaxValid1024x1024MapDimensionsPassLayoutValidation",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<255> but was:<-1>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<255> but was:<-1>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testMaxValid1024x1024MapDimensionsPassLayoutValidation(HoslamMapLayoutValidationTest.kt:363)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamPropertyStressTest",
+            "name": "testMaximumValid1024x1024RasterDecodesWithinBoundedMemoryWithoutOom",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<243> but was:<-13>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<243> but was:<-13>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamPropertyStressTest.testMaximumValid1024x1024RasterDecodesWithinBoundedMemoryWithoutOom(HoslamPropertyStressTest.kt:413)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest",
+            "name": "testRasterSnapshotDefensiveInputAndOutputMutationIsolationAndBoundsSafePixelAt",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<128> but was:<-128>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<128> but was:<-128>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest.testRasterSnapshotDefensiveInputAndOutputMutationIsolationAndBoundsSafePixelAt(HoslamRawRasterDecoderTest.kt:235)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest",
+            "name": "testAsymmetricRasterDecodesInExactRowMajorTopLeftOrderWithoutFlipOrNormalization",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<128> but was:<-128>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<128> but was:<-128>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest.testAsymmetricRasterDecodesInExactRowMajorTopLeftOrderWithoutFlipOrNormalization(HoslamRawRasterDecoderTest.kt:139)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest",
+            "name": "testValidMixedAllFourMapsMatchManifestGoldenPixelsAndSha256",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<128> but was:<-128>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<128> but was:<-128>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest.testValidMixedAllFourMapsMatchManifestGoldenPixelsAndSha256(HoslamRawRasterDecoderTest.kt:103)"
+            ]
+          }
+        ]
+      },
+      "patch_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/patches/M06_signed_byte_pixel_extension.patch",
+      "patch_sha256": "d22483140405354a219ada4fadabb44c10741597aa30aa674c0e2c02569c8496",
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/logs/M06_signed_byte_pixel_extension.log",
+      "log_sha256": "d22818c61003809c125b3a439718308c51d8ff87cdc5c0073d5e9da150fdbc63"
+    },
+    {
+      "id": "M07",
+      "name": "prealloc_cap_bypass",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamStreamFramer.kt",
+      "exit_code": 1,
+      "compile_succeeded": true,
+      "duration_seconds": 60.77,
+      "classification": "KILLED",
+      "junit": {
+        "total": 217,
+        "skipped": 0,
+        "failures": 4,
+        "errors": 0,
+        "failed_cases": [
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerEofTest",
+            "name": "testTerminalFailureIsolationAcrossAllErrorKindsAndCleanResetRecovery",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=2097153))> but was:<Frames(frames=[])>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=2097153))> but was:<Frames(frames=[])>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerEofTest.testTerminalFailureIsolationAcrossAllErrorKindsAndCleanResetRecovery(HoslamFramerEofTest.kt:170)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest",
+            "name": "testUnsignedHighBitAndAboveCapLengthsEmitStrictlyFrameTooLarge",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: High-bit/oversized length 2097153 must emit strictly FrameTooLarge (never InvalidLength) expected:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=2097153))> but was:<Frames(frames=[])>",
+            "text_head": [
+              "java.lang.AssertionError: High-bit/oversized length 2097153 must emit strictly FrameTooLarge (never InvalidLength) expected:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=2097153))> but was:<Frames(frames=[])>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest.testUnsignedHighBitAndAboveCapLengthsEmitStrictlyFrameTooLarge(HoslamFramerNegativeTest.kt:68)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest",
+            "name": "testDeterministicErrorPrecedenceWithMultipleSimultaneousDefects",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=2097153))> but was:<Frames(frames=[])>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=2097153))> but was:<Frames(frames=[])>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest.testDeterministicErrorPrecedenceWithMultipleSimultaneousDefects(HoslamFramerNegativeTest.kt:151)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest",
+            "name": "testSyntheticNegativeFixturesProduceExactErrorsAtOffset0",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=2097153))> but was:<Frames(frames=[])>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=FrameTooLarge(frameStartOffset=0, declaredLength=2097153))> but was:<Frames(frames=[])>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest.testSyntheticNegativeFixturesProduceExactErrorsAtOffset0(HoslamFramerNegativeTest.kt:30)"
+            ]
+          }
+        ]
+      },
+      "patch_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/patches/M07_prealloc_cap_bypass.patch",
+      "patch_sha256": "ad1a30925178e8abd496e28b8046c6b07a5898f5def6b06241ebc3b2b5a9da37",
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/logs/M07_prealloc_cap_bypass.log",
+      "log_sha256": "44d6e3386f270ef2196c37a4aad48ebbbfe2de49a0c61f12f899a2a9be8beba5"
+    },
+    {
+      "id": "M08",
+      "name": "total_length_aligned_plus_4_bypass",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt",
+      "exit_code": 1,
+      "compile_succeeded": true,
+      "duration_seconds": 60.88,
+      "classification": "KILLED",
+      "junit": {
+        "total": 217,
+        "skipped": 0,
+        "failures": 3,
+        "errors": 0,
+        "failed_cases": [
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+            "name": "testMultiFaultLayoutPrecedenceAndExactFrameStartOffsetPropagation",
+            "kind": "failure",
+            "type": "java.lang.IllegalArgumentException",
+            "message": "java.lang.IllegalArgumentException: Map totalLength (48) must equal aligned+4 (44)",
+            "text_head": [
+              "java.lang.IllegalArgumentException: Map totalLength (48) must equal aligned+4 (44)",
+              "\tat com.weback.robot.domain.map.HoslamFrame$Map.<init>(HoslamFrame.kt:31)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFrameDecoder.decodeMap(HoslamFrameDecoder.kt:129)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFrameDecoder.decode(HoslamFrameDecoder.kt:53)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFrameDecoder.decode$default(HoslamFrameDecoder.kt:48)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testMultiFaultLayoutPrecedenceAndExactFrameStartOffsetPropagation(HoslamMapLayoutValidationTest.kt:320)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+            "name": "testShortAndLongRasterLayoutsWithValidEnvelopeEmitLayoutMismatch",
+            "kind": "failure",
+            "type": "java.lang.IndexOutOfBoundsException",
+            "message": "java.lang.IndexOutOfBoundsException: toIndex (52) is greater than size (40).",
+            "text_head": [
+              "java.lang.IndexOutOfBoundsException: toIndex (52) is greater than size (40).",
+              "\tat kotlin.collections.ArraysKt__ArraysJVMKt.copyOfRangeToIndexCheck(ArraysJVM.kt:49)",
+              "\tat kotlin.collections.ArraysKt___ArraysJvmKt.copyOfRange(_ArraysJvm.kt:1474)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFrameDecoder.decodeMap(HoslamFrameDecoder.kt:119)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFrameDecoder.decode(HoslamFrameDecoder.kt:53)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFrameDecoder.decode$default(HoslamFrameDecoder.kt:48)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamPropertyStressTest",
+            "name": "testSeededMalformedMapAuxTrajLayoutsFailDeterministicallyAcross300Trials",
+            "kind": "failure",
+            "type": "java.lang.IndexOutOfBoundsException",
+            "message": "java.lang.IndexOutOfBoundsException: toIndex (108) is greater than size (40).",
+            "text_head": [
+              "java.lang.IndexOutOfBoundsException: toIndex (108) is greater than size (40).",
+              "\tat kotlin.collections.ArraysKt__ArraysJVMKt.copyOfRangeToIndexCheck(ArraysJVM.kt:49)",
+              "\tat kotlin.collections.ArraysKt___ArraysJvmKt.copyOfRange(_ArraysJvm.kt:1474)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFrameDecoder.decodeMap(HoslamFrameDecoder.kt:119)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFrameDecoder.decode(HoslamFrameDecoder.kt:53)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFrameDecoder.decode$default(HoslamFrameDecoder.kt:48)"
+            ]
+          }
+        ]
+      },
+      "patch_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/patches/M08_total_length_aligned_plus_4_bypass.patch",
+      "patch_sha256": "90e6574fa33e72a7199d0b6dbc9e9e94e10950337af7a4be1d38405157e61f54",
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/logs/M08_total_length_aligned_plus_4_bypass.log",
+      "log_sha256": "4fcef23a9fab01828e32d06a1f30f4de0a9541c7d0d06ea0ea938257f94aa749"
+    },
+    {
+      "id": "M09",
+      "name": "nonzero_padding_bypass",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt",
+      "exit_code": 1,
+      "compile_succeeded": true,
+      "duration_seconds": 59.14,
+      "classification": "KILLED",
+      "junit": {
+        "total": 217,
+        "skipped": 0,
+        "failures": 3,
+        "errors": 0,
+        "failed_cases": [
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+            "name": "testBadPaddingFixtureAndNonzeroPaddingAtEveryApplicablePositionEmitInvalidPadding",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<Failed(error=InvalidPadding(frameStartOffset=0))> but was:<Decoded(frame=Map(frameStartOffset=0, totalLength=44, checksum=1298, snapshot=RasterSnapshot(width=3, height=1, frameGeneration=0, rasterSha256=ef192b7af54e943f206ab27075ec1805384c972c9959fc5820f1fa7d5268fcef)))>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<Failed(error=InvalidPadding(frameStartOffset=0))> but was:<Decoded(frame=Map(frameStartOffset=0, totalLength=44, checksum=1298, snapshot=RasterSnapshot(width=3, height=1, frameGeneration=0, rasterSha256=ef192b7af54e943f206ab27075ec1805384c972c9959fc5820f1fa7d5268fcef)))>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testBadPaddingFixtureAndNonzeroPaddingAtEveryApplicablePositionEmitInvalidPadding(HoslamMapLayoutValidationTest.kt:220)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+            "name": "testMultiFaultLayoutPrecedenceAndExactFrameStartOffsetPropagation",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<Failed(error=InvalidPadding(frameStartOffset=20))> but was:<Decoded(frame=Map(frameStartOffset=20, totalLength=44, checksum=1298, snapshot=RasterSnapshot(width=3, height=1, frameGeneration=0, rasterSha256=ef192b7af54e943f206ab27075ec1805384c972c9959fc5820f1fa7d5268fcef)))>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<Failed(error=InvalidPadding(frameStartOffset=20))> but was:<Decoded(frame=Map(frameStartOffset=20, totalLength=44, checksum=1298, snapshot=RasterSnapshot(width=3, height=1, frameGeneration=0, rasterSha256=ef192b7af54e943f206ab27075ec1805384c972c9959fc5820f1fa7d5268fcef)))>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testMultiFaultLayoutPrecedenceAndExactFrameStartOffsetPropagation(HoslamMapLayoutValidationTest.kt:329)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamPropertyStressTest",
+            "name": "testSeededMalformedMapAuxTrajLayoutsFailDeterministicallyAcross300Trials",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: Trial 3 exact error mismatch expected:<Failed(error=InvalidPadding(frameStartOffset=20))> but was:<Decoded(frame=Map(frameStartOffset=20, totalLength=44, checksum=878, snapshot=RasterSnapshot(width=1, height=1, frameGeneration=0, rasterSha256=6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d)))>",
+            "text_head": [
+              "java.lang.AssertionError: Trial 3 exact error mismatch expected:<Failed(error=InvalidPadding(frameStartOffset=20))> but was:<Decoded(frame=Map(frameStartOffset=20, totalLength=44, checksum=878, snapshot=RasterSnapshot(width=1, height=1, frameGeneration=0, rasterSha256=6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d)))>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamPropertyStressTest.testSeededMalformedMapAuxTrajLayoutsFailDeterministicallyAcross300Trials(HoslamPropertyStressTest.kt:383)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)"
+            ]
+          }
+        ]
+      },
+      "patch_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/patches/M09_nonzero_padding_bypass.patch",
+      "patch_sha256": "4dd80327d7d4e609f2ca108a2692d181d5db93085ed0f6b97695112a0f40b85b",
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/logs/M09_nonzero_padding_bypass.log",
+      "log_sha256": "23cacdb13f487a870d2e0043b799efb8fd1e10aaa50241c3d319dc99160a228d"
+    },
+    {
+      "id": "M10",
+      "name": "zlib_inflater_insertion",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt",
+      "exit_code": 1,
+      "compile_succeeded": true,
+      "duration_seconds": 59.97,
+      "classification": "KILLED",
+      "junit": {
+        "total": 217,
+        "skipped": 0,
+        "failures": 2,
+        "errors": 0,
+        "failed_cases": [
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest",
+            "name": "testValidZlibCompressedBytesInPayloadAreReturnedAsRawPixelsWithoutInflaterDecompression",
+            "kind": "failure",
+            "type": "java.lang.IllegalArgumentException",
+            "message": "java.lang.IllegalArgumentException: pixels length (64) must equal width * height (12)",
+            "text_head": [
+              "java.lang.IllegalArgumentException: pixels length (64) must equal width * height (12)",
+              "\tat com.weback.robot.domain.map.RasterSnapshot.<init>(RasterSnapshot.kt:50)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFrameDecoder.decodeMap(HoslamFrameDecoder.kt:134)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFrameDecoder.decode(HoslamFrameDecoder.kt:53)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFrameDecoder.decode$default(HoslamFrameDecoder.kt:48)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest.testValidZlibCompressedBytesInPayloadAreReturnedAsRawPixelsWithoutInflaterDecompression(HoslamRawRasterDecoderTest.kt:184)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest",
+            "name": "testCodecAndMapDomainSourcesContainZeroZlibOrCompressionReferences",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: Prohibited compression/ZLIB references found: [HoslamFrameDecoder.kt:121: val inflater = java.util.zip.Inflater(), HoslamFrameDecoder.kt:121: val inflater = java.util.zip.Inflater()]",
+            "text_head": [
+              "java.lang.AssertionError: Prohibited compression/ZLIB references found: [HoslamFrameDecoder.kt:121: val inflater = java.util.zip.Inflater(), HoslamFrameDecoder.kt:121: val inflater = java.util.zip.Inflater()]",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest.testCodecAndMapDomainSourcesContainZeroZlibOrCompressionReferences(HoslamRawRasterDecoderTest.kt:212)",
+              "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+              "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)"
+            ]
+          }
+        ]
+      },
+      "patch_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/patches/M10_zlib_inflater_insertion.patch",
+      "patch_sha256": "3282e13c32c4d294f1606c0f19f6f8ca4fa7fe728f61b3d8268476e6c837a2d6",
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/logs/M10_zlib_inflater_insertion.log",
+      "log_sha256": "284339efd1516a9af686669f932f7f101da91ee3a59c5d3930a089bb9bad5b6b"
+    },
+    {
+      "id": "M11a",
+      "name": "partial_or_failed_frame_publish_in_framer",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamStreamFramer.kt",
+      "exit_code": 1,
+      "compile_succeeded": true,
+      "duration_seconds": 67.83,
+      "classification": "KILLED",
+      "junit": {
+        "total": 217,
+        "skipped": 0,
+        "failures": 3,
+        "errors": 0,
+        "failed_cases": [
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerEofTest",
+            "name": "testTerminalFailureIsolationAcrossAllErrorKindsAndCleanResetRecovery",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Failed(validFramesBeforeFailure=[RawHoslamFrame(kind=MAP, frameStartOffset=0, totalLength=44, checksum=1424)], error=InvalidChecksum(frameStartOffset=0))>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Failed(validFramesBeforeFailure=[RawHoslamFrame(kind=MAP, frameStartOffset=0, totalLength=44, checksum=1424)], error=InvalidChecksum(frameStartOffset=0))>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerEofTest.testTerminalFailureIsolationAcrossAllErrorKindsAndCleanResetRecovery(HoslamFramerEofTest.kt:170)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest",
+            "name": "testInvalidChecksumFromBodyMutationOrChecksumWordMutation",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Failed(validFramesBeforeFailure=[RawHoslamFrame(kind=AUX, frameStartOffset=0, totalLength=20, checksum=853)], error=InvalidChecksum(frameStartOffset=0))>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Failed(validFramesBeforeFailure=[RawHoslamFrame(kind=AUX, frameStartOffset=0, totalLength=20, checksum=853)], error=InvalidChecksum(frameStartOffset=0))>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest.testInvalidChecksumFromBodyMutationOrChecksumWordMutation(HoslamFramerNegativeTest.kt:96)"
+            ]
+          },
+          {
+            "classname": "com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest",
+            "name": "testSyntheticNegativeFixturesProduceExactErrorsAtOffset0",
+            "kind": "failure",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Failed(validFramesBeforeFailure=[RawHoslamFrame(kind=MAP, frameStartOffset=0, totalLength=44, checksum=1424)], error=InvalidChecksum(frameStartOffset=0))>",
+            "text_head": [
+              "java.lang.AssertionError: expected:<Failed(validFramesBeforeFailure=[], error=InvalidChecksum(frameStartOffset=0))> but was:<Failed(validFramesBeforeFailure=[RawHoslamFrame(kind=MAP, frameStartOffset=0, totalLength=44, checksum=1424)], error=InvalidChecksum(frameStartOffset=0))>",
+              "\tat org.junit.Assert.fail(Assert.java:89)",
+              "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+              "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+              "\tat com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest.testSyntheticNegativeFixturesProduceExactErrorsAtOffset0(HoslamFramerNegativeTest.kt:24)"
+            ]
+          }
+        ]
+      },
+      "patch_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/patches/M11a_partial_or_failed_frame_publish_in_framer.patch",
+      "patch_sha256": "d2a4c48eb71d75790fabd6da698a0654caf5d6f05c352f7f1e20091b4f81422d",
+      "log_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/logs/M11a_partial_or_failed_frame_publish_in_framer.log",
+      "log_sha256": "e7798a4c0eae3ad2b83bb3ae87683ae33691ae78761ba950a682b777313178fd"
+    }
+  ],
+  "baseline": {
+    "exit_code": 0,
+    "duration_seconds": 113.85,
+    "junit": {
+      "total": 217,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "failed_cases": []
+    },
+    "log_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_mutation_evidence/logs/BASELINE_control.log",
+    "log_sha256": "0d37ecb6dc54b7f0fe3e8d13d1bf0bf80175feaf5c6011932d635fa608e27479"
+  }
+}

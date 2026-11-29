@@ -1,0 +1,594 @@
+diff -u /home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/test_local_509_runner/OwnerDifferentialDriver.kt /home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/test_local_509_runner_v2/OwnerDifferentialDriver.kt
+--- /home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/test_local_509_runner/OwnerDifferentialDriver.kt	2026-11-27 17:55:54.059663930 +0000
++++ /home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/test_local_509_runner_v2/OwnerDifferentialDriver.kt	2026-11-27 18:08:46.397353759 +0000
+@@ -1,7 +1,6 @@
+ package com.weback.robot.owner.verify
+ 
+ import com.weback.robot.domain.map.HoslamFrame
+-import com.weback.robot.domain.map.HoslamFrameKind
+ import com.weback.robot.domain.map.LocalCodecError
+ import com.weback.robot.domain.map.RawHoslamFrame
+ import com.weback.robot.protocol.local.codec.HoslamDecodeResult
+@@ -461,15 +460,16 @@
+         )
+     }
+ 
+-    val allPassed = baseline.passed && strategyRuns.all { it.passed }
+     val records = baseline.records
+-
+     val counts = linkedMapOf("MAP" to 0, "AUX" to 0, "TRAJECTORY" to 0)
+     val dimensions = linkedMapOf<String, Int>()
+     val paddingHist = linkedMapOf<String, Int>()
+     val uniqueRasters = linkedSetOf<String>()
+     var firstRasterSha: String? = null
+     var finalRasterSha: String? = null
++    var firstMapChecksum: Long? = null
++    var lastMapChecksum: Long? = null
++
+     for (rec in records) {
+         counts[rec.kind] = (counts[rec.kind] ?: 0) + 1
+         if (rec.kind == "MAP") {
+@@ -479,17 +479,35 @@
+             paddingHist[padKey] = (paddingHist[padKey] ?: 0) + 1
+             val rSha = rec.rasterSha256!!
+             uniqueRasters.add(rSha)
+-            if (firstRasterSha == null) firstRasterSha = rSha
++            if (firstRasterSha == null) {
++                firstRasterSha = rSha
++                firstMapChecksum = rec.checksum
++            }
+             finalRasterSha = rSha
++            lastMapChecksum = rec.checksum
+         }
+     }
+ 
++    val firstStreamChecksum = records.firstOrNull()?.checksum
++    val lastStreamChecksum = records.lastOrNull()?.checksum
++    val hasMapFrames = (counts["MAP"] ?: 0) > 0
++    val allFrameChecksumsValid = baseline.passed && strategyRuns.all { it.passed } && records.isNotEmpty()
++    val allPassed = hasMapFrames && baseline.passed && strategyRuns.all { it.passed }
++    val errorSummary = when {
++        !baseline.passed -> baseline.errorSummary
++        !hasMapFrames -> "no_map_frames"
++        !allPassed -> strategyRuns.firstOrNull { !it.passed }?.errorSummary ?: "chunking_failed"
++        else -> null
++    }
++
+     val sb = StringBuilder()
+     sb.append("{\n")
+     sb.append("  \"status\": \"").append(if (allPassed) "PASS" else "FAIL").append("\",\n")
++    sb.append("  \"error\": ").append(errorSummary?.let { "\"${escapeJson(it)}\"" } ?: "null").append(",\n")
+     sb.append("  \"stream_sha256\": \"").append(streamSha).append("\",\n")
+     sb.append("  \"bytes_consumed\": ").append(totalBytes).append(",\n")
+     sb.append("  \"frames_delivered\": ").append(records.size).append(",\n")
++    sb.append("  \"all_frame_checksums_valid\": ").append(allFrameChecksumsValid).append(",\n")
+     sb.append("  \"counts\": {")
+     sb.append("\"MAP\": ").append(counts["MAP"]).append(", ")
+     sb.append("\"AUX\": ").append(counts["AUX"]).append(", ")
+@@ -506,8 +524,10 @@
+     sb.append("  \"unique_rasters\": ").append(uniqueRasters.size).append(",\n")
+     sb.append("  \"first_raster_sha256\": ").append(firstRasterSha?.let { "\"$it\"" } ?: "null").append(",\n")
+     sb.append("  \"final_raster_sha256\": ").append(finalRasterSha?.let { "\"$it\"" } ?: "null").append(",\n")
+-    sb.append("  \"first_checksum\": ").append(records.firstOrNull()?.checksum?.toString() ?: "null").append(",\n")
+-    sb.append("  \"last_checksum\": ").append(records.lastOrNull()?.checksum?.toString() ?: "null").append(",\n")
++    sb.append("  \"first_map_checksum\": ").append(firstMapChecksum?.toString() ?: "null").append(",\n")
++    sb.append("  \"last_map_checksum\": ").append(lastMapChecksum?.toString() ?: "null").append(",\n")
++    sb.append("  \"first_stream_checksum\": ").append(firstStreamChecksum?.toString() ?: "null").append(",\n")
++    sb.append("  \"last_stream_checksum\": ").append(lastStreamChecksum?.toString() ?: "null").append(",\n")
+ 
+     sb.append("  \"chunking_strategies\": [\n")
+     for (idx in strategyRuns.indices) {
+Common subdirectories: /home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/test_local_509_runner/__pycache__ and /home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/test_local_509_runner_v2/__pycache__
+diff -u /home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/test_local_509_runner/run_test_local_509.py /home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/test_local_509_runner_v2/run_test_local_509.py
+--- /home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/test_local_509_runner/run_test_local_509.py	2026-11-27 17:59:15.886259056 +0000
++++ /home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/test_local_509_runner_v2/run_test_local_509.py	2026-11-27 18:08:48.132264624 +0000
+@@ -1,13 +1,11 @@
+ #!/usr/bin/env python3
+ """
+-Isolated External Owner Verification Runner for TEST-LOCAL-509 (Stage L02B-H).
++Isolated External Owner Verification Runner v2 for TEST-LOCAL-509 (Stage L02B-H-FIX).
+ 
+-Verifies canonical repository identity (f36eece7a19a4d3d1017fd88c29756f534d1e74a /
+-tree 70af6aba3fb34a9b24626b7b1a91acab05976f2c), extracts and compiles the exact
+-merged production Kotlin HOSLAM framer and decoder outside the repository,
+-reuses the unmodified Python reference verifier (verify_capture.py), exercises
+-deterministic chunking strategies, and performs full field-by-field differential
+-verification.
++Fixes the final-checksum oracle selection defect from v1 by explicitly selecting the
++first and last validated MAP frame checksums (`first_map_checksum` / `last_map_checksum`)
++by frame kind and stream order, while separately tracking stream-wide checksum validity
++(`all_frame_checksums_valid`) and per-frame differential parity.
+ 
+ Exit codes:
+   0 -> PASS
+@@ -30,6 +28,7 @@
+ from pathlib import Path
+ from typing import Any
+ 
++RUNNER_VERSION = "2.0.0"
+ DEFAULT_REPO = Path("/home/quan/workspace/project/weback-android")
+ CANONICAL_MAIN_SHA = "f36eece7a19a4d3d1017fd88c29756f534d1e74a"
+ CANONICAL_TREE_SHA = "70af6aba3fb34a9b24626b7b1a91acab05976f2c"
+@@ -62,8 +61,8 @@
+     "unique_rasters": 73,
+     "first_raster_sha256": "68b8eded37f3c157e8741579c19e4e2fde3e7000c732a4ebcc096ae8d12e3037",
+     "final_raster_sha256": "cdd52f8227a4143cae9278ceb9dde3458b4ace979b777f9d1869c07e51148acb",
+-    "first_checksum": 9293083,
+-    "last_checksum": 9343415,
++    "first_map_checksum": 9293083,
++    "last_map_checksum": 9343415,
+ }
+ 
+ PINNED_PRODUCTION_KOTLIN = [
+@@ -267,7 +266,6 @@
+     if tree_sha != CANONICAL_TREE_SHA:
+         raise RuntimeError(f"Canonical tree mismatch: {tree_sha} != {CANONICAL_TREE_SHA}")
+ 
+-    # Verify effective spec files exist in canonical commit
+     val_md = git_show_bytes(repo, f"{CANONICAL_MAIN_SHA}:specs/changes/LOC-001/validation.md").decode("utf-8")
+     trace_json = json.loads(
+         git_show_bytes(repo, f"{CANONICAL_MAIN_SHA}:specs/changes/LOC-001/traceability.json").decode("utf-8")
+@@ -277,7 +275,6 @@
+     if trace_json.get("change_id") != "LOC-001":
+         raise RuntimeError("Canonical traceability.json change_id mismatch")
+ 
+-    # Verify unmodified verify_capture.py beside this runner
+     verify_capture_path = Path(__file__).resolve().parent / "verify_capture.py"
+     if not verify_capture_path.is_file():
+         raise RuntimeError(f"Missing reference verifier: {verify_capture_path}")
+@@ -287,7 +284,6 @@
+             f"verify_capture.py SHA-256 mismatch: {vc_sha} != {VERIFY_CAPTURE_SHA256}"
+         )
+ 
+-    # Extract and verify all 11 production Kotlin files directly from canonical commit
+     extracted_paths: list[Path] = []
+     for rel_path, expected_oid, expected_sha in PINNED_PRODUCTION_KOTLIN:
+         actual_oid = git_stdout(repo, ["rev-parse", f"{CANONICAL_MAIN_SHA}:{rel_path}"])
+@@ -405,6 +401,7 @@
+                 "kind": kind,
+                 "total_length": size,
+                 "checksum": expected_checksum,
++                "checksum_valid": True,
+                 "raw_frame_sha256": raw_frame_sha256,
+                 "width": None,
+                 "height": None,
+@@ -462,10 +459,12 @@
+         raise ValueError("no MAP frames found")
+ 
+     map_frames = [f for f in frames if f["kind"] == "MAP"]
++    all_checksums_valid = len(frames) > 0 and all(f["checksum_valid"] for f in frames)
+     return {
+         "stream_sha256": digest.hexdigest(),
+         "bytes_consumed": pos,
+         "frames_delivered": len(frames),
++        "all_frame_checksums_valid": all_checksums_valid,
+         "counts": {
+             "MAP": counts["MAP"],
+             "AUX": counts["AUX"],
+@@ -476,8 +475,10 @@
+         "unique_rasters": len(unique_rasters),
+         "first_raster_sha256": map_frames[0]["raster_sha256"],
+         "final_raster_sha256": map_frames[-1]["raster_sha256"],
+-        "first_checksum": frames[0]["checksum"],
+-        "last_checksum": frames[-1]["checksum"],
++        "first_map_checksum": map_frames[0]["checksum"],
++        "last_map_checksum": map_frames[-1]["checksum"],
++        "first_stream_checksum": frames[0]["checksum"],
++        "last_stream_checksum": frames[-1]["checksum"],
+         "frames": frames,
+     }
+ 
+@@ -537,7 +538,6 @@
+     if kt_data.get("status") != "PASS":
+         mismatches.append({"scope": "kotlin_status", "expected": "PASS", "actual": kt_data.get("status")})
+ 
+-    # Verify verify_capture.py summary vs independent Python walk
+     vc_counts_normalized = {
+         "MAP": vc_data.get("counts", {}).get("map", 0),
+         "AUX": vc_data.get("counts", {}).get("aux", 0),
+@@ -564,7 +564,16 @@
+                 }
+             )
+ 
+-    for field in ("frames_delivered", "first_raster_sha256", "final_raster_sha256", "first_checksum", "last_checksum"):
++    for field in (
++        "frames_delivered",
++        "all_frame_checksums_valid",
++        "first_raster_sha256",
++        "final_raster_sha256",
++        "first_map_checksum",
++        "last_map_checksum",
++        "first_stream_checksum",
++        "last_stream_checksum",
++    ):
+         if py_data[field] != kt_data.get(field):
+             mismatches.append(
+                 {
+@@ -574,16 +583,18 @@
+                 }
+             )
+ 
+-    # Check chunking strategies
+     strat_map = {s["strategy"]: s for s in kt_data.get("chunking_strategies", [])}
+     for strat in required_strategies:
+         sr = strat_map.get(strat)
+         if sr is None:
+             mismatches.append({"scope": f"chunking.{strat}", "error": "missing_strategy"})
+-        elif not sr.get("passed") or sr.get("frames_delivered") != py_data["frames_delivered"] or sr.get("bytes_consumed") != py_data["bytes_consumed"]:
++        elif (
++            not sr.get("passed")
++            or sr.get("frames_delivered") != py_data["frames_delivered"]
++            or sr.get("bytes_consumed") != py_data["bytes_consumed"]
++        ):
+             mismatches.append({"scope": f"chunking.{strat}", "strategy_result": sr})
+ 
+-    # Per-frame differential check (all frames)
+     py_frames = py_data["frames"]
+     kt_frames = kt_data.get("frames", [])
+     if len(py_frames) != len(kt_frames):
+@@ -623,7 +634,6 @@
+                         }
+                     )
+ 
+-    # Compare verify_capture.py maps[] explicitly against Python + Kotlin MAP frames
+     vc_maps = vc_data.get("maps", [])
+     kt_maps = [f for f in kt_frames if f.get("kind") == "MAP"]
+     if len(vc_maps) != len(kt_maps):
+@@ -651,10 +661,17 @@
+                         }
+                     )
+ 
++    all_checksums_ok = (
++        bool(py_data.get("all_frame_checksums_valid"))
++        and bool(kt_data.get("all_frame_checksums_valid"))
++        and len(mismatches) == 0
++    )
++
+     return {
+         "frames_compared": min(len(py_frames), len(kt_frames)),
+         "map_frames_compared": min(len(vc_maps), len(kt_maps)),
+         "mismatch_count": len(mismatches),
++        "all_frame_checksums_valid": all_checksums_ok,
+         "mismatches": mismatches,
+         "chunking_strategies_verified": [
+             {
+@@ -681,22 +698,20 @@
+ 
+ 
+ def build_synthetic_scale_stream() -> tuple[bytes, dict[str, Any]]:
+-    # Purely synthetic 230-frame stream matching target scale/cardinality (28x 278x213 pad-2,
+-    # 49x 278x214 pad-0, 77x 20B aux, 76x 1..144-slot trajectory) using deterministic synthetic patterns.
+     chunks: list[bytes] = []
+     map_idx = 0
+     aux_idx = 0
+     traj_idx = 0
+     unique_patterns = 73
++    first_map_cksum: int | None = None
++    last_map_cksum: int | None = None
+ 
+     def synthetic_pixels(w: int, h: int, pattern_id: int) -> bytes:
+         size = w * h
+         tile = bytes(((pattern_id * 29 + j * 17 + 7) & 0xFF) for j in range(251))
+         return (tile * ((size // len(tile)) + 1))[:size]
+ 
+-    # Interleave 77 MAP, 77 AUX, 76 TRAJECTORY frames (230 total)
+-    for round_idx in range(77):
+-        # 28 unique 278x213 + 45 unique 278x214 + 4 repeated 278x214 = 73 unique synthetic rasters
++    for _ in range(77):
+         pattern_id = map_idx if map_idx < unique_patterns else (map_idx - 4)
+         if map_idx < 28:
+             w, h, pad = 278, 213, b"\x00\x00"
+@@ -704,7 +719,12 @@
+             w, h, pad = 278, 214, b""
+         meta = bytes(((map_idx + j * 3) & 0xFF) for j in range(16))
+         body = meta + struct.pack("<II", w, h) + synthetic_pixels(w, h, pattern_id) + pad
+-        chunks.append(make_synthetic_frame("MAP", body))
++        map_frame = make_synthetic_frame("MAP", body)
++        map_cksum = int.from_bytes(map_frame[-4:], "little")
++        if first_map_cksum is None:
++            first_map_cksum = map_cksum
++        last_map_cksum = map_cksum
++        chunks.append(map_frame)
+         map_idx += 1
+ 
+         aux_body = struct.pack("<I", 0x1000_0000 + aux_idx)
+@@ -725,6 +745,8 @@
+         "dimensions": {"278x213": 28, "278x214": 49},
+         "padding": {"2": 28, "0": 49},
+         "unique_rasters": 73,
++        "first_map_checksum": first_map_cksum,
++        "last_map_checksum": last_map_cksum,
+     }
+ 
+ 
+@@ -736,6 +758,7 @@
+ ) -> tuple[int, dict[str, Any]]:
+     base_summary: dict[str, Any] = {
+         "test_id": "TEST-LOCAL-509",
++        "runner_version": RUNNER_VERSION,
+         "mode": "private_capture",
+         "status": "NOT_RUN",
+         "canonical_repo_commit": CANONICAL_MAIN_SHA,
+@@ -744,6 +767,7 @@
+         "capture_sha256_precheck": "NOT_RUN",
+         "python_reference_verdict": "NOT_RUN",
+         "kotlin_codec_verdict": "NOT_RUN",
++        "all_frame_checksums_valid": False,
+         "differential_match_all_frames": False,
+         "differential_frames_compared": 0,
+         "differential_per_frame_mismatches": 0,
+@@ -755,8 +779,8 @@
+         "unique_raster_sha256_count": None,
+         "first_raster_sha256_verified": False,
+         "final_raster_sha256_verified": False,
+-        "first_frame_checksum_verified": False,
+-        "last_frame_checksum_verified": False,
++        "first_map_checksum_verified": False,
++        "last_map_checksum_verified": False,
+         "chunking_strategies_verified": [],
+         "failure_reason": None,
+     }
+@@ -782,7 +806,7 @@
+ 
+     try:
+         jars = find_kotlin_jars()
+-        with tempfile.TemporaryDirectory(prefix="tl509_private_") as tmp:
++        with tempfile.TemporaryDirectory(prefix="tl509_v2_private_") as tmp:
+             tmp_dir = Path(tmp)
+             src_dir = tmp_dir / "src"
+             classes_dir = tmp_dir / "classes"
+@@ -792,7 +816,7 @@
+                 repo_info["production_kotlin_files_verified"] == len(PINNED_PRODUCTION_KOTLIN)
+             )
+ 
+-            # MANDATORY REQUIREMENT 7: Verify capture SHA-256 BEFORE any parsing!
++            # MANDATORY: Verify capture SHA-256 BEFORE any parsing!
+             actual_sha256, actual_size = sha256_file_stream(capture_path)
+             if actual_sha256 != E002_ORACLE["sha256"]:
+                 base_summary["status"] = "FAIL"
+@@ -814,10 +838,8 @@
+                 emit_summary(base_summary, summary_out)
+                 return 1, base_summary
+ 
+-            # Compile exact merged production Kotlin framer + decoder + driver
+             compile_kotlin_runner(repo_info["extracted_paths"], classes_dir, jars)
+ 
+-            # Execute unmodified verify_capture.py --private-capture
+             vc_json_path = tmp_dir / "verify_capture_out.json"
+             vc_rc, vc_log, vc_data = run_verify_capture_subprocess(
+                 repo_info["verify_capture_path"],
+@@ -833,12 +855,10 @@
+                 return 1, base_summary
+             base_summary["python_reference_verdict"] = "PASS"
+ 
+-            # Independent Python per-frame walk
+             py_data = python_independent_walk(capture_path)
+ 
+-            # Execute compiled production Kotlin framer + decoder across deterministic chunking strategies
+             kt_json_path = tmp_dir / "kotlin_out.json"
+-            kt_rc, kt_log, kt_data = run_kotlin_driver(
++            kt_rc, _, kt_data = run_kotlin_driver(
+                 classes_dir, jars["kotlin-stdlib"], capture_path, kt_json_path, "valid"
+             )
+             if kt_rc != 0 or kt_data is None or kt_data.get("status") != "PASS":
+@@ -851,7 +871,6 @@
+ 
+             diff = differential_compare(vc_data, py_data, kt_data, REQUIRED_CHUNKING_STRATEGIES)
+ 
+-            # Compare against authoritative E-002 contract oracle
+             oracle_mismatches: list[str] = []
+             if kt_data.get("bytes_consumed") != E002_ORACLE["bytes_consumed"]:
+                 oracle_mismatches.append("bytes_consumed")
+@@ -866,24 +885,36 @@
+             if kt_data.get("unique_rasters") != E002_ORACLE["unique_rasters"]:
+                 oracle_mismatches.append("unique_rasters")
+ 
+-            first_raster_ok = kt_data.get("first_raster_sha256") == E002_ORACLE["first_raster_sha256"]
+-            final_raster_ok = kt_data.get("final_raster_sha256") == E002_ORACLE["final_raster_sha256"]
+-            first_cksum_ok = kt_data.get("first_checksum") == E002_ORACLE["first_checksum"]
+-            last_cksum_ok = kt_data.get("last_checksum") == E002_ORACLE["last_checksum"]
++            first_raster_ok = (
++                kt_data.get("first_raster_sha256") == E002_ORACLE["first_raster_sha256"]
++                and py_data.get("first_raster_sha256") == E002_ORACLE["first_raster_sha256"]
++            )
++            final_raster_ok = (
++                kt_data.get("final_raster_sha256") == E002_ORACLE["final_raster_sha256"]
++                and py_data.get("final_raster_sha256") == E002_ORACLE["final_raster_sha256"]
++            )
++            first_map_cksum_ok = (
++                kt_data.get("first_map_checksum") == E002_ORACLE["first_map_checksum"]
++                and py_data.get("first_map_checksum") == E002_ORACLE["first_map_checksum"]
++            )
++            last_map_cksum_ok = (
++                kt_data.get("last_map_checksum") == E002_ORACLE["last_map_checksum"]
++                and py_data.get("last_map_checksum") == E002_ORACLE["last_map_checksum"]
++            )
+             if not first_raster_ok:
+                 oracle_mismatches.append("first_raster_sha256")
+             if not final_raster_ok:
+                 oracle_mismatches.append("final_raster_sha256")
+-            if not first_cksum_ok:
+-                oracle_mismatches.append("first_checksum")
+-            if not last_cksum_ok:
+-                oracle_mismatches.append("last_checksum")
++            if not first_map_cksum_ok:
++                oracle_mismatches.append("first_map_checksum")
++            if not last_map_cksum_ok:
++                oracle_mismatches.append("last_map_checksum")
+ 
+-            # Optional local-only detailed per-frame file (never printed, never contains raw bytes or file paths)
+             if local_detail_out is not None:
+                 local_detail_out.parent.mkdir(parents=True, exist_ok=True)
+                 local_detail_payload = {
+                     "warning": "PRIVATE LOCAL DIFFERENTIAL DETAIL ONLY — DO NOT COMMIT TO GIT OR UPLOAD TO CI/LOGS",
++                    "runner_version": RUNNER_VERSION,
+                     "capture_sha256": actual_sha256,
+                     "oracle_mismatches": oracle_mismatches,
+                     "differential_summary": diff,
+@@ -901,14 +932,19 @@
+             base_summary["unique_raster_sha256_count"] = kt_data.get("unique_rasters")
+             base_summary["first_raster_sha256_verified"] = first_raster_ok
+             base_summary["final_raster_sha256_verified"] = final_raster_ok
+-            base_summary["first_frame_checksum_verified"] = first_cksum_ok
+-            base_summary["last_frame_checksum_verified"] = last_cksum_ok
++            base_summary["first_map_checksum_verified"] = first_map_cksum_ok
++            base_summary["last_map_checksum_verified"] = last_map_cksum_ok
++            base_summary["all_frame_checksums_valid"] = diff["all_frame_checksums_valid"]
+             base_summary["chunking_strategies_verified"] = diff["chunking_strategies_verified"]
+             base_summary["differential_frames_compared"] = diff["frames_compared"]
+             base_summary["differential_per_frame_mismatches"] = diff["mismatch_count"]
+             base_summary["differential_match_all_frames"] = diff["mismatch_count"] == 0
+ 
+-            passed = diff["mismatch_count"] == 0 and len(oracle_mismatches) == 0
++            passed = (
++                diff["mismatch_count"] == 0
++                and diff["all_frame_checksums_valid"]
++                and len(oracle_mismatches) == 0
++            )
+             base_summary["status"] = "PASS" if passed else "FAIL"
+             if not passed:
+                 base_summary["failure_reason"] = (
+@@ -930,7 +966,8 @@
+ 
+ def run_synthetic_mode(repo: Path, summary_out: Path | None) -> tuple[int, dict[str, Any]]:
+     report: dict[str, Any] = {
+-        "suite": "TEST_LOCAL_509_RUNNER_SYNTHETIC_VALIDATION",
++        "suite": "TEST_LOCAL_509_RUNNER_V2_SYNTHETIC_VALIDATION",
++        "runner_version": RUNNER_VERSION,
+         "test_local_509_status": "NOT_RUN",
+         "status": "FAIL",
+         "canonical_repo_commit": CANONICAL_MAIN_SHA,
+@@ -940,13 +977,14 @@
+         "synthetic_valid_mixed": None,
+         "synthetic_negative_vectors": [],
+         "synthetic_scale_vector": None,
++        "oracle_selection_regression_tests": None,
+         "gate_negative_controls": None,
+         "failure_reason": None,
+     }
+ 
+     try:
+         jars = find_kotlin_jars()
+-        with tempfile.TemporaryDirectory(prefix="tl509_synth_") as tmp:
++        with tempfile.TemporaryDirectory(prefix="tl509_v2_synth_") as tmp:
+             tmp_dir = Path(tmp)
+             src_dir = tmp_dir / "src"
+             classes_dir = tmp_dir / "classes"
+@@ -961,7 +999,6 @@
+ 
+             compile_kotlin_runner(repo_info["extracted_paths"], classes_dir, jars)
+ 
+-            # Extract and SHA-verify all 8 official synthetic fixtures from canonical commit
+             for fname, (exp_size, exp_sha) in PINNED_SYNTHETIC_FIXTURES.items():
+                 raw = git_show_bytes(repo, f"{CANONICAL_MAIN_SHA}:app/src/test/resources/hoslam/{fname}")
+                 if len(raw) != exp_size or sha256_bytes(raw) != exp_sha:
+@@ -970,7 +1007,7 @@
+ 
+             manifest = json.loads((fix_dir / "manifest.json").read_text(encoding="utf-8"))
+ 
+-            # 1. Valid synthetic fixture (valid_mixed.bin) across all 8 chunking strategies incl. all_two_split_points
++            # 1. Valid synthetic fixture (valid_mixed.bin)
+             valid_bin = fix_dir / "valid_mixed.bin"
+             vc_rc, vc_log, vc_data = run_verify_capture_subprocess(
+                 repo_info["verify_capture_path"], valid_bin, tmp_dir / "vc_valid.json", private_capture=False
+@@ -992,7 +1029,6 @@
+             if diff_valid["mismatch_count"] != 0:
+                 raise RuntimeError(f"Differential mismatch on valid_mixed.bin: {diff_valid['mismatches']}")
+ 
+-            # Verify valid_mixed.bin against manifest.json expectations
+             expected_maps = manifest["maps"]
+             kt_maps = [f for f in kt_valid["frames"] if f["kind"] == "MAP"]
+             if len(kt_maps) != len(expected_maps):
+@@ -1007,6 +1043,13 @@
+                 ):
+                     raise RuntimeError(f"manifest.json mismatch at map {idx}")
+ 
++            # Verify first/last MAP checksum selection on valid_mixed.bin (1424 first MAP, 1167 last MAP)
++            if (
++                kt_valid.get("first_map_checksum") != expected_maps[0]["checksum"]
++                or kt_valid.get("last_map_checksum") != expected_maps[-1]["checksum"]
++            ):
++                raise RuntimeError("valid_mixed map checksum selection mismatch")
++
+             report["synthetic_valid_mixed"] = {
+                 "status": "PASS",
+                 "bytes_consumed": kt_valid["bytes_consumed"],
+@@ -1014,6 +1057,9 @@
+                 "counts": kt_valid["counts"],
+                 "padding": kt_valid["padding"],
+                 "unique_rasters": kt_valid["unique_rasters"],
++                "all_frame_checksums_valid": diff_valid["all_frame_checksums_valid"],
++                "first_map_checksum": kt_valid["first_map_checksum"],
++                "last_map_checksum": kt_valid["last_map_checksum"],
+                 "differential_frames_compared": diff_valid["frames_compared"],
+                 "differential_per_frame_mismatches": diff_valid["mismatch_count"],
+                 "chunking_strategies_verified": diff_valid["chunking_strategies_verified"],
+@@ -1051,7 +1097,7 @@
+                 )
+             report["synthetic_negative_vectors"] = neg_results
+ 
+-            # 3. Synthetic scale/dimension vector (278x213 pad 2 + 278x214 pad 0 + aux + 144-slot trajectory)
++            # 3. Synthetic 230-frame scale vector (ends on TRAJECTORY #230, last MAP is #228)
+             scale_bytes, scale_exp = build_synthetic_scale_stream()
+             scale_path = tmp_dir / "synthetic_scale.bin"
+             scale_path.write_bytes(scale_bytes)
+@@ -1075,6 +1121,9 @@
+                 actual_k = "frames_delivered" if k == "total_frames" else k
+                 if kt_scale.get(actual_k) != v:
+                     raise RuntimeError(f"Scale vector expectation mismatch on {k}: {kt_scale.get(actual_k)} != {v}")
++            # Confirm last_map_checksum differs from last_stream_checksum (trailing TRAJECTORY)
++            if kt_scale.get("last_map_checksum") == kt_scale.get("last_stream_checksum"):
++                raise RuntimeError("Scale vector should distinguish last_map_checksum from trailing TRAJECTORY")
+ 
+             report["synthetic_scale_vector"] = {
+                 "status": "PASS",
+@@ -1084,12 +1133,38 @@
+                 "dimensions": kt_scale["dimensions"],
+                 "padding": kt_scale["padding"],
+                 "unique_rasters": kt_scale["unique_rasters"],
++                "all_frame_checksums_valid": diff_scale["all_frame_checksums_valid"],
++                "first_map_checksum_matched": kt_scale["first_map_checksum"] == scale_exp["first_map_checksum"],
++                "last_map_checksum_matched": kt_scale["last_map_checksum"] == scale_exp["last_map_checksum"],
++                "last_map_distinct_from_last_stream": kt_scale["last_map_checksum"] != kt_scale["last_stream_checksum"],
+                 "differential_frames_compared": diff_scale["frames_compared"],
+                 "differential_per_frame_mismatches": diff_scale["mismatch_count"],
+                 "chunking_strategies_verified": diff_scale["chunking_strategies_verified"],
+             }
+ 
+-            # 4. Gate controls (omitted capture -> NOT_RUN, missing capture -> NOT_RUN, wrong-SHA capture -> FAIL pre-parse)
++            # 4. Run dedicated MAP-vs-STREAM oracle selection regression suite against v2 runner
++            reg_script = Path(__file__).resolve().parent / "test_oracle_regression.py"
++            if not reg_script.is_file():
++                raise RuntimeError(f"Missing regression test script: {reg_script}")
++            p_reg = subprocess.run(
++                [sys.executable, str(reg_script), "--runner-dir", str(Path(__file__).resolve().parent)],
++                capture_output=True,
++                text=True,
++            )
++            if p_reg.returncode != 0:
++                raise RuntimeError(f"Oracle selection regression suite failed:\n{p_reg.stdout}\n{p_reg.stderr}")
++            report["oracle_selection_regression_tests"] = {
++                "status": "PASS",
++                "cases_verified": [
++                    "test_1_stream_ending_in_map",
++                    "test_2_map_followed_by_aux_and_trajectory",
++                    "test_3_multiple_maps_followed_by_aux_and_trajectory",
++                    "test_4_multiple_maps_sharing_additive_checksum",
++                    "test_5_stream_with_no_map_frames_fails_map_oracle",
++                ],
++            }
++
++            # 5. Gate controls
+             self_script = Path(__file__).resolve()
+             p_omitted = subprocess.run(
+                 [sys.executable, str(self_script), "--repo", str(repo)],
+@@ -1165,7 +1240,7 @@
+     parser.add_argument(
+         "--synthetic",
+         action="store_true",
+-        help="Validate the prepared runner using synthetic fixtures only",
++        help="Validate the corrected runner using synthetic fixtures and regression tests only",
+     )
+     parser.add_argument(
+         "--summary-out",
+Only in /home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/test_local_509_runner_v2: test_oracle_regression.py

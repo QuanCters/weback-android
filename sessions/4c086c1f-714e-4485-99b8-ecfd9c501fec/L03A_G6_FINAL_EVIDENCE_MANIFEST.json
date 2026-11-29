@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "stage": "L03A-G6-FINAL",
+  "merged_git_identity": {
+    "pr_number": 20,
+    "merged_commit_sha": "948c0b23a70a73a83bf2d8cb02e88e071618e2d4",
+    "merged_tree_sha": "397db62c2a865c25390e3dd4fb6ec3901257502d",
+    "sole_parent_sha": [
+      "f36eece7a19a4d3d1017fd88c29756f534d1e74a"
+    ],
+    "prior_canonical_base_sha": "f36eece7a19a4d3d1017fd88c29756f534d1e74a",
+    "accepted_candidate_sha": "10bba30269a93d87f6a8ef38b57a734449f67c49",
+    "candidate_tree_equals_merged_tree": true,
+    "historical_candidate_chain": [
+      "54df3dd685a0913f3343bf37ea60285449486cee",
+      "7a254b3d7ada8b93d883623a1d91376ebfff81bf",
+      "10bba30269a93d87f6a8ef38b57a734449f67c49"
+    ],
+    "root_repo_head_untouched": "51bdd70d0314a1bdf3a13a670ec5d418fc74879b",
+    "perf_a_branch_sha": "00a258d89441fa04faca693bb4557e17597920b3",
+    "perf_b_branch_sha": "c1d08046c15e8bade5e707a0980b5e000d42a799"
+  },
+  "merged_diff_files": [
+    {
+      "status": "A",
+      "path": "app/src/main/assets/synthetic_fixtures/manifest.json"
+    },
+    {
+      "status": "A",
+      "path": "app/src/main/assets/synthetic_fixtures/valid_mixed.bin"
+    },
+    {
+      "status": "M",
+      "path": "app/src/main/java/com/weback/robot/MainActivity.kt"
+    },
+    {
+      "status": "A",
+      "path": "app/src/main/java/com/weback/robot/app/local/LocalDiagnosticLogger.kt"
+    },
+    {
+      "status": "A",
+      "path": "app/src/main/java/com/weback/robot/app/local/LocalMapModels.kt"
+    },
+    {
+      "status": "A",
+      "path": "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt"
+    },
+    {
+      "status": "M",
+      "path": "app/src/main/java/com/weback/robot/core/AppContainer.kt"
+    },
+    {
+      "status": "A",
+      "path": "app/src/main/java/com/weback/robot/protocol/local/LocalTelemetryStreamSource.kt"
+    },
+    {
+      "status": "A",
+      "path": "app/src/main/java/com/weback/robot/protocol/local/SyntheticReplayTelemetrySource.kt"
+    },
+    {
+      "status": "A",
+      "path": "app/src/main/java/com/weback/robot/ui/map/MapCanvas.kt"
+    },
+    {
+      "status": "A",
+      "path": "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt"
+    },
+    {
+      "status": "A",
+      "path": "app/src/main/java/com/weback/robot/ui/map/MapViewModel.kt"
+    },
+    {
+      "status": "M",
+      "path": "app/src/main/java/com/weback/robot/ui/screens/DashboardScreen.kt"
+    },
+    {
+      "status": "M",
+      "path": "app/src/main/res/values/strings.xml"
+    },
+    {
+      "status": "A",
+      "path": "app/src/test/java/com/weback/robot/app/local/LocalAppContainerNonFallbackTest.kt"
+    },
+    {
+      "status": "A",
+      "path": "app/src/test/java/com/weback/robot/app/local/LocalDiagnosticLoggerTest.kt"
+    },
+    {
+      "status": "A",
+      "path": "app/src/test/java/com/weback/robot/app/local/LocalMapRepositoryTest.kt"
+    },
+    {
+      "status": "A",
+      "path": "app/src/test/java/com/weback/robot/app/local/SyntheticReplayTelemetrySourceTest.kt"
+    },
+    {
+      "status": "A",
+      "path": "app/src/test/java/com/weback/robot/ui/map/LocalMapActivityNavigationTest.kt"
+    },
+    {
+      "status": "A",
+      "path": "app/src/test/java/com/weback/robot/ui/map/LocalMapTruthfulnessUiTest.kt"
+    },
+    {
+      "status": "A",
+      "path": "app/src/test/java/com/weback/robot/ui/map/LocalReplayViewerTest.kt"
+    },
+    {
+      "status": "M",
+      "path": "specs/changes/LOC-001/traceability.json"
+    }
+  ],
+  "file_digests": [
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/L03A_G3_PREFLIGHT_AND_BASELINE_EVIDENCE.md",
+      "size_bytes": 6152,
+      "sha256": "595191f75b4ecb7096fcf41efe4d20154d683847ac9545b41029f3934cb8d51b"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/L03A_G5_DELIVERY_EVIDENCE.md",
+      "size_bytes": 4963,
+      "sha256": "6aa0dcc7a10a395259ac1f84b622a0945d9bc11d87f99e6aceecbc16cb06ecb6"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/L03A_G6_FINAL_ACCEPTANCE_REPORT.md",
+      "size_bytes": 18839,
+      "sha256": "45cff7cbee632660e03bbd8ee85203eac5908512fd6c97f8919a156d9301c0a7"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/L03A_G6_MERGE_AND_L04A_HANDOFF.md",
+      "size_bytes": 9117,
+      "sha256": "0eb075d4989ddc7565b77a47f07ac3ee8e450692eb80db9ee5b929be2af50017"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/l03a_g6_evidence_manifest.json",
+      "size_bytes": 23055,
+      "sha256": "ea429944cb524a1d40c23111435209ab2c0e737b67869520585c0c15fc1e7c68"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/l03a_p2_carry_forward_register.json",
+      "size_bytes": 5561,
+      "sha256": "0066e7a10609a8bd60ffd63bb8c5f4e91dbb8dd3628a4845810c59b6cea49c57"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/L03A_R1_REMEDIATION_AND_DELIVERY_REPORT.md",
+      "size_bytes": 11765,
+      "sha256": "0111ffe151856b8ce31e8cb5e0870f558d254b8c73b1849d7da1332ddb8df9b8"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/L03A_R1_FALLBACK_ORACLE_EVIDENCE.json",
+      "size_bytes": 7494,
+      "sha256": "69b7cec6e9687336513c21b98cbe03706856651d6a4c8f86213fc1c7f26c0655"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/L03A_R1_G5_DELTA_REVIEW.md",
+      "size_bytes": 5780,
+      "sha256": "f101ab6d9708bb69d9f77875af050dcd05e3bfee4b2ae9d7cf1bafe33228439c"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/L03A_R1_P2_DISPOSITION_REGISTER.json",
+      "size_bytes": 8777,
+      "sha256": "903a060a81778ecc7c34a3996a9b1a2d6cc632957869d78a898a1b9c5c16261b"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/L03A_R1_EVIDENCE_MANIFEST.json",
+      "size_bytes": 10980,
+      "sha256": "fc55e1d960649ff257c475727fe994c0b0fb609b2442611e44da3d67c47f6fe7"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/L03A_R1_L04A_TEST_MIGRATION_COMPATIBILITY_NOTE.md",
+      "size_bytes": 6568,
+      "sha256": "82c538ed8fd8a1b2cfdb494163a03f8b1185c1516ef036aaf92b96955c6f7ccd"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/L03A_R2_FINAL_CLOSURE_REPORT.md",
+      "size_bytes": 7492,
+      "sha256": "f4b27d9ce03ae69a1c56027ca0dbac0c04fe140c059c894ff31db320d3c95478"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/L03A_R2_G5_DELTA_REVIEW.md",
+      "size_bytes": 5621,
+      "sha256": "a880253879cb0b209933f1891f8c03c4eb049a1c19b177c72e3a53f17d7f1259"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/L03A_R2_P2_DISPOSITION_REGISTER.json",
+      "size_bytes": 6828,
+      "sha256": "092a836b91c69a585af60dd97992c54c5f326344fa1168d558bd7d70aadd6195"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/L03A_R2_JUNIT_RELOCATION_MAPPING.json",
+      "size_bytes": 3131,
+      "sha256": "e7b63ce7ff155c4c58a66b13af221cc4772dfdf75155f2e19cefa89c21a030da"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/L03A_R2_EVIDENCE_MANIFEST.json",
+      "size_bytes": 11696,
+      "sha256": "204010add80e030dfaca8741a2edc4640160218633b471d678579ebdb338290a"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/L03A_G6_FINAL_MERGE_REPORT.md",
+      "size_bytes": 6871,
+      "sha256": "288d5470c56a011327428ed80f9d1403b04c83bfaf874f366aba89021afc8958"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/L03A_G6_OFFLINE_APK_UAT_GUIDE.md",
+      "size_bytes": 5148,
+      "sha256": "ef74b758fad17c5cc7e989afa247c2ddb16ef332a07586e09796ac9b78202982"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/L04A_T4_READINESS_HANDOFF.md",
+      "size_bytes": 14265,
+      "sha256": "bb8d3d6001904c20174e84f35698c43e3f6554b4f821aaeafdb40e124f517661"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/l03a_g6_final_241_test_inventory.json",
+      "size_bytes": 23139,
+      "sha256": "75c2c804393eed120be2f993b1e1add63c8ff8614290dbd36d655e8d7d178d13"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/ac501_3_antivacuity_evidence.json",
+      "size_bytes": 3334,
+      "sha256": "9a8469130ad09bc9ef8872210e7f4574cea45440a9a5203b5eb1f66229636025"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/l03a_r1_m11b_mutation_evidence.json",
+      "size_bytes": 1946,
+      "sha256": "251db439173f2a1c5dc50b51865a478f3cd27809d638be1a10988a86112e898b"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/l03a_r2_candidate_01_report.json",
+      "size_bytes": 4090,
+      "sha256": "5412762c82c51b0774667d6503b8bffdfebaa61921596972a1a9708c2ac0658f"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/ci_46121285064/verification-evidence/ci-46121285064-1/report.json",
+      "size_bytes": 4068,
+      "sha256": "d98b0488674e6dfda10d618931f5357f04e382c273f0d341b02dd1c4b403235f"
+    },
+    {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/ci_46122833404/verification-evidence/ci-46122833404-1/report.json",
+      "size_bytes": 4066,
+      "sha256": "a8023189f026a6b0be393f035f46654901783c0af3ba66116f5dc7061e83da40"
+    },
+    {
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l03a/policies/checks.json",
+      "size_bytes": 4288,
+      "sha256": "fd870ee6b2b324aa1d2bfbe84d9282df13708821cb7d291d2560d0a80a77bbc4"
+    },
+    {
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l03a/policies/checks.baseline.json",
+      "size_bytes": 2707,
+      "sha256": "e688b6fef22290281facf91d26f42ae53ff527ca7f6b599a750d24d66873985e"
+    },
+    {
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l03a/specs/changes/LOC-001/traceability.json",
+      "size_bytes": 26050,
+      "sha256": "f15d8900504f79464079b021c5ea3b8a70a660bb1058359164e20dcb3fc56eff"
+    },
+    {
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l03a/app/build/outputs/apk/debug/app-debug.apk",
+      "size_bytes": 27104495,
+      "sha256": "0625532012bf9467a7d8d5714dc369eb424e8d7c2cdbcb79d1e71d7664fa9fd6"
+    },
+    {
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l03a/app/build/outputs/apk/pilot/app-pilot.apk",
+      "size_bytes": 27104551,
+      "sha256": "918f6745a410e99581e66550e20c5b37f54f9dd23ad68487ba7e9c03da2b0f5a"
+    },
+    {
+      "path": "/home/quan/playground/temp/rapido-research/private/test_local_509_v2_sanitized_summary.json",
+      "size_bytes": 2041,
+      "sha256": "a38619dd6234a9b2457d9ee2879ee3e077146e19efd33e310e25d82fb223966d"
+    }
+  ],
+  "missing_expected_files": []
+}

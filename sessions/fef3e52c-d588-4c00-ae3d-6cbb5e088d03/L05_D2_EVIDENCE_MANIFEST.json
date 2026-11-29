@@ -1,0 +1,183 @@
+{
+  "stage": "L05-D2",
+  "title": "Premature Live Stream Disconnection Diagnosis",
+  "sealed_utc": "2026-11-29T13:12:42Z",
+  "execution_owner": "fef3e52c-d588-4c00-ae3d-6cbb5e088d03",
+  "preserved_prior_execution_owner": "041729aa-4dcf-45d9-a2c5-3346335f367a",
+  "actual_android_terminal_reason": "USER_STOPPED_AT_BOUNDED_SAFETY_CAP -> IDLE (streamed 64 consecutive 308x325 MAP/AUX/TRAJ cycles across 140.8 s without premature disconnect)",
+  "final_verdict": "L05_D2_ISSUE_NOT_REPRODUCED",
+  "conditional_windows_differential_test": {
+    "deliverable": "L05_D2_WINDOWS_COMPARISON.json",
+    "status": "NOT_RUN",
+    "reason": "Gated by Section 6 condition ('Execute only if Android evidence remains insufficient to isolate the failure'); unmodified Android APK streamed 64 consecutive 308x325 MAP/AUX/TRAJ cycles for 140.8 s cleanly with zero disconnect."
+  },
+  "baseline_preservation": {
+    "canonical_origin_main": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
+    "worktree_path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b",
+    "worktree_head": "0eef66be8545064279766e0cef7642c44f698a9b",
+    "worktree_tree": "cb7dbf916d2cb759f5f39b977852264ae6489d9b",
+    "worktree_clean": true,
+    "accepted_apk_sha256_disk": "f490a36451650d1f1cd2812cfb0336d7619eb60b6b274f6e940785c84096e0c9",
+    "accepted_apk_sha256_device": "f490a36451650d1f1cd2812cfb0336d7619eb60b6b274f6e940785c84096e0c9",
+    "apk_unchanged": true,
+    "hard_stop_verified": true,
+    "post_session_open_port_9999_sockets_android": [],
+    "post_session_open_port_9999_sockets_windows": [],
+    "preserved_041729aa_anchors": {
+      "L05_EVIDENCE_MANIFEST.json": {
+        "path": "/home/quan/.gemini/antigravity-cli/brain/041729aa-4dcf-45d9-a2c5-3346335f367a/L05_EVIDENCE_MANIFEST.json",
+        "size_bytes": 4508,
+        "sha256": "8f74379b7425896f4e228ab89ca942c05eea9a3190e5cd74604d2e910b49ef10"
+      },
+      "L05_R1_EVIDENCE_MANIFEST.json": {
+        "path": "/home/quan/.gemini/antigravity-cli/brain/041729aa-4dcf-45d9-a2c5-3346335f367a/L05_R1_EVIDENCE_MANIFEST.json",
+        "size_bytes": 3295,
+        "sha256": "0fffcbf523b8309969ce7ac5e014c6824b2c74478dcfd49392da6ad1c2d4e13d"
+      },
+      "L05_D1_EVIDENCE_MANIFEST.json": {
+        "path": "/home/quan/.gemini/antigravity-cli/brain/041729aa-4dcf-45d9-a2c5-3346335f367a/L05_D1_EVIDENCE_MANIFEST.json",
+        "size_bytes": 5524,
+        "sha256": "a99ddcc9ac5e4c039072d42a032ecfd6f09d365e289f08ac10ec4137a4108cbc"
+      },
+      "L05_R2_EVIDENCE_MANIFEST.json": {
+        "path": "/home/quan/.gemini/antigravity-cli/brain/041729aa-4dcf-45d9-a2c5-3346335f367a/L05_R2_EVIDENCE_MANIFEST.json",
+        "size_bytes": 15146,
+        "sha256": "3b3181f87dbcf24cc3e6287da44c1875d1c5f564df17749a44238dfa420a080d"
+      },
+      "L05_R3_EVIDENCE_MANIFEST.json": {
+        "path": "/home/quan/.gemini/antigravity-cli/brain/041729aa-4dcf-45d9-a2c5-3346335f367a/L05_R3_EVIDENCE_MANIFEST.json",
+        "size_bytes": 4058,
+        "sha256": "b0b057a306f3e00d95bb78abd77be60f65be1dd46c4ff3f8faea873d85974553"
+      },
+      "L05_CHECKPOINT.md": {
+        "path": "/home/quan/.gemini/antigravity-cli/brain/041729aa-4dcf-45d9-a2c5-3346335f367a/L05_CHECKPOINT.md",
+        "size_bytes": 9587,
+        "sha256": "51e88731893a5e89a945aa690194533e56ba7d7bfc16caae807ff74ab2ca26a2"
+      }
+    }
+  },
+  "sanitized_deliverables": {
+    "L05_D2_ROUTER_CAPTURE_ANALYSIS.json": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/fef3e52c-d588-4c00-ae3d-6cbb5e088d03/L05_D2_ROUTER_CAPTURE_ANALYSIS.json",
+      "size_bytes": 32658,
+      "sha256": "2e74c28ab4f571c6b1763b3acee21ef83273cbbab6601f720a1b375390be39b4",
+      "sanitized": true
+    },
+    "L05_D2_TERMINAL_STATE_EVIDENCE.json": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/fef3e52c-d588-4c00-ae3d-6cbb5e088d03/L05_D2_TERMINAL_STATE_EVIDENCE.json",
+      "size_bytes": 5957,
+      "sha256": "bcb89dbc8a0b53b44d3fd485c84c690c47edc65340b91280771e6d45791966a7",
+      "sanitized": true
+    },
+    "L05_D2_SOURCE_PATH_AUDIT.md": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/fef3e52c-d588-4c00-ae3d-6cbb5e088d03/L05_D2_SOURCE_PATH_AUDIT.md",
+      "size_bytes": 14804,
+      "sha256": "4b0d01b5b0f23af3306b96b7b16fff2e36c02651aa61211e24a6e6365188144d",
+      "sanitized": true
+    },
+    "L05_D2_ANDROID_DIAGNOSTIC_SESSION.json": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/fef3e52c-d588-4c00-ae3d-6cbb5e088d03/L05_D2_ANDROID_DIAGNOSTIC_SESSION.json",
+      "size_bytes": 56500,
+      "sha256": "89a3c87541c106c73163bef6e7ae6b2a7d63aaea51dccb73ae17d69adfbc944a",
+      "sanitized": true
+    },
+    "L05_D2_ROOT_CAUSE_REPORT.md": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/fef3e52c-d588-4c00-ae3d-6cbb5e088d03/L05_D2_ROOT_CAUSE_REPORT.md",
+      "size_bytes": 12787,
+      "sha256": "62be56b5e4c3387ea8a521885824aceff7661191758cbc46473a3678df553a0a",
+      "sanitized": true
+    },
+    "L05_D2_REMEDIATION_PROPOSAL.md": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/fef3e52c-d588-4c00-ae3d-6cbb5e088d03/L05_D2_REMEDIATION_PROPOSAL.md",
+      "size_bytes": 4065,
+      "sha256": "b36cea093f47b58ade1279ed9e1a272c98c8d183124026463a47df978a5f74ca",
+      "sanitized": true
+    },
+    "L05_CHECKPOINT.md": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/fef3e52c-d588-4c00-ae3d-6cbb5e088d03/L05_CHECKPOINT.md",
+      "size_bytes": 5646,
+      "sha256": "b90cc0e9905c4d9c55421fef6599bac11031d44f2cb5ba5707af2614e7e525b3",
+      "sanitized": true
+    }
+  },
+  "private_raw_evidence_inventory": {
+    "local_brain_files": [
+      {
+        "relative_path": "l05_evidence/logs/d2_initial_ringbuffer_logcat.txt",
+        "size_bytes": 34087609,
+        "sha256": "ea05de8e844251952bb3e801c8c1b1633c0048b4e496f8e710ca3fd0126db6a6",
+        "private_non_published": true
+      },
+      {
+        "relative_path": "l05_evidence/logs/d2_android_session_logcat.txt",
+        "size_bytes": 3746293,
+        "sha256": "1d34bfaf098a5a2bd791504bb6d5875811ab2a82f86b3e418a5f8f35d8a7536c",
+        "private_non_published": true
+      },
+      {
+        "relative_path": "l05_evidence/raw_private/d2_pre_connect.png",
+        "size_bytes": 276777,
+        "sha256": "536b0837fe3cc0d4589fa25b6fff83ac5b2ef927406e1897a1105549430ec6a2",
+        "private_non_published": true
+      },
+      {
+        "relative_path": "l05_evidence/raw_private/d2_terminal_top.png",
+        "size_bytes": 272441,
+        "sha256": "f47d62d8614fe5dff282ed6f8f5998b206c2947d302f1f4e6cf89a0bfe503ce0",
+        "private_non_published": true
+      },
+      {
+        "relative_path": "l05_evidence/raw_private/d2_terminal_top.xml",
+        "size_bytes": 15222,
+        "sha256": "4487a71e82caf4a89477fa7146d57e7db1709190ef8583a141000b1ac098b9cb",
+        "private_non_published": true
+      },
+      {
+        "relative_path": "l05_evidence/raw_private/d2_terminal_canvas.png",
+        "size_bytes": 166899,
+        "sha256": "b2c6decc48f7b723eb3a301b82c16484a33ccbce6387d849a53766749573288d",
+        "private_non_published": true
+      }
+    ],
+    "external_router_pcap_private": {
+      "path": "/mnt/c/Users/ACER/Downloads/20BEB4C0F26A_conntrack_storage.pcap",
+      "size_bytes": 537209,
+      "sha256": "d0596fca56f0d5c4751e783c90b24065ec8651b53b2da5c20eac4959a6a39a98",
+      "private_non_published": true
+    }
+  },
+  "sanitization_and_json_audit": {
+    "all_json_strict_no_duplicate_keys": true,
+    "all_deliverables_zero_ipv4_and_mac_leaks": true,
+    "per_file_checks": {
+      "L05_D2_ROUTER_CAPTURE_ANALYSIS.json": {
+        "ipv4_literals": [],
+        "macs": []
+      },
+      "L05_D2_TERMINAL_STATE_EVIDENCE.json": {
+        "ipv4_literals": [],
+        "macs": []
+      },
+      "L05_D2_SOURCE_PATH_AUDIT.md": {
+        "ipv4_literals": [],
+        "macs": []
+      },
+      "L05_D2_ANDROID_DIAGNOSTIC_SESSION.json": {
+        "ipv4_literals": [],
+        "macs": []
+      },
+      "L05_D2_ROOT_CAUSE_REPORT.md": {
+        "ipv4_literals": [],
+        "macs": []
+      },
+      "L05_D2_REMEDIATION_PROPOSAL.md": {
+        "ipv4_literals": [],
+        "macs": []
+      },
+      "L05_CHECKPOINT.md": {
+        "ipv4_literals": [],
+        "macs": []
+      }
+    }
+  }
+}

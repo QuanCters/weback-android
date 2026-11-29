@@ -1,0 +1,11 @@
+--- a/app/src/main/java/com/weback/robot/protocol/local/codec/HoslamByteUtils.kt
++++ b/app/src/main/java/com/weback/robot/protocol/local/codec/HoslamByteUtils.kt
+@@ -30,7 +30,7 @@
+         }
+         var sum = 0L
+         for (i in 0 until endExclusive) {
+-            sum += bytes[i].toLong() and 0xFFL
++            sum += bytes[i].toLong()
+         }
+         return sum and U32_MASK
+     }

@@ -1,0 +1,50 @@
+{
+  "stage": "L05",
+  "revision": "R2",
+  "gate": "L05_R2_HIL_05_SECOND_SESSION_RECOVERY",
+  "title": "Manual Second-Session Recovery Acceptance",
+  "specification_references": ["AC-507.1", "AC-508.1", "AC-510.2", "TEST-LOCAL-519", "TEST-LOCAL-523"],
+  "status": "PASS",
+  "sequence_provenance": {
+    "session_1": "HIL-04.1-STOP-LIVE (PASS -> Stop Live -> IDLE, raster cleared, 3.0s zero auto-reconnect)",
+    "session_2": "Dedicated sequential live session after HIL-04.1 Stop Live (l05_evidence/test_results/r2_hil05_recovery.json)"
+  },
+  "recovery_checks": {
+    "prior_session_cleanly_stopped": true,
+    "no_unintended_auto_reconnect_during_3s_wait": true,
+    "fresh_explicit_consent_executed": true,
+    "prior_local_port_supporting_info": 37552,
+    "session2_local_port_supporting_info": 42310,
+    "source_port_note": "Distinct OS ephemeral port is noted strictly as supporting TCP session evidence, not as sole proof of application generation separation.",
+    "session2_first_map_ms": 6152,
+    "session2_new_map_accepted": true,
+    "per_session_counters_reset_and_progressed": {
+      "session1_final_maps": 2,
+      "session2_initial_observed": "Maps: 2 | Aux: 2 | Trajectory (opaque counts only): 2",
+      "session2_mid_observed": "Maps: 5 | Aux: 5 | Trajectory (opaque counts only): 5",
+      "error_state_cleared": true
+    },
+    "monotonically_newer_generation_only": {
+      "session1_last_generation": 79,
+      "session2_first_observed_generation": 85,
+      "session2_mid_observed_generation": 88,
+      "strictly_advanced": true,
+      "no_old_generation_raster_published": true
+    },
+    "session2_stop_live_to_idle_and_cleanup": {
+      "expected_state": "IDLE",
+      "observed_state": "IDLE",
+      "raster_cleared": true,
+      "consent_cleared": true,
+      "first_non_established_sample_ms": 460,
+      "first_socket_absent_sample_ms": 887,
+      "final_sockets": [],
+      "app_socket_close_sla_1000ms": "INCONCLUSIVE (ADB poll precision only)"
+    }
+  },
+  "screenshots": [
+    "r2_hil05_session2_pre_connect.png",
+    "r2_hil05_session2_streaming.png",
+    "r2_hil05_stopped_idle.png"
+  ]
+}

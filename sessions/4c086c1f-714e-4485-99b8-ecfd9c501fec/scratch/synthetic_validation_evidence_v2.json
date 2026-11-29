@@ -1,0 +1,233 @@
+{
+  "suite": "TEST_LOCAL_509_RUNNER_V2_SYNTHETIC_VALIDATION",
+  "runner_version": "2.0.0",
+  "test_local_509_status": "NOT_RUN",
+  "status": "PASS",
+  "canonical_repo_commit": "f36eece7a19a4d3d1017fd88c29756f534d1e74a",
+  "canonical_tree": "70af6aba3fb34a9b24626b7b1a91acab05976f2c",
+  "production_kotlin_sources_verified": true,
+  "verify_capture_sha256": "3d824265c2a07b5eb42c8941234fedd9f3ad6f343c6d58d0d9a2e3dc7ab09e3a",
+  "synthetic_valid_mixed": {
+    "status": "PASS",
+    "bytes_consumed": 220,
+    "frames_delivered": 6,
+    "counts": {
+      "MAP": 4,
+      "AUX": 1,
+      "TRAJECTORY": 1
+    },
+    "padding": {
+      "0": 1,
+      "1": 1,
+      "2": 1,
+      "3": 1
+    },
+    "unique_rasters": 4,
+    "all_frame_checksums_valid": true,
+    "first_map_checksum": 1424,
+    "last_map_checksum": 1167,
+    "differential_frames_compared": 6,
+    "differential_per_frame_mismatches": 0,
+    "chunking_strategies_verified": [
+      {
+        "strategy": "single_coalesced",
+        "passed": true,
+        "chunk_count": 1,
+        "duration_ms": 63
+      },
+      {
+        "strategy": "fixed_1_byte",
+        "passed": true,
+        "chunk_count": 222,
+        "duration_ms": 3
+      },
+      {
+        "strategy": "fixed_7_byte",
+        "passed": true,
+        "chunk_count": 34,
+        "duration_ms": 1
+      },
+      {
+        "strategy": "fixed_12_byte",
+        "passed": true,
+        "chunk_count": 21,
+        "duration_ms": 1
+      },
+      {
+        "strategy": "reusable_mutated_17_byte",
+        "passed": true,
+        "chunk_count": 13,
+        "duration_ms": 1
+      },
+      {
+        "strategy": "seeded_prng_1337_small",
+        "passed": true,
+        "chunk_count": 8,
+        "duration_ms": 8
+      },
+      {
+        "strategy": "seeded_prng_509_mixed",
+        "passed": true,
+        "chunk_count": 1,
+        "duration_ms": 1
+      },
+      {
+        "strategy": "all_two_split_points",
+        "passed": true,
+        "chunk_count": 219,
+        "duration_ms": 60
+      }
+    ]
+  },
+  "synthetic_negative_vectors": [
+    {
+      "fixture": "bad_checksum.bin",
+      "verify_capture_exit": 1,
+      "kotlin_stage": "framer_feed",
+      "kotlin_error_type": "InvalidChecksum",
+      "kotlin_details": {
+        "frame_start_offset": "0"
+      },
+      "status": "PASS"
+    },
+    {
+      "fixture": "bad_padding.bin",
+      "verify_capture_exit": 1,
+      "kotlin_stage": "decoder_decode",
+      "kotlin_error_type": "InvalidPadding",
+      "kotlin_details": {
+        "frame_start_offset": "0"
+      },
+      "status": "PASS"
+    },
+    {
+      "fixture": "truncated.bin",
+      "verify_capture_exit": 1,
+      "kotlin_stage": "framer_finish",
+      "kotlin_error_type": "TruncatedFrame",
+      "kotlin_details": {
+        "frame_start_offset": "0",
+        "bytes_read_in_frame": "43"
+      },
+      "status": "PASS"
+    },
+    {
+      "fixture": "oversized_header.bin",
+      "verify_capture_exit": 1,
+      "kotlin_stage": "framer_feed",
+      "kotlin_error_type": "FrameTooLarge",
+      "kotlin_details": {
+        "frame_start_offset": "0",
+        "declared_length": "2097153"
+      },
+      "status": "PASS"
+    },
+    {
+      "fixture": "unknown_magic.bin",
+      "verify_capture_exit": 1,
+      "kotlin_stage": "framer_feed",
+      "kotlin_error_type": "InvalidMagic",
+      "kotlin_details": {
+        "frame_start_offset": "0"
+      },
+      "status": "PASS"
+    },
+    {
+      "fixture": "zero_width.bin",
+      "verify_capture_exit": 1,
+      "kotlin_stage": "decoder_decode",
+      "kotlin_error_type": "InvalidDimensions",
+      "kotlin_details": {
+        "frame_start_offset": "0",
+        "width": "0",
+        "height": "1"
+      },
+      "status": "PASS"
+    }
+  ],
+  "synthetic_scale_vector": {
+    "status": "PASS",
+    "bytes_consumed": 4623424,
+    "frames_delivered": 230,
+    "counts": {
+      "MAP": 77,
+      "AUX": 77,
+      "TRAJECTORY": 76
+    },
+    "dimensions": {
+      "278x213": 28,
+      "278x214": 49
+    },
+    "padding": {
+      "2": 28,
+      "0": 49
+    },
+    "unique_rasters": 73,
+    "all_frame_checksums_valid": true,
+    "first_map_checksum_matched": true,
+    "last_map_checksum_matched": true,
+    "last_map_distinct_from_last_stream": true,
+    "differential_frames_compared": 230,
+    "differential_per_frame_mismatches": 0,
+    "chunking_strategies_verified": [
+      {
+        "strategy": "single_coalesced",
+        "passed": true,
+        "chunk_count": 1,
+        "duration_ms": 121
+      },
+      {
+        "strategy": "fixed_1_byte",
+        "passed": true,
+        "chunk_count": 4623426,
+        "duration_ms": 186
+      },
+      {
+        "strategy": "fixed_7_byte",
+        "passed": true,
+        "chunk_count": 660492,
+        "duration_ms": 53
+      },
+      {
+        "strategy": "fixed_12_byte",
+        "passed": true,
+        "chunk_count": 385288,
+        "duration_ms": 25
+      },
+      {
+        "strategy": "reusable_mutated_17_byte",
+        "passed": true,
+        "chunk_count": 271967,
+        "duration_ms": 53
+      },
+      {
+        "strategy": "seeded_prng_1337_small",
+        "passed": true,
+        "chunk_count": 143823,
+        "duration_ms": 70
+      },
+      {
+        "strategy": "seeded_prng_509_mixed",
+        "passed": true,
+        "chunk_count": 1132,
+        "duration_ms": 20
+      }
+    ]
+  },
+  "oracle_selection_regression_tests": {
+    "status": "PASS",
+    "cases_verified": [
+      "test_1_stream_ending_in_map",
+      "test_2_map_followed_by_aux_and_trajectory",
+      "test_3_multiple_maps_followed_by_aux_and_trajectory",
+      "test_4_multiple_maps_sharing_additive_checksum",
+      "test_5_stream_with_no_map_frames_fails_map_oracle"
+    ]
+  },
+  "gate_negative_controls": {
+    "omitted_capture_returns_not_run_exit_2": true,
+    "missing_capture_returns_not_run_exit_2": true,
+    "mismatched_sha256_aborts_before_parsing_exit_1": true
+  },
+  "failure_reason": null
+}

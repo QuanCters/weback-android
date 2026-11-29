@@ -1,0 +1,46 @@
+test_1_stream_ending_in_map (__main__.TestLocal509OracleSelectionRegression.test_1_stream_ending_in_map) ... ok
+test_2_map_followed_by_aux_and_trajectory (__main__.TestLocal509OracleSelectionRegression.test_2_map_followed_by_aux_and_trajectory) ... FAIL
+test_3_multiple_maps_followed_by_aux_and_trajectory (__main__.TestLocal509OracleSelectionRegression.test_3_multiple_maps_followed_by_aux_and_trajectory) ... FAIL
+test_4_multiple_maps_sharing_additive_checksum (__main__.TestLocal509OracleSelectionRegression.test_4_multiple_maps_sharing_additive_checksum) ... FAIL
+test_5_stream_with_no_map_frames_fails_map_oracle (__main__.TestLocal509OracleSelectionRegression.test_5_stream_with_no_map_frames_fails_map_oracle) ... FAIL
+
+======================================================================
+FAIL: test_2_map_followed_by_aux_and_trajectory (__main__.TestLocal509OracleSelectionRegression.test_2_map_followed_by_aux_and_trajectory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/test_local_509_runner_v2/test_oracle_regression.py", line 152, in test_2_map_followed_by_aux_and_trajectory
+    self.assertEqual(c_map, py_last, "Python last_map_checksum must select MAP frame, not trailing TRAJECTORY")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1559 != 1023 : Python last_map_checksum must select MAP frame, not trailing TRAJECTORY
+
+======================================================================
+FAIL: test_3_multiple_maps_followed_by_aux_and_trajectory (__main__.TestLocal509OracleSelectionRegression.test_3_multiple_maps_followed_by_aux_and_trajectory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/test_local_509_runner_v2/test_oracle_regression.py", line 177, in test_3_multiple_maps_followed_by_aux_and_trajectory
+    self.assertEqual(c3, py_last)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 1610 != 1079
+
+======================================================================
+FAIL: test_4_multiple_maps_sharing_additive_checksum (__main__.TestLocal509OracleSelectionRegression.test_4_multiple_maps_sharing_additive_checksum)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/test_local_509_runner_v2/test_oracle_regression.py", line 197, in test_4_multiple_maps_sharing_additive_checksum
+    self.assertEqual(c_shared, py_last)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 1084 != 1047
+
+======================================================================
+FAIL: test_5_stream_with_no_map_frames_fails_map_oracle (__main__.TestLocal509OracleSelectionRegression.test_5_stream_with_no_map_frames_fails_map_oracle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/test_local_509_runner_v2/test_oracle_regression.py", line 234, in test_5_stream_with_no_map_frames_fails_map_oracle
+    self.assertNotEqual(0, kt_rc, f"Kotlin driver must fail 0-MAP stream {label}")
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : Kotlin driver must fail 0-MAP stream no_map_aux_traj
+
+----------------------------------------------------------------------
+Ran 5 tests in 15.508s
+
+FAILED (failures=4)

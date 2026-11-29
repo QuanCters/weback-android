@@ -1,0 +1,125 @@
+{
+  "gate": "L05_R2_SYNTHETIC_REPLAY_REGRESSION",
+  "status": "PASS",
+  "pre_sockets_port9999": [],
+  "mid_play_dump_state": "UNKNOWN",
+  "pause_observed": true,
+  "paused_state": {
+    "source_badge": "SYNTHETIC REPLAY",
+    "connection_state_label": "PAUSED (SYNTHETIC REPLAY)",
+    "acceptance_label": "Accepted (1 map frames)",
+    "age_label": "Map Age: 46 ms (0s)",
+    "map_age_ms": 46,
+    "counters_label": "Maps: 1 | Aux: 1 | Trajectory (opaque counts only): 1",
+    "map_count": 1,
+    "aux_count": 1,
+    "traj_count": 1,
+    "map_width": 2,
+    "map_height": 2,
+    "frame_generation": 25,
+    "a11y_summary": "SYNTHETIC REPLAY, PAUSED (SYNTHETIC REPLAY), Accepted (1 map frames), Map 2x2, generation 25, Map Age: 46 ms (0s), Maps: 1 | Aux: 1 | Trajectory (opaque counts only): 1",
+    "viewport_label": "",
+    "canvas_desc": "",
+    "checkbox_checked": false,
+    "has_target_input": true,
+    "connect_enabled": false,
+    "reconnect_enabled": false,
+    "stop_enabled": false,
+    "play_enabled": false,
+    "resume_enabled": false,
+    "pause_enabled": false,
+    "restart_enabled": false
+  },
+  "resumed_observed": true,
+  "resumed_end_state": {
+    "source_badge": "SYNTHETIC REPLAY",
+    "connection_state_label": "DISCONNECTED / STALE",
+    "acceptance_label": "Accepted (4 map frames)",
+    "age_label": "Map Age: 9 ms (0s)",
+    "map_age_ms": 9,
+    "counters_label": "Maps: 4 | Aux: 1 | Trajectory (opaque counts only): 1",
+    "map_count": 4,
+    "aux_count": 1,
+    "traj_count": 1,
+    "map_width": 1,
+    "map_height": 1,
+    "frame_generation": 28,
+    "a11y_summary": "SYNTHETIC REPLAY, DISCONNECTED / STALE, Accepted (4 map frames), Map 1x1, generation 28, Map Age: 9 ms (0s), Maps: 4 | Aux: 1 | Trajectory (opaque counts only): 1",
+    "viewport_label": "",
+    "canvas_desc": "",
+    "checkbox_checked": false,
+    "has_target_input": true,
+    "connect_enabled": false,
+    "reconnect_enabled": false,
+    "stop_enabled": false,
+    "play_enabled": false,
+    "resume_enabled": false,
+    "pause_enabled": false,
+    "restart_enabled": false
+  },
+  "end_play_state": {
+    "source_badge": "SYNTHETIC REPLAY",
+    "connection_state_label": "DISCONNECTED / STALE",
+    "acceptance_label": "Accepted (4 map frames)",
+    "age_label": "Map Age: 1 ms (0s)",
+    "map_age_ms": 1,
+    "counters_label": "Maps: 4 | Aux: 1 | Trajectory (opaque counts only): 1",
+    "map_count": 4,
+    "aux_count": 1,
+    "traj_count": 1,
+    "map_width": 1,
+    "map_height": 1,
+    "frame_generation": 20,
+    "a11y_summary": "SYNTHETIC REPLAY, DISCONNECTED / STALE, Accepted (4 map frames), Map 1x1, generation 20, Map Age: 1 ms (0s), Maps: 4 | Aux: 1 | Trajectory (opaque counts only): 1",
+    "viewport_label": "",
+    "canvas_desc": "",
+    "checkbox_checked": false,
+    "has_target_input": true,
+    "connect_enabled": false,
+    "reconnect_enabled": false,
+    "stop_enabled": false,
+    "play_enabled": false,
+    "resume_enabled": false,
+    "pause_enabled": false,
+    "restart_enabled": false
+  },
+  "viewport_checks": {
+    "initial": "Zoom: 1.0x | Pan: (0, 0)",
+    "after_zoom_in": "Zoom: 1.5x | Pan: (0, 0)",
+    "after_pan_right": "Zoom: 1.5x | Pan: (24, 0)",
+    "after_reset": "Zoom: 1.0x | Pan: (0, 0)"
+  },
+  "canvas_desc": "Local HOSLAM map raster 1 by 1, generation 28",
+  "restart_final_state": "DISCONNECTED / STALE",
+  "restart_final_maps": 4,
+  "unsupported_buttons": {
+    "Clean \u2014 UNSUPPORTED": {
+      "present": true,
+      "enabled": false
+    },
+    "Robot Pause \u2014 UNSUPPORTED": {
+      "present": true,
+      "enabled": false
+    },
+    "Robot Resume \u2014 UNSUPPORTED": {
+      "present": true,
+      "enabled": false
+    },
+    "Dock \u2014 UNSUPPORTED": {
+      "present": true,
+      "enabled": false
+    },
+    "Locate \u2014 UNSUPPORTED": {
+      "present": true,
+      "enabled": false
+    }
+  },
+  "sockets_during_play": [],
+  "sockets_after_replay": [],
+  "scroll_trace": [],
+  "screenshots": {
+    "top": "r2_replay_top.png",
+    "paused": "r2_replay_paused_top.png",
+    "canvas": "r2_replay_canvas.png"
+  }
+}

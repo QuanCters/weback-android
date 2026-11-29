@@ -1,0 +1,101 @@
+{
+  "case_id": "HIL-05-SECOND-SESSION-RECOVERY",
+  "status": "PASS",
+  "prior_session_ref": "HIL-04.1-STOP-LIVE",
+  "prior_frame_generation": 79,
+  "prior_local_ports": [
+    37552
+  ],
+  "session2_first_map_ms": 6152,
+  "session2_initial_streaming_snapshot": {
+    "source_badge": "LOCAL READ-ONLY",
+    "connection_state_label": "STREAMING (LIVE)",
+    "acceptance_label": "Accepted (2 map frames)",
+    "age_label": "Map Age: 7 ms (0s)",
+    "map_age_ms": 7,
+    "counters_label": "Maps: 2 | Aux: 2 | Trajectory (opaque counts only): 2",
+    "map_count": 2,
+    "aux_count": 2,
+    "traj_count": 2,
+    "map_width": 227,
+    "map_height": 175,
+    "frame_generation": 85,
+    "a11y_summary": "LOCAL READ-ONLY, STREAMING (LIVE), Accepted (2 map frames), Map 227x175, generation 85, Map Age: 7 ms (0s), Maps: 2 | Aux: 2 | Trajectory (opaque counts only): 2",
+    "viewport_label": "",
+    "canvas_desc": "",
+    "checkbox_checked": false,
+    "has_target_input": true,
+    "connect_enabled": false,
+    "reconnect_enabled": false,
+    "stop_enabled": true,
+    "play_enabled": false,
+    "resume_enabled": false,
+    "pause_enabled": false,
+    "restart_enabled": false
+  },
+  "session2_mid_streaming_snapshot": {
+    "source_badge": "LOCAL READ-ONLY",
+    "connection_state_label": "STREAMING (LIVE)",
+    "acceptance_label": "Accepted (5 map frames)",
+    "age_label": "Map Age: 12 ms (0s)",
+    "map_age_ms": 12,
+    "counters_label": "Maps: 5 | Aux: 5 | Trajectory (opaque counts only): 5",
+    "map_count": 5,
+    "aux_count": 5,
+    "traj_count": 5,
+    "map_width": 227,
+    "map_height": 175,
+    "frame_generation": 88,
+    "a11y_summary": "LOCAL READ-ONLY, STREAMING (LIVE), Accepted (5 map frames), Map 227x175, generation 88, Map Age: 12 ms (0s), Maps: 5 | Aux: 5 | Trajectory (opaque counts only): 5",
+    "viewport_label": "",
+    "canvas_desc": "",
+    "checkbox_checked": false,
+    "has_target_input": true,
+    "connect_enabled": false,
+    "reconnect_enabled": false,
+    "stop_enabled": true,
+    "play_enabled": false,
+    "resume_enabled": false,
+    "pause_enabled": false,
+    "restart_enabled": false
+  },
+  "session2_local_ports": [
+    42310
+  ],
+  "generation_strictly_advanced": true,
+  "counters_reset_and_accepted": true,
+  "note_on_source_port": "Distinct OS ephemeral port is recorded as supporting socket metadata only, not sole proof of generation separation.",
+  "socket_cleanup": {
+    "first_non_established_sample_ms": 460,
+    "first_socket_absent_sample_ms": 887,
+    "sample_count": 3,
+    "final_sockets": [],
+    "timing_note": "ADB polling latency limits kernel observation precision; app socket.close() <=1000ms wire SLA remains INCONCLUSIVE without bidirectional wire capture."
+  },
+  "post_stop_verification": {
+    "expected_state": "IDLE",
+    "observed_state_initial": "IDLE",
+    "observed_state_after_wait": "IDLE",
+    "canvas_desc_after": "No valid map raster received",
+    "raster_cleared": true,
+    "consent_cleared_initially": true,
+    "action_disabled_without_consent": true,
+    "no_auto_reconnect_wait_sec": 3.0,
+    "sockets_after_wait": [],
+    "fresh_consent_re_enables_button": true,
+    "scroll_trace": [
+      {
+        "step": 0,
+        "direction": "down",
+        "strategy": "scrollview_center",
+        "x": 540
+      }
+    ],
+    "passed": true
+  },
+  "screenshots": {
+    "pre_connect": "r2_hil05_session2_pre_connect.png",
+    "streaming": "r2_hil05_session2_streaming.png",
+    "terminal": "r2_hil05_stopped_idle.png"
+  }
+}

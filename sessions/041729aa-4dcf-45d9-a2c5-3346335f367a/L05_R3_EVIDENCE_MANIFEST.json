@@ -1,0 +1,108 @@
+{
+  "stage": "L05",
+  "revision": "R3",
+  "manifest_version": "1.0",
+  "sealed_utc": "2026-11-29T12:28:06Z",
+  "change_id": "LOC-001",
+  "spec_revision": "1.3.0",
+  "task_id": "Task 7",
+  "risk_tier": "T4",
+  "verdict": "L05_AWAITING_OWNER_CAPTURE_PROVISIONING",
+  "preserved_prior_r2_verdict": "L05_FUNCTIONAL_PASS_AWAITING_NETWORK_EVIDENCE",
+  "execution_owner": "041729aa-4dcf-45d9-a2c5-3346335f367a",
+  "independent_reviewer_r3": "1aaaa0d1-4bdc-439e-8878-3cc627884c92",
+  "independent_review_determination": "APPROVE",
+  "prior_independent_reviewer_r2": "38bdde44-217d-4895-8dc2-bb92291409d9",
+  "repository": {
+    "worktree_path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b",
+    "worktree_head": "0eef66be8545064279766e0cef7642c44f698a9b",
+    "canonical_main": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
+    "canonical_tree": "cb7dbf916d2cb759f5f39b977852264ae6489d9b",
+    "worktree_git_status": "CLEAN",
+    "root_repo_path": "/home/quan/workspace/project/weback-android",
+    "root_repo_head": "51bdd70d0314a1bdf3a13a670ec5d418fc74879b",
+    "root_repo_git_status": "?? docs/rapido_spec_pack/ (pre-existing untouched)"
+  },
+  "target_application": {
+    "application_id": "com.weback.robot.local",
+    "apk_path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/build/outputs/apk/local/app-local.apk",
+    "apk_sha256": "f490a36451650d1f1cd2812cfb0336d7619eb60b6b274f6e940785c84096e0c9",
+    "authorized_device_serial": "RFCX90EZP3X",
+    "device_model": "SM-S911B",
+    "authorized_robot_endpoint": "<OWNER_CONFIRMED_ROBOT_IP>:9999"
+  },
+  "preserved_prior_manifests": [
+    {
+      "revision": "R0",
+      "filename": "L05_EVIDENCE_MANIFEST.json",
+      "sha256": "8f74379b7425896f4e228ab89ca942c05eea9a3190e5cd74604d2e910b49ef10"
+    },
+    {
+      "revision": "R1",
+      "filename": "L05_R1_EVIDENCE_MANIFEST.json",
+      "sha256": "0fffcbf523b8309969ce7ac5e014c6824b2c74478dcfd49392da6ad1c2d4e13d"
+    },
+    {
+      "revision": "D1",
+      "filename": "L05_D1_EVIDENCE_MANIFEST.json",
+      "sha256": "a99ddcc9ac5e4c039072d42a032ecfd6f09d365e289f08ac10ec4137a4108cbc"
+    },
+    {
+      "revision": "R2",
+      "filename": "L05_R2_EVIDENCE_MANIFEST.json",
+      "sha256": "3b3181f87dbcf24cc3e6287da44c1875d1c5f564df17749a44238dfa420a080d"
+    }
+  ],
+  "r3_deliverables": [
+    {
+      "filename": "L05_R3_NETWORK_CAPTURE_FEASIBILITY.md",
+      "bytes": 8372,
+      "sha256": "770500b194bb5743a5f2a5ade267a951ecce5588a9045dc9bf673eedd74fe968"
+    },
+    {
+      "filename": "L05_R3_CAPTURE_PLAN_REVIEW.md",
+      "bytes": 3157,
+      "sha256": "4b705f5996ce5ffed973f1dae2599888bf0bf3f60a109e81775d3bf9685e5479"
+    },
+    {
+      "filename": "L05_R3_HIL_03_WIRE_EVIDENCE.json",
+      "bytes": 3334,
+      "sha256": "e9209f0857dc1be83aa929dc0a7da8038cc4612831746a7a4724a6796218c3e4"
+    },
+    {
+      "filename": "L05_R3_RASTER_HASH_EVIDENCE.json",
+      "bytes": 2197,
+      "sha256": "9d39062d260a38d12c2bccc070e7e8702c8df92f6af818d0c6ae6412aa8fc164"
+    },
+    {
+      "filename": "L05_R3_TEARDOWN_TIMING_EVIDENCE.json",
+      "bytes": 7022,
+      "sha256": "2a8a153909d2f7bdfc97d7f305c00ff9b2691772545f3f0fd06434e6b9ed92b1"
+    },
+    {
+      "filename": "L05_R3_RESIDUAL_FINDINGS_REGISTER.json",
+      "bytes": 8715,
+      "sha256": "32409f23b48a8a813b8483b46b79fbf883377b932c0197dfeddae0a493197122"
+    },
+    {
+      "filename": "L05_R3_SANITIZED_TEST_RESULTS.json",
+      "bytes": 3995,
+      "sha256": "8a810ddb59ecaa7da216be4beb488b4740746e24a428f4b56a2dab7db22de8f2"
+    },
+    {
+      "filename": "L05_R3_FINAL_ACCEPTANCE_REPORT.md",
+      "bytes": 9500,
+      "sha256": "0d4e51aa3b862049b5b248e01b911fce67c296da2422da90236a077bb6f75924"
+    },
+    {
+      "filename": "L05_R3_INDEPENDENT_HIL_REVIEW.md",
+      "bytes": 5732,
+      "sha256": "472cdcd74cf6ea95ec7bab63f7a0bef9a6b030f865824c8b49a9ea3e57136932"
+    },
+    {
+      "filename": "L05_CHECKPOINT.md",
+      "bytes": 9587,
+      "sha256": "51e88731893a5e89a945aa690194533e56ba7d7bfc16caae807ff74ab2ca26a2"
+    }
+  ]
+}

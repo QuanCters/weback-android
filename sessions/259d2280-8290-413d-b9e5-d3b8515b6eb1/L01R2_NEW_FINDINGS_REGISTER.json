@@ -1,0 +1,137 @@
+{
+  "review_id": "L01R2",
+  "target_change_id": "LOC-001",
+  "target_revision": "1.1.0",
+  "verdict": "CHANGES_REQUIRED",
+  "counts": {
+    "P0": 0,
+    "P1": 4,
+    "P2": 2,
+    "P3": 1,
+    "total": 7,
+    "blocks_human_spec_approval": 6,
+    "blocks_l02a_protocol_contract": 0,
+    "blocks_l02a_execution_via_unapproved_spec": 6
+  },
+  "findings": [
+    {
+      "finding_id": "FIND-L01R2-01",
+      "severity": "P1",
+      "workstream": "E — T4 & Build Topology Feasibility (Regressed FIND-L01R-03)",
+      "related_original_finding_id": "FIND-L01R-03",
+      "affected_documents": [
+        "specs/changes/LOC-001/design.md",
+        "specs/changes/LOC-001/tasks.md",
+        "specs/changes/LOC-001/t4-transition-proposal.md",
+        "docs/engineering/L01F_T4_ARCHITECTURE_DECISIONS.md"
+      ],
+      "exact_section_or_line": "design.md §1.1 (lines 31-38); tasks.md Task 5 (lines 68-72); t4-transition-proposal.md §2.2 (lines 48-52); L01F_T4_ARCHITECTURE_DECISIONS.md §1.2 (lines 16-26)",
+      "evidence": "design.md §1.1 narrows AppContainer in app/src/main/ to variant-agnostic services plus nullable pilotCapabilityBridge: PilotCapabilityBridge?, delegates WeBackApplication.onCreate() to VariantAppContainerFactory, and relocates DefaultPilotContainer / PilotSessionController / OkHttp* / KeystoreAeadTokenStore / AuthorizedPilotEndpointTrustPolicy / PilotReadinessSheet to app/src/cloudPilot/java/. Simultaneously, design.md line 38, tasks.md line 72, and t4-transition-proposal.md line 52 state this keeps all 157 existing regression tests in app/src/test/java/ completely untouched. Direct inspection of canonical 184175a proves 12 existing unit test files in app/src/test/java/ (ConnectivityRecoveryTest, AppContainerTest, PilotBuildSeparationTest, Fct004CPilotAdmissionTest, Fct004CDurableConsumptionFaultTest, Fct004CExternalApprovalTrustBoundaryTest, Fct004CApprovedOperationScopeTest, Fct004CLiveLifecycleRegressionTest, Fct004CLiveWorkflowActivityTest, Fct004CMockExpiryReadinessTest, MainActivityMockPilotFlowTest, PilotSignInSheetTest) and 1 androidTest file (PilotDeviceAcceptanceInstrumentationTest) directly instantiate DefaultAppContainer(...) and/or access pilotAuthorizationGate, pilotSessionController, offlineMockAuthorizationGate, offlineMockPilotController, sessionCoordinator, inventoryRepository, realtimeTransport, endpointTrustPolicy, startOfflineMockPilot(), loadProvisionedLiveAuthorization(), or activateLivePilot() off AppContainer / WeBackApplication.container (AppContainer.kt:88-126, WeBackApplication.kt:8). Furthermore, design.md §1.1 omits specifying whether OfflineFixtureAuthGateway, OfflineFixtureInventoryGateway, OfflineFixtureRealtimeTransport, SessionCoordinator, DeviceInventoryRepository, EndpointTrustPolicy, PilotReadOnlyTransportBoundary, PilotActiveCallRegistry, and PilotSanitizedExporter stay in src/main/ or move to src/cloudPilot/.",
+      "failure_scenario": "During L04A, removing those members from AppContainer and replacing DefaultAppContainer in src/main/ while leaving app/src/test/java/ and app/src/androidTest/ untouched causes immediate Kotlin compilation failures in testDebugUnitTest, testPilotUnitTest, and assemblePilotAndroidTest. Conversely, keeping concrete cloud pilot references on AppContainer in src/main/ leaks cloud pilot classes into app-local.apk DEX.",
+      "minimal_correction": "Either: (a) keep DefaultAppContainer and the richer PilotAppContainer interface (or compatibility properties exposed strictly via src/cloudPilot/ DefaultAppContainer) in src/cloudPilot/java/, declare VariantAppContainerFactory cleanly, explicitly partition cloud-container-dependent test files from shared offline tests (e.g., moving those specific 12 unit test files / test helper extensions into src/testCloudPilot/ wired to testDebug and testPilot — preserving 100% of existing assertions verbatim via authorized L04A test-wiring update in Task 5 allowed paths, without claiming app/src/test/java/ remains untouched); AND (b) explicitly enumerate every class relocated to src/cloudPilot/ vs retained in src/main/ (and ensure EndpointTrustAndRedirectTest.kt src/main scanner continues inspecting production security code cleanly).",
+      "blocks_human_spec_approval": true,
+      "blocks_l02a_protocol_contract": false
+    },
+    {
+      "finding_id": "FIND-L01R2-02",
+      "severity": "P1",
+      "workstream": "E — T4 Source-Set Configuration & Test Inclusion (Residual FIND-L01R-04)",
+      "related_original_finding_id": "FIND-L01R-04",
+      "affected_documents": [
+        "specs/changes/LOC-001/design.md",
+        "specs/changes/LOC-001/tasks.md",
+        "specs/changes/LOC-001/t4-transition-proposal.md",
+        "specs/changes/LOC-001/validation.md"
+      ],
+      "exact_section_or_line": "t4-transition-proposal.md §2.2 (lines 42, 50-52) & §4.2 note (line 93); design.md §1.1 (line 38); tasks.md Task 2 (line 27), Task 3 (line 43), Task 4 (line 58), Task 5 (line 72)",
+      "evidence": "t4-transition-proposal.md line 52 and design.md line 38 replace testLocal sources via sourceSets.getByName('testLocal').java.setSrcDirs(listOf('src/testLocalShared/java', 'src/testLocal/java')), excluding app/src/test/java/ completely. Yet DashboardScreenControlTest.kt (UI), DomainPurityTest.kt (domain purity), and TestDispatcherProvider.kt (test utilities) live under app/src/test/java/ on 184175a, AND tasks.md Tasks 2, 3, and 4 place ALL newly authored L02A, L02B, and L03A unit/Compose tests (Hoslam*Test, LocalReplayViewerTest, LocalMapTruthfulnessUiTest) under app/src/test/java/ (plus L02A synthetic vectors under app/src/test/resources/hoslam/), while Task 5 prohibits modifying app/src/test/java/. Despite this exclusion, t4-transition-proposal.md line 42 states DashboardScreenControlTest, LocalReplayViewerTest, and LocalMapTruthfulnessUiTest compile and pass in testLocalUnitTest, and line 93 states local-android-unit-tests runs DashboardScreenControlTest.",
+      "failure_scenario": "Running ./gradlew testLocalUnitTest in L04A silently skips or fails to compile DashboardScreenControlTest, DomainPurityTest, all L02A/L02B codec tests, and all L03A replay/UI tests because none of them exist inside src/testLocalShared/java or src/testLocal/java, leaving local-android-unit-tests without the claimed pure-domain, codec, and shared Dashboard UI proofs.",
+      "minimal_correction": "Author all new LOC-001 shared unit/Compose tests (L02A, L02B, L03A) and synthetic fixture test resources directly under app/src/testLocalShared/{java,resources} (wired to testDebug, testPilot, and testLocal via Gradle srcDirs/resources) — OR keep app/src/test/ as the shared offline/local source set from Day 1 and relocate ONLY the 12 cloud-pilot-dependent test files in L04A to src/testCloudPilot/ (wired to testDebug and testPilot). Align Task 2, Task 3, Task 4, Task 5, design.md §1.1, and t4-transition-proposal.md §2.2 uniformly.",
+      "blocks_human_spec_approval": true,
+      "blocks_l02a_protocol_contract": false
+    },
+    {
+      "finding_id": "FIND-L01R2-03",
+      "severity": "P1",
+      "workstream": "E — DEX Validation Prefix Bug & Incomplete Exclusion List (Residual FIND-L01R-03 / 04)",
+      "related_original_finding_id": "FIND-L01R-04",
+      "affected_documents": [
+        "specs/changes/LOC-001/t4-transition-proposal.md",
+        "specs/changes/LOC-001/validation.md",
+        "docs/engineering/L01F_T4_ARCHITECTURE_DECISIONS.md"
+      ],
+      "exact_section_or_line": "t4-transition-proposal.md §3 item 2 (lines 68-70); L01F_T4_ARCHITECTURE_DECISIONS.md §3 item 1 (lines 48-50); validation.md TEST-LOCAL-514 (line 40)",
+      "evidence": "Canonical verification/checks/apk_validator.py lines 173-174 match DEX class descriptors with cls.startswith(prohibited). t4-transition-proposal.md lines 68-70 prescribe adding ';'-terminated exact class descriptors to prohibited_dex_prefixes: 'Lcom/weback/robot/protocol/local/ReceiveOnlyTcpSource;', 'Lcom/weback/robot/security/LocalLanTrustPolicy;', and the 9 ';'-terminated entries of CLOUD_PILOT_DEX_CLASSES (e.g., 'Lcom/weback/robot/app/pilot/PilotSessionController;'). Kotlin compiler emits companion objects ($Companion), suspend coroutine state machines ($connect$1), and lambdas ($...) with '$' inserted before ';', so cls.startswith('...ClassName;') returns False on every inner/lambda class. Additionally, CLOUD_PILOT_DEX_CLASSES omits DefaultPilotContainer / PilotCapabilityBridgeImpl (and DefaultAppContainer if moved), PilotCapabilityRestrictedInventoryGateway, PilotReadOnlyWebSocketTransport, AndroidKeystoreAeadCipherProvider, and PilotReadinessSheet.",
+      "failure_scenario": "Lambda or companion DEX classes from prohibited local socket code in app-pilot.apk/app-debug.apk or cloud pilot factories (e.g. PilotSessionController$activatePilot$2; or omitted PilotCapabilityBridgeImpl) evade apk_validator.py DEX checks without triggering failure.",
+      "minimal_correction": "Update t4-transition-proposal.md §3 item 2 so prohibited class matching uses stems without trailing ';' checking (cls == f'{stem};' or cls.startswith(f'{stem}$')) plus package prefixes where appropriate ('Lcom/weback/robot/ui/pilot/', 'Lcom/weback/robot/protocol/pilot/'), complete CLOUD_PILOT_DEX_CLASSES with DefaultPilotContainer/PilotCapabilityBridgeImpl/PilotCapabilityRestrictedInventoryGateway/PilotReadOnlyWebSocketTransport/AndroidKeystoreAeadCipherProvider/PilotReadinessSheet, and add inner/lambda DEX class negative selftests ($Companion, $lambda$0) to TEST-LOCAL-521.",
+      "blocks_human_spec_approval": true,
+      "blocks_l02a_protocol_contract": false
+    },
+    {
+      "finding_id": "FIND-L01R2-04",
+      "severity": "P1",
+      "workstream": "F — Lifecycle FSM Contradiction Between Mermaid Diagram and Retention Table (Residual FIND-L01R-05)",
+      "related_original_finding_id": "FIND-L01R-05",
+      "affected_documents": [
+        "specs/changes/LOC-001/design.md"
+      ],
+      "exact_section_or_line": "design.md §3 Mermaid stateDiagram-v2 (lines 123, 128, 133, 138-142) vs §3.2 Map Retention & Clearing Contract table (lines 162-172)",
+      "evidence": "design.md lines 123, 128, 133, and 138 specify transitions from Connecting, WaitingForMap, Streaming, and Stale on 'Stop / Background / Exit / Rotation / TargetChange' directly to state 'Idle'. Immediately below in §3.2, lines 167-168 mandate Terminal State 'Disconnected(BACKGROUNDED)' with label 'Disconnected (Backgrounded — Manual Reconnect Required)' for Background (!isChangingConfigurations) and 'Disconnected(CONFIG_CHANGE_RECONNECT_REQUIRED)' with label 'Disconnected (Configuration Changed — Manual Reconnect Required)' for Rotation / ConfigChange, reserving 'Idle' solely for UserStop, TargetChange, and ScreenExit (lines 164-166). L01F_PROTOCOL_CONTRACT_DECISIONS.md line 81 likewise lists both Idle and Disconnected(BACKGROUNDED | CONFIG_CHANGE_RECONNECT_REQUIRED). In addition, Mermaid lines 139-142 omit what Rotation or UserStart does when already in Disconnected or Error.",
+      "failure_scenario": "L04B implementation following the §3 Mermaid transitions sends Background and Rotation to Idle, violating §3.2, AC-508.1 UI labels, and TEST-LOCAL-519, or misbehaves when rotating while displaying a retained DISCONNECTED/STALE or ERROR/STALE map.",
+      "minimal_correction": "Update design.md §3 Mermaid diagram lines 123, 128, 133, 138 to split 'Stop / Exit / TargetChange --> Idle' from 'Background / Rotation --> Disconnected' (matching §3.2 rows 164-168), and explicitly specify total transitions from Disconnected/Error on UserStart/Reconnect, Stop/Clear/Exit/TargetChange, Background, and Rotation.",
+      "blocks_human_spec_approval": true,
+      "blocks_l02a_protocol_contract": false
+    },
+    {
+      "finding_id": "FIND-L01R2-05",
+      "severity": "P2",
+      "workstream": "D — Unnecessary Shared SecretRedactor Modification & Test Exclusion (Residual FIND-L01R-06)",
+      "related_original_finding_id": "FIND-L01R-06",
+      "affected_documents": [
+        "specs/changes/LOC-001/requirements.md",
+        "specs/changes/LOC-001/design.md",
+        "specs/changes/LOC-001/tasks.md",
+        "specs/changes/LOC-001/validation.md",
+        "specs/changes/LOC-001/risk-assessment.md"
+      ],
+      "exact_section_or_line": "requirements.md AC-508.2 (line 79); design.md §4 item 4 (line 191); tasks.md Task 6 (line 87); validation.md TEST-LOCAL-517 (line 43); risk-assessment.md THREAT-505 (line 29)",
+      "evidence": "design.md line 189 establishes construction-time privacy: LocalDiagnosticEvent accepts only typed metadata and counters (category, errorCode, frameStartOffset, width, height, mapCount, auxCount, trajCount, generationId, state), structurally excluding raw LAN IP strings, ByteArray, RasterSnapshot, RawHoslamFrame, and unsanitized Throwables. Despite that clean boundary, AC-508.2, design.md line 191, and Task 6 line 87 also mandate modifying shared app/src/main/java/com/weback/robot/security/SecretRedactor.kt with a broad regex \\b(?:\\d{1,3}\\.){3}\\d{1,3}(?::\\d{1,5})?\\b -> [REDACTED_IP] and updating SecretRedactorTest.kt. SecretRedactor.kt is shared by DiagnosticLogger.kt and PilotSanitizedExporter.kt across frozen cloud pilot (FCT-004C) and offline builds; the broad regex scrubs loopback 127.0.0.1:8080, non-IP 4-part dot-separated numeric strings (e.g., 4-part versions), and cloud test/safeHostPath diagnostics globally across all variants. Worse, SecretRedactorTest.kt resides in app/src/test/java/ which is excluded from testLocalUnitTest under Task 5's testLocal.setSrcDirs rule.",
+      "failure_scenario": "Modifying shared SecretRedactor.kt creates unnecessary T3/T4 regression surface across frozen cloud pilot diagnostics and leaves the added SecretRedactorTest assertion unexecuted under local-android-unit-tests (testLocalUnitTest).",
+      "minimal_correction": "Keep shared SecretRedactor.kt and SecretRedactorTest.kt unmodified. Rely primarily on data minimization by construction in LocalDiagnosticEvent / LocalDiagnosticLogger (zero IP strings or raw Throwable messages enter the ring buffer), and confine any defensive local Throwable/IPv4 scrubbing helper strictly inside src/local/java/com/weback/robot/security/ tested in src/testLocal/.../LocalPrivacyRedactionTest.kt.",
+      "blocks_human_spec_approval": true,
+      "blocks_l02a_protocol_contract": false
+    },
+    {
+      "finding_id": "FIND-L01R2-06",
+      "severity": "P2",
+      "workstream": "C — Epistemic Boundary Mixing on Trajectory N=0 / NaN / Infinity",
+      "related_original_finding_id": "FIND-L01R-07",
+      "affected_documents": [
+        "specs/changes/LOC-001/hoslam-evidence-and-unknowns.md",
+        "specs/changes/LOC-001/requirements.md"
+      ],
+      "exact_section_or_line": "hoslam-evidence-and-unknowns.md §2 (lines 24-47, especially lines 26 & 46); requirements.md AC-504.1 (line 46)",
+      "evidence": "hoslam-evidence-and-unknowns.md §2 heads lines 26-46 with 'Status: VERIFIED_CAPTURE for observed framing and raw raster layout on Rapido R8S owner capture E-002', and line 46 combines capture observations ('1..144 observed in capture') with unverified encoding guesses ('candidate float32 LE pairs') and defensive design policies ('N = 0 at L = 16 and non-finite NaN/Infinity float values tolerated structurally without arithmetic crash'). Neither E-002 nor verify_capture.py (line 46: checks '(size-16)%8' only, never decodes floats) proves that the 8-byte slots are IEEE-754 float32 or that firmware emits/permits N=0 or NaN/Infinity.",
+      "failure_scenario": "Future developers treat 'candidate float32 LE pairs' or N=0 / NaN / Infinity tolerance as established vendor protocol semantics or decode float coordinates into intermediate models prematurely, leading to false pose, heading, physical location, or coordinate transform assumptions prior to closing U04.",
+      "minimal_correction": "Explicitly split hoslam-evidence-and-unknowns.md §2 and AC-504.1 into three distinct epistemic categories: (1) Capture-Verified (E-002): hosltraj magic + (L-16) % 8 == 0, 8-byte slot counts 1..144 observed; (2) Defensive App Codec Constraint: pure octet-length framing/validation for L >= 16, (L-16) % 8 == 0 keeping 8-byte slots completely opaque without IEEE-754 float parsing or coordinate arithmetic (so N=0 at L=16 and arbitrary bit patterns including NaN/Infinity patterns never crash or trigger pose logic); (3) Unknown Vendor Semantics (U04): exact slot encoding (float32 vs fixed-point/int32), whether firmware ever emits N=0 or invalidates non-finite values, units, and transforms.",
+      "blocks_human_spec_approval": true,
+      "blocks_l02a_protocol_contract": false
+    },
+    {
+      "finding_id": "FIND-L01R2-07",
+      "severity": "P3",
+      "workstream": "E / G — Post-L04A CI Variable Update Omission & Single-Check Schema Binding",
+      "related_original_finding_id": "FIND-L01R-04",
+      "affected_documents": [
+        "specs/changes/LOC-001/t4-transition-proposal.md",
+        "specs/changes/LOC-001/traceability.json"
+      ],
+      "exact_section_or_line": "t4-transition-proposal.md §4.3 (lines 95-101); traceability.json AC-505.1 (line 162), AC-506.2 (line 211)",
+      "evidence": ".github/workflows/ci.yml lines 72 & 122 read repository variable vars.APPROVED_POLICY_SHA256, and verification/checks/transition.py lines 253-287 fall back to policies/checks.baseline.json if APPROVED_POLICY_SHA256 matches the old baseline instead of the new policies/checks.json digest. t4-transition-proposal.md §4.3 mandates updating checks.baseline.json to fd870ee6... atomically in L04A, but omits documenting the mandatory post-L04A-merge repository CI configuration step: updating vars.APPROVED_POLICY_SHA256 from fd870ee6... to the newly landed 15-check canonical_policy_sha256 (and clearing vars.TRANSITION_AUTHORIZATION) before L04B opens, otherwise L04B PRs would fall back via checks.baseline.json to running only 11 checks instead of 15. Separately, in traceability.json, AC-505.1 only lists 'android-unit-tests' and AC-506.2 plans only 'local-android-unit-tests' (due to spec_validator.py supporting a single check ID string per AC) even though both ACs also assert apk-validation / pilot-apk-validation / local-apk-validation DEX/permission invariants.",
+      "failure_scenario": "Forgetting to update repository vars.APPROVED_POLICY_SHA256 after L04A squash-merges causes subsequent L04B PRs to silently evaluate against 11-check checks.baseline.json via transition.py fallback rather than failing closed or enforcing the 4 new local-* checks.",
+      "minimal_correction": "Add an explicit post-merge L04A step in t4-transition-proposal.md §4.3 requiring human maintainers to update GitHub Actions variable APPROVED_POLICY_SHA256 to the new 15-check canonical_policy_sha256 (and clear TRANSITION_AUTHORIZATION) immediately after L04A push verification before starting L04B; and document secondary check dependencies alongside primary check IDs in traceability.json.",
+      "blocks_human_spec_approval": false,
+      "blocks_l02a_protocol_contract": false
+    }
+  ]
+}

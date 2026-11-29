@@ -1,0 +1,5 @@
+{
+  "summary": "Read-only L04A test migration compatibility note analyzing concrete cloud/pilot imports in LocalMapActivityNavigationTest.kt and preserving AC-501.3 behavioral non-fallback verification across future debug/pilot/local variants without editing L04A files or expanding the frozen 45-file inventory.",
+  "updatedAt": "2026-11-28T06:28:06.662317979Z",
+  "userFacing": true
+}

@@ -1,0 +1,23 @@
+{
+  "revision": "R1",
+  "gate": "L05_R1_HIL_05_SECOND_SESSION_RECOVERY",
+  "title": "Manual Second-Session Recovery & Post-Live Synthetic Replay Verification",
+  "execution_timestamp": "2026-11-29T10:11:39Z",
+  "hil_05_status": "NOT_RUN_BLOCKED_BY_HIL_02",
+  "post_live_synthetic_replay_status": "NOT_RUN_PRESERVED_TERMINAL_STATE",
+  "blocking_reason": "HIL-02 failed with ERROR (FIRST_MAP_TIMEOUT) and 0 MAP frames received. Execution halted without retrying or overwriting the preserved terminal failure state on the device.",
+  "hil_05_pending_steps": [
+    "Verify no automatic reconnect after confirmed HIL-02/HIL-04 teardown",
+    "Perform fresh manual consent through UI",
+    "Establish new authorized live session and verify >= 1 newly accepted MAP",
+    "Verify counters and absence of stale previous-session errors",
+    "Tap Stop Live and verify IDLE"
+  ],
+  "post_live_synthetic_replay_pending_steps": [
+    "Test Play Replay, Pause Replay, and Restart Replay on physical phone after live sessions",
+    "Verify SYNTHETIC REPLAY badge and PLAYING (SYNTHETIC REPLAY — NOT LIVE) / PAUSED labels on device",
+    "Verify Zoom +, Zoom -, Pan +, and Reset View controls on rendered synthetic canvas",
+    "Confirm zero live TCP port 9999 connection initiated during synthetic replay"
+  ],
+  "non_connection_replay_baseline_reference": "L05_SYNTHETIC_REPLAY_AND_UI_REPORT.md (retained untouched from R0)"
+}

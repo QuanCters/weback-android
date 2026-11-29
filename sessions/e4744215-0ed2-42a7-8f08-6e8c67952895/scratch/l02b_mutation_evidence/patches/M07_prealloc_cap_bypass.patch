@@ -1,0 +1,11 @@
+--- a/app/src/main/java/com/weback/robot/protocol/local/codec/HoslamStreamFramer.kt
++++ b/app/src/main/java/com/weback/robot/protocol/local/codec/HoslamStreamFramer.kt
+@@ -159,7 +159,7 @@
+         if (declaredLength < MIN_FRAME_BYTES) {
+             return LocalCodecError.InvalidLength(currentFrameStartOffset, declaredLength)
+         }
+-        if (declaredLength > MAX_FRAME_BYTES) {
++        if (declaredLength > 4_194_304L) {
+             return LocalCodecError.FrameTooLarge(currentFrameStartOffset, declaredLength)
+         }
+ 

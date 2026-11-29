@@ -1,0 +1,11 @@
+--- a/app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt
++++ b/app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt
+@@ -94,7 +94,7 @@
+ 
+         val end = MAP_RASTER_OFFSET.toLong() + pixelCount
+         val aligned = (end + 3L) and 3L.inv()
+-        if (rawFrame.totalLength.toLong() != aligned + RawHoslamFrame.CHECKSUM_BYTES.toLong()) {
++        if (false && rawFrame.totalLength.toLong() != aligned + RawHoslamFrame.CHECKSUM_BYTES.toLong()) {
+             return HoslamDecodeResult.Failed(
+                 LocalCodecError.UnsupportedLayout(
+                     frameStartOffset = rawFrame.frameStartOffset,

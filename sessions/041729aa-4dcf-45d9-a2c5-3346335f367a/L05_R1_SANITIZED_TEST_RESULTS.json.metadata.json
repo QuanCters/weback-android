@@ -1,0 +1,5 @@
+{
+  "summary":  "Consolidated Stage L05 R1 sanitized test results matrix combining reused HIL-01 PASS (21/21), HIL-02 FAIL (FIRST_MAP_TIMEOUT), HIL-03 INCONCLUSIVE, blocked HIL-04/05, and post-live-attempt privacy PASS.",
+  "updatedAt":  "2026-11-29T10:14:29.542343652Z",
+  "userFacing":  true
+}

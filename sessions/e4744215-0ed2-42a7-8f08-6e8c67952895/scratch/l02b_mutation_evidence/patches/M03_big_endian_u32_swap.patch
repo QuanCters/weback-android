@@ -1,0 +1,17 @@
+--- a/app/src/main/java/com/weback/robot/protocol/local/codec/HoslamByteUtils.kt
++++ b/app/src/main/java/com/weback/robot/protocol/local/codec/HoslamByteUtils.kt
+@@ -15,10 +15,10 @@
+         require(offset >= 0 && offset <= bytes.size - 4) {
+             "Insufficient bytes for u32 LE at offset $offset (size=${bytes.size})"
+         }
+-        return (bytes[offset].toLong() and 0xFFL) or
+-            ((bytes[offset + 1].toLong() and 0xFFL) shl 8) or
+-            ((bytes[offset + 2].toLong() and 0xFFL) shl 16) or
+-            ((bytes[offset + 3].toLong() and 0xFFL) shl 24)
++        return ((bytes[offset].toLong() and 0xFFL) shl 24) or
++            ((bytes[offset + 1].toLong() and 0xFFL) shl 16) or
++            ((bytes[offset + 2].toLong() and 0xFFL) shl 8) or
++            (bytes[offset + 3].toLong() and 0xFFL)
+     }
+ 
+     /**

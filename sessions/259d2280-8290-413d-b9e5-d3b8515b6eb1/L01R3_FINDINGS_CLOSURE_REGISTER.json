@@ -1,0 +1,190 @@
+{
+  "review_id": "L01R3",
+  "reviewer_role": "Independent Principal Software Architect, Protocol Engineer, Security Reviewer, and Verification Engineer (same reviewer as L01R and L01R2)",
+  "review_date_utc": "2026-11-27",
+  "target_change_id": "LOC-001",
+  "target_revision": "1.2.0",
+  "canonical_manifest_sha256_verified": "38ee6b92acd9e92168d7b02ec0b94d7fb1c0bf4724ba87a8318aa16f846f651e",
+  "file_count_verified": 20,
+  "git_head_sha_confirmed": "184175a14e5eb6659396c95624e2d3b08d1078a1",
+  "git_head_tree_confirmed": "4a460199553cb237114895d105f4e20971f409d6",
+  "active_policy_sha256_confirmed": "fd870ee6b2b324aa1d2bfbe84d9282df13708821cb7d291d2560d0a80a77bbc4",
+  "baseline_policy_sha256_confirmed": "e688b6fef22290281facf91d26f42ae53ff527ca7f6b599a750d24d66873985e",
+  "spec_validator_result": "PASS",
+  "harness_selftests_result": "PASS_195_OF_195",
+  "fixture_verification_result": "valid_mixed.bin PASS; all 6 negative vectors exit=1 PASS",
+  "findings": [
+    {
+      "finding_id": "FIND-L01R-01",
+      "severity": "P1",
+      "original_defect": "Single-stage AC ownership unclear; fixture import paths not guaranteed; merged-spec prerequisites missing.",
+      "l01r2_status": "CLOSED",
+      "l01r3_closure_status": "PRESERVED_CLOSED",
+      "independent_evidence": "design.md §1.2 Planned Package Layout: all 22 ACs assigned to exactly one stage/task. Task 2 specifies 8-file SHA-256 import procedure from docs/rapido_spec_pack/fixtures/ into app/src/test/resources/hoslam/ with manifest.json SHA checks. traceability.json: 10 REQs, 22 ACs, all single stage_owner verified programmatically. L02A allowed paths unchanged from rev 1.1.0.",
+      "remaining_limitations": "None material to spec approval. Fixture copy executes in L02A."
+    },
+    {
+      "finding_id": "FIND-L01R-02",
+      "severity": "P1",
+      "original_defect": "readU32Le implementation unclear; FrameTooLarge for 0x80000010/0xFFFFFFFF; EndOfStream vs TruncatedFrame distinction; frameStartOffset definition.",
+      "l01r2_status": "CLOSED",
+      "l01r3_closure_status": "PRESERVED_CLOSED",
+      "independent_evidence": "design.md §2.1: exact 4-line readU32Le code with per-byte (b.toLong() and 0xFFL) before shift. §2.3 error precedence: 0x80000010L and 0xFFFFFFFL listed as FrameTooLarge examples. §2.2: finish() clean boundary -> EndOfStream (non-error); 1..11 header or partial body -> TruncatedFrame(frameStartOffset, bytesReadInFrame). requirements.md AC-502.2: 0x80000010L and 0xFFFFFFFF explicitly named FrameTooLarge. TEST-LOCAL-505 specifies 0x80000010 -> strictly FrameTooLarge(0L, 2_147_483_664L). Zero ZLIB in L02A/L02B paths. All unchanged from rev 1.1.0.",
+      "remaining_limitations": "None. All framer contracts preserved intact."
+    },
+    {
+      "finding_id": "FIND-L01R-03",
+      "severity": "P1",
+      "original_defect": "L01F introduced regression: claimed '157 tests untouched' while simultaneously removing DefaultAppContainer/cloud members from src/main/, causing 12 unit test files + PilotDeviceAcceptanceInstrumentationTest to fail to compile. FIND-L01R2-01 captured the regression.",
+      "l01r2_status": "REGRESSION_INTRODUCED",
+      "l01r3_closure_status": "CLOSED",
+      "independent_evidence": "FIX-01: design.md §1.1 replaces untouched claim with explicit per-file Migration Inventory table (13 container/UI-pilot files + PilotDeviceAcceptanceInstrumentationTest + KeystoreHardwareSecurityLevelTest + 32 cloud/gateway files = 45 files migrated) with exact dependency, applicable variants, future source-set, required L04A adaptation, unchanged assertions, verification procedure, and owner. 'Untouched' claim completely eliminated. AC-506.1 requirements.md preserves common app/src/test/ across all three build types. tasks.md Task 5 L04A allowed paths include app/src/test/java/ for the 45-file migration. t4-transition-proposal.md §2.2 item 6: mandatory L04A migration gate requiring approved inventory + clean compile + JUnit XML identity match via gradle_test_adapter.py. LocalAppContainerTest/LocalBuildSeparationTest specified as new local equivalents.",
+      "remaining_limitations": "Migration and compile verification execute strictly in L04A. Explicit measurable prerequisites with hard stops."
+    },
+    {
+      "finding_id": "FIND-L01R-04",
+      "severity": "P1",
+      "original_defect": "testLocal Gradle setSrcDirs exclusion broke common tests; DEX prefix matching semicolon bug; CI variable sync omission.",
+      "l01r2_status": "PARTIALLY_RESOLVED",
+      "l01r3_closure_status": "CLOSED",
+      "independent_evidence": "FIX-02 (design.md §1.1 item 2, t4-transition-proposal.md §2.2): testLocal.java.setSrcDirs() override completely removed. app/src/test/{java,resources} retained as common source set inherited natively by testDebugUnitTest, testLocalUnitTest, AND testPilotUnitTest — DashboardScreenControlTest, DomainPurityTest, TestDispatcherProvider, all L02A-L03A tests all included without file moves. FIX-03: dollar-aware cls_desc == f'{rule};' or cls_desc.startswith(f'{rule}$') pattern specified in t4 §3.2; complete CLOUD_PILOT_DEX_RULES and LOCAL_LIVE_DEX_RULES inventories covering $Companion and coroutine lambda families. FIX-07: t4 §4.3 items 1-9 explicitly document post-merge vars.APPROVED_POLICY_SHA256 sync and TRANSITION_AUTHORIZATION clearing before L04B. All three residuals closed. No setSrcDirs found in design.md, t4-transition-proposal.md, or tasks.md specification text (programmatically verified — all occurrences are negation/prohibition statements).",
+      "remaining_limitations": "Gradle DSL and apk_validator.py edits execute in L04A under TRANSITION_AUTHORIZATION. Explicit measurable prerequisites stated."
+    },
+    {
+      "finding_id": "FIND-L01R-05",
+      "severity": "P1",
+      "original_defect": "FSM Mermaid diagram had Background/Rotation -> Idle; contradicted §3.2 Retention Table requiring Disconnected(BACKGROUNDED)/Disconnected(CONFIG_CHANGE_RECONNECT_REQUIRED).",
+      "l01r2_status": "PARTIALLY_RESOLVED",
+      "l01r3_closure_status": "CLOSED",
+      "independent_evidence": "FIX-04: design.md §3.1 Normative State Transition Table is authoritative single source. Every state x event cell specified. Background(!isChangingConfigurations) -> Disconnected(BACKGROUNDED) in all active states (Connecting, WaitingForMap, Streaming, Stale, Disconnected/Error). Rotation/ConfigChange -> Disconnected(CONFIG_CHANGE_RECONNECT_REQUIRED) in all active states. Mermaid stateDiagram-v2 verified programmatically: zero Background/Rotation -> Idle transitions present. Terminal states (Disconnected/Error) have UserStart -> Connecting and Stop/Clear/TargetChange/ScreenExit -> Idle. AC-508.1 requirements.md describes complete FSM. TEST-LOCAL-518, TEST-LOCAL-519 target all normative cells.",
+      "remaining_limitations": "Socket/lifecycle implementation executes in L04B. Specification fully consistent and unambiguous."
+    },
+    {
+      "finding_id": "FIND-L01R-06",
+      "severity": "P1",
+      "original_defect": "Shared SecretRedactor.kt modification by LOC-001 scope risked cross-variant behavioral regressions; SecretRedactorTest.kt was excluded from testLocalUnitTest.",
+      "l01r2_status": "PARTIALLY_RESOLVED",
+      "l01r3_closure_status": "CLOSED",
+      "independent_evidence": "FIX-05: design.md §4 item 4: 'Shared SecretRedactor.kt and SecretRedactorTest.kt remain completely untouched by LOC-001'. requirements.md AC-508.2: 'shared SecretRedactor.kt and SecretRedactorTest.kt remain completely unmodified (FIX-05)'. tasks.md Task 6 note: 'explicitly EXCLUDED from Task 6 and remain unmodified.' No SecretRedactor.kt in Task 6 allowed paths. Replacement: LocalDiagnosticSanitizer in src/local/java/com/weback/robot/security/ (new file, never modifying shared source). SecretRedactorTest remains in app/src/test/ (common, runs in all three test variants including testLocalUnitTest). TEST-LOCAL-517 scope changed to LocalPrivacyRedactionTest in src/testLocal/.",
+      "remaining_limitations": "LocalDiagnosticSanitizer implementation in L04B. Acceptable future prerequisite."
+    },
+    {
+      "finding_id": "FIND-L01R-07",
+      "severity": "P2",
+      "original_defect": "hosltraj trajectory validation mixed capture-verified facts with unverified float32 hypothesis. Insufficient isolation mutants.",
+      "l01r2_status": "CLOSED",
+      "l01r3_closure_status": "PRESERVED_CLOSED",
+      "independent_evidence": "hoslam-evidence-and-unknowns.md §2: Three strict categories: Category A (E-002 capture-observed: (L-16)%8==0, 1..144 slots); Category B (defensive L02B constraint: opaque byte-length check only, zero IEEE-754 float parsing, N=0 is defensive rule not vendor evidence); Category C (U04: float32 hypothesis — explicitly unverified). float32 hypothesis verified not in Category A section programmatically. TEST-LOCAL-511 (11 isolated temp-workspace mutants) preserved. FIND-L01R2-06 (FIX-06) independently upgraded to explicit 3-category epistemic separation.",
+      "remaining_limitations": "U04 remains unresolved research until L07+. No spec defect."
+    },
+    {
+      "finding_id": "FIND-L01R-08",
+      "severity": "P2",
+      "original_defect": "Synthetic fixture assets path ambiguity in Task 4.",
+      "l01r2_status": "CLOSED",
+      "l01r3_closure_status": "PRESERVED_CLOSED",
+      "independent_evidence": "tasks.md Task 4 allowed paths explicitly includes app/src/main/assets/synthetic_fixtures/ (strictly authored valid_mixed.bin + manifest.json ONLY, hash-verified). design.md §1.2 table row: main/assets/synthetic_fixtures/ -> Stage L03A. AC-505.1: SyntheticReplayTelemetrySource reads assets/synthetic_fixtures/valid_mixed.bin. Unchanged from rev 1.1.0.",
+      "remaining_limitations": "None."
+    },
+    {
+      "finding_id": "FIND-L01R-09",
+      "severity": "P2",
+      "original_defect": "AC-501.3 spy counter separation unclear; risk of fallback to simulator on error.",
+      "l01r2_status": "CLOSED",
+      "l01r3_closure_status": "PRESERVED_CLOSED",
+      "independent_evidence": "AC-501.3 requirements.md: zero automatic fallback, verified via provider/factory spy counters. TEST-LOCAL-513: spy RobotTransport and auth/cloud gateway providers asserting 0 fallback invocations. TEST-LOCAL-516: spy cloud/simulator factories record 0 calls. Unchanged from rev 1.1.0.",
+      "remaining_limitations": "None."
+    },
+    {
+      "finding_id": "FIND-L01R-10",
+      "severity": "P3",
+      "original_defect": "RawHoslamFrame/RasterSnapshot defensive copy, equals/hashCode, redacted toString not fully specified. HIL not separated from android_smoke_test.py.",
+      "l01r2_status": "CLOSED",
+      "l01r3_closure_status": "PRESERVED_CLOSED",
+      "independent_evidence": "design.md §1.3: RawHoslamFrame defensive copyOf() on construction, copyBytes(), bodyByteAt(), content equals/hashCode, redacted toString never emitting raw bytes. RasterSnapshot private val pixels copyOf(), copyPixels(), pixelAt(), content-based equals/hashCode, toString emits only width/height/frameGeneration/rasterSha256 without pixel contents. TEST-LOCAL-523 explicitly: 'Human-Operated Manual HIL Acceptance (NOT_RUN in CI; distinct from android_smoke_test.py)'. traceability.json: manual_hil_gate_distinct_from_android_smoke_test: true for AC-510.2. All preserved.",
+      "remaining_limitations": "None."
+    },
+    {
+      "finding_id": "FIND-L01R2-01",
+      "severity": "P1",
+      "original_defect": "Composition regression: design.md §1.1 removed cloud members from src/main/ AppContainer while claiming all 157 tests in app/src/test/java/ stay completely untouched — 12 unit test files + PilotDeviceAcceptanceInstrumentationTest would fail to compile.",
+      "l01r2_status": "OPEN_P1",
+      "l01r3_closure_status": "CLOSED",
+      "independent_evidence": "FIX-01: design.md §1.1 now has explicit per-file Migration Inventory table (13 container/UI-pilot files + PilotDeviceAcceptanceInstrumentationTest + 32 cloud/gateway files = 45 files) with exact dependency, applicable variants, future source-set, required L04A adaptation, unchanged assertions, verification procedure, and owner. Contradiction eliminated: 'untouched' claim replaced with behavioral preservation guarantee. Mandatory approved Migration Inventory prerequisite + clean compile + JUnit XML identity match via gradle_test_adapter.py required before L04A passes. LocalAppContainerTest/LocalBuildSeparationTest specified as new local equivalents. No residual ambiguity.",
+      "remaining_limitations": "Migration physically executes in L04A. Explicit measurable prerequisites with hard stops."
+    },
+    {
+      "finding_id": "FIND-L01R2-02",
+      "severity": "P1",
+      "original_defect": "testLocal.java.setSrcDirs() override excluded app/src/test/java/ where DashboardScreenControlTest, DomainPurityTest, TestDispatcherProvider, L02A-L03A tests reside, while claiming they pass in testLocalUnitTest.",
+      "l01r2_status": "OPEN_P1",
+      "l01r3_closure_status": "CLOSED",
+      "independent_evidence": "FIX-02: setSrcDirs override completely eliminated. t4-transition-proposal.md §2.2 item 4 specifies ONLY additive srcDir() calls. Comment: 'Android Gradle inherits app/src/test/{java,resources} automatically across ALL debuggable build types — debug, pilot, AND local.' Source-Set Inclusion Matrix (item 5): testLocalUnitTest row explicitly includes common offline/domain tests, TestDispatcherProvider, L02A-L03A HOSLAM tests. DashboardScreenControlTest, DomainPurityTest listed by name. design.md §1.1 item 2: app/src/test/{java,resources} held all 20 existing pure offline/common files plus L02A-L03A tests. No setSrcDirs found in specification text as a directive (all occurrences are prohibition statements, verified).",
+      "remaining_limitations": "Gradle DSL enactment in L04A. Source-set semantics fully specified."
+    },
+    {
+      "finding_id": "FIND-L01R2-03",
+      "severity": "P1",
+      "original_defect": "apk_validator.py DEX matching used cls.startswith(prohibited) with ;-terminated descriptors missing Kotlin $Companion, coroutine lambdas, and anonymous classes. Missing class families from CLOUD_PILOT_DEX_CLASSES.",
+      "l01r2_status": "OPEN_P1",
+      "l01r3_closure_status": "CLOSED",
+      "independent_evidence": "FIX-03: t4-transition-proposal.md §3.2 specifies matches_forbidden_dex_descriptor() function: 'return cls_desc == f\"{rule};\" or cls_desc.startswith(f\"{rule}$\")' for class stems. Verified in t4 source. Explicit prohibition: 'Never terminate single-class rules with ;'. Complete CLOUD_PILOT_DEX_RULES: 4 package prefixes (app/pilot/, app/session/, protocol/pilot/, ui/pilot/) covering all coroutine/lambda classes; explicit class-family stems for DefaultPilotContainer, PilotAppContainer, PilotCapabilityBridgeImpl, PilotContainerTestHooks, InMemoryMockTokenStore, NonPersistentSessionStore, all auth/inventory/WS transport classes, all cloud security/Keystore/export classes. LOCAL_LIVE_DEX_RULES covers ReceiveOnlyTcpSource, LocalLanTrustPolicy, LocalDiagnosticSanitizer. TEST-LOCAL-521 specifies 7 positive/negative selftests including $Companion, $1 lambda, secondary classes2.dex, unrelated similar-name acceptance, 3-way substitution. Zero apk_validator.py edits in L01F2 (correctly deferred to L04A).",
+      "remaining_limitations": "apk_validator.py edits execute in L04A. class-family inventory must be re-verified against compiled DEX before L04A G3/T4 approval (noted in t4 §3.5)."
+    },
+    {
+      "finding_id": "FIND-L01R2-04",
+      "severity": "P1",
+      "original_defect": "FSM Mermaid diagram (design.md §3) transitioned Background and Rotation from active states directly to Idle, contradicting §3.2 Retention Table requiring Disconnected(BACKGROUNDED) and Disconnected(CONFIG_CHANGE_RECONNECT_REQUIRED).",
+      "l01r2_status": "OPEN_P1",
+      "l01r3_closure_status": "CLOSED",
+      "independent_evidence": "FIX-04: design.md §3.1 Normative State Transition Table is authoritative single source. Rows verified: Connecting, WaitingForMap, Streaming, Stale all show Background(!isChangingConfigurations) -> Disconnected(BACKGROUNDED) and Rotation/ConfigChange -> Disconnected(CONFIG_CHANGE_RECONNECT_REQUIRED). Disconnected/Error states: same Background/Rotation -> Disconnected transitions. Mermaid stateDiagram-v2 verified programmatically: zero Background/Rotation -> Idle transitions present. Terminal state UserStart -> Connecting specified. AC-508.1, TEST-LOCAL-518, TEST-LOCAL-519 all consistent with table.",
+      "remaining_limitations": "FSM implementation in L04B. Specification fully consistent and unambiguous."
+    },
+    {
+      "finding_id": "FIND-L01R2-05",
+      "severity": "P2",
+      "original_defect": "Unnecessary modification to shared SecretRedactor.kt with global IPv4 regex affecting frozen cloud pilot/offline builds. SecretRedactorTest.kt excluded from testLocalUnitTest.",
+      "l01r2_status": "OPEN_P2",
+      "l01r3_closure_status": "CLOSED",
+      "independent_evidence": "FIX-05: requirements.md AC-508.2: 'shared SecretRedactor.kt and SecretRedactorTest.kt remain completely unmodified (FIX-05)'. design.md §4 item 4: 'completely untouched by LOC-001'. tasks.md Task 6 note: 'explicitly EXCLUDED from Task 6 and remain unmodified.' No SecretRedactor.kt in Task 6 allowed paths. TEST-LOCAL-517 scope changed to LocalPrivacyRedactionTest in src/testLocal/. SecretRedactorTest remains in app/src/test/ (common to all three build types including testLocalUnitTest). LocalDiagnosticSanitizer is a new local-only file in src/local/java/com/weback/robot/security/.",
+      "remaining_limitations": "None material. LocalDiagnosticSanitizer is a new local-only file implemented in L04B."
+    },
+    {
+      "finding_id": "FIND-L01R2-06",
+      "severity": "P2",
+      "original_defect": "hosltraj §2 labeled VERIFIED_CAPTURE but included 'candidate float32 LE pairs', N=0, NaN/Infinity tolerance. AC-504.1 mixed epistemic categories. verify_capture.py only checks structural length, never parses floats.",
+      "l01r2_status": "OPEN_P2",
+      "l01r3_closure_status": "CLOSED",
+      "independent_evidence": "FIX-06: hoslam-evidence-and-unknowns.md §2 reorganized into three explicit categories. Category A (Capture-Observed Framing E-002): hosltraj row states only '(L-16)%8==0, 1..144 8-byte slots observed' — no float32 hypothesis. Category B (Defensive App Implementation Constraints): item 3 'Opaque Trajectory Byte-Length Rule: zero IEEE-754 float parsing (Float.fromBits), zero coordinate arithmetic, zero assumption that slots are float32. N=0 empty frame is explicit defensive codec choice, not firmware evidence.' Category C (Unverified Vendor Semantics U04): float32 LE hypothesis vs fixed-point/int32, N=0/non-finite firmware validity remain UNRESOLVED. float32 verified not in Category A programmatically. AC-504.1 requirements.md: 'Keeping E-002 framing separate from defensive codec constraints and unresolved U04 semantics... N=0 empty frame rule is a defensive implementation choice, not firmware evidence.' TEST-LOCAL-508: 'without IEEE-754 float parsing; asserts zero float decoding, pose, heading, or battery models are emitted.'",
+      "remaining_limitations": "U04 semantics remain unresolved research until L07+. This is documented and appropriate."
+    },
+    {
+      "finding_id": "FIND-L01R2-07",
+      "severity": "P3",
+      "original_defect": "t4-transition-proposal.md §4.3 omitted post-L04A-merge synchronization of vars.APPROVED_POLICY_SHA256, risking silent 11-check fallback during L04B.",
+      "l01r2_status": "OPEN_P3",
+      "l01r3_closure_status": "CLOSED",
+      "independent_evidence": "FIX-07: t4-transition-proposal.md §4.3 item 7: 'Mandatory Post-Merge Synchronization of vars.APPROVED_POLICY_SHA256 (FIND-L01R2-07): authorized repository maintainer/admin MUST update GitHub Actions variable vars.APPROVED_POLICY_SHA256 from fd870ee6... to the newly landed 15-check canonical_policy_sha256 AND clear vars.TRANSITION_AUTHORIZATION before L04B opens.' Item 9: failure/recovery semantics names '11-check fallback hazard' and 'hard stop'. tasks.md Task 6 prerequisite: 'post-merge vars.APPROVED_POLICY_SHA256 verified matching 15-check policies/checks.json (hard stop before live networking if stale fallback)'. traceability.json AC-509.1: includes post-merge sync in description. TEST-LOCAL-521 includes post-merge checklist.",
+      "remaining_limitations": "None. Human maintainer action explicitly required; spec fully documents it with failure modes."
+    }
+  ],
+  "summary": {
+    "total_findings_reviewed": 17,
+    "original_l01r_findings": 10,
+    "new_l01r2_findings": 7,
+    "closure_distribution": {
+      "PRESERVED_CLOSED": 6,
+      "CLOSED": 11,
+      "PARTIALLY_RESOLVED": 0,
+      "NOT_RESOLVED": 0,
+      "REGRESSION_INTRODUCED": 0
+    },
+    "severity_summary_all_closed": {
+      "P0_unresolved": 0,
+      "P1_unresolved": 0,
+      "P2_unresolved": 0,
+      "P3_unresolved": 0
+    },
+    "new_findings_introduced_by_l01f2": 0
+  }
+}

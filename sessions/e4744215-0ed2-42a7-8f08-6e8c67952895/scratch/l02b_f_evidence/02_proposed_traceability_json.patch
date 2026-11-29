@@ -1,0 +1,19 @@
+--- a/specs/changes/LOC-001/traceability.json
++++ b/specs/changes/LOC-001/traceability.json
+@@ -105,14 +105,14 @@
+         },
+         {
+           "ac_id": "AC-503.2",
+-          "description": "Raster at offset 36 decodes directly as row-major u8 grayscale (v,v,v,255) with zero ZLIB Inflater, defensive RasterSnapshot buffer copy + content equals/redacted toString, synthetic + isolated temp-workspace mutation-kill proofs, and optional private capture oracle (NOT_RUN in CI).",
++          "description": "Raster at offset 36 decodes directly as row-major u8 grayscale (v,v,v,255) with zero ZLIB Inflater, defensive RasterSnapshot buffer copy + content equals/redacted toString, synthetic + governed isolated temp-workspace mutation proofs, and optional private capture oracle (NOT_RUN in CI).",
+           "stage_owner": "L02B",
+           "task_id": "Task 3",
+           "verification_check_id": "android-unit-tests",
+           "evidence_tier": "AUTOMATED_IMPL_PLUS_PRIVATE_ORACLE_NOT_RUN",
+           "test_oracle": "TEST-LOCAL-507, TEST-LOCAL-509, TEST-LOCAL-511",
+           "pack_test_id": "V-P06, V-P08, V-P10",
+-          "evidence_ref": "app/src/test/java/com/weback/robot/protocol/local/codec/HoslamRawRasterDecoderTest.kt (PASS) + isolated tempfile.TemporaryDirectory mutation run killing 11/11 L02B-applicable mutants (LocalMapRepository freshness-reset mutant deferred to L03A); TEST-LOCAL-509 private BIN remains NOT_RUN when absent",
++          "evidence_ref": "app/src/test/java/com/weback/robot/protocol/local/codec/HoslamRawRasterDecoderTest.kt (PASS) + governed TEST-LOCAL-511 evaluation on b9c0bed across all 11 definitions: 10 non-equivalent L02B mutants KILLED (M01-M04, M06-M10, M11a; 0 survived), 1 verified EQUIVALENT (M05 W*H Int32 mul under 1..1024 dimension guards per validation.md §3 proof + independent review), supplemental M05-GUARD upper-bound bypass KILLED (4 AssertionErrors, separate from 11 definitions); M11b LocalMapRepository freshness-reset deferred to L03A; TEST-LOCAL-509 private BIN remains NOT_RUN when absent",
+           "status": "VERIFIED"
+         }
+       ]

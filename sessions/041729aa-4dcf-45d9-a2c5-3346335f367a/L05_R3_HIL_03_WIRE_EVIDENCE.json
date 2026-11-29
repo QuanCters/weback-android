@@ -1,0 +1,63 @@
+{
+  "stage": "L05",
+  "revision": "R3",
+  "gate": "L05_R3_HIL_03_WIRE_EVIDENCE",
+  "title": "Physical Android-to-Robot Bidirectional Wire Evidence Status",
+  "timestamp_utc": "2026-11-29T11:51:36Z",
+  "execution_owner": "041729aa-4dcf-45d9-a2c5-3346335f367a",
+  "baseline": {
+    "canonical_main": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
+    "apk_sha256": "f490a36451650d1f1cd2812cfb0336d7619eb60b6b274f6e940785c84096e0c9",
+    "application_id": "com.weback.robot.local",
+    "authorized_device_serial": "RFCX90EZP3X",
+    "authorized_endpoint": "<OWNER_CONFIRMED_ROBOT_IP>:9999"
+  },
+  "overall_verdict": "INCONCLUSIVE",
+  "execution_status": "NOT_RUN_BLOCKED_BY_PHASE_A_CAPTURE_UNAVAILABILITY",
+  "complete_bidirectional_android_capture_available": false,
+  "wire_criteria": {
+    "client_to_server_zero_outbound_application_bytes": {
+      "status": "NOT_RUN",
+      "verdict": "INCONCLUSIVE",
+      "reason": "No authorized bidirectional Android-to-robot capture point provisioned."
+    },
+    "server_to_client_positive_hoslam_bytes": {
+      "status": "NOT_RUN",
+      "verdict": "INCONCLUSIVE",
+      "reason": "No authorized bidirectional Android-to-robot capture point provisioned."
+    },
+    "tcp_sequence_aware_stream_reassembly": {
+      "status": "NOT_RUN",
+      "verdict": "INCONCLUSIVE",
+      "reason": "No Android pcap available for sequence-ordered reassembly."
+    },
+    "wire_hoslam_framer_magic_length_checksum_map_decode": {
+      "status": "NOT_RUN",
+      "verdict": "INCONCLUSIVE",
+      "reason": "No Android pcap payload available."
+    },
+    "distinct_android_raster_sha256_gte_2": {
+      "status": "NOT_RUN",
+      "verdict": "INCONCLUSIVE",
+      "reason": "See L05_R3_RASTER_HASH_EVIDENCE.json."
+    },
+    "single_connection_zero_unexpected_reconnects_within_180s": {
+      "status": "NOT_RUN",
+      "verdict": "INCONCLUSIVE",
+      "reason": "Requires packet capture verification of single SYN->FIN lifecycle during captured session."
+    },
+    "teardown_fin_rst_within_1000ms_sla": {
+      "status": "NOT_RUN",
+      "verdict": "INCONCLUSIVE",
+      "reason": "See L05_R3_TEARDOWN_TIMING_EVIDENCE.json."
+    }
+  },
+  "preserved_phase_a_assessment_summary": {
+    "windows_host": "Non-elevated PktMon access denied; netsh idle; tshark/dumpcap/wireshark absent (npcap driver service RUNNING, no capture CLI/GUI consumer or STA peer-unicast visibility); icssvc stopped/manual; standard Wi-Fi STA cannot observe phone<->robot peer unicast frames.",
+    "wsl2": "Hyper-V virtual NAT /20 subnet (<WSL_ETH0_IP>) isolated from Wi-Fi LAN; tcpdump/tshark/dumpcap absent.",
+    "android_phone": "SM-S911B RFCX90EZP3X non-root uid=2000; NO_TCPDUMP; VPN capture unauthorized; /proc/net/tcp6 gives kernel state metadata only.",
+    "router_ap_switch_mirror": "Unprovisioned (no authorized router capture credential/workflow or mirror port)."
+  },
+  "strict_non_substitution_statement": "Automated ReceiveOnlyTcpBoundaryTest unit tests, Windows L05-D1 positive-control capture, Android UI frame counters, and ADB /proc/net/tcp6 polling do NOT substitute for physical Android-to-robot bidirectional wire capture.",
+  "required_human_action": "Provision router/AP tcpdump or switch SPAN/TAP capture (Path 1) or explicitly authorize a capture-capable bridge/AP topology (Path 2) before executing L05-R4."
+}

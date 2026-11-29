@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.weback.robot.review.HoslamG5ChallengeTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-11-27T11:53:45" hostname="Quan" time="0.192">
+  <properties/>
+  <testcase name="challenge10_repeatedEmptyFeedsAcrossAllLifecycleStates" classname="com.weback.robot.review.HoslamG5ChallengeTest" time="0.035"/>
+  <testcase name="challenge09_combinedMagicLengthAndChecksumDefectPrecedence" classname="com.weback.robot.review.HoslamG5ChallengeTest" time="0.001"/>
+  <testcase name="challenge06_everySplitPositionAndSeededRandomSplitsOnRepresentativeStream" classname="com.weback.robot.review.HoslamG5ChallengeTest" time="0.013"/>
+  <testcase name="challenge02_maximumLengthEnvelopeAndMaxLengthPlusOne" classname="com.weback.robot.review.HoslamG5ChallengeTest" time="0.037"/>
+  <testcase name="challenge05_headerSplitAtEveryByte1Through11ForValidAndFailingHeaders" classname="com.weback.robot.review.HoslamG5ChallengeTest" time="0.002"/>
+  <testcase name="challenge01_validMinimumLengthEnvelopeAcrossAllThreeMagics" classname="com.weback.robot.review.HoslamG5ChallengeTest" time="0.0"/>
+  <testcase name="challenge13_layoutInvalidButEnvelopeValidFixturesAndSyntheticFrames" classname="com.weback.robot.review.HoslamG5ChallengeTest" time="0.002"/>
+  <testcase name="challenge03_unsignedHighBitAndBelowMinLengths" classname="com.weback.robot.review.HoslamG5ChallengeTest" time="0.005"/>
+  <testcase name="challenge07_validInvalidValidSequencesSuppressTrailingFrames" classname="com.weback.robot.review.HoslamG5ChallengeTest" time="0.001"/>
+  <testcase name="challenge12_resetAfterAllFailureTypesAndCompletedSessions" classname="com.weback.robot.review.HoslamG5ChallengeTest" time="0.006"/>
+  <testcase name="challenge11_callerAndReturnedArrayMutationAndRawFrameContract" classname="com.weback.robot.review.HoslamG5ChallengeTest" time="0.031"/>
+  <testcase name="challenge14_multiMegabyteWindowedSliceStreamingTracksExactLongOffsets" classname="com.weback.robot.review.HoslamG5ChallengeTest" time="0.053"/>
+  <testcase name="challenge08_validFrameFollowedByTruncatedHeaderAndTruncatedBody" classname="com.weback.robot.review.HoslamG5ChallengeTest" time="0.001"/>
+  <testcase name="challenge04_highBitPayloadBytesAndHighBitStoredChecksums" classname="com.weback.robot.review.HoslamG5ChallengeTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+--- a/specs/changes/LOC-001/traceability.json
++++ b/specs/changes/LOC-001/traceability.json
+@@ -112,8 +112,8 @@
+           "evidence_tier": "AUTOMATED_IMPL_PLUS_PRIVATE_ORACLE_NOT_RUN",
+           "test_oracle": "TEST-LOCAL-507, TEST-LOCAL-509, TEST-LOCAL-511",
+           "pack_test_id": "V-P06, V-P08, V-P10",
+-          "evidence_ref": "app/src/test/java/com/weback/robot/protocol/local/codec/HoslamRawRasterDecoderTest.kt (PASS) + isolated tempfile.TemporaryDirectory mutation run killing 11/11 L02B-applicable mutants (LocalMapRepository freshness-reset mutant deferred to L03A); TEST-LOCAL-509 private BIN remains NOT_RUN when absent",
+-          "status": "VERIFIED"
++          "evidence_ref": "app/src/test/java/com/weback/robot/protocol/local/codec/HoslamRawRasterDecoderTest.kt (PASS); reconciled TEST-LOCAL-511 candidate b9c0bed evaluation: 10 non-equivalent L02B mutants KILLED (M01-M04, M06-M10, M11a), M05 EQUIVALENT under 1..1024 guards + M05-GUARD KILLED (4 AssertionErrors), M11b deferred to L03A; TEST-LOCAL-511 PENDING_GOVERNANCE_APPROVAL of validation.md amendment; TEST-LOCAL-509 private BIN remains NOT_RUN when absent",
++          "status": "BLOCKED"
+         }
+       ]
+     },

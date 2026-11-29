@@ -1,0 +1,5 @@
+{
+  "summary": "Formal mathematical, bytecode, and executable equivalence proof for TEST-LOCAL-511 Mutant M05 (Width * Height Int32 Overflow) on L02B candidate b9c0bed, plus exclusion of the invalid historical combined mutation and verification of supplemental behavioral probe M05-GUARD.",
+  "updatedAt": "2026-11-27T15:21:25.762880082Z",
+  "userFacing": true
+}

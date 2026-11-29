@@ -1,0 +1,6010 @@
+[
+  {
+    "run_index": 1,
+    "run_id": 45811924829,
+    "attempt": 1,
+    "event": "pull_request",
+    "branch": "feature/fct-004c-controlled-authentication",
+    "head_sha": "c7747387e4fccc269c693b24079ba9e71ebbebb4",
+    "conclusion": "success",
+    "created_at": "2026-11-26T11:35:12Z",
+    "started_at": "2026-11-26T11:35:14Z",
+    "completed_at": "2026-11-26T11:48:14Z",
+    "queue_s": 2.0,
+    "wall_s": 780.0,
+    "is_transition": false,
+    "policy_file": "policies/checks.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-87371ea44e84d8b43d9a1056c8246cb84062ab9c0449e4d4c9892f0315aaf4e6",
+    "cache_size_bytes": 950346879,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 11.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 8.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 106.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 403.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 243.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45811924829-1",
+        "lane": "candidate",
+        "num_checks": 11,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.14,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.62,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 63.03,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 79.28,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 25.87,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 6.23,
+            "exit_code": 0
+          },
+          "pilot-android-lint": {
+            "status": "PASS",
+            "duration_s": 92.78,
+            "exit_code": 0
+          },
+          "pilot-android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 88.38,
+            "exit_code": 0
+          },
+          "pilot-android-build": {
+            "status": "PASS",
+            "duration_s": 25.47,
+            "exit_code": 0
+          },
+          "pilot-apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.36,
+            "exit_code": 0
+          }
+        }
+      },
+      {
+        "run_id": "ci-45811924829-1-diagnostic",
+        "lane": "fast",
+        "num_checks": 11,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.16,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.42,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 12.14,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 79.83,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 13.0,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.38,
+            "exit_code": 0
+          },
+          "pilot-android-lint": {
+            "status": "PASS",
+            "duration_s": 11.95,
+            "exit_code": 0
+          },
+          "pilot-android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 88.19,
+            "exit_code": 0
+          },
+          "pilot-android-build": {
+            "status": "PASS",
+            "duration_s": 11.99,
+            "exit_code": 0
+          },
+          "pilot-apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.32,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 2,
+    "run_id": 45785329521,
+    "attempt": 1,
+    "event": "pull_request",
+    "branch": "feature/fct-004c-controlled-authentication",
+    "head_sha": "77ad87f11e3cf7f0b10f02a42073f2682571ecb0",
+    "conclusion": "success",
+    "created_at": "2026-11-26T08:41:42Z",
+    "started_at": "2026-11-26T08:41:44Z",
+    "completed_at": "2026-11-26T08:51:31Z",
+    "queue_s": 2.0,
+    "wall_s": 587.0,
+    "is_transition": false,
+    "policy_file": "policies/checks.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-87371ea44e84d8b43d9a1056c8246cb84062ab9c0449e4d4c9892f0315aaf4e6",
+    "cache_size_bytes": 950346879,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 7.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 7.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 79.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 2.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 302.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 183.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45785329521-1",
+        "lane": "candidate",
+        "num_checks": 11,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.1,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.15,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 43.57,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 61.42,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 19.5,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.91,
+            "exit_code": 0
+          },
+          "pilot-android-lint": {
+            "status": "PASS",
+            "duration_s": 68.63,
+            "exit_code": 0
+          },
+          "pilot-android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 64.27,
+            "exit_code": 0
+          },
+          "pilot-android-build": {
+            "status": "PASS",
+            "duration_s": 19.06,
+            "exit_code": 0
+          },
+          "pilot-apk-validation": {
+            "status": "PASS",
+            "duration_s": 3.92,
+            "exit_code": 0
+          }
+        }
+      },
+      {
+        "run_id": "ci-45785329521-1-diagnostic",
+        "lane": "fast",
+        "num_checks": 11,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.12,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 14.73,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 8.89,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 61.65,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 8.9,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 3.96,
+            "exit_code": 0
+          },
+          "pilot-android-lint": {
+            "status": "PASS",
+            "duration_s": 9.04,
+            "exit_code": 0
+          },
+          "pilot-android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 62.91,
+            "exit_code": 0
+          },
+          "pilot-android-build": {
+            "status": "PASS",
+            "duration_s": 9.06,
+            "exit_code": 0
+          },
+          "pilot-apk-validation": {
+            "status": "PASS",
+            "duration_s": 3.86,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 3,
+    "run_id": 45783433580,
+    "attempt": 1,
+    "event": "pull_request",
+    "branch": "feature/fct-004c-controlled-authentication",
+    "head_sha": "3a246a9c78e5a92eed82c2c832eda938e681eb8c",
+    "conclusion": "success",
+    "created_at": "2026-11-26T08:28:21Z",
+    "started_at": "2026-11-26T08:28:24Z",
+    "completed_at": "2026-11-26T08:40:59Z",
+    "queue_s": 3.0,
+    "wall_s": 755.0,
+    "is_transition": false,
+    "policy_file": "policies/checks.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-87371ea44e84d8b43d9a1056c8246cb84062ab9c0449e4d4c9892f0315aaf4e6",
+    "cache_size_bytes": 950346879,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 8.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 10.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 98.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 2.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 394.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 233.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45783433580-1",
+        "lane": "candidate",
+        "num_checks": 11,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.14,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.76,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 62.21,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 77.98,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 25.25,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.87,
+            "exit_code": 0
+          },
+          "pilot-android-lint": {
+            "status": "PASS",
+            "duration_s": 92.64,
+            "exit_code": 0
+          },
+          "pilot-android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 82.17,
+            "exit_code": 0
+          },
+          "pilot-android-build": {
+            "status": "PASS",
+            "duration_s": 25.9,
+            "exit_code": 0
+          },
+          "pilot-apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.3,
+            "exit_code": 0
+          }
+        }
+      },
+      {
+        "run_id": "ci-45783433580-1-diagnostic",
+        "lane": "fast",
+        "num_checks": 11,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.14,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.52,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 12.4,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 77.0,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 12.26,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.22,
+            "exit_code": 0
+          },
+          "pilot-android-lint": {
+            "status": "PASS",
+            "duration_s": 12.34,
+            "exit_code": 0
+          },
+          "pilot-android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 81.05,
+            "exit_code": 0
+          },
+          "pilot-android-build": {
+            "status": "PASS",
+            "duration_s": 12.39,
+            "exit_code": 0
+          },
+          "pilot-apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.27,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 4,
+    "run_id": 45778059141,
+    "attempt": 1,
+    "event": "push",
+    "branch": "main",
+    "head_sha": "bc7f6d6589b4962c092574d998f6dfce532b17c7",
+    "conclusion": "success",
+    "created_at": "2026-11-26T07:48:24Z",
+    "started_at": "2026-11-26T07:48:27Z",
+    "completed_at": "2026-11-26T07:58:02Z",
+    "queue_s": 3.0,
+    "wall_s": 575.0,
+    "is_transition": false,
+    "policy_file": "policies/checks.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-87371ea44e84d8b43d9a1056c8246cb84062ab9c0449e4d4c9892f0315aaf4e6",
+    "cache_size_bytes": 950346879,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 7.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 16.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 75.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 4.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 288.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 175.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45778059141-1",
+        "lane": "candidate",
+        "num_checks": 11,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.1,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.02,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 45.29,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 56.25,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 19.03,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.87,
+            "exit_code": 0
+          },
+          "pilot-android-lint": {
+            "status": "PASS",
+            "duration_s": 65.95,
+            "exit_code": 0
+          },
+          "pilot-android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 57.5,
+            "exit_code": 0
+          },
+          "pilot-android-build": {
+            "status": "PASS",
+            "duration_s": 18.62,
+            "exit_code": 0
+          },
+          "pilot-apk-validation": {
+            "status": "PASS",
+            "duration_s": 4.09,
+            "exit_code": 0
+          }
+        }
+      },
+      {
+        "run_id": "ci-45778059141-1-diagnostic",
+        "lane": "fast",
+        "num_checks": 11,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.1,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.15,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 9.34,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 56.4,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 9.21,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 4.08,
+            "exit_code": 0
+          },
+          "pilot-android-lint": {
+            "status": "PASS",
+            "duration_s": 9.49,
+            "exit_code": 0
+          },
+          "pilot-android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 57.25,
+            "exit_code": 0
+          },
+          "pilot-android-build": {
+            "status": "PASS",
+            "duration_s": 9.96,
+            "exit_code": 0
+          },
+          "pilot-apk-validation": {
+            "status": "PASS",
+            "duration_s": 4.31,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 5,
+    "run_id": 45776822405,
+    "attempt": 1,
+    "event": "pull_request",
+    "branch": "spec/fct-004c-controlled-authentication",
+    "head_sha": "474c30ff8cddf8b3e62a2c3231f113c4721ed61e",
+    "conclusion": "success",
+    "created_at": "2026-11-26T07:38:22Z",
+    "started_at": "2026-11-26T07:38:25Z",
+    "completed_at": "2026-11-26T07:48:00Z",
+    "queue_s": 3.0,
+    "wall_s": 575.0,
+    "is_transition": false,
+    "policy_file": "policies/checks.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-87371ea44e84d8b43d9a1056c8246cb84062ab9c0449e4d4c9892f0315aaf4e6",
+    "cache_size_bytes": 950346879,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 2.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 2.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 5.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 10.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 71.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 3.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 297.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 179.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45776822405-1",
+        "lane": "candidate",
+        "num_checks": 11,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.1,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.35,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 47.2,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 57.76,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 20.33,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.27,
+            "exit_code": 0
+          },
+          "pilot-android-lint": {
+            "status": "PASS",
+            "duration_s": 69.25,
+            "exit_code": 0
+          },
+          "pilot-android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 57.79,
+            "exit_code": 0
+          },
+          "pilot-android-build": {
+            "status": "PASS",
+            "duration_s": 19.53,
+            "exit_code": 0
+          },
+          "pilot-apk-validation": {
+            "status": "PASS",
+            "duration_s": 4.21,
+            "exit_code": 0
+          }
+        }
+      },
+      {
+        "run_id": "ci-45776822405-1-diagnostic",
+        "lane": "fast",
+        "num_checks": 11,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.1,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.02,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 10.1,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 57.65,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 9.58,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 4.1,
+            "exit_code": 0
+          },
+          "pilot-android-lint": {
+            "status": "PASS",
+            "duration_s": 9.92,
+            "exit_code": 0
+          },
+          "pilot-android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 58.09,
+            "exit_code": 0
+          },
+          "pilot-android-build": {
+            "status": "PASS",
+            "duration_s": 9.68,
+            "exit_code": 0
+          },
+          "pilot-apk-validation": {
+            "status": "PASS",
+            "duration_s": 4.06,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 6,
+    "run_id": 45775324287,
+    "attempt": 1,
+    "event": "pull_request",
+    "branch": "spec/fct-004c-controlled-authentication",
+    "head_sha": "6089d3ca0173f4696ac858bf020d339bdb2d6dc3",
+    "conclusion": "success",
+    "created_at": "2026-11-26T07:26:26Z",
+    "started_at": "2026-11-26T07:26:29Z",
+    "completed_at": "2026-11-26T07:36:12Z",
+    "queue_s": 3.0,
+    "wall_s": 583.0,
+    "is_transition": false,
+    "policy_file": "policies/checks.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-87371ea44e84d8b43d9a1056c8246cb84062ab9c0449e4d4c9892f0315aaf4e6",
+    "cache_size_bytes": 950346879,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 3.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 11.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 13.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 75.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 293.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 179.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45775324287-1",
+        "lane": "candidate",
+        "num_checks": 11,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.1,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 16.34,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 46.28,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 56.97,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 19.98,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.63,
+            "exit_code": 0
+          },
+          "pilot-android-lint": {
+            "status": "PASS",
+            "duration_s": 67.25,
+            "exit_code": 0
+          },
+          "pilot-android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 56.32,
+            "exit_code": 0
+          },
+          "pilot-android-build": {
+            "status": "PASS",
+            "duration_s": 19.34,
+            "exit_code": 0
+          },
+          "pilot-apk-validation": {
+            "status": "PASS",
+            "duration_s": 4.1,
+            "exit_code": 0
+          }
+        }
+      },
+      {
+        "run_id": "ci-45775324287-1-diagnostic",
+        "lane": "fast",
+        "num_checks": 11,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.12,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.32,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 9.86,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 58.22,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 10.43,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 4.26,
+            "exit_code": 0
+          },
+          "pilot-android-lint": {
+            "status": "PASS",
+            "duration_s": 9.77,
+            "exit_code": 0
+          },
+          "pilot-android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 57.63,
+            "exit_code": 0
+          },
+          "pilot-android-build": {
+            "status": "PASS",
+            "duration_s": 9.35,
+            "exit_code": 0
+          },
+          "pilot-apk-validation": {
+            "status": "PASS",
+            "duration_s": 4.24,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 7,
+    "run_id": 45771833168,
+    "attempt": 1,
+    "event": "push",
+    "branch": "main",
+    "head_sha": "b4e8c700b286fe86d97e20bd96651cb59ad66df8",
+    "conclusion": "success",
+    "created_at": "2026-11-26T06:57:48Z",
+    "started_at": "2026-11-26T06:57:51Z",
+    "completed_at": "2026-11-26T07:04:06Z",
+    "queue_s": 3.0,
+    "wall_s": 375.0,
+    "is_transition": true,
+    "policy_file": "policies/checks.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-87371ea44e84d8b43d9a1056c8246cb84062ab9c0449e4d4c9892f0315aaf4e6",
+    "cache_size_bytes": 950346879,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 2.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 5.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 10.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 70.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 282.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45771833168-1",
+        "lane": "candidate",
+        "num_checks": 11,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.1,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 14.91,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 44.48,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 54.76,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 19.14,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.04,
+            "exit_code": 0
+          },
+          "pilot-android-lint": {
+            "status": "PASS",
+            "duration_s": 67.51,
+            "exit_code": 0
+          },
+          "pilot-android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 54.78,
+            "exit_code": 0
+          },
+          "pilot-android-build": {
+            "status": "PASS",
+            "duration_s": 17.65,
+            "exit_code": 0
+          },
+          "pilot-apk-validation": {
+            "status": "PASS",
+            "duration_s": 3.89,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 7,
+    "run_id": 45771833168,
+    "attempt": 2,
+    "event": "push",
+    "branch": "main",
+    "head_sha": "b4e8c700b286fe86d97e20bd96651cb59ad66df8",
+    "conclusion": "success",
+    "created_at": "2026-11-26T07:04:33Z",
+    "started_at": "2026-11-26T07:04:35Z",
+    "completed_at": "2026-11-26T07:13:44Z",
+    "queue_s": 2.0,
+    "wall_s": 549.0,
+    "is_transition": false,
+    "policy_file": "policies/checks.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-87371ea44e84d8b43d9a1056c8246cb84062ab9c0449e4d4c9892f0315aaf4e6",
+    "cache_size_bytes": 950346879,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 11.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 7.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 71.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 2.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 282.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 169.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45771833168-2",
+        "lane": "candidate",
+        "num_checks": 11,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.1,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.33,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 44.06,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 55.13,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 18.67,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.55,
+            "exit_code": 0
+          },
+          "pilot-android-lint": {
+            "status": "PASS",
+            "duration_s": 65.18,
+            "exit_code": 0
+          },
+          "pilot-android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 55.53,
+            "exit_code": 0
+          },
+          "pilot-android-build": {
+            "status": "PASS",
+            "duration_s": 18.34,
+            "exit_code": 0
+          },
+          "pilot-apk-validation": {
+            "status": "PASS",
+            "duration_s": 3.94,
+            "exit_code": 0
+          }
+        }
+      },
+      {
+        "run_id": "ci-45771833168-2-diagnostic",
+        "lane": "fast",
+        "num_checks": 11,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.1,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 14.83,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 9.1,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 54.87,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 8.87,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 3.86,
+            "exit_code": 0
+          },
+          "pilot-android-lint": {
+            "status": "PASS",
+            "duration_s": 9.08,
+            "exit_code": 0
+          },
+          "pilot-android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 54.7,
+            "exit_code": 0
+          },
+          "pilot-android-build": {
+            "status": "PASS",
+            "duration_s": 9.15,
+            "exit_code": 0
+          },
+          "pilot-apk-validation": {
+            "status": "PASS",
+            "duration_s": 3.96,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 8,
+    "run_id": 45762458367,
+    "attempt": 1,
+    "event": "pull_request",
+    "branch": "feature/fct-004b-pilot-build-policy",
+    "head_sha": "eb11a081c4fe6d8345a8326582961ed7f04d4770",
+    "conclusion": "failure",
+    "created_at": "2026-11-26T05:34:13Z",
+    "started_at": "2026-11-26T05:34:15Z",
+    "completed_at": "2026-11-26T05:35:49Z",
+    "queue_s": 2.0,
+    "wall_s": 94.0,
+    "is_transition": null,
+    "policy_file": null,
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-87371ea44e84d8b43d9a1056c8246cb84062ab9c0449e4d4c9892f0315aaf4e6",
+    "cache_size_bytes": 950346879,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 3.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 4.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 12.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 7.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "failure",
+        "duration_s": 65.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": []
+  },
+  {
+    "run_index": 8,
+    "run_id": 45762458367,
+    "attempt": 2,
+    "event": "pull_request",
+    "branch": "feature/fct-004b-pilot-build-policy",
+    "head_sha": "eb11a081c4fe6d8345a8326582961ed7f04d4770",
+    "conclusion": "success",
+    "created_at": "2026-11-26T05:36:13Z",
+    "started_at": "2026-11-26T05:36:16Z",
+    "completed_at": "2026-11-26T05:46:08Z",
+    "queue_s": 3.0,
+    "wall_s": 592.0,
+    "is_transition": false,
+    "policy_file": "policies/checks.baseline.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-87371ea44e84d8b43d9a1056c8246cb84062ab9c0449e4d4c9892f0315aaf4e6",
+    "cache_size_bytes": 950346879,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 2.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 9.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 12.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 89.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 3.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 174.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 295.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 2.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45762458367-2",
+        "lane": "candidate",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.12,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.46,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 58.54,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 68.65,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 24.46,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 6.65,
+            "exit_code": 0
+          }
+        }
+      },
+      {
+        "run_id": "ci-45762458367-2-diagnostic",
+        "lane": "fast",
+        "num_checks": 11,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.12,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.27,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 11.52,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 67.45,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 11.41,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.03,
+            "exit_code": 0
+          },
+          "pilot-android-lint": {
+            "status": "PASS",
+            "duration_s": 85.83,
+            "exit_code": 0
+          },
+          "pilot-android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 69.51,
+            "exit_code": 0
+          },
+          "pilot-android-build": {
+            "status": "PASS",
+            "duration_s": 23.75,
+            "exit_code": 0
+          },
+          "pilot-apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.1,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 8,
+    "run_id": 45762458367,
+    "attempt": 3,
+    "event": "pull_request",
+    "branch": "feature/fct-004b-pilot-build-policy",
+    "head_sha": "eb11a081c4fe6d8345a8326582961ed7f04d4770",
+    "conclusion": "success",
+    "created_at": "2026-11-26T06:50:27Z",
+    "started_at": "2026-11-26T06:50:30Z",
+    "completed_at": "2026-11-26T06:57:05Z",
+    "queue_s": 3.0,
+    "wall_s": 395.0,
+    "is_transition": true,
+    "policy_file": "policies/checks.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-87371ea44e84d8b43d9a1056c8246cb84062ab9c0449e4d4c9892f0315aaf4e6",
+    "cache_size_bytes": 950346879,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 2.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 10.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 12.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 76.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 287.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45762458367-3",
+        "lane": "candidate",
+        "num_checks": 11,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.1,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.21,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 48.18,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 57.69,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 19.33,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 4.92,
+            "exit_code": 0
+          },
+          "pilot-android-lint": {
+            "status": "PASS",
+            "duration_s": 64.18,
+            "exit_code": 0
+          },
+          "pilot-android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 54.96,
+            "exit_code": 0
+          },
+          "pilot-android-build": {
+            "status": "PASS",
+            "duration_s": 18.73,
+            "exit_code": 0
+          },
+          "pilot-apk-validation": {
+            "status": "PASS",
+            "duration_s": 4.08,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 9,
+    "run_id": 45758716277,
+    "attempt": 1,
+    "event": "pull_request",
+    "branch": "feature/fct-004b-pilot-build-policy",
+    "head_sha": "28bec9d68d65c293fb719b21c73964fcaeda5873",
+    "conclusion": "success",
+    "created_at": "2026-11-26T05:00:12Z",
+    "started_at": "2026-11-26T05:00:16Z",
+    "completed_at": "2026-11-26T05:07:38Z",
+    "queue_s": 4.0,
+    "wall_s": 442.0,
+    "is_transition": false,
+    "policy_file": "policies/checks.baseline.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-87371ea44e84d8b43d9a1056c8246cb84062ab9c0449e4d4c9892f0315aaf4e6",
+    "cache_size_bytes": 950346879,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 3.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 4.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 8.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 17.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 63.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 4.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 124.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 211.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 2.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45758716277-1",
+        "lane": "candidate",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.08,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 14.45,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 39.81,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 49.95,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 16.46,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 3.73,
+            "exit_code": 0
+          }
+        }
+      },
+      {
+        "run_id": "ci-45758716277-1-diagnostic",
+        "lane": "fast",
+        "num_checks": 11,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.08,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 14.05,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 8.12,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 50.02,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 7.6,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 3.45,
+            "exit_code": 0
+          },
+          "pilot-android-lint": {
+            "status": "PASS",
+            "duration_s": 57.71,
+            "exit_code": 0
+          },
+          "pilot-android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 49.72,
+            "exit_code": 0
+          },
+          "pilot-android-build": {
+            "status": "PASS",
+            "duration_s": 16.29,
+            "exit_code": 0
+          },
+          "pilot-apk-validation": {
+            "status": "PASS",
+            "duration_s": 3.39,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 10,
+    "run_id": 45754763099,
+    "attempt": 1,
+    "event": "push",
+    "branch": "main",
+    "head_sha": "ed8b8c584fd45d9750be33945579ecbbbd93be20",
+    "conclusion": "success",
+    "created_at": "2026-11-26T04:22:12Z",
+    "started_at": "2026-11-26T04:22:14Z",
+    "completed_at": "2026-11-26T04:28:35Z",
+    "queue_s": 2.0,
+    "wall_s": 381.0,
+    "is_transition": false,
+    "policy_file": "policies/checks.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-87371ea44e84d8b43d9a1056c8246cb84062ab9c0449e4d4c9892f0315aaf4e6",
+    "cache_size_bytes": 950346879,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 6.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 8.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 79.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 2.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 169.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 111.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45754763099-1",
+        "lane": "candidate",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.12,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.61,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 57.78,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 65.78,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 23.92,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.56,
+            "exit_code": 0
+          }
+        }
+      },
+      {
+        "run_id": "ci-45754763099-1-diagnostic",
+        "lane": "fast",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.12,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.21,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 11.63,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 66.77,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 11.12,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.27,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 11,
+    "run_id": 45751678466,
+    "attempt": 1,
+    "event": "pull_request",
+    "branch": "feature/fct-004a-offline-pilot",
+    "head_sha": "b7d35a07258ca6432da8b4476df477ca51e4299e",
+    "conclusion": "success",
+    "created_at": "2026-11-26T03:52:49Z",
+    "started_at": "2026-11-26T03:52:51Z",
+    "completed_at": "2026-11-26T03:59:53Z",
+    "queue_s": 2.0,
+    "wall_s": 422.0,
+    "is_transition": false,
+    "policy_file": "policies/checks.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-87371ea44e84d8b43d9a1056c8246cb84062ab9c0449e4d4c9892f0315aaf4e6",
+    "cache_size_bytes": 950346879,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 2.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 15.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 13.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 76.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 5.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 189.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 115.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45751678466-1",
+        "lane": "candidate",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.12,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 16.16,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 62.11,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 74.7,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 28.26,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 7.65,
+            "exit_code": 0
+          }
+        }
+      },
+      {
+        "run_id": "ci-45751678466-1-diagnostic",
+        "lane": "fast",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.14,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.61,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 11.88,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 69.08,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 12.26,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.5,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 12,
+    "run_id": 45669098587,
+    "attempt": 1,
+    "event": "pull_request",
+    "branch": "feature/fct-004a-offline-pilot",
+    "head_sha": "91bbfc27c0d83fa117ea82d2261b09a7c9d24064",
+    "conclusion": "success",
+    "created_at": "2026-11-25T17:51:17Z",
+    "started_at": "2026-11-25T17:51:19Z",
+    "completed_at": "2026-11-25T17:57:06Z",
+    "queue_s": 2.0,
+    "wall_s": 347.0,
+    "is_transition": false,
+    "policy_file": "policies/checks.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-87371ea44e84d8b43d9a1056c8246cb84062ab9c0449e4d4c9892f0315aaf4e6",
+    "cache_size_bytes": 950346879,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 11.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 8.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 66.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 3.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 153.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 99.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45669098587-1",
+        "lane": "candidate",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.1,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.36,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 50.47,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 57.46,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 21.76,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 6.71,
+            "exit_code": 0
+          }
+        }
+      },
+      {
+        "run_id": "ci-45669098587-1-diagnostic",
+        "lane": "fast",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.1,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 14.9,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 11.01,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 58.7,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 10.3,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 4.64,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 13,
+    "run_id": 45662569934,
+    "attempt": 1,
+    "event": "push",
+    "branch": "main",
+    "head_sha": "b0ce6ff1b3f65da67673d1e0cf7959b4266250ca",
+    "conclusion": "success",
+    "created_at": "2026-11-25T17:14:08Z",
+    "started_at": "2026-11-25T17:14:11Z",
+    "completed_at": "2026-11-25T17:18:36Z",
+    "queue_s": 3.0,
+    "wall_s": 265.0,
+    "is_transition": false,
+    "policy_file": "policies/checks.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-87371ea44e84d8b43d9a1056c8246cb84062ab9c0449e4d4c9892f0315aaf4e6",
+    "cache_size_bytes": 950346879,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 2.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 4.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 9.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 20.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 40.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 4.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 107.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 70.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 2.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45662569934-1",
+        "lane": "candidate",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.08,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 14.66,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 34.44,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 36.58,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 16.69,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 3.94,
+            "exit_code": 0
+          }
+        }
+      },
+      {
+        "run_id": "ci-45662569934-1-diagnostic",
+        "lane": "fast",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.08,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 14.16,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 8.57,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 35.91,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 8.04,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 3.47,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 14,
+    "run_id": 45661823534,
+    "attempt": 1,
+    "event": "pull_request",
+    "branch": "spec/fct-004-controlled-connectivity-pilot",
+    "head_sha": "72a2ef0c6fee59c0b8286c5096fd42fc5614f465",
+    "conclusion": "success",
+    "created_at": "2026-11-25T17:10:03Z",
+    "started_at": "2026-11-25T17:10:06Z",
+    "completed_at": "2026-11-25T17:13:40Z",
+    "queue_s": 3.0,
+    "wall_s": 214.0,
+    "is_transition": false,
+    "policy_file": "policies/checks.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-87371ea44e84d8b43d9a1056c8246cb84062ab9c0449e4d4c9892f0315aaf4e6",
+    "cache_size_bytes": 950346879,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 7.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 12.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 35.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 90.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 61.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45661823534-1",
+        "lane": "candidate",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.06,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 14.43,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 28.76,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 29.36,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 13.29,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 4.05,
+            "exit_code": 0
+          }
+        }
+      },
+      {
+        "run_id": "ci-45661823534-1-diagnostic",
+        "lane": "fast",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.06,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 14.31,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 6.96,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 29.67,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 6.9,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 3.06,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 15,
+    "run_id": 45659185741,
+    "attempt": 1,
+    "event": "pull_request",
+    "branch": "spec/fct-004-controlled-connectivity-pilot",
+    "head_sha": "30fe67b460ef98e6ee3cc8f1b20f25069bd85ed2",
+    "conclusion": "success",
+    "created_at": "2026-11-25T16:55:34Z",
+    "started_at": "2026-11-25T16:55:36Z",
+    "completed_at": "2026-11-25T16:59:29Z",
+    "queue_s": 2.0,
+    "wall_s": 233.0,
+    "is_transition": false,
+    "policy_file": "policies/checks.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-87371ea44e84d8b43d9a1056c8246cb84062ab9c0449e4d4c9892f0315aaf4e6",
+    "cache_size_bytes": 950346879,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 2.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 8.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 10.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 39.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 100.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 68.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 2.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45659185741-1",
+        "lane": "candidate",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.08,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 14.52,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 32.06,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 32.73,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 15.27,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 4.71,
+            "exit_code": 0
+          }
+        }
+      },
+      {
+        "run_id": "ci-45659185741-1-diagnostic",
+        "lane": "fast",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.08,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 14.47,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 7.96,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 34.48,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 8.02,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 3.64,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 16,
+    "run_id": 45656859330,
+    "attempt": 1,
+    "event": "push",
+    "branch": "main",
+    "head_sha": "f6f39e7b62175a95c57606c7e3ede8656ccfe058",
+    "conclusion": "success",
+    "created_at": "2026-11-25T16:42:42Z",
+    "started_at": "2026-11-25T16:42:45Z",
+    "completed_at": "2026-11-25T16:48:24Z",
+    "queue_s": 3.0,
+    "wall_s": 339.0,
+    "is_transition": false,
+    "policy_file": "policies/checks.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-944d33e80b443d373431118cf7213183f9674bd102728abbbe1e50101d2eed25",
+    "cache_size_bytes": 880205306,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 15.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 7.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 68.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 6.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 153.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 79.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 5.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45656859330-1",
+        "lane": "candidate",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.1,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 16.46,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 41.92,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 40.4,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 43.68,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 9.93,
+            "exit_code": 0
+          }
+        }
+      },
+      {
+        "run_id": "ci-45656859330-1-diagnostic",
+        "lane": "fast",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.08,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 16.26,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 9.38,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 39.48,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 9.03,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 3.98,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 17,
+    "run_id": 45630822296,
+    "attempt": 1,
+    "event": "pull_request",
+    "branch": "feature/fct-003-authentication-connectivity",
+    "head_sha": "5ab7fe093da3d568718e6bbf467c401302432bc6",
+    "conclusion": "success",
+    "created_at": "2026-11-25T14:08:33Z",
+    "started_at": "2026-11-25T14:08:35Z",
+    "completed_at": "2026-11-25T14:14:10Z",
+    "queue_s": 2.0,
+    "wall_s": 335.0,
+    "is_transition": false,
+    "policy_file": "policies/checks.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-87371ea44e84d8b43d9a1056c8246cb84062ab9c0449e4d4c9892f0315aaf4e6",
+    "cache_size_bytes": 950322915,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 9.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 8.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 59.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 2.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 149.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 100.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45630822296-1",
+        "lane": "candidate",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.1,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.57,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 49.77,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 52.71,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 24.13,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 6.38,
+            "exit_code": 0
+          }
+        }
+      },
+      {
+        "run_id": "ci-45630822296-1-diagnostic",
+        "lane": "fast",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.1,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.41,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 12.76,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 53.3,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 12.42,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.47,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 18,
+    "run_id": 45627223704,
+    "attempt": 1,
+    "event": "pull_request",
+    "branch": "feature/fct-003-authentication-connectivity",
+    "head_sha": "3ddeef946e9e30042c21e657fb0521fe31dbb5bd",
+    "conclusion": "failure",
+    "created_at": "2026-11-25T13:47:46Z",
+    "started_at": "2026-11-25T13:47:49Z",
+    "completed_at": "2026-11-25T13:53:19Z",
+    "queue_s": 3.0,
+    "wall_s": 330.0,
+    "is_transition": false,
+    "policy_file": "policies/checks.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-87371ea44e84d8b43d9a1056c8246cb84062ab9c0449e4d4c9892f0315aaf4e6",
+    "cache_size_bytes": 950322915,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 2.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 9.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 8.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 57.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 144.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "failure",
+        "duration_s": 104.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45627223704-1",
+        "lane": "candidate",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.1,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.5,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 48.39,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 50.14,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 23.01,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 6.32,
+            "exit_code": 0
+          }
+        }
+      },
+      {
+        "run_id": "ci-45627223704-1-diagnostic",
+        "lane": "fast",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.1,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.32,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 12.44,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "FAIL",
+            "duration_s": 58.65,
+            "exit_code": 1
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 12.62,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.45,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 19,
+    "run_id": 45618774305,
+    "attempt": 1,
+    "event": "pull_request",
+    "branch": "feature/fct-003-authentication-connectivity",
+    "head_sha": "a936fda7353c81bbcd0a1f9fb49160f021ce636e",
+    "conclusion": "success",
+    "created_at": "2026-11-25T12:57:40Z",
+    "started_at": "2026-11-25T12:57:42Z",
+    "completed_at": "2026-11-25T13:02:51Z",
+    "queue_s": 2.0,
+    "wall_s": 309.0,
+    "is_transition": false,
+    "policy_file": "policies/checks.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-944d33e80b443d373431118cf7213183f9674bd102728abbbe1e50101d2eed25",
+    "cache_size_bytes": 880205306,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 6.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 8.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 58.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 145.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 75.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 7.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45618774305-1",
+        "lane": "candidate",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.08,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 14.87,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 39.06,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 40.45,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 45.02,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.3,
+            "exit_code": 0
+          }
+        }
+      },
+      {
+        "run_id": "ci-45618774305-1-diagnostic",
+        "lane": "fast",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.08,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 14.75,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 9.33,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 37.98,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 9.14,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 3.98,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 20,
+    "run_id": 45613269914,
+    "attempt": 1,
+    "event": "push",
+    "branch": "main",
+    "head_sha": "210e74f68b2dcbac00d428c20be4bb763815962d",
+    "conclusion": "success",
+    "created_at": "2026-11-25T12:23:20Z",
+    "started_at": "2026-11-25T12:23:22Z",
+    "completed_at": "2026-11-25T12:27:08Z",
+    "queue_s": 2.0,
+    "wall_s": 226.0,
+    "is_transition": false,
+    "policy_file": "policies/checks.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-944d33e80b443d373431118cf7213183f9674bd102728abbbe1e50101d2eed25",
+    "cache_size_bytes": 880205306,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 9.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 6.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 36.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 4.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 95.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 68.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45613269914-1",
+        "lane": "candidate",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.08,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.37,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 27.42,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 30.31,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 16.05,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.19,
+            "exit_code": 0
+          }
+        }
+      },
+      {
+        "run_id": "ci-45613269914-1-diagnostic",
+        "lane": "fast",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.08,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 14.77,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 9.12,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 30.67,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 9.08,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 4.02,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 21,
+    "run_id": 45612586812,
+    "attempt": 1,
+    "event": "pull_request",
+    "branch": "spec/fct-003-authentication-connectivity",
+    "head_sha": "443cc8b12b981d06d387a1b9f32dad60b053f4aa",
+    "conclusion": "success",
+    "created_at": "2026-11-25T12:19:06Z",
+    "started_at": "2026-11-25T12:19:08Z",
+    "completed_at": "2026-11-25T12:22:54Z",
+    "queue_s": 2.0,
+    "wall_s": 226.0,
+    "is_transition": false,
+    "policy_file": "policies/checks.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-944d33e80b443d373431118cf7213183f9674bd102728abbbe1e50101d2eed25",
+    "cache_size_bytes": 880205306,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 2.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 5.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 8.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 36.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 95.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 71.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45612586812-1",
+        "lane": "candidate",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.08,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.11,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 27.32,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 30.32,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 17.25,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 5.25,
+            "exit_code": 0
+          }
+        }
+      },
+      {
+        "run_id": "ci-45612586812-1-diagnostic",
+        "lane": "fast",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.08,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 15.23,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 9.68,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 31.8,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 9.6,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 4.12,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run_index": 22,
+    "run_id": 45610099512,
+    "attempt": 1,
+    "event": "pull_request",
+    "branch": "spec/fct-003-authentication-connectivity",
+    "head_sha": "703828f1198adcf46578983b63a3a71a1d1461b3",
+    "conclusion": "failure",
+    "created_at": "2026-11-25T12:03:19Z",
+    "started_at": "2026-11-25T12:03:21Z",
+    "completed_at": "2026-11-25T12:04:12Z",
+    "queue_s": 2.0,
+    "wall_s": 51.0,
+    "is_transition": null,
+    "policy_file": null,
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-944d33e80b443d373431118cf7213183f9674bd102728abbbe1e50101d2eed25",
+    "cache_size_bytes": 880205306,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 3.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 5.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 8.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 5.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "failure",
+        "duration_s": 26.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "skipped",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": []
+  },
+  {
+    "run_index": 22,
+    "run_id": 45610099512,
+    "attempt": 2,
+    "event": "pull_request",
+    "branch": "spec/fct-003-authentication-connectivity",
+    "head_sha": "703828f1198adcf46578983b63a3a71a1d1461b3",
+    "conclusion": "success",
+    "created_at": "2026-11-25T12:04:44Z",
+    "started_at": "2026-11-25T12:04:48Z",
+    "completed_at": "2026-11-25T12:08:31Z",
+    "queue_s": 4.0,
+    "wall_s": 223.0,
+    "is_transition": false,
+    "policy_file": "policies/checks.json",
+    "cache_status": "restored",
+    "cache_restored_key": "Linux-gradle-944d33e80b443d373431118cf7213183f9674bd102728abbbe1e50101d2eed25",
+    "cache_size_bytes": 880205306,
+    "steps": {
+      "Set up job": {
+        "number": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 3.0
+      },
+      "Checkout candidate repository": {
+        "number": 2,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 5.0
+      },
+      "Set up Python 3.12": {
+        "number": 3,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Set up JDK 21": {
+        "number": 4,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Provision Android SDK Platform 35": {
+        "number": 5,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 10.0
+      },
+      "Cache Gradle Packages": {
+        "number": 6,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 14.0
+      },
+      "Validate Gradle Wrapper Integrity": {
+        "number": 7,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 1.0
+      },
+      "Pre-warm Gradle Dependencies": {
+        "number": 8,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 31.0
+      },
+      "Install verification test dependencies": {
+        "number": 9,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 6.0
+      },
+      "Compute CI Verification Context": {
+        "number": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Run Candidate Verification Lane": {
+        "number": 11,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 85.0
+      },
+      "Run Diagnostic Proposed Checks": {
+        "number": 12,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 60.0
+      },
+      "Authoritative Evidence Audit (Approved Policy Enforcement)": {
+        "number": 13,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Audit Diagnostic Android Evidence Report": {
+        "number": 14,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Upload Verification Evidence Artifacts": {
+        "number": 15,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 2.0
+      },
+      "Post Cache Gradle Packages": {
+        "number": 27,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up JDK 21": {
+        "number": 28,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Set up Python 3.12": {
+        "number": 29,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Post Checkout candidate repository": {
+        "number": 30,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      },
+      "Complete job": {
+        "number": 31,
+        "status": "completed",
+        "conclusion": "success",
+        "duration_s": 0.0
+      }
+    },
+    "lanes": [
+      {
+        "run_id": "ci-45610099512-2",
+        "lane": "candidate",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.06,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 14.81,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 25.09,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 26.64,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 14.65,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 4.15,
+            "exit_code": 0
+          }
+        }
+      },
+      {
+        "run_id": "ci-45610099512-2-diagnostic",
+        "lane": "fast",
+        "num_checks": 7,
+        "checks": {
+          "spec-hygiene": {
+            "status": "PASS",
+            "duration_s": 0.06,
+            "exit_code": 0
+          },
+          "harness-selftests": {
+            "status": "PASS",
+            "duration_s": 14.05,
+            "exit_code": 0
+          },
+          "gradle-wrapper-validation": {
+            "status": "PASS",
+            "duration_s": 0.04,
+            "exit_code": 0
+          },
+          "android-lint": {
+            "status": "PASS",
+            "duration_s": 7.87,
+            "exit_code": 0
+          },
+          "android-unit-tests": {
+            "status": "PASS",
+            "duration_s": 26.38,
+            "exit_code": 0
+          },
+          "android-build": {
+            "status": "PASS",
+            "duration_s": 7.85,
+            "exit_code": 0
+          },
+          "apk-validation": {
+            "status": "PASS",
+            "duration_s": 3.4,
+            "exit_code": 0
+          }
+        }
+      }
+    ]
+  }
+]

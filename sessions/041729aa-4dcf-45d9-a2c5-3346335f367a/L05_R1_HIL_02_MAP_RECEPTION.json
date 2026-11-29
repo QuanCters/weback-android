@@ -1,0 +1,81 @@
+{
+  "revision": "R1",
+  "gate": "L05_R1_HIL_02_MAP_RECEPTION",
+  "title": "Physical Live Map Reception (Receive-Only TCP :9999)",
+  "execution_timestamp": "2026-11-29T10:11:04Z",
+  "status": "FAIL",
+  "live_update_acceptance_status": "NOT_RUN_BLOCKED_BY_ZERO_MAPS",
+  "device_identifier": "DUT-ANDROID-SM-S911B-01",
+  "target_endpoint": "<OWNER_CONFIRMED_ROBOT_IP>:9999 (RFC1918 literal validated under LocalLanTrustPolicy)",
+  "execution_owner_session": "041729aa-4dcf-45d9-a2c5-3346335f367a",
+  "apk_sha256": "f490a36451650d1f1cd2812cfb0336d7619eb60b6b274f6e940785c84096e0c9",
+  "normative_deadlines": {
+    "connect_budget_ms": 5000,
+    "first_map_budget_ms": 30000,
+    "session_cap_ms": 180000
+  },
+  "observed_execution": {
+    "automatic_retry_performed": false,
+    "pre_connect_port9999_sockets": 0,
+    "connect_state_achieved": true,
+    "connect_observed_at_ms": 491,
+    "observed_transitions": [
+      {
+        "elapsed_ms": 491,
+        "source_badge": "LOCAL READ-ONLY",
+        "connection_state_label": "WAITING FOR FIRST MAP",
+        "acceptance_label": "Awaiting first valid map",
+        "map_count": 0,
+        "aux_count": 0,
+        "traj_count": 0,
+        "checkbox_checked": false
+      },
+      {
+        "elapsed_ms": 30506,
+        "source_badge": "LOCAL READ-ONLY",
+        "connection_state_label": "ERROR (FIRST_MAP_TIMEOUT)",
+        "acceptance_label": "Map View Failed (FIRST_MAP_TIMEOUT)",
+        "map_count": 0,
+        "aux_count": 0,
+        "traj_count": 0,
+        "checkbox_checked": false
+      }
+    ],
+    "kernel_socket_observation": {
+      "method": "Non-root /proc/net/tcp6 table inspection (diagnostic only; not wire packet capture)",
+      "during_wait": "ESTABLISHED (state_hex=01) to <OWNER_CONFIRMED_ROBOT_IP>:9999 owned by app uid 10542",
+      "immediately_post_timeout": "FIN_WAIT2 (state_hex=05, uid=0) indicating client socket closed cleanly",
+      "post_timeout_settled": "Closed cleanly (0 matching port 9999 sockets remaining)"
+    },
+    "first_valid_map_received": false,
+    "final_counters": {
+      "map_count": 0,
+      "aux_count": 0,
+      "traj_count": 0
+    },
+    "freshness_age_ms": 0,
+    "terminal_reason": "FIRST_MAP_TIMEOUT",
+    "terminal_state_preserved": true,
+    "session_duration_ms": 33151
+  },
+  "ui_layout_findings_separate": [
+    {
+      "finding_id": "LAY-L05-01",
+      "severity": "minor_cosmetic",
+      "component": "LiveLanControlsCard Row action buttons",
+      "observation": "At 1080x2340 portrait @ 480 dpi, equal-width Row button text labels wrap onto two lines ('Connec / t Live', 'Reconn / ect', 'Stop / Live'). No truncation or touch-target occlusion; recorded separately without modifying application source."
+    }
+  ],
+  "private_evidence_references": {
+    "raw_results_json": "l05_evidence/test_results/hil_02_results.json",
+    "screenshot_pre_connect": {
+      "file": "l05_evidence/raw_private/hil_02_pre_connect.png",
+      "sha256": "b50baeae874c3e9a63247df1aa8c6eb7f32fd12c3f48b90e6c97ba4e100680ad"
+    },
+    "screenshot_terminal_state": {
+      "file": "l05_evidence/raw_private/hil_02_terminal_failure_state.png",
+      "sha256": "867a92946c85d1ae9d776fe35d4d52609ccae66f747eb8eeb2d43a6cdd8be99b"
+    }
+  },
+  "assessment": "App-level validation, explicit consent clearing, receive-only TCP connect (ESTABLISHED within 491 ms), normative 30s FIRST_MAP_TIMEOUT enforcement, clean socket close, and non-retry terminal preservation operated as specified. Physical acceptance FAILED because 0 MAP frames were received from the physical robot endpoint within 30,000 ms."
+}

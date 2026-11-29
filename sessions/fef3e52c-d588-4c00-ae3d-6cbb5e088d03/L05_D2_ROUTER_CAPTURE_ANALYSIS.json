@@ -1,0 +1,1102 @@
+{
+  "stage": "L05-D2",
+  "generated_utc": "2026-11-29T13:10:09Z",
+  "capture_file": {
+    "requested_name": "20BEB4C0F26A_conntrack_storage(1).pcap",
+    "resolved_local_path": "/mnt/c/Users/ACER/Downloads/20BEB4C0F26A_conntrack_storage.pcap",
+    "resolved_filename_on_disk": "20BEB4C0F26A_conntrack_storage.pcap",
+    "filename_resolution_note": "No '(1)' copy existed in C:\\Users\\ACER\\Downloads; inspected exact downloaded file 20BEB4C0F26A_conntrack_storage.pcap (earlier transient file connection_tracking.pcap also absent on re-check).",
+    "size_bytes": 537209,
+    "sha256": "d0596fca56f0d5c4751e783c90b24065ec8651b53b2da5c20eac4959a6a39a98"
+  },
+  "pcap_global_header": {
+    "magic_hex": "0xa1b2c3d4",
+    "endianness": "little-endian",
+    "version": "2.4",
+    "linktype": 1,
+    "linktype_name": "LINKTYPE_ETHERNET",
+    "snaplen": 1518,
+    "record_count": 1592,
+    "trailing_unparsed_bytes": 0,
+    "snaplen_truncated_records": 0,
+    "max_incl_len": 1494,
+    "max_orig_len": 1494,
+    "first_packet_utc": "2026-11-29T12:42:41.161552Z",
+    "last_packet_utc": "2026-11-29T12:44:42.613573Z",
+    "capture_duration_s": 121.452021
+  },
+  "preliminary_finding_reproduction": {
+    "reproduced_all_preliminary_facts": true,
+    "verified_items": [
+      "Little-endian PCAP v2.4, LINKTYPE_ETHERNET (1), snaplen 1518",
+      "1,592 packet records, duration 121.452 s (approx 121.45 s)",
+      "Three Android (<PHONE_LAN_IP>) to robot (<OWNER_CONFIRMED_ROBOT_IP>:9999) TCP sessions on client ports 49288, 33756, 34658",
+      "All three 3-way TCP handshakes observed (SYN, SYN+ACK, ACK)",
+      "Exact 7 inbound S->C data segments of 1,428 bytes = 9,996 payload bytes per session",
+      "0 outbound C->S application payload bytes in all 3 captured prefixes",
+      "0 FIN or RST packets observed for any of the 3 target sessions",
+      "All 3 inbound stream prefixes begin with hoslmap\\0 magic, declared MAP frame length 100,140 bytes, raster dimensions 308x325 at offsets 28/32 (36 + 308*325 + 4 = 100,140), leaving 90,144 uncaptured tail bytes for frame #1"
+    ]
+  },
+  "target_9999_sessions": [
+    {
+      "client_role": "<PHONE_LAN_IP>",
+      "client_port": 49288,
+      "server_role": "<OWNER_CONFIRMED_ROBOT_IP>",
+      "server_port": 9999,
+      "total_packets_captured": 10,
+      "handshake_packets": 3,
+      "syn_count": 1,
+      "syn_ack_count": 1,
+      "client_handshake_ack_count": 1,
+      "inbound_data_segments": 7,
+      "inbound_segment_sizes_bytes": [
+        1428
+      ],
+      "total_inbound_payload_bytes": 9996,
+      "total_outbound_payload_bytes": 0,
+      "fin_count": 0,
+      "rst_count": 0,
+      "client_acks_for_server_data_captured": 0,
+      "first_syn_utc": "2026-11-29T12:43:55.488541Z",
+      "first_syn_rel_s": 74.326989,
+      "handshake_ack_rel_s": 74.43424,
+      "first_data_utc": "2026-11-29T12:43:57.277731Z",
+      "first_data_rel_s": 76.116179,
+      "last_captured_data_utc": "2026-11-29T12:43:57.281267Z",
+      "last_captured_data_rel_s": 76.119715,
+      "captured_data_burst_span_ms": 3.536,
+      "hoslam_prefix": {
+        "magic_repr": "hoslmap\\0",
+        "declared_total_length_bytes": 100140,
+        "metadata_offset_12_16b_hex": "e10000008b000000fe000000c2000000",
+        "width_offset_28": 308,
+        "height_offset_32": 325,
+        "expected_unpadded_frame_bytes": 100140,
+        "declared_length_matches_36_plus_wh_plus_4": true,
+        "captured_bytes": 9996,
+        "missing_tail_bytes_for_first_frame": 90144,
+        "header_36b_hex": "686f736c6d6170002c870100e10000008b000000fe000000c20000003401000045010000"
+      },
+      "packet_timeline": [
+        {
+          "pkt_index": 962,
+          "ts_utc": "2026-11-29T12:43:55.488541Z",
+          "rel_s": 74.326989,
+          "has_eth_hdr": true,
+          "direction": "C->S",
+          "src": "<PHONE_LAN_IP>",
+          "dst": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "src_port": 49288,
+          "dst_port": 9999,
+          "seq": 872961607,
+          "ack": 0,
+          "flags_hex": "0x02",
+          "flags": [
+            "SYN"
+          ],
+          "incl_len": 74,
+          "orig_len": 74,
+          "payload_len": 0
+        },
+        {
+          "pkt_index": 964,
+          "ts_utc": "2026-11-29T12:43:55.588378Z",
+          "rel_s": 74.426826,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 49288,
+          "seq": 3090212814,
+          "ack": 872961608,
+          "flags_hex": "0x12",
+          "flags": [
+            "SYN",
+            "ACK"
+          ],
+          "incl_len": 74,
+          "orig_len": 74,
+          "payload_len": 0
+        },
+        {
+          "pkt_index": 965,
+          "ts_utc": "2026-11-29T12:43:55.595792Z",
+          "rel_s": 74.43424,
+          "has_eth_hdr": true,
+          "direction": "C->S",
+          "src": "<PHONE_LAN_IP>",
+          "dst": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "src_port": 49288,
+          "dst_port": 9999,
+          "seq": 872961608,
+          "ack": 3090212815,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 66,
+          "orig_len": 66,
+          "payload_len": 0
+        },
+        {
+          "pkt_index": 980,
+          "ts_utc": "2026-11-29T12:43:57.277731Z",
+          "rel_s": 76.116179,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 49288,
+          "seq": 3090212815,
+          "ack": 872961608,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 1494,
+          "orig_len": 1494,
+          "payload_len": 1428
+        },
+        {
+          "pkt_index": 981,
+          "ts_utc": "2026-11-29T12:43:57.278268Z",
+          "rel_s": 76.116716,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 49288,
+          "seq": 3090214243,
+          "ack": 872961608,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 1494,
+          "orig_len": 1494,
+          "payload_len": 1428
+        },
+        {
+          "pkt_index": 982,
+          "ts_utc": "2026-11-29T12:43:57.278840Z",
+          "rel_s": 76.117288,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 49288,
+          "seq": 3090215671,
+          "ack": 872961608,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 1494,
+          "orig_len": 1494,
+          "payload_len": 1428
+        },
+        {
+          "pkt_index": 983,
+          "ts_utc": "2026-11-29T12:43:57.279416Z",
+          "rel_s": 76.117864,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 49288,
+          "seq": 3090217099,
+          "ack": 872961608,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 1494,
+          "orig_len": 1494,
+          "payload_len": 1428
+        },
+        {
+          "pkt_index": 984,
+          "ts_utc": "2026-11-29T12:43:57.279992Z",
+          "rel_s": 76.11844,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 49288,
+          "seq": 3090218527,
+          "ack": 872961608,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 1494,
+          "orig_len": 1494,
+          "payload_len": 1428
+        },
+        {
+          "pkt_index": 985,
+          "ts_utc": "2026-11-29T12:43:57.280566Z",
+          "rel_s": 76.119014,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 49288,
+          "seq": 3090219955,
+          "ack": 872961608,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 1494,
+          "orig_len": 1494,
+          "payload_len": 1428
+        },
+        {
+          "pkt_index": 986,
+          "ts_utc": "2026-11-29T12:43:57.281267Z",
+          "rel_s": 76.119715,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 49288,
+          "seq": 3090221383,
+          "ack": 872961608,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 1494,
+          "orig_len": 1494,
+          "payload_len": 1428
+        }
+      ],
+      "syn_to_first_data_ms": 1789.19,
+      "handshake_ack_to_first_data_ms": 1681.939
+    },
+    {
+      "client_role": "<PHONE_LAN_IP>",
+      "client_port": 33756,
+      "server_role": "<OWNER_CONFIRMED_ROBOT_IP>",
+      "server_port": 9999,
+      "total_packets_captured": 10,
+      "handshake_packets": 3,
+      "syn_count": 1,
+      "syn_ack_count": 1,
+      "client_handshake_ack_count": 1,
+      "inbound_data_segments": 7,
+      "inbound_segment_sizes_bytes": [
+        1428
+      ],
+      "total_inbound_payload_bytes": 9996,
+      "total_outbound_payload_bytes": 0,
+      "fin_count": 0,
+      "rst_count": 0,
+      "client_acks_for_server_data_captured": 0,
+      "first_syn_utc": "2026-11-29T12:44:01.893511Z",
+      "first_syn_rel_s": 80.731959,
+      "handshake_ack_rel_s": 80.747352,
+      "first_data_utc": "2026-11-29T12:44:04.788434Z",
+      "first_data_rel_s": 83.626882,
+      "last_captured_data_utc": "2026-11-29T12:44:04.843410Z",
+      "last_captured_data_rel_s": 83.681858,
+      "captured_data_burst_span_ms": 54.976,
+      "hoslam_prefix": {
+        "magic_repr": "hoslmap\\0",
+        "declared_total_length_bytes": 100140,
+        "metadata_offset_12_16b_hex": "e10000008b000000fe000000c2000000",
+        "width_offset_28": 308,
+        "height_offset_32": 325,
+        "expected_unpadded_frame_bytes": 100140,
+        "declared_length_matches_36_plus_wh_plus_4": true,
+        "captured_bytes": 9996,
+        "missing_tail_bytes_for_first_frame": 90144,
+        "header_36b_hex": "686f736c6d6170002c870100e10000008b000000fe000000c20000003401000045010000"
+      },
+      "packet_timeline": [
+        {
+          "pkt_index": 1027,
+          "ts_utc": "2026-11-29T12:44:01.893511Z",
+          "rel_s": 80.731959,
+          "has_eth_hdr": true,
+          "direction": "C->S",
+          "src": "<PHONE_LAN_IP>",
+          "dst": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "src_port": 33756,
+          "dst_port": 9999,
+          "seq": 1170660250,
+          "ack": 0,
+          "flags_hex": "0x02",
+          "flags": [
+            "SYN"
+          ],
+          "incl_len": 74,
+          "orig_len": 74,
+          "payload_len": 0
+        },
+        {
+          "pkt_index": 1029,
+          "ts_utc": "2026-11-29T12:44:01.901234Z",
+          "rel_s": 80.739682,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 33756,
+          "seq": 563419299,
+          "ack": 1170660251,
+          "flags_hex": "0x12",
+          "flags": [
+            "SYN",
+            "ACK"
+          ],
+          "incl_len": 74,
+          "orig_len": 74,
+          "payload_len": 0
+        },
+        {
+          "pkt_index": 1030,
+          "ts_utc": "2026-11-29T12:44:01.908904Z",
+          "rel_s": 80.747352,
+          "has_eth_hdr": true,
+          "direction": "C->S",
+          "src": "<PHONE_LAN_IP>",
+          "dst": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "src_port": 33756,
+          "dst_port": 9999,
+          "seq": 1170660251,
+          "ack": 563419300,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 66,
+          "orig_len": 66,
+          "payload_len": 0
+        },
+        {
+          "pkt_index": 1108,
+          "ts_utc": "2026-11-29T12:44:04.788434Z",
+          "rel_s": 83.626882,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 33756,
+          "seq": 563419300,
+          "ack": 1170660251,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 1494,
+          "orig_len": 1494,
+          "payload_len": 1428
+        },
+        {
+          "pkt_index": 1109,
+          "ts_utc": "2026-11-29T12:44:04.803959Z",
+          "rel_s": 83.642407,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 33756,
+          "seq": 563420728,
+          "ack": 1170660251,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 1494,
+          "orig_len": 1494,
+          "payload_len": 1428
+        },
+        {
+          "pkt_index": 1110,
+          "ts_utc": "2026-11-29T12:44:04.811877Z",
+          "rel_s": 83.650325,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 33756,
+          "seq": 563422156,
+          "ack": 1170660251,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 1494,
+          "orig_len": 1494,
+          "payload_len": 1428
+        },
+        {
+          "pkt_index": 1111,
+          "ts_utc": "2026-11-29T12:44:04.828882Z",
+          "rel_s": 83.66733,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 33756,
+          "seq": 563423584,
+          "ack": 1170660251,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 1494,
+          "orig_len": 1494,
+          "payload_len": 1428
+        },
+        {
+          "pkt_index": 1112,
+          "ts_utc": "2026-11-29T12:44:04.833089Z",
+          "rel_s": 83.671537,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 33756,
+          "seq": 563425012,
+          "ack": 1170660251,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 1494,
+          "orig_len": 1494,
+          "payload_len": 1428
+        },
+        {
+          "pkt_index": 1113,
+          "ts_utc": "2026-11-29T12:44:04.839697Z",
+          "rel_s": 83.678145,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 33756,
+          "seq": 563426440,
+          "ack": 1170660251,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 1494,
+          "orig_len": 1494,
+          "payload_len": 1428
+        },
+        {
+          "pkt_index": 1114,
+          "ts_utc": "2026-11-29T12:44:04.843410Z",
+          "rel_s": 83.681858,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 33756,
+          "seq": 563427868,
+          "ack": 1170660251,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 1494,
+          "orig_len": 1494,
+          "payload_len": 1428
+        }
+      ],
+      "syn_to_first_data_ms": 2894.923,
+      "handshake_ack_to_first_data_ms": 2879.53
+    },
+    {
+      "client_role": "<PHONE_LAN_IP>",
+      "client_port": 34658,
+      "server_role": "<OWNER_CONFIRMED_ROBOT_IP>",
+      "server_port": 9999,
+      "total_packets_captured": 10,
+      "handshake_packets": 3,
+      "syn_count": 1,
+      "syn_ack_count": 1,
+      "client_handshake_ack_count": 1,
+      "inbound_data_segments": 7,
+      "inbound_segment_sizes_bytes": [
+        1428
+      ],
+      "total_inbound_payload_bytes": 9996,
+      "total_outbound_payload_bytes": 0,
+      "fin_count": 0,
+      "rst_count": 0,
+      "client_acks_for_server_data_captured": 0,
+      "first_syn_utc": "2026-11-29T12:44:25.344499Z",
+      "first_syn_rel_s": 104.182947,
+      "handshake_ack_rel_s": 104.293304,
+      "first_data_utc": "2026-11-29T12:44:27.079615Z",
+      "first_data_rel_s": 105.918063,
+      "last_captured_data_utc": "2026-11-29T12:44:27.171850Z",
+      "last_captured_data_rel_s": 106.010298,
+      "captured_data_burst_span_ms": 92.235,
+      "hoslam_prefix": {
+        "magic_repr": "hoslmap\\0",
+        "declared_total_length_bytes": 100140,
+        "metadata_offset_12_16b_hex": "e10000008b000000fe000000c2000000",
+        "width_offset_28": 308,
+        "height_offset_32": 325,
+        "expected_unpadded_frame_bytes": 100140,
+        "declared_length_matches_36_plus_wh_plus_4": true,
+        "captured_bytes": 9996,
+        "missing_tail_bytes_for_first_frame": 90144,
+        "header_36b_hex": "686f736c6d6170002c870100e10000008b000000fe000000c20000003401000045010000"
+      },
+      "packet_timeline": [
+        {
+          "pkt_index": 1342,
+          "ts_utc": "2026-11-29T12:44:25.344499Z",
+          "rel_s": 104.182947,
+          "has_eth_hdr": true,
+          "direction": "C->S",
+          "src": "<PHONE_LAN_IP>",
+          "dst": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "src_port": 34658,
+          "dst_port": 9999,
+          "seq": 2106473362,
+          "ack": 0,
+          "flags_hex": "0x02",
+          "flags": [
+            "SYN"
+          ],
+          "incl_len": 74,
+          "orig_len": 74,
+          "payload_len": 0
+        },
+        {
+          "pkt_index": 1343,
+          "ts_utc": "2026-11-29T12:44:25.373385Z",
+          "rel_s": 104.211833,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 34658,
+          "seq": 2548698092,
+          "ack": 2106473363,
+          "flags_hex": "0x12",
+          "flags": [
+            "SYN",
+            "ACK"
+          ],
+          "incl_len": 74,
+          "orig_len": 74,
+          "payload_len": 0
+        },
+        {
+          "pkt_index": 1344,
+          "ts_utc": "2026-11-29T12:44:25.454856Z",
+          "rel_s": 104.293304,
+          "has_eth_hdr": true,
+          "direction": "C->S",
+          "src": "<PHONE_LAN_IP>",
+          "dst": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "src_port": 34658,
+          "dst_port": 9999,
+          "seq": 2106473363,
+          "ack": 2548698093,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 66,
+          "orig_len": 66,
+          "payload_len": 0
+        },
+        {
+          "pkt_index": 1361,
+          "ts_utc": "2026-11-29T12:44:27.079615Z",
+          "rel_s": 105.918063,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 34658,
+          "seq": 2548698093,
+          "ack": 2106473363,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 1494,
+          "orig_len": 1494,
+          "payload_len": 1428
+        },
+        {
+          "pkt_index": 1362,
+          "ts_utc": "2026-11-29T12:44:27.082688Z",
+          "rel_s": 105.921136,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 34658,
+          "seq": 2548699521,
+          "ack": 2106473363,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 1494,
+          "orig_len": 1494,
+          "payload_len": 1428
+        },
+        {
+          "pkt_index": 1363,
+          "ts_utc": "2026-11-29T12:44:27.113789Z",
+          "rel_s": 105.952237,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 34658,
+          "seq": 2548700949,
+          "ack": 2106473363,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 1494,
+          "orig_len": 1494,
+          "payload_len": 1428
+        },
+        {
+          "pkt_index": 1364,
+          "ts_utc": "2026-11-29T12:44:27.127598Z",
+          "rel_s": 105.966046,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 34658,
+          "seq": 2548702377,
+          "ack": 2106473363,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 1494,
+          "orig_len": 1494,
+          "payload_len": 1428
+        },
+        {
+          "pkt_index": 1365,
+          "ts_utc": "2026-11-29T12:44:27.140195Z",
+          "rel_s": 105.978643,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 34658,
+          "seq": 2548703805,
+          "ack": 2106473363,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 1494,
+          "orig_len": 1494,
+          "payload_len": 1428
+        },
+        {
+          "pkt_index": 1366,
+          "ts_utc": "2026-11-29T12:44:27.156554Z",
+          "rel_s": 105.995002,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 34658,
+          "seq": 2548705233,
+          "ack": 2106473363,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 1494,
+          "orig_len": 1494,
+          "payload_len": 1428
+        },
+        {
+          "pkt_index": 1367,
+          "ts_utc": "2026-11-29T12:44:27.171850Z",
+          "rel_s": 106.010298,
+          "has_eth_hdr": true,
+          "direction": "S->C",
+          "src": "<OWNER_CONFIRMED_ROBOT_IP>",
+          "dst": "<PHONE_LAN_IP>",
+          "src_port": 9999,
+          "dst_port": 34658,
+          "seq": 2548706661,
+          "ack": 2106473363,
+          "flags_hex": "0x10",
+          "flags": [
+            "ACK"
+          ],
+          "incl_len": 1494,
+          "orig_len": 1494,
+          "payload_len": 1428
+        }
+      ],
+      "syn_to_first_data_ms": 1735.116,
+      "handshake_ack_to_first_data_ms": 1624.759
+    }
+  ],
+  "conntrack_capture_visibility_investigation": {
+    "total_ipv4_tcp_flows": 189,
+    "ipv4_tcp_flow_packet_count_distribution": [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        11
+      ],
+      [
+        5,
+        155
+      ],
+      [
+        6,
+        13
+      ],
+      [
+        7,
+        2
+      ],
+      [
+        10,
+        3
+      ]
+    ],
+    "total_ipv6_tcp_flows": 12,
+    "ipv6_tcp_flow_packet_count_distribution": [
+      [
+        3,
+        1
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        10,
+        8
+      ],
+      [
+        13,
+        1
+      ]
+    ],
+    "combined_tcp_flow_packet_count_distribution": [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        4,
+        12
+      ],
+      [
+        5,
+        156
+      ],
+      [
+        6,
+        13
+      ],
+      [
+        7,
+        2
+      ],
+      [
+        10,
+        11
+      ],
+      [
+        13,
+        1
+      ]
+    ],
+    "max_packets_per_tcp_flow": 13,
+    "udp_flow_packet_count_distribution": [
+      [
+        1,
+        110
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        5,
+        10
+      ],
+      [
+        6,
+        1
+      ],
+      [
+        10,
+        19
+      ]
+    ],
+    "encapsulation_anomaly": {
+      "declared_linktype": "LINKTYPE_ETHERNET (1)",
+      "encap_counts": {
+        "ethernet_0x86dd": 180,
+        "ethernet_0x0800": 1046,
+        "raw_l3_byte0_0x60": 60,
+        "raw_l3_byte0_0x45": 172,
+        "raw_l3_byte0_0x68": 121,
+        "raw_l3_byte0_0x66": 13
+      },
+      "finding": "366 of 1,592 records omit the 14-byte Ethernet header (raw L3 headers starting 0x45/0x60/0x68/0x66 interleaved with Ethernet-framed records across 257 transitions), characteristic of Linux netfilter/conntrack hook exports mixing pre/post L2 encapsulation points."
+    },
+    "observed_robot_non_9999_traffic_count": 17,
+    "observed_robot_non_9999_traffic_sample": [
+      {
+        "pkt_index": 873,
+        "ts_utc": "2026-11-29T12:43:49.386465Z",
+        "rel_s": 68.224913,
+        "has_eth_hdr": true,
+        "kind": "DNS_QUERY",
+        "direction": "FROM_ROBOT",
+        "remote_endpoint_role": "<ROUTER_GATEWAY_IP>:53",
+        "incl_len": 78
+      },
+      {
+        "pkt_index": 874,
+        "ts_utc": "2026-11-29T12:43:49.386710Z",
+        "rel_s": 68.225158,
+        "has_eth_hdr": true,
+        "kind": "DNS_QUERY",
+        "direction": "FROM_ROBOT",
+        "remote_endpoint_role": "<ROUTER_GATEWAY_IP>:53",
+        "incl_len": 78
+      },
+      {
+        "pkt_index": 877,
+        "ts_utc": "2026-11-29T12:43:49.542555Z",
+        "rel_s": 68.381003,
+        "has_eth_hdr": true,
+        "kind": "ICMP_PROBE",
+        "direction": "FROM_ROBOT",
+        "remote_endpoint_role": "<EXTERNAL_CLOUD_IP>",
+        "incl_len": 98
+      },
+      {
+        "pkt_index": 1105,
+        "ts_utc": "2026-11-29T12:44:04.746472Z",
+        "rel_s": 83.58492,
+        "has_eth_hdr": true,
+        "kind": "DNS_QUERY",
+        "direction": "FROM_ROBOT",
+        "remote_endpoint_role": "<ROUTER_GATEWAY_IP>:53",
+        "incl_len": 78
+      },
+      {
+        "pkt_index": 1106,
+        "ts_utc": "2026-11-29T12:44:04.746746Z",
+        "rel_s": 83.585194,
+        "has_eth_hdr": true,
+        "kind": "DNS_QUERY",
+        "direction": "FROM_ROBOT",
+        "remote_endpoint_role": "<ROUTER_GATEWAY_IP>:53",
+        "incl_len": 78
+      },
+      {
+        "pkt_index": 1107,
+        "ts_utc": "2026-11-29T12:44:04.785349Z",
+        "rel_s": 83.623797,
+        "has_eth_hdr": true,
+        "kind": "ICMP_PROBE",
+        "direction": "FROM_ROBOT",
+        "remote_endpoint_role": "<EXTERNAL_CLOUD_IP>",
+        "incl_len": 98
+      },
+      {
+        "pkt_index": 1280,
+        "ts_utc": "2026-11-29T12:44:19.784614Z",
+        "rel_s": 98.623062,
+        "has_eth_hdr": true,
+        "kind": "DNS_QUERY",
+        "direction": "FROM_ROBOT",
+        "remote_endpoint_role": "<ROUTER_GATEWAY_IP>:53",
+        "incl_len": 78
+      },
+      {
+        "pkt_index": 1281,
+        "ts_utc": "2026-11-29T12:44:19.784882Z",
+        "rel_s": 98.62333,
+        "has_eth_hdr": true,
+        "kind": "DNS_QUERY",
+        "direction": "FROM_ROBOT",
+        "remote_endpoint_role": "<ROUTER_GATEWAY_IP>:53",
+        "incl_len": 78
+      },
+      {
+        "pkt_index": 1282,
+        "ts_utc": "2026-11-29T12:44:19.791640Z",
+        "rel_s": 98.630088,
+        "has_eth_hdr": true,
+        "kind": "ICMP_PROBE",
+        "direction": "FROM_ROBOT",
+        "remote_endpoint_role": "<EXTERNAL_CLOUD_IP>",
+        "incl_len": 98
+      },
+      {
+        "pkt_index": 1427,
+        "ts_utc": "2026-11-29T12:44:29.971402Z",
+        "rel_s": 108.80985,
+        "has_eth_hdr": true,
+        "kind": "DNS_QUERY",
+        "direction": "FROM_ROBOT",
+        "remote_endpoint_role": "<ROUTER_GATEWAY_IP>:53",
+        "incl_len": 75
+      },
+      {
+        "pkt_index": 1428,
+        "ts_utc": "2026-11-29T12:44:29.971763Z",
+        "rel_s": 108.810211,
+        "has_eth_hdr": true,
+        "kind": "DNS_QUERY",
+        "direction": "FROM_ROBOT",
+        "remote_endpoint_role": "<ROUTER_GATEWAY_IP>:53",
+        "incl_len": 75
+      },
+      {
+        "pkt_index": 1485,
+        "ts_utc": "2026-11-29T12:44:32.299205Z",
+        "rel_s": 111.137653,
+        "has_eth_hdr": true,
+        "kind": "DNS_QUERY",
+        "direction": "FROM_ROBOT",
+        "remote_endpoint_role": "<ROUTER_GATEWAY_IP>:53",
+        "incl_len": 85
+      },
+      {
+        "pkt_index": 1487,
+        "ts_utc": "2026-11-29T12:44:32.313163Z",
+        "rel_s": 111.151611,
+        "has_eth_hdr": true,
+        "kind": "DNS_QUERY",
+        "direction": "FROM_ROBOT",
+        "remote_endpoint_role": "<ROUTER_GATEWAY_IP>:53",
+        "incl_len": 85
+      },
+      {
+        "pkt_index": 1488,
+        "ts_utc": "2026-11-29T12:44:32.317306Z",
+        "rel_s": 111.155754,
+        "has_eth_hdr": true,
+        "kind": "TCP_PROTO_6",
+        "direction": "FROM_ROBOT",
+        "remote_endpoint_role": "<EXTERNAL_CLOUD_IP>",
+        "incl_len": 74
+      },
+      {
+        "pkt_index": 1490,
+        "ts_utc": "2026-11-29T12:44:32.345890Z",
+        "rel_s": 111.184338,
+        "has_eth_hdr": true,
+        "kind": "TCP_PROTO_6",
+        "direction": "FROM_ROBOT",
+        "remote_endpoint_role": "<EXTERNAL_CLOUD_IP>",
+        "incl_len": 66
+      },
+      {
+        "pkt_index": 1493,
+        "ts_utc": "2026-11-29T12:44:32.432024Z",
+        "rel_s": 111.270472,
+        "has_eth_hdr": true,
+        "kind": "TCP_PROTO_6",
+        "direction": "FROM_ROBOT",
+        "remote_endpoint_role": "<EXTERNAL_CLOUD_IP>",
+        "incl_len": 484
+      },
+      {
+        "pkt_index": 1499,
+        "ts_utc": "2026-11-29T12:44:32.461633Z",
+        "rel_s": 111.300081,
+        "has_eth_hdr": true,
+        "kind": "TCP_PROTO_6",
+        "direction": "FROM_ROBOT",
+        "remote_endpoint_role": "<EXTERNAL_CLOUD_IP>",
+        "incl_len": 66
+      }
+    ],
+    "hypothesis_assessment": {
+      "statement": "Empirical hypothesis: FPT AX3000HV2 conntrack storage stops logging packets for an active flow after 10 packets (189/189 IPv4 TCP flows <= 10, 150/150 UDP flows <= 10, and 11/11 active non-RST IPv6 TCP flows <= 10, even when flow #10 is still mid-TLS handshake or mid-100,140B MAP frame). Because a TCP 3-way handshake consumes 3 packets and full 1,428B MSS data segments occupy packets #4..#10, the apparent '~10 KB' (~9,996 B) payload cutoff observed on :9999 sessions is plausibly an artifact of a 10-packet-per-flow ceiling.",
+      "treated_as_confirmed_firmware_spec": false,
+      "missing_confirmation": "FPT AX3000HV2 conntrack storage firmware source/configuration was not inspected and cannot be treated as a verified firmware constant.",
+      "hil_03_determination": "INCOMPLETE / FAIL_CLOSED \u2014 cannot claim full HIL-03 PASS from truncated ~9,996-byte prefixes, and must NOT classify a conntrack-truncated prefix as a malformed stream received by Android."
+    },
+    "ipv6_13_pkt_tuple_explanation": "The single 13-packet IPv6 5-tuple (client port 40726 -> :443) is NOT a single 13-packet flow: packet #1293 carries TCP RST from the server, followed by 5 client retransmissions (PSH+ACK) each immediately answered by another RST (#1295, #1301, #1308, #1321, #1347). Because RST tears down the kernel conntrack entry, each retry spawns a fresh <=3-packet conntrack tuple. Zero contiguous non-RST flows across the entire capture (189 IPv4 TCP flows, 11 non-RST IPv6 TCP flows, and 150 UDP flows) exceed 10 packets.",
+    "max_packets_per_ipv4_tcp_flow": 10,
+    "max_packets_per_contiguous_non_rst_tcp_flow": 10,
+    "max_packets_per_udp_flow": 10
+  }
+}

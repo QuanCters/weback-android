@@ -1,0 +1,68 @@
+{
+  "revision": "R1",
+  "stage": "L05",
+  "title": "Stage L05 Physical Hardware Acceptance Matrix (R1 Continuation)",
+  "execution_timestamp": "2026-11-29T10:13:27Z",
+  "specification": "LOC-001 rev 1.3.0, Task 7, Risk Tier T4, TEST-LOCAL-523",
+  "execution_owner_session": "041729aa-4dcf-45d9-a2c5-3346335f367a",
+  "provenance": {
+    "canonical_main": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
+    "apk_application_id": "com.weback.robot.local",
+    "apk_sha256": "f490a36451650d1f1cd2812cfb0336d7619eb60b6b274f6e940785c84096e0c9",
+    "device_under_test": "Samsung SM-S911B (Android 14, API 34, DUT-ANDROID-SM-S911B-01)",
+    "r0_manifest_sha256": "8f74379b7425896f4e228ab89ca942c05eea9a3190e5cd74604d2e910b49ef10"
+  },
+  "overall_verdict": "L05_HIL_FAILED_REMEDIATION_REQUIRED",
+  "acceptance_matrix": {
+    "hil_01_trust_consent_and_control_suppression": {
+      "status": "PASS",
+      "source": "Reused R0 (21/21 assertions PASS; L05_HIL_01_TRUST_AND_CONSENT.json)"
+    },
+    "hil_02_functional_map_reception": {
+      "status": "FAIL",
+      "summary": "TCP handshake to <OWNER_CONFIRMED_ROBOT_IP>:9999 succeeded cleanly (ESTABLISHED within 491 ms), WAITING FOR FIRST MAP ran for normative 30s deadline with 0 MAP/0 AUX/0 TRAJ frames arriving, terminating cleanly in ERROR (FIRST_MAP_TIMEOUT) at 30,506 ms with terminal state preserved.",
+      "evidence": "L05_R1_HIL_02_MAP_RECEPTION.json"
+    },
+    "hil_02_live_update_raster_hash_acceptance": {
+      "status": "NOT_RUN_BLOCKED_BY_ZERO_MAPS",
+      "evidence": "L05_R1_HIL_02_MAP_RECEPTION.json"
+    },
+    "hil_03_receive_only_network_evidence": {
+      "status": "INCONCLUSIVE",
+      "summary": "Complete bidirectional packet capture unavailable in current host/phone/network setup; wire zero-outbound-payload, stream framing, and teardown timing remain INCONCLUSIVE.",
+      "evidence": "L05_R1_HIL_03_NETWORK_EVIDENCE.json"
+    },
+    "hil_04_lifecycle_teardown": {
+      "functional_status": "NOT_RUN_BLOCKED_BY_HIL_02",
+      "measured_network_sla_status": "INCONCLUSIVE",
+      "evidence": "L05_R1_HIL_04_LIFECYCLE_TEARDOWN.json"
+    },
+    "hil_05_second_session_recovery": {
+      "status": "NOT_RUN_BLOCKED_BY_HIL_02",
+      "evidence": "L05_R1_HIL_05_SECOND_SESSION_RECOVERY.json"
+    },
+    "post_live_synthetic_replay_ui": {
+      "status": "NOT_RUN_PRESERVED_TERMINAL_STATE",
+      "summary": "Deferred to preserve physical ERROR (FIRST_MAP_TIMEOUT) terminal state per fail-closed stop instruction. Separate minor Row button wrapping layout finding recorded in L05_R1_HIL_02_MAP_RECEPTION.json.",
+      "evidence": "L05_R1_HIL_05_SECOND_SESSION_RECOVERY.json"
+    },
+    "privacy_and_persistence_r0_pre_live": {
+      "status": "PASS",
+      "evidence": "L05_PRIVACY_AND_PERSISTENCE_REPORT.json"
+    },
+    "privacy_and_persistence_r1_post_live_attempt": {
+      "status": "PASS_FOR_LIVE_CONNECTION_ATTEMPT_POST_MAP_PENDING",
+      "summary": "Zero IP, port 9999, SSID, HOSLAM, raw exception, or token leaks in scoped PID 30648 logcat and sandbox after live TCP attempt; post-actual-MAP-reception check pending.",
+      "evidence": "L05_R1_POST_LIVE_PRIVACY_REPORT.json"
+    }
+  },
+  "safety_compliance": {
+    "zero_robot_commands_sent": true,
+    "zero_discovery_or_subnet_scanning": true,
+    "zero_outbound_application_payloads_intended": true,
+    "zero_unverified_wire_claims": true,
+    "no_automatic_retry_on_hil02_failure": true,
+    "terminal_state_preserved": true,
+    "zero_source_or_repo_edits": true
+  }
+}

@@ -1,0 +1,191 @@
+[
+  {
+    "test_id": "HIL-01.1-INITIAL-STATE",
+    "criterion": "AC-510.2 / REQ-LOCAL-507",
+    "description": "Verify initial IDLE, LOCAL READ-ONLY, unauthenticated LAN warning, and Connect Live disabled",
+    "status": "PASS",
+    "expected": "IDLE, LOCAL READ-ONLY badge, Connect Live disabled, warning visible",
+    "observed": "state=IDLE, badge=True, connect_enabled=False, warning=True",
+    "evidence": "/home/quan/.gemini/antigravity-cli/brain/041729aa-4dcf-45d9-a2c5-3346335f367a/l05_evidence/raw_private/hil_01_initial_state.png"
+  },
+  {
+    "test_id": "HIL-01.2-INVALID-EMPTY",
+    "criterion": "AC-507.2 / REQ-LOCAL-507",
+    "description": "Verify invalid input '' keeps Connect Live disabled regardless of consent",
+    "status": "PASS",
+    "expected": "Connect Live disabled (enabled=false)",
+    "observed": "connect_live_enabled=False",
+    "evidence": "ui_dump_validation"
+  },
+  {
+    "test_id": "HIL-01.2-INVALID-PUBLIC_DNS",
+    "criterion": "AC-507.2 / REQ-LOCAL-507",
+    "description": "Verify invalid input '8.8.8.8' keeps Connect Live disabled regardless of consent",
+    "status": "PASS",
+    "expected": "Connect Live disabled (enabled=false)",
+    "observed": "connect_live_enabled=False",
+    "evidence": "ui_dump_validation"
+  },
+  {
+    "test_id": "HIL-01.2-INVALID-LOOPBACK",
+    "criterion": "AC-507.2 / REQ-LOCAL-507",
+    "description": "Verify invalid input '127.0.0.1' keeps Connect Live disabled regardless of consent",
+    "status": "PASS",
+    "expected": "Connect Live disabled (enabled=false)",
+    "observed": "connect_live_enabled=False",
+    "evidence": "ui_dump_validation"
+  },
+  {
+    "test_id": "HIL-01.2-INVALID-LINK_LOCAL",
+    "criterion": "AC-507.2 / REQ-LOCAL-507",
+    "description": "Verify invalid input '169.254.1.1' keeps Connect Live disabled regardless of consent",
+    "status": "PASS",
+    "expected": "Connect Live disabled (enabled=false)",
+    "observed": "connect_live_enabled=False",
+    "evidence": "ui_dump_validation"
+  },
+  {
+    "test_id": "HIL-01.2-INVALID-CGNAT",
+    "criterion": "AC-507.2 / REQ-LOCAL-507",
+    "description": "Verify invalid input '100.64.0.1' keeps Connect Live disabled regardless of consent",
+    "status": "PASS",
+    "expected": "Connect Live disabled (enabled=false)",
+    "observed": "connect_live_enabled=False",
+    "evidence": "ui_dump_validation"
+  },
+  {
+    "test_id": "HIL-01.2-INVALID-NETWORK_ADDR",
+    "criterion": "AC-507.2 / REQ-LOCAL-507",
+    "description": "Verify invalid input '192.168.1.0' keeps Connect Live disabled regardless of consent",
+    "status": "PASS",
+    "expected": "Connect Live disabled (enabled=false)",
+    "observed": "connect_live_enabled=False",
+    "evidence": "ui_dump_validation"
+  },
+  {
+    "test_id": "HIL-01.2-INVALID-BROADCAST_ADDR",
+    "criterion": "AC-507.2 / REQ-LOCAL-507",
+    "description": "Verify invalid input '192.168.1.255' keeps Connect Live disabled regardless of consent",
+    "status": "PASS",
+    "expected": "Connect Live disabled (enabled=false)",
+    "observed": "connect_live_enabled=False",
+    "evidence": "ui_dump_validation"
+  },
+  {
+    "test_id": "HIL-01.2-INVALID-HOSTNAME",
+    "criterion": "AC-507.2 / REQ-LOCAL-507",
+    "description": "Verify invalid input 'example.com' keeps Connect Live disabled regardless of consent",
+    "status": "PASS",
+    "expected": "Connect Live disabled (enabled=false)",
+    "observed": "connect_live_enabled=False",
+    "evidence": "ui_dump_validation"
+  },
+  {
+    "test_id": "HIL-01.2-INVALID-IPV6",
+    "criterion": "AC-507.2 / REQ-LOCAL-507",
+    "description": "Verify invalid input '2001:db8::1' keeps Connect Live disabled regardless of consent",
+    "status": "PASS",
+    "expected": "Connect Live disabled (enabled=false)",
+    "observed": "connect_live_enabled=False",
+    "evidence": "ui_dump_validation"
+  },
+  {
+    "test_id": "HIL-01.2-INVALID-IPV4_MAPPED_IPV6",
+    "criterion": "AC-507.2 / REQ-LOCAL-507",
+    "description": "Verify invalid input '::ffff:192.168.1.252' keeps Connect Live disabled regardless of consent",
+    "status": "PASS",
+    "expected": "Connect Live disabled (enabled=false)",
+    "observed": "connect_live_enabled=False",
+    "evidence": "ui_dump_validation"
+  },
+  {
+    "test_id": "HIL-01.2-INVALID-LEADING_ZERO",
+    "criterion": "AC-507.2 / REQ-LOCAL-507",
+    "description": "Verify invalid input '192.168.01.252' keeps Connect Live disabled regardless of consent",
+    "status": "PASS",
+    "expected": "Connect Live disabled (enabled=false)",
+    "observed": "connect_live_enabled=False",
+    "evidence": "ui_dump_validation"
+  },
+  {
+    "test_id": "HIL-01.2-INVALID-WHITESPACE",
+    "criterion": "AC-507.2 / REQ-LOCAL-507",
+    "description": "Verify invalid input ' 192.168.1.252 ' keeps Connect Live disabled regardless of consent",
+    "status": "PASS",
+    "expected": "Connect Live disabled (enabled=false)",
+    "observed": "connect_live_enabled=False",
+    "evidence": "ui_dump_validation"
+  },
+  {
+    "test_id": "HIL-01.2-INVALID-WITH_PORT",
+    "criterion": "AC-507.2 / REQ-LOCAL-507",
+    "description": "Verify invalid input '192.168.1.252:9999' keeps Connect Live disabled regardless of consent",
+    "status": "PASS",
+    "expected": "Connect Live disabled (enabled=false)",
+    "observed": "connect_live_enabled=False",
+    "evidence": "ui_dump_validation"
+  },
+  {
+    "test_id": "HIL-01.2-INVALID-URL_FORMAT",
+    "criterion": "AC-507.2 / REQ-LOCAL-507",
+    "description": "Verify invalid input 'http://192.168.1.252:9999' keeps Connect Live disabled regardless of consent",
+    "status": "PASS",
+    "expected": "Connect Live disabled (enabled=false)",
+    "observed": "connect_live_enabled=False",
+    "evidence": "ui_dump_validation"
+  },
+  {
+    "test_id": "HIL-01.3-CONSENT-REQUIRED",
+    "criterion": "AC-507.1 / REQ-LOCAL-507",
+    "description": "Verify valid target requires explicit consent checkbox before enabling Connect Live",
+    "status": "PASS",
+    "expected": "checkbox=false, connect_live=false",
+    "observed": "checkbox=False, connect_live=False",
+    "evidence": "ui_state_check"
+  },
+  {
+    "test_id": "HIL-01.4-CONSENT-ENABLED",
+    "criterion": "AC-507.1 / REQ-LOCAL-507",
+    "description": "Verify checking consent checkbox enables Connect Live button for valid target",
+    "status": "PASS",
+    "expected": "checkbox=true, connect_live=true",
+    "observed": "checkbox=True, connect_live=True",
+    "evidence": "/home/quan/.gemini/antigravity-cli/brain/041729aa-4dcf-45d9-a2c5-3346335f367a/l05_evidence/raw_private/hil_01_consent_enabled.png"
+  },
+  {
+    "test_id": "HIL-01.5-TARGET-CHANGE-INVALIDATION",
+    "criterion": "AC-507.1 / REQ-LOCAL-507",
+    "description": "Verify modifying target IP immediately invalidates prior consent and disables Connect Live",
+    "status": "PASS",
+    "expected": "connect_live=false, consent invalidated",
+    "observed": "connect_live=False, checkbox=False",
+    "evidence": "ui_state_check"
+  },
+  {
+    "test_id": "HIL-01.6-FRESH-CONSENT-REQUIRED",
+    "criterion": "AC-507.1 / REQ-LOCAL-507",
+    "description": "Verify restoring authorized target requires fresh consent before re-enabling Connect Live",
+    "status": "PASS",
+    "expected": "checkbox=false, connect_live=false",
+    "observed": "checkbox=False, connect_live=False",
+    "evidence": "ui_state_check"
+  },
+  {
+    "test_id": "HIL-01.7-BACKGROUND-CONSENT-RESET",
+    "criterion": "AC-508.1 / REQ-LOCAL-508",
+    "description": "Verify backgrounding app clears uncommitted consent and resets checkbox",
+    "status": "PASS",
+    "expected": "After foregrounding: checkbox=false, connect_live=false",
+    "observed": "before=True, after_chk=False, after_conn=False",
+    "evidence": "/home/quan/.gemini/antigravity-cli/brain/041729aa-4dcf-45d9-a2c5-3346335f367a/l05_evidence/raw_private/hil_01_bg_consent_reset.png"
+  },
+  {
+    "test_id": "HIL-01.8-UNSUPPORTED-CONTROLS-DISABLED",
+    "criterion": "AC-510.1 / REQ-LOCAL-510",
+    "description": "Verify physical robot control buttons on MapScreen remain disabled and labeled UNSUPPORTED",
+    "status": "PASS",
+    "expected": "All 5 robot control buttons disabled (enabled=false) and labeled UNSUPPORTED",
+    "observed": "Clean \u2014 UNSUPPORTED(disabled=True); Robot Pause \u2014 UNSUPPORTED(disabled=True); Robot Resume \u2014 UNSUPPORTED(disabled=True); Dock \u2014 UNSUPPORTED(disabled=True); Locate \u2014 UNSUPPORTED(disabled=True)",
+    "evidence": "/home/quan/.gemini/antigravity-cli/brain/041729aa-4dcf-45d9-a2c5-3346335f367a/l05_evidence/raw_private/hil_01_unsupported_controls.png"
+  }
+]

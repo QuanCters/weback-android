@@ -1,0 +1,11 @@
+--- a/app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt
++++ b/app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt
+@@ -81,7 +81,7 @@
+             )
+         }
+ 
+-        val pixelCount = width * height
++        val pixelCount = (width.toInt() * height.toInt()).toLong()
+         if (pixelCount > MAX_PIXEL_COUNT) {
+             return HoslamDecodeResult.Failed(
+                 LocalCodecError.InvalidDimensions(

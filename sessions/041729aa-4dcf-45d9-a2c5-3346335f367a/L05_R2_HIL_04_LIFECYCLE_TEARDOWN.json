@@ -1,0 +1,197 @@
+{
+  "stage": "L05",
+  "revision": "R2",
+  "gate": "L05_R2_HIL_04_LIFECYCLE_TEARDOWN",
+  "title": "Active-Session Lifecycle Teardown Acceptance (All 6 Cases)",
+  "specification_references": ["AC-508.1", "AC-510.2", "REQ-LOCAL-508", "REQ-LOCAL-510", "TEST-LOCAL-519", "TEST-LOCAL-523"],
+  "teardown_timing_policy": {
+    "distinct_measurements": [
+      "ui_terminal_state_ms (ADB action -> UI dump verification; includes ADB/UIAutomator overhead)",
+      "kernel_proc_net_tcp_poll_ms (ADB ~150ms polling of /proc/net/tcp* showing FIN_WAIT1 or absent)",
+      "app_socket_close_sla_lte_1000ms (INCONCLUSIVE without wire packet capture or in-process instrumentation)"
+    ],
+    "overall_timing_sla_verdict": "INCONCLUSIVE",
+    "overall_functional_verdict": "PASS"
+  },
+  "summary": {
+    "total_cases": 6,
+    "functional_passed": 6,
+    "functional_failed": 0,
+    "wire_timing_sla_inconclusive": 6
+  },
+  "cases": [
+    {
+      "case_id": "HIL-04.1-STOP-LIVE",
+      "functional_status": "PASS",
+      "wire_close_sla_1000ms": "INCONCLUSIVE",
+      "first_map_ms": 6174,
+      "prior_streaming": {
+        "state": "STREAMING (LIVE)",
+        "maps": 2,
+        "aux": 2,
+        "trajectory": 2,
+        "dimensions": "227x175",
+        "frame_generation": 79,
+        "local_port": 37552
+      },
+      "terminal_state_verified": "IDLE",
+      "raster_cleared": true,
+      "consent_cleared": true,
+      "no_auto_reconnect_wait_sec": 3.0,
+      "fresh_consent_required_verified": true,
+      "socket_teardown": {
+        "first_non_established_sample_ms": 524,
+        "first_socket_absent_sample_ms": 1410,
+        "final_sockets": []
+      },
+      "evidence": {
+        "result_json": "l05_evidence/test_results/r2_hil04_1_stop_live.json",
+        "screenshots": ["r2_hil04_1_pre_connect.png", "r2_hil04_1_streaming.png", "r2_hil04_1_stopped_idle.png"],
+        "prior_harness_scroll_failure_preserved": {
+          "screenshot": "r2_hil04_1_no_map_fail.png",
+          "note": "Earlier pre-fix task-1239 POLL_TIMEOUT occurred when StatusTruthfulnessCard was scrolled above top edge while Stop Live remained enabled."
+        }
+      }
+    },
+    {
+      "case_id": "HIL-04.2-ANDROID-HOME-BACKGROUND",
+      "functional_status": "PASS",
+      "wire_close_sla_1000ms": "INCONCLUSIVE",
+      "first_map_ms": 6067,
+      "local_port": 40704,
+      "terminal_state_verified": "DISCONNECTED (Backgrounded — Manual Reconnect Required)",
+      "sockets_while_backgrounded": [
+        {
+          "proto": "tcp6",
+          "local_port": 40704,
+          "remote_port": 9999,
+          "state_name": "FIN_WAIT1",
+          "tx_queue_bytes": 1,
+          "uid": "0",
+          "interpretation": "App closed socket immediately; kernel transmitted FIN over Wi-Fi (uid=0, non-ESTABLISHED). Cleared to [] after 3.0s wait."
+        }
+      ],
+      "raster_cleared": true,
+      "consent_cleared": true,
+      "no_auto_reconnect_wait_sec": 3.0,
+      "first_non_established_sample_ms": 1389,
+      "sockets_after_wait": [],
+      "fresh_consent_required_verified": true,
+      "prior_attempt_preserved": {
+        "result_json": "l05_evidence/test_results/r2_hil04_2_background.json",
+        "reason_recorded": "Preserved earlier run failed automation predicate on transient background FIN_WAIT1 (uid=0) and CheckBox scroll position before explicit CheckBox visibility fix."
+      },
+      "evidence": {
+        "result_json": "l05_evidence/test_results/r2_hil04_2_background_verified.json",
+        "screenshots": ["r2_hil04_2_pre_connect.png", "r2_hil04_2_streaming.png", "r2_hil04_2_background_disconnected.png"]
+      }
+    },
+    {
+      "case_id": "HIL-04.3-ROTATION-CONFIG-CHANGE",
+      "functional_status": "PASS",
+      "wire_close_sla_1000ms": "INCONCLUSIVE",
+      "first_map_ms": 6033,
+      "terminal_state_verified": "DISCONNECTED (Configuration Changed — Manual Reconnect Required)",
+      "orientation_evidence": {
+        "scroll_center_x_during_landscape": 1138,
+        "note": "wm size reports invariant panel resolution 1080x2340 while live ScrollView width centered drag at x=1138, confirming landscape orientation; screenshot captured rotated state.",
+        "settings_restored": {
+          "accelerometer_rotation": "0 -> 0",
+          "user_rotation": "0 -> 0",
+          "display_after_restore": "1080x2340"
+        }
+      },
+      "raster_cleared": true,
+      "consent_cleared": true,
+      "no_auto_reconnect_wait_sec": 3.0,
+      "fresh_consent_required_verified": true,
+      "socket_teardown": {
+        "first_non_established_sample_ms": 1573,
+        "first_socket_absent_sample_ms": 1573,
+        "final_sockets": []
+      },
+      "evidence": {
+        "result_json": "l05_evidence/test_results/r2_hil04_3_rotation.json",
+        "screenshots": ["r2_hil04_3_pre_connect.png", "r2_hil04_3_streaming.png", "r2_hil04_3_rotated_disconnected.png"]
+      }
+    },
+    {
+      "case_id": "HIL-04.4-SYSTEM-BACK",
+      "functional_status": "PASS",
+      "wire_close_sla_1000ms": "INCONCLUSIVE",
+      "first_map_ms": 5966,
+      "navigated_to_dashboard": true,
+      "terminal_state_on_reentry": "IDLE",
+      "raster_cleared": true,
+      "consent_cleared": true,
+      "sockets_after_dashboard_wait": [],
+      "fresh_consent_required_verified": true,
+      "socket_teardown": {
+        "first_non_established_sample_ms": 136,
+        "first_socket_absent_sample_ms": 551,
+        "final_sockets": []
+      },
+      "evidence": {
+        "result_json": "l05_evidence/test_results/r2_hil04_4_system_back.json",
+        "screenshots": ["r2_hil04_4_pre_connect.png", "r2_hil04_4_streaming.png", "r2_hil04_4_back_dashboard.png", "r2_hil04_4_reentered_idle.png"]
+      }
+    },
+    {
+      "case_id": "HIL-04.5-BACK-TO-SIMULATOR",
+      "functional_status": "PASS",
+      "wire_close_sla_1000ms": "INCONCLUSIVE",
+      "first_map_ms": 5932,
+      "navigated_to_dashboard": true,
+      "terminal_state_on_reentry": "IDLE",
+      "raster_cleared": true,
+      "consent_cleared": true,
+      "sockets_after_dashboard_wait": [],
+      "fresh_consent_required_verified": true,
+      "socket_teardown": {
+        "first_non_established_sample_ms": 534,
+        "first_socket_absent_sample_ms": 534,
+        "final_sockets": []
+      },
+      "evidence": {
+        "result_json": "l05_evidence/test_results/r2_hil04_5_back_to_sim.json",
+        "screenshots": ["r2_hil04_5_pre_connect.png", "r2_hil04_5_streaming.png", "r2_hil04_5_dashboard.png", "r2_hil04_5_reentered_idle.png"]
+      }
+    },
+    {
+      "case_id": "HIL-04.6-FORCE-STOP-RELAUNCH",
+      "functional_status": "PASS",
+      "wire_close_sla_1000ms": "INCONCLUSIVE",
+      "first_map_ms": 6124,
+      "old_pid": "6604",
+      "pid_after_force_stop": "NONE",
+      "new_pid_after_relaunch": "17152",
+      "terminal_state_verified": "IDLE",
+      "raster_cleared": true,
+      "consent_cleared": true,
+      "target_cleared_on_relaunch": true,
+      "empty_target_consent_kept_disabled": true,
+      "fresh_consent_after_target_reentry_verified": true,
+      "sockets_before_relaunch": [
+        {
+          "proto": "tcp6",
+          "local_port": 51060,
+          "remote_port": 9999,
+          "state_name": "FIN_WAIT1",
+          "tx_queue_bytes": 1,
+          "uid": "0",
+          "interpretation": "Kernel completed socket shutdown after SIGKILL (uid=0, non-ESTABLISHED); cleared to [] after wait."
+        }
+      ],
+      "first_non_established_sample_ms": 162,
+      "sockets_after_wait": [],
+      "prior_attempt_preserved": {
+        "result_json": "l05_evidence/test_results/r2_hil04_6_force_stop.json",
+        "reason_recorded": "Preserved earlier run (old_pid 30648 -> 6604) demonstrated unpersisted empty EditText rejection (EMPTY_INPUT) when consent box was tapped without re-entering target."
+      },
+      "evidence": {
+        "result_json": "l05_evidence/test_results/r2_hil04_6_force_stop_verified.json",
+        "screenshots": ["r2_hil04_6_pre_connect.png", "r2_hil04_6_streaming.png", "r2_hil04_6_relaunched_idle.png"]
+      }
+    }
+  ]
+}

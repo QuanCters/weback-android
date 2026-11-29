@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "stage": "L04A-S",
+  "change_id": "LOC-001",
+  "revision": "1.3.0",
+  "provenance": {
+    "canonical_origin_main_sha": "948c0b23a70a73a83bf2d8cb02e88e071618e2d4",
+    "canonical_origin_main_tree": "397db62c2a865c25390e3dd4fb6ec3901257502d",
+    "merged_prerequisite_pr": 20,
+    "accepted_l03a_candidate_sha": "10bba30269a93d87f6a8ef38b57a734449f67c49",
+    "candidate_branch": "spec/loc-001-l04a-inventory-reconciliation",
+    "candidate_sha": "14b5dd0693d550bfaf3478a22851aa79ff42d76b",
+    "candidate_tree_sha": "28a074248ac52487a51647f81ad2dfa103f12120",
+    "candidate_parent_sha": "948c0b23a70a73a83bf2d8cb02e88e071618e2d4",
+    "draft_pr_number": 21,
+    "draft_pr_url": "https://github.com/QuanCters/weback-android/pull/21",
+    "remote_ci_run_id": 46127091839,
+    "remote_ci_url": "https://github.com/QuanCters/weback-android/actions/runs/46127091839",
+    "remote_ci_conclusion": "success",
+    "independent_review_verdict": "PASS"
+  },
+  "apk_provenance": {
+    "debug_apk_sha256": "06a15a95d99884958f8e639bdbc3248f02526a106d60f43bd574e06dc6791b1e",
+    "pilot_apk_sha256": "91f732d762f009cbc0eea2222d2538a66541a432f266990e1cf62261e7907043"
+  },
+  "verification_reports": {
+    "historical_failed_pre_audit": {
+      "path": ".worktrees/loc-001-l04a-audit/artifacts/verification/l04a-pre-audit/report.json",
+      "verdict": "FAIL",
+      "bytes": 4086,
+      "lines": 134,
+      "sha256": "8aad02cd5a9a4bd4f60fc973db85832bf74d996ae382de35a898a51283ba03b4"
+    },
+    "clean_canonical_baseline_948c0b2": {
+      "path": ".worktrees/loc-001-l04a-audit/artifacts/verification/l04a-s-baseline/report.json",
+      "verdict": "PASS",
+      "bytes": 4084,
+      "lines": 134,
+      "sha256": "47be6b28e420a3cc90d8678a6a03138412fde981d5fc99519851dda86bb6c946"
+    },
+    "candidate_14b5dd06": {
+      "path": ".worktrees/loc-001-l04a-spec/artifacts/verification/l04a-s-candidate/report.json",
+      "verdict": "PASS",
+      "bytes": 4085,
+      "lines": 134,
+      "sha256": "548e60e936126b67ce02256f5ca2b3150ad46f8dd8ad299c3343018443390392"
+    }
+  },
+  "committed_allowlisted_files": {
+    "specs/changes/LOC-001/design.md": {
+      "bytes": 42721,
+      "lines": 287,
+      "sha256": "bbad6a7880132d2a1758cc5df5ed7d5a170b023c1a0969317dc56b6bb5cbb031"
+    },
+    "specs/changes/LOC-001/requirements.md": {
+      "bytes": 22501,
+      "lines": 96,
+      "sha256": "0aed40d851a6496508ebc727bc642fd0043caed68ecbd7eed3966218414c8907"
+    },
+    "specs/changes/LOC-001/t4-transition-proposal.md": {
+      "bytes": 23742,
+      "lines": 146,
+      "sha256": "ba63d5a11d80c665cbc4cdd9b891f77e07d71f9b1df3d0a52c5e82dadffbd6c1"
+    },
+    "specs/changes/LOC-001/tasks.md": {
+      "bytes": 16280,
+      "lines": 108,
+      "sha256": "3c0631b68ccd478269a00b31dd82661bd3405a6f04547217575190c8130f0253"
+    },
+    "specs/changes/LOC-001/traceability.json": {
+      "bytes": 26635,
+      "lines": 386,
+      "sha256": "e69c03d16fc0947295054ae8f20616ba7002cd9d962178b64abdf0c9bf073bb0"
+    },
+    "specs/changes/LOC-001/validation.md": {
+      "bytes": 20686,
+      "lines": 64,
+      "sha256": "1bc779cc8ef332430acd57e7e01f09cf876a658476b73561c101fef524c8173a"
+    },
+    "docs/engineering/L04A_S_DEX_CLASS_FAMILY_INVENTORY.json": {
+      "bytes": 127679,
+      "lines": 3580,
+      "sha256": "5872ca9a8ab097be87b417cc0fd50d964e6d99b570ade13f8699e7002f982b77"
+    },
+    "docs/engineering/L04A_S_DEX_RULE_COVERAGE_REPORT.json": {
+      "bytes": 7125,
+      "lines": 135,
+      "sha256": "570680225b9d54ce333d6aadce80dec819fbf7750fd81b978d78d350a50deb8b"
+    },
+    "docs/engineering/L04A_S_INDEPENDENT_SPEC_REVIEW.md": {
+      "bytes": 6616,
+      "lines": 38,
+      "sha256": "7dfd2996ddaaae1b1556916df46f6fd30e2060353d334bcd8f74591be28dda49"
+    },
+    "docs/engineering/L04A_S_JUNIT_IDENTITY_MAPPING.json": {
+      "bytes": 194795,
+      "lines": 2689,
+      "sha256": "9153db0e39875fe9a1b9fcb660fe25e82dbe763fef1946042c67ac67665ef156"
+    },
+    "docs/engineering/L04A_S_SOURCE_OWNERSHIP_INVENTORY.json": {
+      "bytes": 266880,
+      "lines": 5889,
+      "sha256": "516564474577a2c1d4ad80424c3525b8754713bd469658728df93311c4431daa"
+    },
+    "docs/engineering/L04A_S_SPEC_INVENTORY_RECONCILIATION_REPORT.md": {
+      "bytes": 11537,
+      "lines": 82,
+      "sha256": "c302acaa17c431ecc337b43af96eb9da7632e78c9ee1f1466fa09e0c71fe77fa"
+    },
+    "docs/engineering/L04A_S_TEST_MIGRATION_INVENTORY.json": {
+      "bytes": 242735,
+      "lines": 4485,
+      "sha256": "95a24be9552d67692ed4869919f6ba38439f3270c0cb9e981843e2011f2812fa"
+    }
+  },
+  "unchanged_protected_assets": {
+    "policies/checks.json": {
+      "bytes": 4288,
+      "lines": 147,
+      "sha256": "fd870ee6b2b324aa1d2bfbe84d9282df13708821cb7d291d2560d0a80a77bbc4"
+    },
+    "policies/checks.baseline.json": {
+      "bytes": 2707,
+      "lines": 92,
+      "sha256": "e688b6fef22290281facf91d26f42ae53ff527ca7f6b599a750d24d66873985e"
+    },
+    "verification/run.py": {
+      "bytes": 12584,
+      "lines": 346,
+      "sha256": "4587209ce3702a863abe71fdfa034fffc1886b09d3f117d9179caf1bd3e28baa"
+    },
+    "verification/checks/apk_validator.py": {
+      "bytes": 25194,
+      "lines": 576,
+      "sha256": "ada34d5d3de80663322d196e2908bd10cc14438bcba30b2650f7c546a6db7237"
+    },
+    "verification/checks/evidence.py": {
+      "bytes": 31743,
+      "lines": 713,
+      "sha256": "11a956e230781bbaef69435b5d5987fb93db0af5ec11dba513015d3bf06ce260"
+    },
+    "verification/checks/spec_validator.py": {
+      "bytes": 26046,
+      "lines": 586,
+      "sha256": "b7414949cd8e4450fce13f83b00f4c62c901c193c707f741cb779c3ec50421f7"
+    },
+    "verification/checks/transition.py": {
+      "bytes": 18134,
+      "lines": 398,
+      "sha256": "0746e2970e083a984e15c8cea948969e0ee01004c12e0f49a23f1a974887ec91"
+    },
+    ".github/workflows/ci.yml": {
+      "bytes": 5683,
+      "lines": 148,
+      "sha256": "3b759572c0c5060ebedba453de333110b3e557bbabe96de6cbe88a6b8f31201b"
+    }
+  },
+  "manifest_canonical_sha256": "51e1c2e67495204f713d42c434ea97532f75c4a15d6579f85ae86d537fb21de0"
+}

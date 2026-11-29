@@ -1,0 +1,74 @@
+{
+  "stage": "L05",
+  "revision": "R2",
+  "gate": "L05_R2_POST_MAP_PRIVACY_AUDIT",
+  "title": "Post-Actual-MAP Sandbox & Scoped Logcat Privacy Audit",
+  "specification_references": ["AC-508.2", "REQ-LOCAL-508", "TEST-LOCAL-517"],
+  "verdict": "PASS",
+  "evidence_tiers_distinguished": {
+    "tier_1_pre_connection_baseline": {
+      "artifact": "L05_PRIVACY_AND_PERSISTENCE_REPORT.json",
+      "pid": 31583,
+      "status": "PASS (prior to any live TCP connection)"
+    },
+    "tier_2_r1_failed_attempt": {
+      "artifact": "L05_R1_POST_LIVE_PRIVACY_REPORT.json",
+      "pid": 30648,
+      "app_log_lines_scanned": 103,
+      "status": "PASS_FOR_LIVE_CONNECTION_ATTEMPT_POST_MAP_PENDING (0 MAPs received)"
+    },
+    "tier_3a_r2_post_actual_map_pre_force_stop": {
+      "artifact": "l05_evidence/test_results/r2_privacy_pre_force.json",
+      "log_file": "l05_evidence/logs/r2_post_map_pre_force_logcat.txt",
+      "pid": "30648 (live process after HIL-04.1, HIL-05, HIL-04.2..04.5 actual MAP reception)",
+      "app_log_lines_scanned": 1454,
+      "total_logcat_lines": 98078,
+      "sandbox_files_observed": ["files/profileInstalled (24 B)", "shared_prefs/android.app.ActivityThread.IDS.xml (108 B)"],
+      "leak_counts": {
+        "confirmed_robot_ip_in_app_logs": 0,
+        "phone_lan_ip_in_app_logs": 0,
+        "port_9999_in_app_logs": 0,
+        "hoslam_magic_in_app_logs": 0,
+        "socket_exception_urls_in_app_logs": 0,
+        "credentials_tokens_or_ssid_in_app_logs": 0,
+        "confirmed_robot_ip_in_sandbox": 0,
+        "phone_lan_ip_in_sandbox": 0,
+        "hoslam_magic_in_sandbox": 0
+      },
+      "status": "PASS"
+    },
+    "tier_3b_intermediate_r2_post_force_stop": {
+      "artifact": "l05_evidence/test_results/r2_privacy_post_relaunch.json",
+      "log_file": "l05_evidence/logs/r2_post_relaunch_logcat.txt",
+      "pid": "6604 (after batch3 HIL-04.6 physical MAP + initial replay)",
+      "app_log_lines_scanned": 1888,
+      "total_logcat_lines": 147085,
+      "leak_counts_nonzero": 0,
+      "status": "PASS"
+    },
+    "tier_3c_r2_post_actual_map_force_stop_and_replay": {
+      "artifact": "l05_evidence/test_results/r2_privacy_post_relaunch_verified.json",
+      "log_file": "l05_evidence/logs/r2_post_relaunch_verified_logcat.txt",
+      "pid": "17152 (relaunched process after HIL-04.6 physical MAP + Synthetic Replay)",
+      "app_log_lines_scanned": 4495,
+      "total_logcat_lines": 253331,
+      "sandbox_files_observed": ["files/profileInstalled (24 B)", "shared_prefs/android.app.ActivityThread.IDS.xml (108 B)"],
+      "cache_databases_no_backup": "cache empty; databases and no_backup absent",
+      "target_ip_persisted_across_force_stop": false,
+      "leak_counts": {
+        "confirmed_robot_ip_in_app_logs": 0,
+        "phone_lan_ip_in_app_logs": 0,
+        "port_9999_in_app_logs": 0,
+        "hoslam_magic_in_app_logs": 0,
+        "socket_exception_urls_in_app_logs": 0,
+        "credentials_tokens_or_ssid_in_app_logs": 0,
+        "confirmed_robot_ip_in_sandbox": 0,
+        "phone_lan_ip_in_sandbox": 0,
+        "hoslam_magic_in_sandbox": 0
+      },
+      "status": "PASS"
+    }
+  },
+  "in_memory_logger_limitation": "In-memory LocalDiagnosticLogger cannot be read directly via external IPC or UI export; redaction guarantees rely on structural unit verification (LocalPrivacyRedactionTest / LocalDiagnosticSanitizer) plus 0 leaks across 4,495 app logcat lines and sandbox files.",
+  "git_and_privacy_hygiene": "All raw screenshots, UI XML dumps, and raw logcat files are stored outside Git in local brain l05_evidence/ storage."
+}

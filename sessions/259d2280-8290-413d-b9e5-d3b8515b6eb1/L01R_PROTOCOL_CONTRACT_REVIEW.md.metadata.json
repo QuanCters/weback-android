@@ -1,0 +1,5 @@
+{
+  "summary":  "Detailed technical protocol audit of HOSLAM TCP framing, endianness, arithmetic, alignment padding, checksum, raster decoding, lifecycle FSM, and synthetic/private verification oracles.",
+  "updatedAt":  "2026-11-27T07:52:06.482918931Z",
+  "userFacing":  true
+}

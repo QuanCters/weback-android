@@ -1,0 +1,46 @@
+{
+  "timestamp": "2026-11-29T02:18:00Z",
+  "gate": "L05_HIL_03_RECEIVE_ONLY_NETWORK",
+  "status": "INCONCLUSIVE_AWAITING_ROUTER_CAPTURE",
+  "preconditions": {
+    "phone_ip": "192.168.1.149",
+    "robot_candidate_ip": "192.168.1.252",
+    "robot_fixed_port": 9999,
+    "host_environment": "WSL2 Linux (eth0: 172.21.221.49/20)"
+  },
+  "observability_assessment": {
+    "wsl2_host_visibility": "NONE_ISOLATED_VIRTUAL_SUBNET",
+    "android_on_device_capture": "UNAVAILABLE_NO_ROOT_NO_TCPDUMP",
+    "wifi_promiscuous_visibility": "INSUFFICIENT_WIFI_UNICAST_ISOLATION",
+    "required_capture_mechanism": "ROUTER_SIDE_OR_MANAGED_SWITCH_MIRROR"
+  },
+  "acceptance_criteria_status": {
+    "zero_outbound_application_payload": {
+      "status": "UNVERIFIED_PENDING_CAPTURE",
+      "requirement": "Zero outbound application bytes to robot :9999 (TCP handshake/ACKs only)"
+    },
+    "incoming_application_payload_received": {
+      "status": "UNVERIFIED_PENDING_CAPTURE",
+      "requirement": "Incoming HOSLAM frame payload bytes > 0"
+    },
+    "stream_framing_and_decoding": {
+      "status": "UNVERIFIED_PENDING_CAPTURE",
+      "requirement": "Valid magic 'hoslmap\\0', CRC32 checksum, layout alignment"
+    },
+    "distinct_raster_sha256_digests": {
+      "status": "UNVERIFIED_PENDING_CAPTURE",
+      "requirement": ">= 2 distinct raster SHA-256 digests verified offline from captured TCP stream"
+    },
+    "socket_teardown_timing": {
+      "status": "UNVERIFIED_PENDING_CAPTURE",
+      "requirement": "FIN/RST observed within <= 1,000 ms of UI lifecycle trigger"
+    }
+  },
+  "owner_unblocking_instructions": {
+    "step_1": "Verify physical Rapido R8S current IPv4 in router DHCP client list (confirm 192.168.1.252).",
+    "step_2": "Start passive capture on router or mirror port: 'tcpdump -i br0 -s 0 -w hil_stream.pcap host 192.168.1.149 and port 9999'",
+    "step_3": "Execute live connection session via UI (Connect Live -> wait for first map -> Stop Live).",
+    "step_4": "Stop tcpdump and supply sanitized capture summary or pcap file to evidence workspace."
+  },
+  "integrity_note": "In accordance with C-001 (Evidence-First) and POL-INT-01, HIL-03 is strictly marked INCONCLUSIVE without fabricated pass."
+}

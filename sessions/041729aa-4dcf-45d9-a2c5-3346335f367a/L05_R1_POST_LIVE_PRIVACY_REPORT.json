@@ -1,0 +1,49 @@
+{
+  "revision": "R1",
+  "gate": "L05_R1_POST_LIVE_PRIVACY_REPORT",
+  "title": "Scoped Post-Live-Attempt Sandbox & Logcat Privacy Audit",
+  "execution_timestamp": "2026-11-29T10:13:15Z",
+  "audit_scope_distinction": {
+    "pre_connection_baseline": "L05_PRIVACY_AND_PERSISTENCE_REPORT.json (PID 31583, before any live TCP connect attempt — PASS)",
+    "r1_post_live_attempt_audit": "This artifact (PID 30648, executed AFTER live TCP ESTABLISHED session to <OWNER_CONFIRMED_ROBOT_IP>:9999 and 30s FIRST_MAP_TIMEOUT — PASS for live connection attempt)",
+    "post_actual_map_reception_audit": "NOT_RUN (0 MAP frames received during HIL-02; must be repeated after actual physical MAP reception)"
+  },
+  "device_identifier": "DUT-ANDROID-SM-S911B-01",
+  "package_name": "com.weback.robot.local",
+  "audited_pid": 30648,
+  "sandbox_inspection": {
+    "files_dir": {
+      "entries": [
+        "profileInstalled (24 bytes)"
+      ],
+      "persisted_maps_or_hoslam": 0
+    },
+    "cache_dir": {
+      "entries": [],
+      "sensitive_files": 0
+    },
+    "shared_prefs_dir": {
+      "entries": [
+        "android.app.ActivityThread.IDS.xml (<int name=\"IDSCount\" value=\"2\" />)"
+      ],
+      "persisted_ips_or_endpoints": 0,
+      "persisted_credentials": 0
+    }
+  },
+  "scoped_logcat_audit": {
+    "private_log_file": "l05_evidence/logs/l05_r1_post_hil02_logcat.txt",
+    "line_count": 103,
+    "unrelated_apps_inspected": false,
+    "leak_scan_counts": {
+      "confirmed_robot_ip": 0,
+      "phone_lan_ip": 0,
+      "port_9999": 0,
+      "wifi_ssid_or_bssid": 0,
+      "hoslam_magic_headers": 0,
+      "raw_exception_names_or_messages": 0,
+      "credentials_or_tokens": 0,
+      "raster_pixels_or_household_maps": 0
+    }
+  },
+  "verdict": "PASS_FOR_LIVE_CONNECTION_ATTEMPT_POST_MAP_PENDING"
+}

@@ -1,0 +1,5 @@
+{
+  "summary":  "L01R3 Findings Closure Register JSON for LOC-001 revision 1.2.0. Contains the independent closure verdict for all 17 findings (10 original FIND-L01R-*, 7 new FIND-L01R2-*). Every finding is CLOSED or PRESERVED_CLOSED. Zero P0/P1/P2/P3 unresolved. Zero new findings introduced by L01F2.",
+  "updatedAt":  "2026-11-27T09:58:26.233149612Z",
+  "userFacing":  true
+}

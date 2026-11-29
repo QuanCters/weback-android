@@ -1,0 +1,55 @@
+{
+  "timestamp": "2026-11-29T02:18:30Z",
+  "gate": "L05_HIL_04_LIFECYCLE_TEARDOWN",
+  "status": "NOT_RUN_DEPENDS_ON_HIL_02",
+  "preconditions": {
+    "live_map_session_required": true,
+    "parent_phase_status": "HIL-02 NOT_RUN"
+  },
+  "test_cases": {
+    "case_a_stop_live": {
+      "trigger": "User taps 'Stop Live'",
+      "expected_state": "IDLE",
+      "map_canvas": "CLEARED",
+      "consent_state": "CLEARED",
+      "auto_reconnect": "NONE",
+      "status": "NOT_RUN"
+    },
+    "case_b_background": {
+      "trigger": "Android Home navigation (ON_STOP !isChangingConfigurations)",
+      "expected_state_on_return": "DISCONNECTED(BACKGROUNDED)",
+      "map_canvas": "CLEARED",
+      "consent_state": "CLEARED",
+      "auto_reconnect": "NONE",
+      "status": "NOT_RUN"
+    },
+    "case_c_rotation": {
+      "trigger": "Configuration change / device rotation",
+      "expected_state": "DISCONNECTED(CONFIG_CHANGE_RECONNECT_REQUIRED)",
+      "map_canvas": "CLEARED",
+      "consent_state": "CLEARED",
+      "auto_reconnect": "NONE",
+      "status": "NOT_RUN"
+    },
+    "case_d_screen_exit": {
+      "trigger": "System Back / 'Back to Simulator' button",
+      "expected_state_on_return": "IDLE",
+      "map_canvas": "CLEARED",
+      "consent_state": "CLEARED",
+      "auto_reconnect": "NONE",
+      "status": "NOT_RUN"
+    },
+    "case_e_force_stop_relaunch": {
+      "trigger": "am force-stop com.weback.robot.local + relaunch",
+      "expected_state": "IDLE",
+      "persisted_raster": "NONE",
+      "auto_reconnect": "NONE",
+      "status": "NOT_RUN"
+    }
+  },
+  "timing_sla": {
+    "threshold_ms": 1000,
+    "observability_limitation": "app-local.apk emits no socket-close timestamps; requires external router FIN/RST packet correlation",
+    "status": "NOT_RUN"
+  }
+}

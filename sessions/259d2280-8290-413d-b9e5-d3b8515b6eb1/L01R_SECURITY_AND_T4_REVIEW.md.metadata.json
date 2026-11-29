@@ -1,0 +1,5 @@
+{
+  "summary":  "Security, privacy, trust-boundary, and T4 transition review comparing LOC-001 against the actual 184175a Android codebase, manifests, build.gradle.kts, and verification harness.",
+  "updatedAt":  "2026-11-27T07:52:07.618867738Z",
+  "userFacing":  true
+}

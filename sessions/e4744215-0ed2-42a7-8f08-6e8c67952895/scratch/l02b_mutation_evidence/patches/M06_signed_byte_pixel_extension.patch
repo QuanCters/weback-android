@@ -1,0 +1,11 @@
+--- a/app/src/main/java/com/weback/robot/domain/map/RasterSnapshot.kt
++++ b/app/src/main/java/com/weback/robot/domain/map/RasterSnapshot.kt
+@@ -97,7 +97,7 @@
+         if (y !in 0 until height) {
+             throw IndexOutOfBoundsException("Pixel y=$y out of bounds for height $height")
+         }
+-        return pixels[y * width + x].toInt() and 0xFF
++        return pixels[y * width + x].toInt()
+     }
+ 
+     override fun equals(other: Any?): Boolean {

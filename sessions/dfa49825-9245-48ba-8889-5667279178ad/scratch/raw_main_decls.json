@@ -1,0 +1,2785 @@
+[
+  {
+    "file": "app/src/main/java/com/weback/robot/MainActivity.kt",
+    "package": "com.weback.robot",
+    "types": [
+      {
+        "vis": "private",
+        "kind": "class",
+        "name": "PilotUiWorkflow"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "MainActivity"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.pilot.GateActivationResult",
+      "com.weback.robot.domain.pilot.PilotAbortReason",
+      "com.weback.robot.domain.pilot.PilotModeState",
+      "com.weback.robot.security.ProvisionedAuthorizationLoadResult",
+      "com.weback.robot.ui.DashboardViewModel",
+      "com.weback.robot.ui.map.MapScreen",
+      "com.weback.robot.ui.map.MapViewModel",
+      "com.weback.robot.ui.pilot.EphemeralPasswordBuffer",
+      "com.weback.robot.ui.pilot.PilotReadinessSheet",
+      "com.weback.robot.ui.pilot.PilotSheetUiState",
+      "com.weback.robot.ui.screens.DashboardScreen",
+      "com.weback.robot.ui.theme.WeBackTheme"
+    ],
+    "third_party_imports": [
+      "android.os.Bundle",
+      "androidx.activity.ComponentActivity",
+      "androidx.activity.compose.BackHandler",
+      "androidx.activity.compose.setContent",
+      "androidx.activity.viewModels",
+      "androidx.compose.foundation.layout.Box",
+      "androidx.compose.foundation.layout.fillMaxSize",
+      "androidx.compose.material3.Surface",
+      "androidx.compose.runtime.LaunchedEffect",
+      "androidx.compose.runtime.getValue",
+      "androidx.compose.runtime.mutableStateOf",
+      "androidx.compose.runtime.remember",
+      "androidx.compose.runtime.rememberCoroutineScope",
+      "androidx.compose.runtime.saveable.rememberSaveable",
+      "androidx.compose.runtime.setValue",
+      "androidx.compose.ui.Modifier",
+      "androidx.lifecycle.compose.collectAsStateWithLifecycle",
+      "androidx.lifecycle.lifecycleScope"
+    ]
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/WeBackApplication.kt",
+    "package": "com.weback.robot",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "WeBackApplication"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.core.AppContainer",
+      "com.weback.robot.core.DefaultAppContainer"
+    ],
+    "third_party_imports": [
+      "android.app.Application"
+    ]
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/app/local/LocalDiagnosticLogger.kt",
+    "package": "com.weback.robot.app.local",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "LocalDiagnosticSink"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "LocalDiagnosticLogger"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/app/local/LocalMapModels.kt",
+    "package": "com.weback.robot.app.local",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "LocalMapConnectionState"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "LocalMapTerminalReason"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "LocalCodecErrorCode"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "SyntheticReplayPlaybackState"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "LocalDiagnosticCategory"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "LocalDiagnosticEvent"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "LocalMapRepositoryState"
+      }
+    ],
+    "top_funs": [
+      {
+        "vis": "public",
+        "name": "LocalCodecError"
+      }
+    ],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.map.HoslamFrameKind",
+      "com.weback.robot.domain.map.LocalCodecError",
+      "com.weback.robot.domain.map.RasterSnapshot",
+      "com.weback.robot.protocol.local.LocalStreamFailureCode",
+      "com.weback.robot.protocol.local.LocalTelemetrySourceKind"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt",
+    "package": "com.weback.robot.app.local",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "LocalMapRepository"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.core.DefaultDispatcherProvider",
+      "com.weback.robot.core.DispatcherProvider",
+      "com.weback.robot.core.MonotonicClock",
+      "com.weback.robot.core.SystemMonotonicClock",
+      "com.weback.robot.domain.map.HoslamFrame",
+      "com.weback.robot.domain.map.HoslamFrameKind",
+      "com.weback.robot.domain.map.LocalCodecError",
+      "com.weback.robot.protocol.local.LocalStreamFailureCode",
+      "com.weback.robot.protocol.local.LocalTelemetryEvent",
+      "com.weback.robot.protocol.local.LocalTelemetrySourceKind",
+      "com.weback.robot.protocol.local.LocalTelemetryStreamSource",
+      "com.weback.robot.protocol.local.SyntheticReplayTelemetrySource",
+      "com.weback.robot.protocol.local.codec.HoslamDecodeResult",
+      "com.weback.robot.protocol.local.codec.HoslamFeedResult",
+      "com.weback.robot.protocol.local.codec.HoslamFinishResult",
+      "com.weback.robot.protocol.local.codec.HoslamFrameDecoder",
+      "com.weback.robot.protocol.local.codec.HoslamStreamFramer"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/app/pilot/PilotSessionController.kt",
+    "package": "com.weback.robot.app.pilot",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PilotSessionController"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.app.session.DeviceInventoryRepository",
+      "com.weback.robot.app.session.SessionCoordinator",
+      "com.weback.robot.core.AuthMonotonicClock",
+      "com.weback.robot.core.DefaultDispatcherProvider",
+      "com.weback.robot.core.DispatcherProvider",
+      "com.weback.robot.domain.model.AuthCredentials",
+      "com.weback.robot.domain.model.AuthFailureReason",
+      "com.weback.robot.domain.model.AuthResult",
+      "com.weback.robot.domain.model.CommandResult",
+      "com.weback.robot.domain.model.ConnectionState",
+      "com.weback.robot.domain.model.ConnectivityError",
+      "com.weback.robot.domain.model.DeviceInventoryItem",
+      "com.weback.robot.domain.model.InventoryState",
+      "com.weback.robot.domain.model.LogoutResult",
+      "com.weback.robot.domain.model.RobotCommand",
+      "com.weback.robot.domain.model.RobotState",
+      "com.weback.robot.domain.model.SessionState",
+      "com.weback.robot.domain.pilot.AdmissionResult",
+      "com.weback.robot.domain.pilot.ExpectedCandidateIdentity",
+      "com.weback.robot.domain.pilot.GateActivationResult",
+      "com.weback.robot.domain.pilot.GateCheckResult",
+      "com.weback.robot.domain.pilot.PilotAbortReason",
+      "com.weback.robot.domain.pilot.PilotAdmissionTicket",
+      "com.weback.robot.domain.pilot.PilotAuthorizationContext",
+      "com.weback.robot.domain.pilot.PilotAuthorizationGate",
+      "com.weback.robot.domain.pilot.PilotEmergencyDisconnectResult",
+      "com.weback.robot.domain.pilot.PilotModeState",
+      "com.weback.robot.domain.pilot.PilotOperation",
+      "com.weback.robot.domain.pilot.ReadOnlyPilotGuard",
+      "com.weback.robot.domain.pilot.ReadOnlyTelemetrySnapshot",
+      "com.weback.robot.domain.pilot.RuntimeAppIdentity",
+      "com.weback.robot.protocol.RobotTransport",
+      "com.weback.robot.protocol.pilot.PilotAdmissionContextElement",
+      "com.weback.robot.protocol.pilot.PilotCapabilityRestrictedAuthGateway",
+      "com.weback.robot.protocol.pilot.PilotReadOnlyTelemetryTransport",
+      "com.weback.robot.protocol.pilot.PilotReadOnlyWebSocketTransport",
+      "com.weback.robot.protocol.ws.OkHttpWebSocketTransport",
+      "com.weback.robot.security.AuthorizedPilotEndpointTrustPolicy",
+      "com.weback.robot.security.DiagnosticEvent",
+      "com.weback.robot.security.DiagnosticLogger",
+      "com.weback.robot.security.DynamicOriginConfirmationResult",
+      "com.weback.robot.security.NoOpDiagnosticLogger",
+      "com.weback.robot.security.OriginProvenanceVerifier",
+      "com.weback.robot.security.PilotActiveCallRegistry",
+      "com.weback.robot.security.PilotSanitizedExporter"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/app/session/DeviceInventoryRepository.kt",
+    "package": "com.weback.robot.app.session",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "DeviceInventoryRepository"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.model.ConnectivityError",
+      "com.weback.robot.domain.model.DeviceInventoryItem",
+      "com.weback.robot.domain.model.InventoryState",
+      "com.weback.robot.domain.model.SessionState",
+      "com.weback.robot.protocol.inventory.DeviceInventoryGateway",
+      "com.weback.robot.protocol.inventory.InventoryFetchResult"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/app/session/SessionCoordinator.kt",
+    "package": "com.weback.robot.app.session",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "SessionCoordinator"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.core.BootSessionTimeProvider",
+      "com.weback.robot.domain.auth.LifetimeEvaluation",
+      "com.weback.robot.domain.auth.PersistedRestoreDecision",
+      "com.weback.robot.domain.auth.SessionStateMachine",
+      "com.weback.robot.domain.auth.TokenExpiryPolicy",
+      "com.weback.robot.domain.model.AuthCredentials",
+      "com.weback.robot.domain.model.AuthFailureReason",
+      "com.weback.robot.domain.model.AuthResult",
+      "com.weback.robot.domain.model.LogoutResult",
+      "com.weback.robot.domain.model.PersistedSessionRecord",
+      "com.weback.robot.domain.model.SessionCredentials",
+      "com.weback.robot.domain.model.SessionState",
+      "com.weback.robot.protocol.auth.AuthGateway",
+      "com.weback.robot.protocol.auth.DisabledPasswordlessRefreshStrategy",
+      "com.weback.robot.protocol.auth.RefreshGrantStrategy",
+      "com.weback.robot.security.DiagnosticEvent",
+      "com.weback.robot.security.DiagnosticLogger",
+      "com.weback.robot.security.NoOpDiagnosticLogger",
+      "com.weback.robot.security.TokenClearResult",
+      "com.weback.robot.security.TokenLoadResult",
+      "com.weback.robot.security.TokenSaveResult",
+      "com.weback.robot.security.TokenStore"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/core/AppContainer.kt",
+    "package": "com.weback.robot.core",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PilotContainerTestHooks"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "AppContainerDependency"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "AppContainer"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "DefaultAppContainer"
+      },
+      {
+        "vis": "private",
+        "kind": "class",
+        "name": "InMemoryMockTokenStore"
+      },
+      {
+        "vis": "private",
+        "kind": "object",
+        "name": "NonPersistentSessionStore"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.BuildConfig",
+      "com.weback.robot.app.local.LocalDiagnosticLogger",
+      "com.weback.robot.app.local.LocalDiagnosticSink",
+      "com.weback.robot.app.local.LocalMapRepository",
+      "com.weback.robot.app.pilot.PilotSessionController",
+      "com.weback.robot.app.session.DeviceInventoryRepository",
+      "com.weback.robot.app.session.SessionCoordinator",
+      "com.weback.robot.domain.model.AuthFailureReason",
+      "com.weback.robot.domain.model.ConnectivityError",
+      "com.weback.robot.domain.model.PersistedSessionRecord",
+      "com.weback.robot.domain.pilot.ExpectedCandidateIdentity",
+      "com.weback.robot.domain.pilot.GateActivationResult",
+      "com.weback.robot.domain.pilot.PilotAbortReason",
+      "com.weback.robot.domain.pilot.PilotAccountScope",
+      "com.weback.robot.domain.pilot.PilotAccountScopeType",
+      "com.weback.robot.domain.pilot.PilotAuthorizationContext",
+      "com.weback.robot.domain.pilot.PilotAuthorizationGate",
+      "com.weback.robot.domain.pilot.PilotClock",
+      "com.weback.robot.domain.pilot.PilotEndpointConfig",
+      "com.weback.robot.domain.pilot.PilotEnvironment",
+      "com.weback.robot.domain.pilot.PilotExternalApproval",
+      "com.weback.robot.domain.pilot.PilotOperation",
+      "com.weback.robot.domain.pilot.PilotRequestBudgets",
+      "com.weback.robot.domain.pilot.PilotTargetDevice",
+      "com.weback.robot.domain.pilot.RuntimeAppIdentity",
+      "com.weback.robot.protocol.RobotTransport",
+      "com.weback.robot.protocol.SimulatorRobotTransport",
+      "com.weback.robot.protocol.auth.AuthEnvelopeConfig",
+      "com.weback.robot.protocol.auth.AuthGateway",
+      "com.weback.robot.protocol.auth.DisabledPasswordlessRefreshStrategy",
+      "com.weback.robot.protocol.auth.OfflineFixtureAuthGateway",
+      "com.weback.robot.protocol.auth.RegionEndpointRouter",
+      "com.weback.robot.protocol.inventory.DeviceInventoryGateway",
+      "com.weback.robot.protocol.inventory.OfflineFixtureInventoryGateway",
+      "com.weback.robot.protocol.inventory.OkHttpDeviceInventoryGateway",
+      "com.weback.robot.protocol.local.LocalTelemetryStreamSource",
+      "com.weback.robot.protocol.local.SyntheticReplayTelemetrySource",
+      "com.weback.robot.protocol.pilot.PilotCapabilityRestrictedAuthGateway",
+      "com.weback.robot.protocol.pilot.PilotCapabilityRestrictedInventoryGateway",
+      "com.weback.robot.protocol.pilot.PilotReadOnlyFixtureTransport",
+      "com.weback.robot.protocol.ws.ConnectionConfig",
+      "com.weback.robot.protocol.ws.OfflineFixtureRealtimeTransport",
+      "com.weback.robot.protocol.ws.OkHttpWebSocketTransport",
+      "com.weback.robot.protocol.ws.RealtimeSessionTransport",
+      "com.weback.robot.security.AndroidInstalledApkVerifier",
+      "com.weback.robot.security.AndroidKeystoreAeadCipherProvider",
+      "com.weback.robot.security.AuthorizedPilotEndpointTrustPolicy",
+      "com.weback.robot.security.ConsumeAuthorizationResult",
+      "com.weback.robot.security.DiagnosticLogger",
+      "com.weback.robot.security.EndpointTrustPolicy",
+      "com.weback.robot.security.ExternalPilotAuthorizationLoader",
+      "com.weback.robot.security.FileBackedProvisionedPilotAuthorizationStore",
+      "com.weback.robot.security.InMemoryProvisionedPilotAuthorizationStore",
+      "com.weback.robot.security.InstalledApkVerification",
+      "com.weback.robot.security.InstalledApkVerifier",
+      "com.weback.robot.security.KeystoreAeadTokenStore",
+      "com.weback.robot.security.NoOpDiagnosticLogger",
+      "com.weback.robot.security.PilotActiveCallRegistry",
+      "com.weback.robot.security.PilotClientFactory",
+      "com.weback.robot.security.ProductionEndpointTrustPolicy",
+      "com.weback.robot.security.ProvisionedActivationPreparation",
+      "com.weback.robot.security.ProvisionedAuthorizationLoadResult",
+      "com.weback.robot.security.ProvisionedPilotAuthorizationStore",
+      "com.weback.robot.security.TokenClearResult",
+      "com.weback.robot.security.TokenLoadResult",
+      "com.weback.robot.security.TokenSaveResult",
+      "com.weback.robot.security.TokenStore"
+    ],
+    "third_party_imports": [
+      "android.content.Context"
+    ]
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/core/BootSessionTimeProvider.kt",
+    "package": "com.weback.robot.core",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "AuthMonotonicClock"
+      },
+      {
+        "vis": "public",
+        "kind": "object",
+        "name": "AndroidAuthMonotonicClock"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "WallClock"
+      },
+      {
+        "vis": "public",
+        "kind": "object",
+        "name": "SystemWallClock"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "BootTimeSnapshot"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "BootSessionTimeProvider"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "AndroidBootSessionTimeProvider"
+      }
+    ],
+    "top_funs": [
+      {
+        "vis": "public",
+        "name": "interface"
+      },
+      {
+        "vis": "public",
+        "name": "interface"
+      },
+      {
+        "vis": "public",
+        "name": "interface"
+      }
+    ],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": [
+      "android.content.Context",
+      "android.os.SystemClock",
+      "android.provider.Settings"
+    ]
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/core/DispatcherProvider.kt",
+    "package": "com.weback.robot.core",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "DispatcherProvider"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "DefaultDispatcherProvider"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/core/MonotonicClock.kt",
+    "package": "com.weback.robot.core",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "MonotonicClock"
+      },
+      {
+        "vis": "public",
+        "kind": "object",
+        "name": "SystemMonotonicClock"
+      }
+    ],
+    "top_funs": [
+      {
+        "vis": "public",
+        "name": "interface"
+      }
+    ],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/domain/auth/SessionStateMachine.kt",
+    "package": "com.weback.robot.domain.auth",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "SessionStateMachine"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.model.AuthFailureReason",
+      "com.weback.robot.domain.model.SessionCredentials",
+      "com.weback.robot.domain.model.SessionState"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/domain/auth/TokenExpiryPolicy.kt",
+    "package": "com.weback.robot.domain.auth",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "LifetimeEvaluation"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "RestoreRejectionReason"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "PersistedRestoreDecision"
+      },
+      {
+        "vis": "public",
+        "kind": "object",
+        "name": "TokenExpiryPolicy"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.model.PersistedSessionRecord",
+      "com.weback.robot.domain.model.SessionCredentials"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/domain/control/RobotStateMachine.kt",
+    "package": "com.weback.robot.domain.control",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "TransitionDecision"
+      },
+      {
+        "vis": "public",
+        "kind": "object",
+        "name": "RobotStateMachine"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.model.CommandRejectionReason",
+      "com.weback.robot.domain.model.RobotCommand",
+      "com.weback.robot.domain.model.RobotMode",
+      "com.weback.robot.domain.model.RobotState"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/domain/device/DeviceCapabilityClassifier.kt",
+    "package": "com.weback.robot.domain.device",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "object",
+        "name": "DeviceCapabilityClassifier"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.model.ControlCompatibility",
+      "com.weback.robot.domain.model.DeviceCapability",
+      "com.weback.robot.domain.model.DeviceCapabilityCategory"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/domain/map/HoslamFrame.kt",
+    "package": "com.weback.robot.domain.map",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "HoslamFrame"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/domain/map/HoslamFrameKind.kt",
+    "package": "com.weback.robot.domain.map",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "HoslamFrameKind"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/domain/map/LocalCodecError.kt",
+    "package": "com.weback.robot.domain.map",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "LocalCodecError"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/domain/map/RasterSnapshot.kt",
+    "package": "com.weback.robot.domain.map",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "RasterSnapshot"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/domain/map/RawHoslamFrame.kt",
+    "package": "com.weback.robot.domain.map",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "RawHoslamFrame"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/domain/model/AuthModels.kt",
+    "package": "com.weback.robot.domain.model",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "AccountRegionType"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "AuthCredentials"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "SessionCredentials"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PersistedSessionRecord"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "AuthFailureReason"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "AuthResult"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "LogoutResult"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "SessionState"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/domain/model/CommandExecutionState.kt",
+    "package": "com.weback.robot.domain.model",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "CommandRejectionReason"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "CommandExecutionState"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/domain/model/CommandResult.kt",
+    "package": "com.weback.robot.domain.model",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "CommandResult"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/domain/model/ConnectivityModels.kt",
+    "package": "com.weback.robot.domain.model",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "ControlCompatibility"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "DeviceCapabilityCategory"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "DeviceCapability"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "DeviceInventoryItem"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "InventoryState"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "ConnectionState"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "RecoveryAction"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "ConnectivityError"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/domain/model/ControlAvailability.kt",
+    "package": "com.weback.robot.domain.model",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "ControlAvailability"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.control.RobotStateMachine"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/domain/model/RobotCommand.kt",
+    "package": "com.weback.robot.domain.model",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "RobotCommand"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/domain/model/RobotMode.kt",
+    "package": "com.weback.robot.domain.model",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "RobotMode"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/domain/model/RobotState.kt",
+    "package": "com.weback.robot.domain.model",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "RobotState"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/domain/model/SimulatorErrorCodes.kt",
+    "package": "com.weback.robot.domain.model",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "object",
+        "name": "SimulatorErrorCodes"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/domain/pilot/PilotAuthorizationGate.kt",
+    "package": "com.weback.robot.domain.pilot",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "GateActivationResult"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "GateCheckResult"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PilotAdmissionTicket"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "AdmissionResult"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PilotAuthorizationGate"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/domain/pilot/PilotModels.kt",
+    "package": "com.weback.robot.domain.pilot",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "PilotClock"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "RuntimeAppIdentity"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PilotOperation"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PilotAccountScopeType"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PilotEnvironment"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PilotExternalApproval"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "ExpectedCandidateIdentity"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PilotAccountScope"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PilotTargetDevice"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PilotEndpointConfig"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PilotRequestBudgets"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PilotAuthorizationContext"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "PilotAbortReason"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "ObservedOriginSummary"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "ReadOnlyTelemetrySnapshot"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "TargetInventorySummary"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "PilotModeState"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PilotEmergencyDisconnectResult"
+      }
+    ],
+    "top_funs": [
+      {
+        "vis": "public",
+        "name": "interface"
+      }
+    ],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.model.ControlCompatibility",
+      "com.weback.robot.domain.model.RobotMode"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/domain/pilot/ReadOnlyPilotGuard.kt",
+    "package": "com.weback.robot.domain.pilot",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "ReadOnlyPilotGuard"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.model.CommandRejectionReason",
+      "com.weback.robot.domain.model.CommandResult",
+      "com.weback.robot.domain.model.RobotCommand"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/RobotTransport.kt",
+    "package": "com.weback.robot.protocol",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "RobotTransport"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.model.CommandResult",
+      "com.weback.robot.domain.model.RobotCommand",
+      "com.weback.robot.domain.model.RobotState"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/SimulatorConfig.kt",
+    "package": "com.weback.robot.protocol",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "SimulatorConfig"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.control.RobotStateMachine"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/SimulatorRobotTransport.kt",
+    "package": "com.weback.robot.protocol",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "SimulatorRobotTransport"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.core.DefaultDispatcherProvider",
+      "com.weback.robot.core.DispatcherProvider",
+      "com.weback.robot.core.MonotonicClock",
+      "com.weback.robot.core.SystemMonotonicClock",
+      "com.weback.robot.domain.control.RobotStateMachine",
+      "com.weback.robot.domain.control.TransitionDecision",
+      "com.weback.robot.domain.model.CommandRejectionReason",
+      "com.weback.robot.domain.model.CommandResult",
+      "com.weback.robot.domain.model.RobotCommand",
+      "com.weback.robot.domain.model.RobotMode",
+      "com.weback.robot.domain.model.RobotState",
+      "com.weback.robot.domain.model.SimulatorErrorCodes"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/auth/AuthGateway.kt",
+    "package": "com.weback.robot.protocol.auth",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "AuthEnvelopeConfig"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "AuthGateway"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "RefreshGrantStrategy"
+      },
+      {
+        "vis": "public",
+        "kind": "object",
+        "name": "DisabledPasswordlessRefreshStrategy"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.model.AuthCredentials",
+      "com.weback.robot.domain.model.AuthFailureReason",
+      "com.weback.robot.domain.model.AuthResult",
+      "com.weback.robot.domain.model.SessionCredentials"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/auth/OfflineFixtureAuthGateway.kt",
+    "package": "com.weback.robot.protocol.auth",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "OfflineFixtureAuthGateway"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.core.AndroidAuthMonotonicClock",
+      "com.weback.robot.core.AuthMonotonicClock",
+      "com.weback.robot.domain.model.AuthCredentials",
+      "com.weback.robot.domain.model.AuthFailureReason",
+      "com.weback.robot.domain.model.AuthResult",
+      "com.weback.robot.domain.model.SessionCredentials"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/auth/OkHttpAuthGateway.kt",
+    "package": "com.weback.robot.protocol.auth",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "OkHttpAuthGateway"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.core.AndroidAuthMonotonicClock",
+      "com.weback.robot.core.AuthMonotonicClock",
+      "com.weback.robot.core.DefaultDispatcherProvider",
+      "com.weback.robot.core.DispatcherProvider",
+      "com.weback.robot.domain.model.AuthCredentials",
+      "com.weback.robot.domain.model.AuthFailureReason",
+      "com.weback.robot.domain.model.AuthResult",
+      "com.weback.robot.domain.model.SessionCredentials",
+      "com.weback.robot.security.DiagnosticEvent",
+      "com.weback.robot.security.DiagnosticLogger",
+      "com.weback.robot.security.EndpointTrustDecision",
+      "com.weback.robot.security.EndpointTrustPolicy",
+      "com.weback.robot.security.NoOpDiagnosticLogger",
+      "com.weback.robot.security.OkHttpSecurityGuard",
+      "com.weback.robot.security.PasswordDigestStrategy",
+      "com.weback.robot.security.Utf8TlsDefault"
+    ],
+    "third_party_imports": [
+      "okhttp3.MediaType.Companion.toMediaType",
+      "okhttp3.OkHttpClient",
+      "okhttp3.Request",
+      "okhttp3.RequestBody.Companion.toRequestBody"
+    ]
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/auth/RegionEndpointRouter.kt",
+    "package": "com.weback.robot.protocol.auth",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "RegionResolution"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "RegionEndpointRouter"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.model.AccountRegionType",
+      "com.weback.robot.domain.model.AuthFailureReason"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/inventory/DeviceInventoryGateway.kt",
+    "package": "com.weback.robot.protocol.inventory",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "InventoryFetchResult"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "DeviceInventoryGateway"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.model.ConnectivityError",
+      "com.weback.robot.domain.model.DeviceInventoryItem",
+      "com.weback.robot.domain.model.SessionCredentials"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/inventory/OfflineFixtureInventoryGateway.kt",
+    "package": "com.weback.robot.protocol.inventory",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "OfflineFixtureInventoryGateway"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.device.DeviceCapabilityClassifier",
+      "com.weback.robot.domain.model.DeviceInventoryItem",
+      "com.weback.robot.domain.model.RobotMode",
+      "com.weback.robot.domain.model.RobotState",
+      "com.weback.robot.domain.model.SessionCredentials"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/inventory/OkHttpDeviceInventoryGateway.kt",
+    "package": "com.weback.robot.protocol.inventory",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "OkHttpDeviceInventoryGateway"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.core.AndroidAuthMonotonicClock",
+      "com.weback.robot.core.AuthMonotonicClock",
+      "com.weback.robot.core.DefaultDispatcherProvider",
+      "com.weback.robot.core.DispatcherProvider",
+      "com.weback.robot.domain.auth.LifetimeEvaluation",
+      "com.weback.robot.domain.auth.TokenExpiryPolicy",
+      "com.weback.robot.domain.device.DeviceCapabilityClassifier",
+      "com.weback.robot.domain.model.ConnectivityError",
+      "com.weback.robot.domain.model.DeviceInventoryItem",
+      "com.weback.robot.domain.model.RobotMode",
+      "com.weback.robot.domain.model.RobotState",
+      "com.weback.robot.domain.model.SessionCredentials",
+      "com.weback.robot.domain.pilot.PilotAdmissionTicket",
+      "com.weback.robot.protocol.pilot.PilotAdmissionContextElement",
+      "com.weback.robot.security.DiagnosticEvent",
+      "com.weback.robot.security.DiagnosticLogger",
+      "com.weback.robot.security.EndpointTrustDecision",
+      "com.weback.robot.security.EndpointTrustPolicy",
+      "com.weback.robot.security.NoOpDiagnosticLogger",
+      "com.weback.robot.security.OkHttpSecurityGuard"
+    ],
+    "third_party_imports": [
+      "okhttp3.MediaType.Companion.toMediaType",
+      "okhttp3.OkHttpClient",
+      "okhttp3.Request",
+      "okhttp3.RequestBody.Companion.toRequestBody"
+    ]
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/local/LocalTelemetryStreamSource.kt",
+    "package": "com.weback.robot.protocol.local",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "LocalTelemetrySourceKind"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "LocalStreamFailureCode"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "LocalTelemetryEvent"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "LocalTelemetryStreamSource"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/local/SyntheticReplayTelemetrySource.kt",
+    "package": "com.weback.robot.protocol.local",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "SyntheticReplayTelemetrySource"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": [
+      "android.content.res.AssetManager"
+    ]
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamByteUtils.kt",
+    "package": "com.weback.robot.protocol.local.codec",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "object",
+        "name": "HoslamByteUtils"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamDecodeResult.kt",
+    "package": "com.weback.robot.protocol.local.codec",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "HoslamDecodeResult"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.map.HoslamFrame",
+      "com.weback.robot.domain.map.LocalCodecError"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFeedResult.kt",
+    "package": "com.weback.robot.protocol.local.codec",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "HoslamFeedResult"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.map.LocalCodecError",
+      "com.weback.robot.domain.map.RawHoslamFrame"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFinishResult.kt",
+    "package": "com.weback.robot.protocol.local.codec",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "HoslamFinishResult"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.map.LocalCodecError"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt",
+    "package": "com.weback.robot.protocol.local.codec",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "HoslamFrameDecoder"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.map.HoslamFrame",
+      "com.weback.robot.domain.map.HoslamFrameKind",
+      "com.weback.robot.domain.map.LocalCodecError",
+      "com.weback.robot.domain.map.RasterSnapshot",
+      "com.weback.robot.domain.map.RawHoslamFrame"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamStreamFramer.kt",
+    "package": "com.weback.robot.protocol.local.codec",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "HoslamStreamFramer"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.map.HoslamFrameKind",
+      "com.weback.robot.domain.map.LocalCodecError",
+      "com.weback.robot.domain.map.RawHoslamFrame"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/pilot/PilotReadOnlyTransportBoundary.kt",
+    "package": "com.weback.robot.protocol.pilot",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PilotAdmissionContextElement"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "PilotReadOnlyTelemetryTransport"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "LoginEnvelopeIdentity"
+      },
+      {
+        "vis": "public",
+        "kind": "object",
+        "name": "PilotHttpOperationGuard"
+      },
+      {
+        "vis": "internal",
+        "kind": "object",
+        "name": "StrictJsonKeyUniquenessValidator"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "PilotAuthProbeOutcome"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PilotCapabilityRestrictedAuthGateway"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PilotCapabilityRestrictedInventoryGateway"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PilotReadOnlyWebSocketTransport"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PilotReadOnlyFixtureTransport"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.core.AndroidAuthMonotonicClock",
+      "com.weback.robot.core.AuthMonotonicClock",
+      "com.weback.robot.core.DefaultDispatcherProvider",
+      "com.weback.robot.core.DispatcherProvider",
+      "com.weback.robot.domain.model.AuthCredentials",
+      "com.weback.robot.domain.model.AuthFailureReason",
+      "com.weback.robot.domain.model.AuthResult",
+      "com.weback.robot.domain.model.ConnectionState",
+      "com.weback.robot.domain.model.ConnectivityError",
+      "com.weback.robot.domain.model.DeviceInventoryItem",
+      "com.weback.robot.domain.model.RobotState",
+      "com.weback.robot.domain.model.SessionCredentials",
+      "com.weback.robot.domain.pilot.AdmissionResult",
+      "com.weback.robot.domain.pilot.GateCheckResult",
+      "com.weback.robot.domain.pilot.ObservedOriginSummary",
+      "com.weback.robot.domain.pilot.PilotAccountScope",
+      "com.weback.robot.domain.pilot.PilotAdmissionTicket",
+      "com.weback.robot.domain.pilot.PilotAuthorizationGate",
+      "com.weback.robot.domain.pilot.PilotOperation",
+      "com.weback.robot.protocol.auth.AuthEnvelopeConfig",
+      "com.weback.robot.protocol.auth.AuthGateway",
+      "com.weback.robot.protocol.auth.RegionEndpointRouter",
+      "com.weback.robot.protocol.auth.RegionResolution",
+      "com.weback.robot.protocol.inventory.DeviceInventoryGateway",
+      "com.weback.robot.protocol.inventory.InventoryFetchResult",
+      "com.weback.robot.protocol.inventory.OkHttpDeviceInventoryGateway",
+      "com.weback.robot.protocol.ws.OfflineFixtureRealtimeTransport",
+      "com.weback.robot.protocol.ws.OkHttpWebSocketTransport",
+      "com.weback.robot.protocol.ws.RealtimeSessionTransport",
+      "com.weback.robot.security.AuthorizedPilotEndpointTrustPolicy",
+      "com.weback.robot.security.DiagnosticEvent",
+      "com.weback.robot.security.DiagnosticLogger",
+      "com.weback.robot.security.DynamicOriginEvaluation",
+      "com.weback.robot.security.EndpointTrustDecision",
+      "com.weback.robot.security.EndpointTrustPolicy",
+      "com.weback.robot.security.NoOpDiagnosticLogger",
+      "com.weback.robot.security.OkHttpSecurityGuard",
+      "com.weback.robot.security.PasswordDigestStrategy",
+      "com.weback.robot.security.Utf8TlsDefault"
+    ],
+    "third_party_imports": [
+      "okhttp3.MediaType.Companion.toMediaType",
+      "okhttp3.OkHttpClient",
+      "okhttp3.Request",
+      "okhttp3.RequestBody.Companion.toRequestBody",
+      "javax.net.ssl.SSLHandshakeException"
+    ]
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/ws/ConnectionConfig.kt",
+    "package": "com.weback.robot.protocol.ws",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "ConnectionConfig"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/ws/OfflineFixtureRealtimeTransport.kt",
+    "package": "com.weback.robot.protocol.ws",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "OfflineFixtureRealtimeTransport"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.model.ConnectionState",
+      "com.weback.robot.domain.model.ConnectivityError",
+      "com.weback.robot.domain.model.DeviceInventoryItem",
+      "com.weback.robot.domain.model.RobotState",
+      "com.weback.robot.domain.model.SessionCredentials"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/ws/OkHttpWebSocketTransport.kt",
+    "package": "com.weback.robot.protocol.ws",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "OkHttpWebSocketTransport"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.core.AndroidAuthMonotonicClock",
+      "com.weback.robot.core.AuthMonotonicClock",
+      "com.weback.robot.core.DefaultDispatcherProvider",
+      "com.weback.robot.core.DispatcherProvider",
+      "com.weback.robot.domain.auth.LifetimeEvaluation",
+      "com.weback.robot.domain.auth.TokenExpiryPolicy",
+      "com.weback.robot.domain.model.AuthFailureReason",
+      "com.weback.robot.domain.model.ConnectionState",
+      "com.weback.robot.domain.model.ConnectivityError",
+      "com.weback.robot.domain.model.DeviceInventoryItem",
+      "com.weback.robot.domain.model.RobotState",
+      "com.weback.robot.domain.model.SessionCredentials",
+      "com.weback.robot.domain.pilot.PilotAdmissionTicket",
+      "com.weback.robot.protocol.inventory.OkHttpDeviceInventoryGateway",
+      "com.weback.robot.security.DiagnosticEvent",
+      "com.weback.robot.security.DiagnosticLogger",
+      "com.weback.robot.security.EndpointTrustDecision",
+      "com.weback.robot.security.EndpointTrustPolicy",
+      "com.weback.robot.security.NoOpDiagnosticLogger",
+      "com.weback.robot.security.OkHttpSecurityGuard"
+    ],
+    "third_party_imports": [
+      "okhttp3.OkHttpClient",
+      "okhttp3.Request",
+      "okhttp3.Response",
+      "okhttp3.WebSocket",
+      "okhttp3.WebSocketListener"
+    ]
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/protocol/ws/RealtimeSessionTransport.kt",
+    "package": "com.weback.robot.protocol.ws",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "RealtimeSessionTransport"
+      }
+    ],
+    "top_funs": [
+      {
+        "vis": "internal",
+        "name": "connectivityErrorToAuthFailure"
+      }
+    ],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.model.AuthFailureReason",
+      "com.weback.robot.domain.model.ConnectionState",
+      "com.weback.robot.domain.model.ConnectivityError",
+      "com.weback.robot.domain.model.DeviceInventoryItem",
+      "com.weback.robot.domain.model.RobotState",
+      "com.weback.robot.domain.model.SessionCredentials"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/security/AuthorizedPilotEndpointTrustPolicy.kt",
+    "package": "com.weback.robot.security",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "object",
+        "name": "IpAddressPolicy"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "OriginProvenanceResult"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "OriginProvenanceVerifier"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "DynamicOriginEvaluation"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "DynamicOriginConfirmationResult"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "AuthorizedPilotEndpointTrustPolicy"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PilotActiveCallRegistry"
+      },
+      {
+        "vis": "public",
+        "kind": "object",
+        "name": "PilotClientFactory"
+      }
+    ],
+    "top_funs": [
+      {
+        "vis": "public",
+        "name": "interface"
+      }
+    ],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.core.AuthMonotonicClock",
+      "com.weback.robot.domain.model.AuthFailureReason",
+      "com.weback.robot.domain.pilot.GateCheckResult",
+      "com.weback.robot.domain.pilot.PilotAdmissionTicket",
+      "com.weback.robot.domain.pilot.PilotAuthorizationContext",
+      "com.weback.robot.domain.pilot.PilotAuthorizationGate",
+      "com.weback.robot.domain.pilot.PilotEndpointConfig",
+      "com.weback.robot.domain.pilot.PilotOperation"
+    ],
+    "third_party_imports": [
+      "okhttp3.Call",
+      "okhttp3.Dns",
+      "okhttp3.EventListener",
+      "okhttp3.OkHttpClient"
+    ]
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/security/DiagnosticLogger.kt",
+    "package": "com.weback.robot.security",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "DiagnosticEvent"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "DiagnosticLogger"
+      },
+      {
+        "vis": "public",
+        "kind": "object",
+        "name": "NoOpDiagnosticLogger"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "InMemoryDiagnosticLogger"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/security/EndpointTrustPolicy.kt",
+    "package": "com.weback.robot.security",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "EndpointTrustDecision"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "EndpointTrustPolicy"
+      },
+      {
+        "vis": "public",
+        "kind": "object",
+        "name": "ProductionEndpointTrustPolicy"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "TestLoopbackTrustPolicy"
+      },
+      {
+        "vis": "public",
+        "kind": "object",
+        "name": "OkHttpSecurityGuard"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.model.AuthFailureReason"
+    ],
+    "third_party_imports": [
+      "okhttp3.Dns",
+      "okhttp3.OkHttpClient"
+    ]
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/security/ExternalPilotAuthorization.kt",
+    "package": "com.weback.robot.security",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "InstalledApkVerification"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "InstalledApkVerifier"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "AndroidInstalledApkVerifier"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "ProvisionedAuthorizationPreview"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "ProvisionedAuthorizationLoadResult"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "ProvisionedActivationPreparation"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "ProvisionedRawLoadResult"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "LedgerCheckResult"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "ConsumeAuthorizationResult"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "ProvisionedPilotAuthorizationStore"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "FileBackedProvisionedPilotAuthorizationStore"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "InMemoryProvisionedPilotAuthorizationStore"
+      },
+      {
+        "vis": "public",
+        "kind": "object",
+        "name": "ExternalPilotAuthorizationLoader"
+      }
+    ],
+    "top_funs": [
+      {
+        "vis": "public",
+        "name": "interface"
+      }
+    ],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.pilot.ExpectedCandidateIdentity",
+      "com.weback.robot.domain.pilot.PilotAbortReason",
+      "com.weback.robot.domain.pilot.PilotAccountScope",
+      "com.weback.robot.domain.pilot.PilotAccountScopeType",
+      "com.weback.robot.domain.pilot.PilotAuthorizationContext",
+      "com.weback.robot.domain.pilot.PilotAuthorizationGate",
+      "com.weback.robot.domain.pilot.PilotEndpointConfig",
+      "com.weback.robot.domain.pilot.PilotEnvironment",
+      "com.weback.robot.domain.pilot.PilotExternalApproval",
+      "com.weback.robot.domain.pilot.PilotOperation",
+      "com.weback.robot.domain.pilot.PilotRequestBudgets",
+      "com.weback.robot.domain.pilot.PilotTargetDevice",
+      "com.weback.robot.domain.pilot.RuntimeAppIdentity",
+      "com.weback.robot.protocol.pilot.StrictJsonKeyUniquenessValidator"
+    ],
+    "third_party_imports": [
+      "android.content.Context"
+    ]
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/security/KeystoreAeadTokenStore.kt",
+    "package": "com.weback.robot.security",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "EncryptedPayload"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "MissingKeystoreKeyException"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PermanentlyInvalidatedKeyException"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "KeyDeletionResult"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "AeadCipherProvider"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "AndroidKeystoreAeadCipherProvider"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "KeystoreAeadTokenStore"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.model.PersistedSessionRecord"
+    ],
+    "third_party_imports": [
+      "android.security.keystore.KeyGenParameterSpec",
+      "android.security.keystore.KeyPermanentlyInvalidatedException",
+      "android.security.keystore.KeyProperties",
+      "javax.crypto.AEADBadTagException",
+      "javax.crypto.Cipher",
+      "javax.crypto.KeyGenerator",
+      "javax.crypto.SecretKey",
+      "javax.crypto.spec.GCMParameterSpec"
+    ]
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/security/PasswordDigestStrategy.kt",
+    "package": "com.weback.robot.security",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "PasswordDigestStrategy"
+      },
+      {
+        "vis": "public",
+        "kind": "object",
+        "name": "Utf8TlsDefault"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/security/PilotSanitizedExporter.kt",
+    "package": "com.weback.robot.security",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PilotSanitizedExporter"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.pilot.PilotAbortReason",
+      "com.weback.robot.domain.pilot.PilotEmergencyDisconnectResult"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/security/SecretRedactor.kt",
+    "package": "com.weback.robot.security",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "object",
+        "name": "SecretRedactor"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/security/TokenStore.kt",
+    "package": "com.weback.robot.security",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "TokenSaveResult"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "TokenLoadResult"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "TokenClearResult"
+      },
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "TokenStore"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.model.PersistedSessionRecord"
+    ],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/security/UriValidator.kt",
+    "package": "com.weback.robot.security",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "object",
+        "name": "UriValidator"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [],
+    "third_party_imports": []
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/ui/DashboardViewModel.kt",
+    "package": "com.weback.robot.ui",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "interface",
+        "name": "DashboardIntent"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "RobotUiState"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "DashboardViewModel"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.core.DispatcherProvider",
+      "com.weback.robot.core.MonotonicClock",
+      "com.weback.robot.core.SystemMonotonicClock",
+      "com.weback.robot.domain.control.RobotStateMachine",
+      "com.weback.robot.domain.control.TransitionDecision",
+      "com.weback.robot.domain.model.CommandExecutionState",
+      "com.weback.robot.domain.model.CommandRejectionReason",
+      "com.weback.robot.domain.model.CommandResult",
+      "com.weback.robot.domain.model.ControlAvailability",
+      "com.weback.robot.domain.model.RobotCommand",
+      "com.weback.robot.domain.model.RobotMode",
+      "com.weback.robot.domain.model.RobotState",
+      "com.weback.robot.protocol.RobotTransport"
+    ],
+    "third_party_imports": [
+      "androidx.lifecycle.ViewModel",
+      "androidx.lifecycle.ViewModelProvider",
+      "androidx.lifecycle.viewModelScope"
+    ]
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/ui/map/MapCanvas.kt",
+    "package": "com.weback.robot.ui.map",
+    "types": [],
+    "top_funs": [
+      {
+        "vis": "internal",
+        "name": "RasterSnapshot"
+      },
+      {
+        "vis": "internal",
+        "name": "RasterSnapshot"
+      },
+      {
+        "vis": "public",
+        "name": "MapCanvas"
+      },
+      {
+        "vis": "public",
+        "name": "@Composable MapCanvas"
+      }
+    ],
+    "top_vals": [
+      {
+        "vis": "private",
+        "name": "MIN_ZOOM_SCALE"
+      },
+      {
+        "vis": "private",
+        "name": "MAX_ZOOM_SCALE"
+      },
+      {
+        "vis": "private",
+        "name": "ZOOM_STEP"
+      },
+      {
+        "vis": "private",
+        "name": "PAN_STEP_PX"
+      }
+    ],
+    "project_imports": [
+      "com.weback.robot.R",
+      "com.weback.robot.domain.map.RasterSnapshot"
+    ],
+    "third_party_imports": [
+      "android.graphics.Bitmap",
+      "androidx.compose.foundation.BorderStroke",
+      "androidx.compose.foundation.Canvas",
+      "androidx.compose.foundation.background",
+      "androidx.compose.foundation.gestures.detectTransformGestures",
+      "androidx.compose.foundation.layout.Arrangement",
+      "androidx.compose.foundation.layout.Box",
+      "androidx.compose.foundation.layout.Column",
+      "androidx.compose.foundation.layout.Row",
+      "androidx.compose.foundation.layout.fillMaxSize",
+      "androidx.compose.foundation.layout.fillMaxWidth",
+      "androidx.compose.foundation.layout.height",
+      "androidx.compose.foundation.layout.padding",
+      "androidx.compose.foundation.shape.RoundedCornerShape",
+      "androidx.compose.material3.MaterialTheme",
+      "androidx.compose.material3.OutlinedButton",
+      "androidx.compose.material3.Surface",
+      "androidx.compose.material3.Text",
+      "androidx.compose.runtime.Composable",
+      "androidx.compose.runtime.getValue",
+      "androidx.compose.runtime.mutableFloatStateOf",
+      "androidx.compose.runtime.remember",
+      "androidx.compose.runtime.setValue",
+      "androidx.compose.ui.Alignment",
+      "androidx.compose.ui.Modifier",
+      "androidx.compose.ui.draw.clipToBounds",
+      "androidx.compose.ui.graphics.FilterQuality",
+      "androidx.compose.ui.graphics.ImageBitmap",
+      "androidx.compose.ui.graphics.asImageBitmap",
+      "androidx.compose.ui.graphics.drawscope.withTransform",
+      "androidx.compose.ui.input.pointer.pointerInput",
+      "androidx.compose.ui.platform.testTag",
+      "androidx.compose.ui.res.stringResource",
+      "androidx.compose.ui.semantics.contentDescription",
+      "androidx.compose.ui.semantics.semantics",
+      "androidx.compose.ui.unit.IntOffset",
+      "androidx.compose.ui.unit.IntSize",
+      "androidx.compose.ui.unit.dp"
+    ]
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt",
+    "package": "com.weback.robot.ui.map",
+    "types": [],
+    "top_funs": [
+      {
+        "vis": "public",
+        "name": "MapScreen"
+      },
+      {
+        "vis": "public",
+        "name": "MapScreen"
+      },
+      {
+        "vis": "private",
+        "name": "StatusTruthfulnessCard"
+      },
+      {
+        "vis": "private",
+        "name": "SyntheticReplayControlsCard"
+      },
+      {
+        "vis": "private",
+        "name": "UnsupportedCapabilitiesCard"
+      },
+      {
+        "vis": "public",
+        "name": "@Composable MapScreen"
+      },
+      {
+        "vis": "public",
+        "name": "@Composable MapScreen"
+      },
+      {
+        "vis": "public",
+        "name": "@Composable StatusTruthfulnessCard"
+      },
+      {
+        "vis": "public",
+        "name": "@Composable SyntheticReplayControlsCard"
+      },
+      {
+        "vis": "public",
+        "name": "@Composable UnsupportedCapabilitiesCard"
+      }
+    ],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.R",
+      "com.weback.robot.app.local.LocalMapConnectionState",
+      "com.weback.robot.app.local.SyntheticReplayPlaybackState"
+    ],
+    "third_party_imports": [
+      "androidx.compose.foundation.layout.Arrangement",
+      "androidx.compose.foundation.layout.Column",
+      "androidx.compose.foundation.layout.Row",
+      "androidx.compose.foundation.layout.Spacer",
+      "androidx.compose.foundation.layout.fillMaxSize",
+      "androidx.compose.foundation.layout.fillMaxWidth",
+      "androidx.compose.foundation.layout.height",
+      "androidx.compose.foundation.layout.padding",
+      "androidx.compose.foundation.rememberScrollState",
+      "androidx.compose.foundation.shape.RoundedCornerShape",
+      "androidx.compose.foundation.verticalScroll",
+      "androidx.compose.material3.Button",
+      "androidx.compose.material3.Card",
+      "androidx.compose.material3.CardDefaults",
+      "androidx.compose.material3.ExperimentalMaterial3Api",
+      "androidx.compose.material3.MaterialTheme",
+      "androidx.compose.material3.OutlinedButton",
+      "androidx.compose.material3.Scaffold",
+      "androidx.compose.material3.Surface",
+      "androidx.compose.material3.Text",
+      "androidx.compose.material3.TopAppBar",
+      "androidx.compose.material3.TopAppBarDefaults",
+      "androidx.compose.runtime.Composable",
+      "androidx.compose.runtime.collectAsState",
+      "androidx.compose.runtime.getValue",
+      "androidx.compose.ui.Alignment",
+      "androidx.compose.ui.Modifier",
+      "androidx.compose.ui.platform.testTag",
+      "androidx.compose.ui.res.stringResource",
+      "androidx.compose.ui.semantics.contentDescription",
+      "androidx.compose.ui.semantics.semantics",
+      "androidx.compose.ui.text.font.FontWeight",
+      "androidx.compose.ui.unit.dp"
+    ]
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/ui/map/MapViewModel.kt",
+    "package": "com.weback.robot.ui.map",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "LocalMapUiState"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "MapViewModel"
+      }
+    ],
+    "top_funs": [],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.app.local.LocalCodecErrorCode",
+      "com.weback.robot.app.local.LocalMapConnectionState",
+      "com.weback.robot.app.local.LocalMapRepository",
+      "com.weback.robot.app.local.LocalMapRepositoryState",
+      "com.weback.robot.app.local.LocalMapTerminalReason",
+      "com.weback.robot.app.local.SyntheticReplayPlaybackState",
+      "com.weback.robot.core.DispatcherProvider",
+      "com.weback.robot.domain.map.RasterSnapshot",
+      "com.weback.robot.protocol.local.LocalTelemetrySourceKind"
+    ],
+    "third_party_imports": [
+      "androidx.lifecycle.ViewModel",
+      "androidx.lifecycle.ViewModelProvider",
+      "androidx.lifecycle.viewModelScope"
+    ]
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/ui/pilot/PilotReadinessSheet.kt",
+    "package": "com.weback.robot.ui.pilot",
+    "types": [
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "EphemeralPasswordBuffer"
+      },
+      {
+        "vis": "public",
+        "kind": "class",
+        "name": "PilotSheetUiState"
+      }
+    ],
+    "top_funs": [
+      {
+        "vis": "public",
+        "name": "PilotReadinessSheet"
+      },
+      {
+        "vis": "private",
+        "name": "formatDurationMmSs"
+      },
+      {
+        "vis": "private",
+        "name": "formatModeState"
+      },
+      {
+        "vis": "private",
+        "name": "formatConnectionState"
+      },
+      {
+        "vis": "private",
+        "name": "View"
+      },
+      {
+        "vis": "public",
+        "name": "@Composable PilotReadinessSheet"
+      }
+    ],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.domain.model.AuthCredentials",
+      "com.weback.robot.domain.model.ConnectionState",
+      "com.weback.robot.domain.model.DeviceInventoryItem",
+      "com.weback.robot.domain.model.InventoryState",
+      "com.weback.robot.domain.pilot.ObservedOriginSummary",
+      "com.weback.robot.domain.pilot.PilotAbortReason",
+      "com.weback.robot.domain.pilot.PilotEmergencyDisconnectResult",
+      "com.weback.robot.domain.pilot.PilotModeState",
+      "com.weback.robot.domain.pilot.TargetInventorySummary",
+      "com.weback.robot.security.ProvisionedAuthorizationLoadResult"
+    ],
+    "third_party_imports": [
+      "android.app.Activity",
+      "android.content.Context",
+      "android.content.ContextWrapper",
+      "android.view.View",
+      "android.view.Window",
+      "android.view.WindowManager",
+      "androidx.compose.ui.window.DialogWindowProvider",
+      "androidx.compose.foundation.layout.Arrangement",
+      "androidx.compose.foundation.layout.Column",
+      "androidx.compose.foundation.layout.Row",
+      "androidx.compose.foundation.layout.Spacer",
+      "androidx.compose.foundation.layout.fillMaxWidth",
+      "androidx.compose.foundation.layout.height",
+      "androidx.compose.foundation.layout.padding",
+      "androidx.compose.foundation.rememberScrollState",
+      "androidx.compose.foundation.shape.RoundedCornerShape",
+      "androidx.compose.foundation.text.KeyboardOptions",
+      "androidx.compose.foundation.verticalScroll",
+      "androidx.compose.material3.Button",
+      "androidx.compose.material3.ButtonDefaults",
+      "androidx.compose.material3.Card",
+      "androidx.compose.material3.CardDefaults",
+      "androidx.compose.material3.MaterialTheme",
+      "androidx.compose.material3.OutlinedButton",
+      "androidx.compose.material3.OutlinedTextField",
+      "androidx.compose.material3.Surface",
+      "androidx.compose.material3.Text",
+      "androidx.compose.material3.TextButton",
+      "androidx.compose.runtime.Composable",
+      "androidx.compose.runtime.DisposableEffect",
+      "androidx.compose.runtime.LaunchedEffect",
+      "androidx.compose.runtime.getValue",
+      "androidx.compose.runtime.mutableIntStateOf",
+      "androidx.compose.runtime.mutableStateOf",
+      "androidx.compose.runtime.remember",
+      "androidx.compose.runtime.setValue",
+      "androidx.compose.ui.Alignment",
+      "androidx.compose.ui.Modifier",
+      "androidx.compose.ui.platform.LocalView",
+      "androidx.compose.ui.platform.testTag",
+      "androidx.compose.ui.semantics.semantics",
+      "androidx.compose.ui.text.font.FontWeight",
+      "androidx.compose.ui.text.input.KeyboardType",
+      "androidx.compose.ui.text.input.PasswordVisualTransformation",
+      "androidx.compose.ui.unit.dp"
+    ]
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/ui/screens/DashboardScreen.kt",
+    "package": "com.weback.robot.ui.screens",
+    "types": [],
+    "top_funs": [
+      {
+        "vis": "public",
+        "name": "DashboardScreen"
+      },
+      {
+        "vis": "public",
+        "name": "DashboardScreen"
+      },
+      {
+        "vis": "public",
+        "name": "HeaderSection"
+      },
+      {
+        "vis": "public",
+        "name": "SimulatorBadgeSection"
+      },
+      {
+        "vis": "public",
+        "name": "TelemetryCard"
+      },
+      {
+        "vis": "public",
+        "name": "TelemetryRow"
+      },
+      {
+        "vis": "public",
+        "name": "ControlsCard"
+      },
+      {
+        "vis": "public",
+        "name": "CommandFeedbackCard"
+      },
+      {
+        "vis": "public",
+        "name": "@Composable DashboardScreen"
+      },
+      {
+        "vis": "public",
+        "name": "@Composable DashboardScreen"
+      },
+      {
+        "vis": "public",
+        "name": "@Composable HeaderSection"
+      },
+      {
+        "vis": "public",
+        "name": "@Composable SimulatorBadgeSection"
+      },
+      {
+        "vis": "public",
+        "name": "@Composable TelemetryCard"
+      },
+      {
+        "vis": "public",
+        "name": "@Composable TelemetryRow"
+      },
+      {
+        "vis": "public",
+        "name": "@Composable ControlsCard"
+      },
+      {
+        "vis": "public",
+        "name": "@Composable CommandFeedbackCard"
+      }
+    ],
+    "top_vals": [],
+    "project_imports": [
+      "com.weback.robot.R",
+      "com.weback.robot.domain.model.CommandExecutionState",
+      "com.weback.robot.ui.DashboardIntent",
+      "com.weback.robot.ui.DashboardViewModel",
+      "com.weback.robot.ui.RobotUiState"
+    ],
+    "third_party_imports": [
+      "androidx.compose.foundation.BorderStroke",
+      "androidx.compose.foundation.background",
+      "androidx.compose.foundation.layout.Arrangement",
+      "androidx.compose.foundation.layout.Box",
+      "androidx.compose.foundation.layout.Column",
+      "androidx.compose.foundation.layout.Row",
+      "androidx.compose.foundation.layout.Spacer",
+      "androidx.compose.foundation.layout.fillMaxSize",
+      "androidx.compose.foundation.layout.fillMaxWidth",
+      "androidx.compose.foundation.layout.height",
+      "androidx.compose.foundation.layout.heightIn",
+      "androidx.compose.foundation.layout.padding",
+      "androidx.compose.foundation.layout.size",
+      "androidx.compose.foundation.layout.width",
+      "androidx.compose.foundation.rememberScrollState",
+      "androidx.compose.foundation.shape.RoundedCornerShape",
+      "androidx.compose.foundation.verticalScroll",
+      "androidx.compose.material3.Button",
+      "androidx.compose.material3.Card",
+      "androidx.compose.material3.CardDefaults",
+      "androidx.compose.material3.CircularProgressIndicator",
+      "androidx.compose.material3.ExperimentalMaterial3Api",
+      "androidx.compose.material3.FilledTonalButton",
+      "androidx.compose.material3.MaterialTheme",
+      "androidx.compose.material3.OutlinedButton",
+      "androidx.compose.material3.Scaffold",
+      "androidx.compose.material3.Surface",
+      "androidx.compose.material3.Text",
+      "androidx.compose.material3.TextButton",
+      "androidx.compose.material3.TopAppBar",
+      "androidx.compose.material3.TopAppBarDefaults",
+      "androidx.compose.runtime.Composable",
+      "androidx.compose.runtime.collectAsState",
+      "androidx.compose.runtime.getValue",
+      "androidx.compose.ui.Alignment",
+      "androidx.compose.ui.Modifier",
+      "androidx.compose.ui.platform.testTag",
+      "androidx.compose.ui.res.stringResource",
+      "androidx.compose.ui.semantics.semantics",
+      "androidx.compose.ui.text.font.FontWeight",
+      "androidx.compose.ui.unit.dp"
+    ]
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/ui/theme/Color.kt",
+    "package": "com.weback.robot.ui.theme",
+    "types": [],
+    "top_funs": [],
+    "top_vals": [
+      {
+        "vis": "public",
+        "name": "PrimaryBlue"
+      },
+      {
+        "vis": "public",
+        "name": "OnPrimaryWhite"
+      },
+      {
+        "vis": "public",
+        "name": "PrimaryContainerLight"
+      },
+      {
+        "vis": "public",
+        "name": "OnPrimaryContainerLight"
+      },
+      {
+        "vis": "public",
+        "name": "SecondarySlateLight"
+      },
+      {
+        "vis": "public",
+        "name": "OnSecondaryLight"
+      },
+      {
+        "vis": "public",
+        "name": "SecondaryContainerLight"
+      },
+      {
+        "vis": "public",
+        "name": "OnSecondaryContainerLight"
+      },
+      {
+        "vis": "public",
+        "name": "SurfaceVariantLight"
+      },
+      {
+        "vis": "public",
+        "name": "OnSurfaceVariantLight"
+      },
+      {
+        "vis": "public",
+        "name": "ErrorLight"
+      },
+      {
+        "vis": "public",
+        "name": "OnErrorLight"
+      },
+      {
+        "vis": "public",
+        "name": "ErrorContainerLight"
+      },
+      {
+        "vis": "public",
+        "name": "OnErrorContainerLight"
+      },
+      {
+        "vis": "public",
+        "name": "BackgroundLight"
+      },
+      {
+        "vis": "public",
+        "name": "OnBackgroundLight"
+      },
+      {
+        "vis": "public",
+        "name": "SurfaceLight"
+      },
+      {
+        "vis": "public",
+        "name": "OnSurfaceLight"
+      },
+      {
+        "vis": "public",
+        "name": "PrimaryBlueDark"
+      },
+      {
+        "vis": "public",
+        "name": "OnPrimaryDark"
+      },
+      {
+        "vis": "public",
+        "name": "PrimaryContainerDark"
+      },
+      {
+        "vis": "public",
+        "name": "OnPrimaryContainerDark"
+      },
+      {
+        "vis": "public",
+        "name": "SecondarySlateDark"
+      },
+      {
+        "vis": "public",
+        "name": "OnSecondaryDark"
+      },
+      {
+        "vis": "public",
+        "name": "SecondaryContainerDark"
+      },
+      {
+        "vis": "public",
+        "name": "OnSecondaryContainerDark"
+      },
+      {
+        "vis": "public",
+        "name": "SurfaceVariantDark"
+      },
+      {
+        "vis": "public",
+        "name": "OnSurfaceVariantDark"
+      },
+      {
+        "vis": "public",
+        "name": "ErrorDark"
+      },
+      {
+        "vis": "public",
+        "name": "OnErrorDark"
+      },
+      {
+        "vis": "public",
+        "name": "ErrorContainerDark"
+      },
+      {
+        "vis": "public",
+        "name": "OnErrorContainerDark"
+      },
+      {
+        "vis": "public",
+        "name": "BackgroundDark"
+      },
+      {
+        "vis": "public",
+        "name": "OnBackgroundDark"
+      },
+      {
+        "vis": "public",
+        "name": "SurfaceDark"
+      },
+      {
+        "vis": "public",
+        "name": "OnSurfaceDark"
+      },
+      {
+        "vis": "public",
+        "name": "SuccessGreen"
+      },
+      {
+        "vis": "public",
+        "name": "WarningOrange"
+      }
+    ],
+    "project_imports": [],
+    "third_party_imports": [
+      "androidx.compose.ui.graphics.Color"
+    ]
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/ui/theme/Theme.kt",
+    "package": "com.weback.robot.ui.theme",
+    "types": [],
+    "top_funs": [
+      {
+        "vis": "public",
+        "name": "WeBackTheme"
+      },
+      {
+        "vis": "public",
+        "name": "@Composable WeBackTheme"
+      }
+    ],
+    "top_vals": [
+      {
+        "vis": "private",
+        "name": "DarkColorScheme"
+      },
+      {
+        "vis": "private",
+        "name": "LightColorScheme"
+      }
+    ],
+    "project_imports": [],
+    "third_party_imports": [
+      "androidx.compose.foundation.isSystemInDarkTheme",
+      "androidx.compose.material3.MaterialTheme",
+      "androidx.compose.material3.darkColorScheme",
+      "androidx.compose.material3.dynamicDarkColorScheme",
+      "androidx.compose.material3.dynamicLightColorScheme",
+      "androidx.compose.material3.lightColorScheme",
+      "androidx.compose.runtime.Composable",
+      "androidx.compose.ui.platform.LocalContext"
+    ]
+  },
+  {
+    "file": "app/src/main/java/com/weback/robot/ui/theme/Type.kt",
+    "package": "com.weback.robot.ui.theme",
+    "types": [],
+    "top_funs": [],
+    "top_vals": [
+      {
+        "vis": "public",
+        "name": "Typography"
+      }
+    ],
+    "project_imports": [],
+    "third_party_imports": [
+      "androidx.compose.material3.Typography",
+      "androidx.compose.ui.text.TextStyle",
+      "androidx.compose.ui.text.font.FontFamily",
+      "androidx.compose.ui.text.font.FontWeight",
+      "androidx.compose.ui.unit.sp"
+    ]
+  }
+]

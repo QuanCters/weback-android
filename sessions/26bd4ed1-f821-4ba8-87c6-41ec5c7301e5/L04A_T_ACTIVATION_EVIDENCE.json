@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "stage": "L04A-T",
+  "phase": "Phase C",
+  "activated_at_utc": "2026-11-28T12:36:47.009361+00:00",
+  "human_authorization_provenance": "Explicit PO + Lead Maintainer V2 Reauthorization at 2026-11-28T12:35:40Z (approving V2 SHA-256 d57d1335a35a1a9bd07ac93264ac8939a68e49f7888e272e2d4b226a76594963)",
+  "repository_target": "QuanCters/weback-android",
+  "variable_name": "TRANSITION_AUTHORIZATION",
+  "proposal_file": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/L04A_TRANSITION_AUTHORIZATION_PROPOSAL_V2.json",
+  "proposal_file_sha256": "d57d1335a35a1a9bd07ac93264ac8939a68e49f7888e272e2d4b226a76594963",
+  "command_executed": "gh variable set TRANSITION_AUTHORIZATION --repo QuanCters/weback-android --body \"$(cat \"$AUTH_FILE\")\"",
+  "semantic_equality_verified": true,
+  "exact_raw_without_trailing_newline_sha256": "cfa5fe41e9db9b0487974dd03fc2881e90dffe0beea8dbd1b4200e1e35f88dd4",
+  "approved_policy_sha256_preserved": "fd870ee6b2b324aa1d2bfbe84d9282df13708821cb7d291d2560d0a80a77bbc4",
+  "activated_payload": {
+    "candidate_sha": "0a732564935a7828712ce91db5c1f2315c090107",
+    "target_base_sha": "6f67aff9e04faa88a01f83eaf5d960802e14665a",
+    "candidate_tree_sha": "7f31920ee61f43219b85da753febbe5b6ad2d8b1",
+    "canonical_policy_sha256": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24",
+    "policy_file": "policies/checks.json",
+    "required_checks": [
+      "spec-hygiene",
+      "harness-selftests",
+      "gradle-wrapper-validation",
+      "android-lint",
+      "android-unit-tests",
+      "android-build",
+      "apk-validation",
+      "pilot-android-lint",
+      "pilot-android-unit-tests",
+      "pilot-android-build",
+      "pilot-apk-validation",
+      "local-android-lint",
+      "local-android-unit-tests",
+      "local-android-build",
+      "local-apk-validation"
+    ],
+    "retired_policies": [
+      "e688b6fef22290281facf91d26f42ae53ff527ca7f6b599a750d24d66873985e",
+      "fd870ee6b2b324aa1d2bfbe84d9282df13708821cb7d291d2560d0a80a77bbc4"
+    ]
+  }
+}

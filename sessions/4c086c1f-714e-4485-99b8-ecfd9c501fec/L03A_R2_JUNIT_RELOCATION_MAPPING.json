@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "stage": "L03A-R2",
+  "candidate_sha": "10bba30269a93d87f6a8ef38b57a734449f67c49",
+  "parent_r1_sha": "7a254b3d7ada8b93d883623a1d91376ebfff81bf",
+  "original_l03a_sha": "54df3dd685a0913f3343bf37ea60285449486cee",
+  "canonical_base_sha": "f36eece7a19a4d3d1017fd88c29756f534d1e74a",
+  "junit_totals": {
+    "pre_l03a_baseline": 217,
+    "original_l03a_54df3dd": 237,
+    "remediation_r1_7a254b3": 240,
+    "final_r2_10bba30": 241,
+    "debug_xml_total": 241,
+    "debug_xml_failed_errors_skipped": [0, 0, 0],
+    "pilot_xml_total": 241,
+    "pilot_xml_failed_errors_skipped": [0, 0, 0],
+    "debug_equals_pilot_ids": true
+  },
+  "owner_approved_relocation_mapping": [
+    {
+      "mapping_type": "ALLOWED_PATH_RELOCATION_1_TO_1",
+      "reason": "F-L03A-R1-01: Task 4 authorizes new/modified tests strictly under app/local and ui/map test packages, not core/. Restored app/src/test/java/com/weback/robot/core/AppContainerTest.kt to canonical f36eece blob and relocated full test body and assertions without weakening.",
+      "old_junit_id": "com.weback.robot.core.AppContainerTest#ac501_3_defaultAppContainerExposesProviderFactoryAndResolutionOracleSeams",
+      "old_source_file": "app/src/test/java/com/weback/robot/core/AppContainerTest.kt",
+      "new_junit_id": "com.weback.robot.app.local.LocalAppContainerNonFallbackTest#ac501_3_defaultAppContainerExposesProviderFactoryAndResolutionOracleSeams",
+      "new_source_file": "app/src/test/java/com/weback/robot/app/local/LocalAppContainerNonFallbackTest.kt",
+      "baseline_preservations": [
+        "com.weback.robot.core.AppContainerTest#testContainerInstantiationAndSingletonScoping",
+        "com.weback.robot.core.AppContainerTest#testInitialSimulatorTransportState",
+        "com.weback.robot.core.AppContainerTest#testContainerCloseStopsActiveSimulatorJobs"
+      ]
+    }
+  ],
+  "oracle_correction_same_junit_id": [
+    {
+      "junit_id": "com.weback.robot.ui.map.LocalMapTruthfulnessUiTest#fixedClockTruthfullyDisplaysLiveStaleErrorEofAndAccessibleSemantics",
+      "correction_reason": "F-L03A-R1-02: Test uses ControlledStreamSource(sourceKind = SYNTHETIC_REPLAY). Prior R1/L03A assertion expecting 'STREAMING (LIVE)' was an incorrect oracle violating AC-505.2; preserved historically in 54df3dd and 7a254b3. Corrected in 10bba30 to expect 'PLAYING (SYNTHETIC REPLAY — NOT LIVE)', verified NOT LIVE without positive LIVE claim in state label or accessibility summary, and isLive == false."
+    }
+  ],
+  "retained_r1_additions": [
+    "com.weback.robot.app.local.LocalAppContainerNonFallbackTest#ac501_3_defaultAppContainerExposesProviderFactoryAndResolutionOracleSeams",
+    "com.weback.robot.app.local.LocalMapRepositoryTest#repositoryInvokesInjectedCodecFactoriesPerSessionWithoutTransportFallbackDependencies",
+    "com.weback.robot.ui.map.LocalMapActivityNavigationTest#ac501_3_nonFallbackOracleRequiresRealProviderAndCachedResolutionTelemetryAcrossScenarios"
+  ],
+  "added_r2_tests": [
+    "com.weback.robot.ui.map.LocalMapTruthfulnessUiTest#syntheticReplaySourceAndFreshnessStayTruthfulAcrossPausedStaleEofErrorAndClockJump"
+  ]
+}

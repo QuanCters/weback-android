@@ -1,0 +1,65 @@
+{
+  "case_id": "HIL-04.6-FORCE-STOP-RELAUNCH",
+  "status": "FAIL",
+  "first_map_ms": 6220,
+  "old_pid": "30648",
+  "pid_after_force_stop": "NONE",
+  "new_pid_after_relaunch": "6604",
+  "sockets_before_relaunch": [
+    {
+      "proto": "tcp6",
+      "local_port": 54806,
+      "remote_port": 9999,
+      "state_hex": "04",
+      "state_name": "FIN_WAIT1",
+      "tx_queue_bytes": 1,
+      "rx_queue_bytes": 0,
+      "uid": "0"
+    }
+  ],
+  "socket_cleanup": {
+    "first_non_established_sample_ms": 156,
+    "first_socket_absent_sample_ms": null,
+    "sample_count": 14,
+    "final_sockets": [
+      {
+        "proto": "tcp6",
+        "local_port": 54806,
+        "remote_port": 9999,
+        "state_hex": "04",
+        "state_name": "FIN_WAIT1",
+        "tx_queue_bytes": 1,
+        "rx_queue_bytes": 0,
+        "uid": "0"
+      }
+    ],
+    "timing_note": "ADB polling latency limits kernel observation precision; app socket.close() <=1000ms wire SLA remains INCONCLUSIVE without bidirectional wire capture."
+  },
+  "post_relaunch_verification": {
+    "expected_state": "IDLE",
+    "observed_state_initial": "IDLE",
+    "observed_state_after_wait": "IDLE",
+    "canvas_desc_after": "No valid map raster received",
+    "raster_cleared": true,
+    "consent_cleared_initially": true,
+    "action_disabled_without_consent": true,
+    "no_auto_reconnect_wait_sec": 2.0,
+    "sockets_after_wait": [],
+    "checkbox_checked_after_toggle": true,
+    "fresh_consent_re_enables_button": false,
+    "scroll_trace": [
+      {
+        "step": 0,
+        "direction": "down",
+        "strategy": "scrollview_center",
+        "x": 540
+      }
+    ],
+    "passed": false
+  },
+  "screenshots": {
+    "pre_connect": "r2_hil04_6_pre_connect.png",
+    "streaming": "r2_hil04_6_streaming.png",
+    "terminal": "r2_hil04_6_relaunched_idle.png"
+  }
+}

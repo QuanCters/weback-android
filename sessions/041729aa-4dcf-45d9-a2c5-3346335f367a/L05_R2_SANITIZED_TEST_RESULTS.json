@@ -1,0 +1,76 @@
+{
+  "stage": "L05",
+  "revision": "R2",
+  "title": "Consolidated Sanitized Stage L05-R2 Physical Hardware Acceptance Results",
+  "generated_utc": "2026-11-29T11:30:00Z",
+  "execution_owner_conversation_id": "041729aa-4dcf-45d9-a2c5-3346335f367a",
+  "overall_verdict": "L05_FUNCTIONAL_PASS_AWAITING_NETWORK_EVIDENCE",
+  "accepted_identity": {
+    "canonical_main": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
+    "canonical_tree": "cb7dbf916d2cb759f5f39b977852264ae6489d9b",
+    "accepted_l04b_r2_candidate": "0eef66be8545064279766e0cef7642c44f698a9b",
+    "accepted_apk_sha256": "f490a36451650d1f1cd2812cfb0336d7619eb60b6b274f6e940785c84096e0c9",
+    "application_id": "com.weback.robot.local",
+    "device_serial": "RFCX90EZP3X",
+    "device_model": "SM-S911B",
+    "android_release": "14 (SDK 34)"
+  },
+  "preserved_anchor_manifests": {
+    "r0_manifest_sha256": "8f74379b7425896f4e228ab89ca942c05eea9a3190e5cd74604d2e910b49ef10",
+    "r1_manifest_sha256": "0fffcbf523b8309969ce7ac5e014c6824b2c74478dcfd49392da6ad1c2d4e13d",
+    "d1_manifest_sha256": "a99ddcc9ac5e4c039072d42a032ecfd6f09d365e289f08ac10ec4137a4108cbc"
+  },
+  "root_cause_classifications": {
+    "physical_android_hoslam_compatibility": "CONFIRMED (for the observed successful sessions)",
+    "receive_only_streaming_capability": "CONFIRMED (under observed conditions)",
+    "robot_emission_state_cadence_dependency": "STRONGLY_SUPPORTED",
+    "exact_cause_of_r1_first_map_timeout": "NOT_FULLY_ISOLATED",
+    "historical_wsl_failure_cause": "UNRESOLVED",
+    "concurrent_client_interference": "UNRESOLVED",
+    "robot_single_client_limitation": "UNPROVEN",
+    "android_outbound_wire_payload_count": "INCONCLUSIVE (without suitable bidirectional wire capture)"
+  },
+  "hil_gates": {
+    "HIL-01": {
+      "status": "PASS",
+      "source": "Reused R0 (L05_HIL_01_TRUST_AND_CONSENT.json)",
+      "assertions_passed": "21/21"
+    },
+    "HIL-02": {
+      "functional_status": "PASS",
+      "formal_live_update_two_hash_status": "INCONCLUSIVE",
+      "source": "Reused D1 Phase E Android physical session (L05_D1_ANDROID_COMPARISON.json -> L05_R2_HIL_02_MAP_RECEPTION.json)",
+      "first_map_ms": 3309,
+      "observed_frames": 35,
+      "observed_geometry_change": "103x82 -> 104x84"
+    },
+    "HIL-03": {
+      "status": "INCONCLUSIVE",
+      "reason": "Complete bidirectional Android-to-robot wire capture unavailable; closure plan provided in L05_R2_NETWORK_OBSERVABILITY_CLOSURE_PLAN.md",
+      "artifact": "L05_R2_HIL_03_NETWORK_EVIDENCE.json"
+    },
+    "HIL-04": {
+      "functional_status": "PASS (6/6)",
+      "wire_close_sla_1000ms_status": "INCONCLUSIVE",
+      "cases_passed": ["Stop Live", "Android Home/Background", "Rotation/Config Change", "System Back", "Back to Simulator", "Force-Stop & Relaunch"],
+      "artifact": "L05_R2_HIL_04_LIFECYCLE_TEARDOWN.json"
+    },
+    "HIL-05": {
+      "status": "PASS",
+      "session2_first_map_ms": 6152,
+      "generation_progression": "79 -> 85 -> 88",
+      "artifact": "L05_R2_HIL_05_SECOND_SESSION_RECOVERY.json"
+    },
+    "synthetic_replay_regression": {
+      "status": "PASS",
+      "artifact": "L05_R2_SYNTHETIC_REPLAY_REPORT.md"
+    },
+    "post_actual_map_privacy_audit": {
+      "status": "PASS",
+      "pre_force_stop_app_log_lines": 1454,
+      "post_relaunch_app_log_lines": 4495,
+      "leaks_detected": 0,
+      "artifact": "L05_R2_POST_MAP_PRIVACY_REPORT.json"
+    }
+  }
+}

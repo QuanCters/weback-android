@@ -1,0 +1,27 @@
+{
+  "stage": "L05",
+  "revision": "R3",
+  "gate": "L05_R3_RASTER_HASH_EVIDENCE",
+  "title": "Formal Physical Live-Update Raster SHA-256 Hash Evidence Status",
+  "timestamp_utc": "2026-11-29T11:51:36Z",
+  "specification_references": ["AC-510.2", "TEST-LOCAL-523", "REQ-LOCAL-510"],
+  "formal_android_live_update_hash_verdict": "INCONCLUSIVE",
+  "execution_status": "NOT_RUN_NO_ANDROID_BIDIRECTIONAL_CAPTURE",
+  "requirement": "Independent extraction and SHA-256 verification of >= 2 distinct validated MAP frame grayscale raster payloads from the physical Android session's bidirectional TCP :9999 wire stream.",
+  "why_inconclusive": [
+    "No authorized bidirectional Android-to-robot packet capture exists in Phase A to capture raw MAP frames delivered to com.weback.robot.local during an Android live session.",
+    "Accepted production APK (com.weback.robot.local) enforces privacy non-persistence and does not dump raw household floor-plan raster pixels or hashes to logcat or disk."
+  ],
+  "supporting_non_substituting_observations": {
+    "android_ui_and_geometry_progression_from_r2_hil02": {
+      "source_artifact": "L05_R2_HIL_02_MAP_RECEPTION.json",
+      "classification": "SUPPORTING_EVIDENCE_ONLY_NOT_HASH_PROOF",
+      "observed_progression": "Android Maps incremented 1 -> 3 -> 5 -> 35; frameGeneration progressed 1 -> 9 -> 14 -> 35; decoded dimensions changed from 103x82 to 104x84 across an 80-second live session."
+    },
+    "windows_d1_positive_control_non_substituting_note": {
+      "classification": "REFERENCE_ONLY_NOT_SUBSTITUTABLE_FOR_ANDROID",
+      "rationale": "Windows L05-D1 capture proved that the Rapido R8S robot emits valid multi-frame HOSLAM rasters on TCP :9999, but belongs to a separate OS client and separate session; it cannot establish Android session live-update raster hashes."
+    }
+  },
+  "exact_closure_criterion_for_r4": "Reassemble S->C stream from provisioned Android-session pcap using sequence-ordered TCP reconstruction, validate every frame with Host/Spec HOSLAM framer + decoder, confirm >= 2 valid MAP frames have distinct computed raster SHA-256 digests, and store digests privately outside Git if raw rasters require confidentiality."
+}

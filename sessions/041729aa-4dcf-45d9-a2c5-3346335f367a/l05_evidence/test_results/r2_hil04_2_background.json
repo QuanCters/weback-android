@@ -1,0 +1,62 @@
+{
+  "case_id": "HIL-04.2-ANDROID-HOME-BACKGROUND",
+  "status": "FAIL",
+  "first_map_ms": 6112,
+  "sockets_observed_while_backgrounded": [
+    {
+      "proto": "tcp6",
+      "local_port": 60458,
+      "remote_port": 9999,
+      "state_hex": "04",
+      "state_name": "FIN_WAIT1",
+      "tx_queue_bytes": 1,
+      "rx_queue_bytes": 0,
+      "uid": "0"
+    }
+  ],
+  "socket_cleanup": {
+    "first_non_established_sample_ms": 1386,
+    "first_socket_absent_sample_ms": null,
+    "sample_count": 12,
+    "final_sockets": [
+      {
+        "proto": "tcp6",
+        "local_port": 60458,
+        "remote_port": 9999,
+        "state_hex": "04",
+        "state_name": "FIN_WAIT1",
+        "tx_queue_bytes": 1,
+        "rx_queue_bytes": 0,
+        "uid": "0"
+      }
+    ],
+    "timing_note": "ADB polling latency limits kernel observation precision; app socket.close() <=1000ms wire SLA remains INCONCLUSIVE without bidirectional wire capture."
+  },
+  "app_socket_close_sla_1000ms": "INCONCLUSIVE",
+  "post_action_verification": {
+    "expected_state": "DISCONNECTED (Backgrounded \u2014 Manual Reconnect Required)",
+    "observed_state_initial": "DISCONNECTED (Backgrounded \u2014 Manual Reconnect Required)",
+    "observed_state_after_wait": "DISCONNECTED (Backgrounded \u2014 Manual Reconnect Required)",
+    "canvas_desc_after": "No valid map raster received",
+    "raster_cleared": true,
+    "consent_cleared_initially": true,
+    "action_disabled_without_consent": true,
+    "no_auto_reconnect_wait_sec": 3.0,
+    "sockets_after_wait": [],
+    "fresh_consent_re_enables_button": false,
+    "scroll_trace": [
+      {
+        "step": 0,
+        "direction": "down",
+        "strategy": "scrollview_center",
+        "x": 540
+      }
+    ],
+    "passed": false
+  },
+  "screenshots": {
+    "pre_connect": "r2_hil04_2_pre_connect.png",
+    "streaming": "r2_hil04_2_streaming.png",
+    "terminal": "r2_hil04_2_background_disconnected.png"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "summary":  "Focused source audit of every Android code path capable of closing an active live HOSLAM stream after first valid MAP acceptance.",
+  "updatedAt":  "2026-11-29T13:12:17.303214564Z",
+  "userFacing":  true
+}

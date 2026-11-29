@@ -1,0 +1,190 @@
+{
+  "manifest_id": "L01R2_SPEC_CONTENT_MANIFEST",
+  "generated_at_utc": "2026-11-27T08:18:28Z",
+  "repository_root": "/home/quan/workspace/project/weback-android",
+  "worktree_path": "/home/quan/workspace/project/weback-android/.worktrees/rapido-local-spec",
+  "branch": "spec/rapido-local-first",
+  "git_head_sha": "184175a14e5eb6659396c95624e2d3b08d1078a1",
+  "git_head_tree_sha": "4a460199553cb237114895d105f4e20971f409d6",
+  "tracked_git_diff_stat": "",
+  "untracked_worktree_file_count": 17,
+  "canonical_manifest_sha256": "016f04018555cd549ae347b02ad14a5e5663379a13a7deb31d87ca60d09074e8",
+  "canonical_manifest_hash_algorithm": "sha256(json.dumps(sorted_spec_files, sort_keys=True, separators=(',', ':')))",
+  "sorted_spec_files": [
+    {
+      "path": "docs/engineering/L01F_FINDINGS_CLOSURE_MATRIX.md",
+      "bytes": 27103,
+      "lines": 241,
+      "sha256": "d122165cc3831a036b963d189b385ab76183f22e1b84453c7e1f87a7dc9a489c"
+    },
+    {
+      "path": "docs/engineering/L01F_PROTOCOL_CONTRACT_DECISIONS.md",
+      "bytes": 9716,
+      "lines": 87,
+      "sha256": "bcf1a4ffc7e00f8cc10e708b95307ac3547d954f55db3ce919e2edd5d95d4ac7"
+    },
+    {
+      "path": "docs/engineering/L01F_SPEC_DIFF_REVIEW.md",
+      "bytes": 8876,
+      "lines": 42,
+      "sha256": "125caa2ec56918f5e739ad343d70e8d1083ab0207c3c90d5fe53794c7992bd04"
+    },
+    {
+      "path": "docs/engineering/L01F_SPEC_REMEDIATION_REPORT.md",
+      "bytes": 8998,
+      "lines": 61,
+      "sha256": "c6ba58b8f3c70f9733ab2677dbb698fa1bfa2552a2bc1b6ca6802912983cd854"
+    },
+    {
+      "path": "docs/engineering/L01F_T4_ARCHITECTURE_DECISIONS.md",
+      "bytes": 9016,
+      "lines": 65,
+      "sha256": "3edf8e46b9953d727041c9f075c99fb09795e3187d73213578957140865f4269"
+    },
+    {
+      "path": "docs/engineering/L01F_UPDATED_TRACEABILITY_REPORT.md",
+      "bytes": 7515,
+      "lines": 57,
+      "sha256": "e6db0c277b9587e5da9fa8e0498c970d465442f016ae1766f980fbe9a111459f"
+    },
+    {
+      "path": "docs/engineering/L01_BASELINE_RECONCILIATION_REPORT.md",
+      "bytes": 14155,
+      "lines": 134,
+      "sha256": "99d8fac325d0ab41a5fcf654c0dc94762dd7d10c3547a846fd378b8b818599f1"
+    },
+    {
+      "path": "docs/engineering/L01_SPEC_REVIEW_PACKET.md",
+      "bytes": 9512,
+      "lines": 87,
+      "sha256": "098331b3a700beb240bfe6b70731417bc2b5a4f15aa5ce20cc83cc261286b94f"
+    },
+    {
+      "path": "specs/changes/LOC-001/design.md",
+      "bytes": 20618,
+      "lines": 191,
+      "sha256": "c5aba2e8df2402a85dbb87defb7979c928ec737269f5fa2b394638112044161a"
+    },
+    {
+      "path": "specs/changes/LOC-001/hoslam-evidence-and-unknowns.md",
+      "bytes": 8228,
+      "lines": 75,
+      "sha256": "40664718d5a1bf3d01a0f48fca608c6406f6c09ebfb72afb6d00ec0459e890c1"
+    },
+    {
+      "path": "specs/changes/LOC-001/proposal.md",
+      "bytes": 11825,
+      "lines": 92,
+      "sha256": "f8dae7b1d99f8488d921eaf25e98b79dd0a192322156491ac891c943d1bc2ada"
+    },
+    {
+      "path": "specs/changes/LOC-001/requirements.md",
+      "bytes": 20473,
+      "lines": 96,
+      "sha256": "73119a9a23f637fbf3e201fc427b008568144476ff7478651477ec9dd1bc06c3"
+    },
+    {
+      "path": "specs/changes/LOC-001/risk-assessment.md",
+      "bytes": 6598,
+      "lines": 32,
+      "sha256": "98482876becd2dfe267a8444cceb9fc4736758b9d69a69ba5dc3fdeb7a5e926d"
+    },
+    {
+      "path": "specs/changes/LOC-001/t4-transition-proposal.md",
+      "bytes": 12801,
+      "lines": 101,
+      "sha256": "f17a8c772279fb91c76397b35c18e25eb3e2a7452a2cc177cec6c5c795f6fe4f"
+    },
+    {
+      "path": "specs/changes/LOC-001/tasks.md",
+      "bytes": 12571,
+      "lines": 104,
+      "sha256": "7ca35afde506d462212cbc2e0f07415332d2e225f87480f8c31f98cc1e104acb"
+    },
+    {
+      "path": "specs/changes/LOC-001/traceability.json",
+      "bytes": 21166,
+      "lines": 380,
+      "sha256": "97f9ee23f6af604e8e857c79a45d0e3f29e25c3add6856aa610f7127e990ab85"
+    },
+    {
+      "path": "specs/changes/LOC-001/validation.md",
+      "bytes": 14688,
+      "lines": 49,
+      "sha256": "cc549860f915badecba5e08281d3c37960b49d076e1506687af23ed6149d3a5e"
+    }
+  ],
+  "protected_assets_verified_sha256": {
+    "policies/checks.json": "fd870ee6b2b324aa1d2bfbe84d9282df13708821cb7d291d2560d0a80a77bbc4",
+    "policies/checks.baseline.json": "e688b6fef22290281facf91d26f42ae53ff527ca7f6b599a750d24d66873985e",
+    "policies/bootstrap_proposal.json": "71eb0d1d04d1224a1e637fdfce932766599a06f1dd277e4a16dc453b8f44b765",
+    "policies/fct001_checks_proposal.json": "890dce3ea4df275338155f111dc3c050a57706ecbb2ee8694d4bdb190810ff04",
+    "policies/quality-gates.md": "47e213919fc56746ab065664d53de8c282162e176658549c6ba2ac76f8158ba1",
+    "policies/risk-tiers.md": "19480f3778d585e698636316b2b59193a4961e7b3b5c01dfda71a789a3c3a9f0",
+    "policies/verification-integrity.md": "fb21fe7b2686d70184e46e0f7dcbddca34560a1060915c33713be76060962596",
+    "verification/run.py": "4587209ce3702a863abe71fdfa034fffc1886b09d3f117d9179caf1bd3e28baa",
+    "verification/checks/apk_validator.py": "ada34d5d3de80663322d196e2908bd10cc14438bcba30b2650f7c546a6db7237",
+    "verification/checks/transition.py": "0746e2970e083a984e15c8cea948969e0ee01004c12e0f49a23f1a974887ec91",
+    "verification/checks/spec_validator.py": "b7414949cd8e4450fce13f83b00f4c62c901c193c707f741cb779c3ec50421f7",
+    "verification/checks/evidence.py": "11a956e230781bbaef69435b5d5987fb93db0af5ec11dba513015d3bf06ce260"
+  },
+  "synthetic_fixtures_verified": {
+    "source_dir": "docs/rapido_spec_pack/fixtures/",
+    "manifest_mismatches": [],
+    "verify_capture_results": [
+      {
+        "file": "fixtures/valid_mixed.bin",
+        "sha256": "631aa7fabc331da5b9245a193a4f00c0a242096e487db96dfca2707835a46fe5",
+        "returncode": 0,
+        "summary": "220 bytes, counts={map: 4, aux: 1, trajectory: 1}, padding={0: 1, 1: 1, 2: 1, 3: 1}, unique_rasters=4, PASS — offline wire layout only; not hardware acceptance"
+      },
+      {
+        "file": "fixtures/bad_checksum.bin",
+        "sha256": "47c0c4c613ddf1ac444c8fee89234fcec7d6236efd95c64c60cd7e3a791f5c82",
+        "returncode": 1,
+        "summary": "FAIL: checksum mismatch: 0"
+      },
+      {
+        "file": "fixtures/bad_padding.bin",
+        "sha256": "197a8fb2ccc787dfa6ae9018cb060ab399ecab8c277c4bc507384dd8eb6d74d7",
+        "returncode": 1,
+        "summary": "FAIL: layout/padding: 0"
+      },
+      {
+        "file": "fixtures/oversized_header.bin",
+        "sha256": "9a27de4e74dca8188e505429a0abaf0e67bf8e46a5c8f91ce6de88ea3c4b9890",
+        "returncode": 1,
+        "summary": "FAIL: invalid length: 0"
+      },
+      {
+        "file": "fixtures/truncated.bin",
+        "sha256": "73bfe975102a62cac5e14fb2012e0176d36de4d08560bf3923760faa8e701743",
+        "returncode": 1,
+        "summary": "FAIL: truncated body: 0"
+      },
+      {
+        "file": "fixtures/unknown_magic.bin",
+        "sha256": "afa798ad53b0e767064ac78da97455039e5f98db0c2777eb518c7bb4e95e6431",
+        "returncode": 1,
+        "summary": "FAIL: invalid magic: 0"
+      },
+      {
+        "file": "fixtures/zero_width.bin",
+        "sha256": "40996e4c94c3a2d4f25cbdb24bc0f3b677b8bd5cee666329d602b5e749dc842c",
+        "returncode": 1,
+        "summary": "FAIL: dimensions: 0"
+      }
+    ]
+  },
+  "consistency_checks": {
+    "absolute_home_or_file_uri_leaks": 0,
+    "requirements_count": 10,
+    "acceptance_criteria_count": 22,
+    "single_stage_ac_invariant": true,
+    "test_oracle_count": 23,
+    "orphan_requirements": 0,
+    "orphan_tests": 0,
+    "spec_validator_py": "PASS (81 markdown specification files audited)",
+    "harness_selftests": "PASS (195 tests in 17.980s)"
+  }
+}

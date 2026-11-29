@@ -1,0 +1,127 @@
+{
+  "artifact": "L04B_G6_LOCAL_APK_IDENTITY",
+  "version": "2.0-final-post-merge",
+  "supersedes_preflight_record": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/L04B_G6_LOCAL_APK_IDENTITY.json",
+  "phase": "POST_MERGE_G6_FINALIZED",
+  "verified_at_utc": "2026-11-29T01:46:11Z",
+  "execution_owner_conversation_id": "041729aa-4dcf-45d9-a2c5-3346335f367a",
+  "revoked_previous_owner_id": "a44e3eda-2eea-4e0d-bb7d-b0d43958765e",
+  "local_apk": {
+    "apk_path_relative": "app/build/outputs/apk/local/app-local.apk",
+    "apk_path_absolute": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/build/outputs/apk/local/app-local.apk",
+    "sha256": "f490a36451650d1f1cd2812cfb0336d7619eb60b6b274f6e940785c84096e0c9",
+    "size_bytes": 25157705,
+    "application_id": "com.weback.robot.local",
+    "variant_name": "local",
+    "version_code": 1,
+    "version_name": "0.1.0-alpha",
+    "min_sdk": 31,
+    "target_sdk": 35,
+    "compile_sdk": 35,
+    "application_label": "WeBack Robot Local Map (Read-Only)",
+    "launchable_activity": "com.weback.robot.MainActivity",
+    "uses_permissions": [
+      "android.permission.INTERNET",
+      "com.weback.robot.local.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+    ],
+    "uses_cleartext_traffic": false,
+    "allow_backup": false,
+    "network_security_config_declared": true,
+    "debuggable": true,
+    "provider_authority": "com.weback.robot.local.androidx-startup",
+    "signing": {
+      "apksigner_verified": true,
+      "scheme_v1": false,
+      "scheme_v2": true,
+      "scheme_v3": false,
+      "scheme_v3_1": false,
+      "scheme_v4": false,
+      "source_stamp": false,
+      "signer_dn": "C=US, O=Android, CN=Android Debug",
+      "cert_sha256": "18c66cc394a5453a60eb8fabfa02a9975c32ee7208e84c33ff590f741d6df0d0",
+      "cert_sha1": "70fe61912211e7e9307f4ce3651efbe8e168f5f1",
+      "cert_md5": "c42e85e31ee4727646549814a29aa784",
+      "key_algorithm": "RSA",
+      "key_size_bits": 2048,
+      "public_key_sha256": "8cc20901828f90edbfba1d5a0f218a19dbe8f11352094d1ef0b90c754206f7ab"
+    },
+    "apk_validator_local_status": "PASS",
+    "dex_inventory": {
+      "reference": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/l04b_r2_dex_inventory.json",
+      "dex_file_count": 10,
+      "total_weback_class_count": 452,
+      "live_class_count": 22,
+      "live_kt_facade_count": 0,
+      "cloud_class_count": 0
+    }
+  },
+  "provenance": {
+    "built_in_worktree": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b",
+    "built_on_candidate_sha": "0eef66be8545064279766e0cef7642c44f698a9b",
+    "built_on_tree_sha": "cb7dbf916d2cb759f5f39b977852264ae6489d9b",
+    "merged_main_sha": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
+    "merged_main_sole_parent_sha": "d52d685de768cf187d7156a925e825f17ea91111",
+    "merged_main_tree_sha": "cb7dbf916d2cb759f5f39b977852264ae6489d9b",
+    "candidate_to_landed_tree_equivalence": true,
+    "git_diff_candidate_vs_origin_main_lines": 0
+  },
+  "companion_local_apks": {
+    "offline_debug": {
+      "apk_path_absolute": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/build/outputs/apk/debug/app-debug.apk",
+      "application_id": "com.weback.robot",
+      "size_bytes": 26009731,
+      "sha256": "6e59e63a97507e2a71d1c7c199ba5fe933d570bd54e26898c07fe94218ab93c5",
+      "apk_validator_status": "PASS"
+    },
+    "pilot": {
+      "apk_path_absolute": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/build/outputs/apk/pilot/app-pilot.apk",
+      "application_id": "com.weback.robot.pilot",
+      "size_bytes": 26009787,
+      "sha256": "f0c7b9f954a59250201e59a9cbaa7380123cab8de1b88150ad98df50c9b621dc",
+      "apk_validator_status": "PASS"
+    },
+    "release_unsigned": {
+      "apk_path_absolute": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/build/outputs/apk/release/app-release-unsigned.apk",
+      "size_bytes": 20028598,
+      "sha256": "5d79d56fbcafaeca2a1cc1cb65491e1d658301045a6138c6fb6ebe699bc5aa7f"
+    },
+    "pilot_android_test": {
+      "apk_path_absolute": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/build/outputs/apk/androidTest/pilot/app-pilot-androidTest.apk",
+      "size_bytes": 979348,
+      "sha256": "0f2b6e40ddc4e8eb5a7144bd49f4f991ffdee1b8bed433e972c2ba0dd337928b"
+    }
+  },
+  "github_ci_post_merge_apk_comparison": {
+    "ci_run_id": 46211068027,
+    "attempt": 1,
+    "tested_sha": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
+    "ci_apk_uploaded_as_artifact": false,
+    "ci_uploaded_artifacts": [
+      {
+        "id": 15289493640,
+        "name": "verification-evidence",
+        "size_bytes": 25043,
+        "digest": "sha256:7f73e4ff00109d40c8b93dfc0eac07a04ae7951a406fabb5734d5387be581897"
+      }
+    ],
+    "ci_local_apk_from_validation_log": {
+      "status": "PASS",
+      "application_id": "com.weback.robot.local",
+      "size_bytes": 24870195,
+      "sha256": "232d8e8420dc9c2f3da1b92a275558ff40a5bc8414e237fc8f7f33cf83ea9176"
+    },
+    "ci_offline_debug_apk_from_validation_log": {
+      "status": "PASS",
+      "application_id": "com.weback.robot",
+      "size_bytes": 25738605,
+      "sha256": "58cbdba0e6dd9504dcde0570d131842b12ddc24fa2430c7f06f67087966a04e8"
+    },
+    "ci_pilot_apk_from_validation_log": {
+      "status": "PASS",
+      "application_id": "com.weback.robot.pilot",
+      "size_bytes": 25738661,
+      "sha256": "e4c7b9f954a59250201e59a9cbaa7380123cab8de1b88150ad98df50c9b621dc"
+    },
+    "binary_equivalence_note": "Local app-local.apk (25,157,705 bytes, f490a36451650d1f1cd2812cfb0336d7619eb60b6b274f6e940785c84096e0c9) differs in size (287,510 bytes larger) and SHA-256 from GitHub CI Run 46211068027 app-local.apk (24,870,195 bytes, 232d8e8420dc9c2f3da1b92a275558ff40a5bc8414e237fc8f7f33cf83ea9176). Source-tree equivalence (cb7dbf916d2cb759f5f39b977852264ae6489d9b) verifies identical repository source inputs, NOT bit-for-bit APK byte equivalence. Because GitHub CI did not upload the CI-built APK binaries, the cause of the binary discrepancy cannot be attributed from artifact inspection."
+  }
+}

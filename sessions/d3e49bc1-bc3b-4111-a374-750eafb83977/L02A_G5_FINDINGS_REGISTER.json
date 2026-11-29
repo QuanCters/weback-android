@@ -1,0 +1,86 @@
+{
+  "review_stage": "L02A-G5",
+  "initiative": "LOC-001",
+  "spec_revision": "1.2.0",
+  "task": "Task 2 (L02A)",
+  "risk_tier": "T3",
+  "pr_url": "https://github.com/QuanCters/weback-android/pull/17",
+  "branch": "feature/loc-001-l02a-hoslam-framer",
+  "candidate_sha": "da5287f334b0a72c36d6289135c552f08a393d20",
+  "candidate_tree_sha": "fb075ad83247c7755bbc43e591c2e0258c7aa25a",
+  "canonical_base_sha": "ddd4846ba99a6c7162f81c39a383098095030eea",
+  "active_policy_sha256": "fd870ee6b2b324aa1d2bfbe84d9282df13708821cb7d291d2560d0a80a77bbc4",
+  "baseline_policy_sha256": "e688b6fef22290281facf91d26f42ae53ff527ca7f6b599a750d24d66873985e",
+  "remote_ci_run_id": "45990064180",
+  "verdict": "READY_FOR_L02A_G6_MERGE_APPROVAL",
+  "summary": {
+    "p0": 0,
+    "p1": 0,
+    "p2": 0,
+    "p3": 0,
+    "total_confirmed_defects": 0,
+    "merge_blockers": 0,
+    "advisory_observations": 3
+  },
+  "confirmed_defects": [],
+  "advisory_observations": [
+    {
+      "id": "ADV-L02A-01",
+      "classification": "ADVISORY_NON_DEFECT",
+      "merge_blocker": false,
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamStreamFramer.kt",
+      "line": 199,
+      "related_file": "app/src/main/java/com/weback/robot/domain/map/RawHoslamFrame.kt",
+      "related_line": 36,
+      "title": "Transient duplicate ByteArray allocation during RawHoslamFrame emission",
+      "detail": "finalizeCompleteFrame passes frameBuf into RawHoslamFrame(..., rawFrameBytes = frameBuf) and clears activeFrameBuffer = null at line 206, while RawHoslamFrame's public constructor executes rawFrameBytes.copyOf(). For a 2 MiB max frame, both 2 MiB arrays transiently exist until frameBuf becomes GC-eligible after line 206, though retained framer buffers remain 0 between frames and public defensive ownership is guaranteed.",
+      "recommendation": "Optional future optimization: retain copyOf() on the public constructor and add an internal package/factory path only if profiling shows GC churn at high 2 MiB frame rates."
+    },
+    {
+      "id": "ADV-L02A-02",
+      "classification": "ADVISORY_NON_DEFECT",
+      "merge_blocker": false,
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamStreamFramer.kt",
+      "line": 102,
+      "title": "Clean EndOfStream finish() does not latch terminal post-EOF guard against subsequent feed()",
+      "detail": "Per design.md section 2.2, finish() checks bufferedHeaderBytes == 0 && activeFrameBuffer == null && terminalError == null and returns EndOfStream without setting terminalError. If a caller invokes feed() after clean finish() without calling reset(), framing resumes from bytesConsumed; TruncatedFrame and feed errors properly latch terminalError.",
+      "recommendation": "Matches design.md section 2.2 literally; L03A/L04B callers should invoke reset() before reusing a framer across sessions."
+    },
+    {
+      "id": "ADV-L02A-03",
+      "classification": "ADVISORY_NON_DEFECT",
+      "merge_blocker": false,
+      "file": "app/src/test/java/com/weback/robot/protocol/local/codec/HoslamPropertyStressTest.kt",
+      "line": 74,
+      "related_files": [
+        "app/src/test/java/com/weback/robot/protocol/local/codec/HoslamPropertyStressTest.kt:200",
+        "app/src/test/java/com/weback/robot/protocol/local/codec/RawHoslamFrameContractTest.kt:110"
+      ],
+      "title": "Minor test assertion hardening opportunities (independent oracle in stress test, cleanCount check, frameByteAt bounds)",
+      "detail": "1) testSeededValidStreamReassemblyMatchesSingleChunkBaselineAcross200Sessions compares chunked output against single-chunk framer output and EndOfStream counts rather than directly checking streamParts bytes per frame (independent byte oracles are covered by HoslamFramerChunkingTest, HoslamFramerMagicChecksumTest, and HoslamG5ChallengeTest). 2) Line 200 checks failureCount > 300 without asserting cleanCount > 0 despite its diagnostic string. 3) RawHoslamFrameContractTest checks bodyByteAt bounds but not frameByteAt bounds (verified in HoslamG5ChallengeTest.challenge11).",
+      "recommendation": "Non-blocking improvement for L02B or maintenance follow-up."
+    }
+  ],
+  "future_stage_deferrals": [
+    {
+      "item": "L02B layout/dimension/padding validation and raw grayscale raster decoding (HoslamFrameDecoder, RasterSnapshot)",
+      "target_stage": "Task 3 (L02B)",
+      "status": "INTENTIONALLY_DEFERRED"
+    },
+    {
+      "item": "TEST-LOCAL-511 full 11-mutant isolated temporary-workspace suite",
+      "target_stage": "Task 3 (L02B)",
+      "status": "NOT_RUN"
+    },
+    {
+      "item": "TEST-LOCAL-509 private owner capture hoslmap_20261127_075438.bin (E-002)",
+      "target_stage": "Local owner execution when capture is supplied",
+      "status": "NOT_RUN"
+    },
+    {
+      "item": "TEST-LOCAL-523 physical hardware acceptance (HIL-01..HIL-06)",
+      "target_stage": "Task 7 (L05) / Task 8 (L06)",
+      "status": "NOT_RUN"
+    }
+  ]
+}

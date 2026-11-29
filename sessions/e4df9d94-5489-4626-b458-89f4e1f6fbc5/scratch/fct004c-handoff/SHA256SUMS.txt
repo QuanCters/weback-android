@@ -1,0 +1,4 @@
+ee05abb6cd019392247aae6cc0984b5a21fd119ddbcf156765fd3bbd995eb26e  weback-fct004c-offline-debug.apk
+7fabc4dfd23a4ac7e8d4fba3510652d51f1f9d73e3a974c3c47d6130006198ca  weback-fct004c-pilot.apk
+5587a83b9aa639503701b2741ce0ae4ec9c099d071d3a6b11282930403594638  weback-fct004c-pilot-androidTest.apk
+256dc73ff43e3fc4c2a759ecd25359b866196011447a5f1c54122f7511671942  weback-fct004c-acceptance-evidence.zip

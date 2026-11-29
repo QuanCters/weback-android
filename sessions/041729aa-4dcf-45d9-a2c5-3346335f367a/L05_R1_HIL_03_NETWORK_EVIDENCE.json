@@ -1,0 +1,68 @@
+{
+  "revision": "R1",
+  "gate": "L05_R1_HIL_03_NETWORK_EVIDENCE",
+  "title": "Receive-Only Network Capture & Wire Protocol Verification",
+  "execution_timestamp": "2026-11-29T10:11:39Z",
+  "status": "INCONCLUSIVE",
+  "capture_availability": {
+    "complete_bidirectional_capture_available": false,
+    "assessed_mechanisms": [
+      {
+        "vantage_point": "WSL2 Linux workstation (eth0 virtual NAT subnet)",
+        "tools_found": "None (tcpdump, tshark, dumpcap absent)",
+        "suitability": "UNSUITABLE_VIRTUAL_NAT_ISOLATION",
+        "rationale": "WSL2 eth0 is behind Hyper-V vSwitch NAT and cannot observe peer-to-peer Wi-Fi LAN frames between phone and robot."
+      },
+      {
+        "vantage_point": "Windows host Wi-Fi interface (separate station on same WLAN)",
+        "tools_found": "Wireshark/tshark absent; PowerShell capture check showed separate station IP on same /24",
+        "suitability": "UNSUITABLE_INFRASTRUCTURE_WIFI_UNICAST_ISOLATION",
+        "rationale": "Standard Wi-Fi station on WPA2 infrastructure WLAN cannot passively capture encrypted unicast frames between two separate peer stations."
+      },
+      {
+        "vantage_point": "Android test phone (non-root adb shell uid=2000)",
+        "tools_found": "None (/system/xbin/tcpdump and /vendor/bin/tcpdump absent; shell non-root; local VPN capture unauthorized)",
+        "suitability": "UNSUITABLE_NO_ROOT_NO_TCPDUMP",
+        "rationale": "Device is unrooted and lacks privileged capture binaries; kernel /proc/net/tcp6 table confirms socket state only, not wire bytes."
+      },
+      {
+        "vantage_point": "LAN Router / Managed Switch Mirror",
+        "tools_found": "No router SSH session, capture interface confirmation, or mirror configuration authorized",
+        "suitability": "UNAVAILABLE_NOT_PROVISIONED",
+        "rationale": "Modifying router configuration or assuming interface names / SSH access is prohibited without separate human authorization."
+      }
+    ]
+  },
+  "acceptance_criteria": {
+    "connection_establishment_wire": {
+      "status": "INCONCLUSIVE",
+      "diagnostic_note": "Host socket table (/proc/net/tcp6) observed ESTABLISHED for uid 10542 during HIL-02, which does not substitute for bidirectional packet capture."
+    },
+    "incoming_application_payload_gt_zero": {
+      "status": "INCONCLUSIVE",
+      "diagnostic_note": "No wire capture available; app UI and timeout indicate 0 recognized HOSLAM frames arrived within 30,000 ms."
+    },
+    "outgoing_application_payload_eq_zero": {
+      "status": "INCONCLUSIVE",
+      "diagnostic_note": "Missing capture is never treated as evidence of zero outbound payload."
+    },
+    "tcp_sequence_aware_stream_reconstruction": "INCONCLUSIVE",
+    "valid_hoslam_frame_decoding_wire": "INCONCLUSIVE",
+    "map_aux_traj_wire_counts": "INCONCLUSIVE",
+    "distinct_validated_raster_sha256_gte_2": {
+      "status": "UNVERIFIED_INCONCLUSIVE",
+      "note": "Live-update raster-hash verification remains unverified (no capture and 0 MAPs received)."
+    },
+    "session_cap_compliance_wire": "INCONCLUSIVE",
+    "measured_teardown_sla_lte_1000ms": {
+      "status": "INCONCLUSIVE",
+      "diagnostic_note": "App closed socket on FIRST_MAP_TIMEOUT (FIN_WAIT2 observed after UI timeout), but wire FIN/RST timestamp vs UI trigger cannot be verified <= 1,000 ms without packet capture."
+    },
+    "zero_unexpected_reconnections_wire": "INCONCLUSIVE"
+  },
+  "minimal_requirements_for_future_capture": [
+    "Owner-operated router/AP capture or managed switch port mirror seeing bidirectional frames between phone MAC/IP and robot MAC/IP on TCP port 9999.",
+    "Time-synchronized capture clock (NTP/UTC) correlated with ADB action timestamps (`adb shell date +%s.%3N`) for <= 1,000 ms teardown measurement.",
+    "Active physical robot state confirmed to be emitting HOSLAM telemetry on TCP 9999 so >= 1 valid MAP frame (>= 2 distinct raster SHA-256 hashes for live-update claim) can be decoded offline from the reassembled TCP stream."
+  ]
+}

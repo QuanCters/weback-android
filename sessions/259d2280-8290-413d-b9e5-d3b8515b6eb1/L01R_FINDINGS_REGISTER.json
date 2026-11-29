@@ -1,0 +1,131 @@
+{
+  "review_id": "L01R",
+  "target_change_id": "LOC-001",
+  "reviewed_branch": "spec/rapido-local-first",
+  "reviewed_worktree": "/home/quan/workspace/project/weback-android/.worktrees/rapido-local-spec",
+  "canonical_base_sha": "184175a14e5eb6659396c95624e2d3b08d1078a1",
+  "canonical_base_tree": "4a460199553cb237114895d105f4e20971f409d6",
+  "active_policy_sha256": "fd870ee6b2b324aa1d2bfbe84d9282df13708821cb7d291d2560d0a80a77bbc4",
+  "review_date": "2026-11-27",
+  "verdict": "CHANGES_REQUIRED",
+  "counts": {
+    "P0": 0,
+    "P1": 6,
+    "P2": 3,
+    "P3": 1,
+    "total": 10,
+    "blocks_l02a": 2
+  },
+  "findings": [
+    {
+      "finding_id": "FIND-L01R-01",
+      "severity": "P1",
+      "affected_document": "specs/changes/LOC-001/tasks.md; specs/changes/LOC-001/requirements.md; specs/changes/LOC-001/validation.md; specs/changes/LOC-001/traceability.json",
+      "exact_section_or_line": "tasks.md Task 2 (lines 17-22) & Task 3 (line 27); requirements.md AC-502.2 (line 27); validation.md TEST-LOCAL-503..505 (lines 24-26); traceability.json (lines 43-64)",
+      "evidence": "tasks.md line 20 omits app/src/test/resources/ from Task 2 (L02A) allowed paths (only allowing it in Task 3 / L02B at line 27), and docs/rapido_spec_pack/fixtures/ is untracked in root checkout and absent from .worktrees/rapido-local-spec/. Yet validation.md lines 24-26 require TEST-LOCAL-503..505 (mapped exclusively to Task 2 / L02A) to split and parse valid_mixed.bin, truncated.bin, unknown_magic.bin, bad_checksum.bin, and oversized_header.bin. Simultaneously, traceability.json maps AC-502.2 solely to Task 2 (L02A), even though AC-502.2 requires InvalidDimensions/InvalidPadding/UnsupportedLayout (L02B Task 3), offline replay boundary EOF and zero-map map-view acceptance failure (L03A Task 4), and ReadDeadline/Cancelled (L04B Task 6).",
+      "failure_scenario": "L02A implementer cannot load synthetic .bin fixtures in app/src/test/resources/ without breaching Task 2 allowed paths, cannot close AC-502.2 without implementing L02B/L03A/L04B behavior out of scope, and risks marking AC-502.2 VERIFIED prematurely. Also, Task 2 does not explicitly state the POL-GATE-01 §3.1 prerequisite that Task 1 (LOC-001 spec PR) be committed/merged before L02A candidate verification.",
+      "recommended_correction": "1. Narrow AC-502.2 to framing/envelope failures owned by L02A (InvalidMagic, InvalidLength, FrameTooLarge, InvalidChecksum, TruncatedFrame, clean boundary EOF, session reset), moving layout/dimension/padding failures to REQ-LOCAL-503/504 (L02B), offline replay EOF and zero-map view rejection to REQ-LOCAL-505 (L03A), and ReadDeadline/Cancelled to REQ-LOCAL-508 (L04B). 2. Either add app/src/test/resources/ (authored synthetic fixtures only) to Task 2 allowed paths and stage the 7 fixtures in L02A/L01, or specify inline byte literals in L02A tests and .bin resource tests in L02B. 3. Add Task 1 spec commit/merge + clean-checkout gate as explicit prerequisite to Task 2.",
+      "required_regression_or_acceptance_test": "TEST-LOCAL-501, TEST-LOCAL-503, TEST-LOCAL-504, TEST-LOCAL-505 executed against reconciled tasks.md and traceability.json.",
+      "blocks_l02a": true
+    },
+    {
+      "finding_id": "FIND-L01R-02",
+      "severity": "P1",
+      "affected_document": "specs/changes/LOC-001/requirements.md; specs/changes/LOC-001/design.md; specs/changes/LOC-001/validation.md",
+      "exact_section_or_line": "requirements.md AC-502.2 (line 27) & AC-503.1 (line 34); design.md §2 (lines 53-64); validation.md TEST-LOCAL-505 (line 26) & TEST-LOCAL-511 (line 32)",
+      "evidence": "1. AC-502.2 lists EndOfStream inside the typed failure list while both AC-502.2 and design.md line 64 state boundary EOF closes as Disconnected (not corrupt) and mid-frame EOF emits TruncatedFrame, leaving EndOfStream undefined. 2. design.md line 54 maps <16 to InvalidLength and >2_097_152L to FrameTooLarge, making 0x80000010 (2_147_483_664L) and 0xFFFFFFFF (4_294_967_295L) strictly FrameTooLarge; however, validation.md TEST-LOCAL-505 permits '(FrameTooLarge / InvalidLength)' for high-bit u32 lengths. 3. design.md line 54 pseudocode '((b0) | (b1 shl 8) | (b2 shl 16) | (b3 shl 24))' omits per-byte '.toLong() and 0xFFL', which overflows signed Int in Kotlin when b3 >= 0x80. 4. design.md line 58 omits which typed error (InvalidLength vs UnsupportedLayout vs InvalidPadding) applies when hoslmap\\0 has 16 <= totalLength < 40 or totalLength != aligned + 4L. 5. design.md line 63 and AC-502.2 require 'session-relative byte offset' without specifying frame-start offset vs failing-byte offset, and design.md §1-2 leaves the L02A HoslamStreamFramer return type (e.g., RawHoslamFrame) unspecified.",
+      "failure_scenario": "A Kotlin implementation that reads offset 8..11 into a signed Int interprets 0x80000010 as -2147483632 (< 16), emits InvalidLength instead of FrameTooLarge, and still passes TEST-LOCAL-505. L02A and L02B implementations diverge on EndOfStream, <40 hoslmap frames, alignment mismatch errors, and error offset values.",
+      "recommended_correction": "1. Remove EndOfStream from failure enum or define exact non-ambiguous trigger distinct from Disconnected and TruncatedFrame. 2. Require strictly FrameTooLarge (forbid InvalidLength) for 0x80000010 and 0xFFFFFFFF in TEST-LOCAL-505 and add signed-length parsing mutation to TEST-LOCAL-511. 3. Fix Kotlin expression in design.md line 54 to explicit per-byte '(b.toLong() and 0xFFL)'. 4. Explicitly assign exact LocalCodecError tags for hoslmap\\0 < 40 and totalLength != aligned + 4L. 5. Define error offset as 0-based frame-start stream offset (matching verify_capture.py) and define L02A RawHoslamFrame contract.",
+      "required_regression_or_acceptance_test": "TEST-LOCAL-502, TEST-LOCAL-505, TEST-LOCAL-506, TEST-LOCAL-511.",
+      "blocks_l02a": true
+    },
+    {
+      "finding_id": "FIND-L01R-03",
+      "severity": "P1",
+      "affected_document": "specs/changes/LOC-001/requirements.md; specs/changes/LOC-001/design.md; specs/changes/LOC-001/t4-transition-proposal.md; specs/changes/LOC-001/tasks.md",
+      "exact_section_or_line": "requirements.md AC-506.2 (line 59); design.md §1 (lines 5, 37, 41, 43); t4-transition-proposal.md §3 item 5 (line 49); tasks.md Task 6 (line 48)",
+      "evidence": "AC-506.2 claims 'local builds cannot instantiate cloud pilot authentication/inventory/WebSocket factories or access cloud tokens... verified via negative manifest, source-wiring, and DEX/artifact checks', and t4-transition-proposal.md line 49 claims 'proving com.weback.robot.local excludes cloud pilot gateway/auth factories'. On canonical origin/main (184175a), app/src/main/java/com/weback/robot/MainActivity.kt (lines 63, 71, 75) unconditionally accesses app.container.pilotSessionController and pilotAuthorizationGate, which instantiates PilotClientFactory, PilotCapabilityRestrictedAuthGateway, OkHttpDeviceInventoryGateway, OkHttpWebSocketTransport, and KeystoreAeadTokenStore in DefaultAppContainer.kt (app/src/main/, lines 140-351). Because local inherits src/main/ and build.gradle.kts sets isMinifyEnabled = false on debug-derived build types, all cloud pilot factories are compiled into app-local.apk DEX and instantiated on MainActivity startup unless decoupled, conflicting with design.md lines 5 and 41 ('do not refactor large pilot classes', 'PilotSessionController untouched').",
+      "failure_scenario": "In the INTERNET-capable local APK (com.weback.robot.local), MainActivity startup instantiates cloud OkHttp/WebSocket factories and KeystoreAeadTokenStore, and app-local.apk DEX contains all cloud pilot classes, causing AC-506.2 DEX/wiring assertions to fail or forcing unreviewed refactoring in L04B.",
+      "recommended_correction": "Specify an explicit, minimal variant isolation boundary in design.md and Task 6 (e.g., guard pilotSessionController/pilotAuthorizationGate/tokenStore instantiation and MainActivity pilot UI wiring behind BuildConfig.PILOT_INTERNET_CAPABLE or separate variant-sourced factory interfaces in src/pilot/ vs src/local/ vs src/debug/), and align AC-506.2 / t4-transition-proposal.md DEX claims accurately with what resides in src/local/ vs src/pilot/ vs src/main/. Also clarify how AC-506.2's 'release' offline check is verified given policies/checks.json builds debug/pilot/local only.",
+      "required_regression_or_acceptance_test": "TEST-LOCAL-514, TEST-LOCAL-522, and a variant isolation test verifying zero cloud factory/token-store instantiation in com.weback.robot.local.",
+      "blocks_l02a": false
+    },
+    {
+      "finding_id": "FIND-L01R-04",
+      "severity": "P1",
+      "affected_document": "specs/changes/LOC-001/t4-transition-proposal.md",
+      "exact_section_or_line": "t4-transition-proposal.md §2 (lines 25-28), §3 (lines 34-48), §4.3 (line 81)",
+      "evidence": "1. app/build.gradle.kts lines 114-117 declare ui-test-manifest separately for debugImplementation and pilotImplementation because buildTypes do not inherit debugImplementation; createComposeRule() tests (e.g. DashboardScreenControlTest line 49) require ui-test-manifest in testLocalUnitTest, yet t4-transition-proposal.md §2 omits add(\"localImplementation\", platform(libs.androidx.compose.bom)) and add(\"localImplementation\", libs.androidx.compose.ui.test.manifest). 2. verification/checks/apk_validator.py hardcodes forbidden_variant_tokens ('pilot','app-pilot.apk') at line 31, ('debug','app-debug.apk') at line 38, and tuple ('app-debug.apk','app-pilot.apk') at line 370; t4-transition-proposal.md §3 only specifies adding the 'local' entry without updating 'offline', 'pilot', or line 370. 3. Line 27 leaves testBuildType tentative and line 81 makes updating checks.baseline.json to fd870ee6... conditional ('if matching FCT-004B pattern').",
+      "failure_scenario": "L04A fails local-android-unit-tests on Compose UI rules lacking ComponentActivity manifest entry; apk_validator.py --connectivity-policy offline --apk /tmp/app-local.apk bypasses path substitution checks; leaving checks.baseline.json at stale 7-check e688b6fe... weakens pre-transition fallback in transition.py lines 271-287.",
+      "recommended_correction": "Update t4-transition-proposal.md to explicitly require: (1) localImplementation for compose-bom and ui-test-manifest; (2) updating CONNECTIVITY_POLICY_CONFIG['offline'] and ['pilot'] forbidden_variant_tokens plus validate_apk_path_for_policy line 370 to reject 'local'/'app-local.apk'; (3) pinning testBuildType = 'pilot' in L04A; and (4) mandating policies/checks.baseline.json update to fd870ee6... atomically in L04A.",
+      "required_regression_or_acceptance_test": "TEST-LOCAL-514, TEST-LOCAL-521, and testLocalUnitTest execution of DashboardScreenControlTest.",
+      "blocks_l02a": false
+    },
+    {
+      "finding_id": "FIND-L01R-05",
+      "severity": "P1",
+      "affected_document": "specs/changes/LOC-001/design.md; specs/changes/LOC-001/requirements.md; specs/changes/LOC-001/validation.md",
+      "exact_section_or_line": "design.md §3 (lines 70-100) & §4 (lines 106-114); requirements.md AC-507.2 (line 67) & AC-508.1 (line 74); validation.md TEST-LOCAL-513, 515, 518, 519 (lines 34, 36, 39-40)",
+      "evidence": "1. design.md §3 FSM (lines 78-90) lacks any Stale -> Error transition (for frameRead 15s timeout, Codec failure, or 180s pilot cap) even though Stale triggers at 10s before 15s frameRead expires; WaitingForMap -> Error (line 77) also omits 15s mid-frame read timeout and 180s cap. 2. AC-508.1 requires closing sockets 'promptly' on 'backgrounding' (with no millisecond bound), while TEST-LOCAL-513 tests 'orientation/recreation'; design.md omits how backgrounding (ON_STOP with !isChangingConfigurations / ProcessLifecycleOwner) is separated from configuration change recreation. 3. design.md line 107 contains unresolved normative question '(excluding .0/.255 only if subnet broadcast? Note: ...)'. 4. design.md line 111 specifies Socket.connect(...) without requiring Socket(Proxy.NO_PROXY) (whereas AuthorizedPilotEndpointTrustPolicy.kt line 343 enforces Proxy.NO_PROXY).",
+      "failure_scenario": "A silent TCP peer moves Streaming -> Stale at 10s and then hits the 15s frameRead timeout with no defined FSM transition; orientation change tears down active session or backgrounding leaks an open socket; SOCKS ProxySelector routes raw TCP away from direct LAN; .0/.255 handling diverges between implementation and TEST-LOCAL-515.",
+      "recommended_correction": "1. Add Stale -> Error and complete WaitingForMap -> Error transitions in design.md §3 FSM. 2. Specify background vs config-change lifecycle detection (ProcessLifecycleOwner or !isChangingConfigurations) and numeric teardown deadline (e.g. <= 1_000 ms). 3. Resolve .0/.255 RFC1918 literal rule unambiguously in design.md §4 and AC-507.2. 4. Require Socket(Proxy.NO_PROXY) in design.md §4.",
+      "required_regression_or_acceptance_test": "TEST-LOCAL-513, TEST-LOCAL-515, TEST-LOCAL-518, TEST-LOCAL-519 (including Stale -> Error and rotation vs backgrounding cases).",
+      "blocks_l02a": false
+    },
+    {
+      "finding_id": "FIND-L01R-06",
+      "severity": "P1",
+      "affected_document": "specs/changes/LOC-001/traceability.json; specs/changes/LOC-001/requirements.md; specs/changes/LOC-001/validation.md; specs/changes/LOC-001/tasks.md",
+      "exact_section_or_line": "traceability.json (lines 157-293); requirements.md AC-508.2 (line 75) & AC-510.1 (line 90); validation.md TEST-LOCAL-501 & 517 (lines 22, 38); tasks.md Task 6 (line 48)",
+      "evidence": "1. traceability.json sets verification_check_id to 'apk-validation' (app-debug.apk) for AC-506.1, 'pilot-apk-validation' for AC-506.2, and 'android-unit-tests' (testDebugUnitTest, which does not compile app/src/local/) for AC-507.1..508.2, relying on an unenforced 'target_t4_check_id' field ignored by verification/checks/spec_validator.py. 2. traceability.json maps AC-510.1 (unsupported pose/telemetry/commands/rooms/Zigma Free in local mode) and AC-509.2 (unchanged protected files/51bdd70 and NOT_RUN handling) solely to TEST-LOCAL-501 ('spec-hygiene', which only checks markdown links and JSON schemas). 3. AC-508.2 and TEST-LOCAL-517 rely on SecretRedactor to scrub mock RFC1918 IPs, yet app/src/main/java/com/weback/robot/security/SecretRedactor.kt (lines 14-31) does not redact IPv4 literals and is omitted from Task 6 allowed paths (tasks.md line 48); AC-508.2 also lacks numeric caps on diagnostic logs/counters.",
+      "failure_scenario": "spec_validator.py could allow AC-506.1..508.2 to be marked VERIFIED post-L04A without executing local-* checks, and allows AC-510.1 to pass via markdown hygiene without UI/boundary test enforcement; IOException messages containing '/192.168.1.252:9999' passed through SecretRedactor leak the household robot IP into logs.",
+      "recommended_correction": "1. Document mandatory L04A traceability update switching AC-506.1..508.2 verification_check_id to local-apk-validation / local-android-unit-tests atomically in L04A (or use policies/loc001_checks_proposal.json in L04A) before VERIFIED status is permitted. 2. Map AC-510.1 to TEST-LOCAL-508, TEST-LOCAL-513, TEST-LOCAL-516 in addition to TEST-LOCAL-501, and map AC-509.2 to git/evidence verification rather than spec-hygiene alone. 3. Add SecretRedactor.kt (or local log sanitizer) to Task 6 allowed paths to scrub IPv4 literals, and define concrete bounds for diagnostic logs/counters.",
+      "required_regression_or_acceptance_test": "spec-hygiene, TEST-LOCAL-508, TEST-LOCAL-513, TEST-LOCAL-516, TEST-LOCAL-517.",
+      "blocks_l02a": false
+    },
+    {
+      "finding_id": "FIND-L01R-07",
+      "severity": "P2",
+      "affected_document": "specs/changes/LOC-001/validation.md; specs/changes/LOC-001/tasks.md",
+      "exact_section_or_line": "validation.md TEST-LOCAL-506, 508, 511 (lines 27, 29, 32); tasks.md Task 3 (line 28)",
+      "evidence": "TEST-LOCAL-511 (HoslamCodecMutationProofTest) is scheduled under android-unit-tests without specifying how a JUnit test proves mutation kills in production classes without leaving mutations in main, and omits 5 key mutations: signed-Int frame length (0x80000010), W*H Int32 overflow, signed-Byte pixel sign extension (>=0x80), totalLength != aligned + 4 bypass, and aux/trajectory freshness reset. TEST-LOCAL-506 omits H=0, hoslmap\\0 < 40, totalLength > aligned + 4 with valid checksum, and nonzero padding at byte index 1 or 2. TEST-LOCAL-508 omits N=0 (16-byte) hosltraj and NaN/Infinity float32 payload handling.",
+      "failure_scenario": "L02B author writes a weak self-referential mutation test or misses H=0, inner padding bytes, and pixel sign-extension bugs.",
+      "recommended_correction": "Define the concrete non-tautological mutation mechanism for TEST-LOCAL-511 (e.g., parameterized fault-injected codec strategies or isolated mutation verification run per POL-INT-01 §4 Step 8) and add the missing edge vectors and mutations to TEST-LOCAL-506, 508, and 511.",
+      "required_regression_or_acceptance_test": "TEST-LOCAL-506, TEST-LOCAL-508, TEST-LOCAL-511.",
+      "blocks_l02a": false
+    },
+    {
+      "finding_id": "FIND-L01R-08",
+      "severity": "P2",
+      "affected_document": "specs/changes/LOC-001/tasks.md; specs/changes/LOC-001/design.md",
+      "exact_section_or_line": "tasks.md Task 4 (line 34); design.md §1 (line 34)",
+      "evidence": "Task 4 (L03A) allows protocol/local/, app/local/, ui/map/, MainActivity.kt, DashboardScreen.kt, and test/.../ui/map/, omitting app/src/main/assets/ or res/raw/. Yet REQ-LOCAL-505 / TEST-LOCAL-512 require SyntheticReplayTelemetrySource to play synthetic fixtures (e.g. valid_mixed.bin) inside the offline app.",
+      "failure_scenario": "L03A implementer cannot package synthetic fixture files in assets/raw without violating Task 4 allowed paths.",
+      "recommended_correction": "Either specify inline Kotlin byte literals inside protocol/local/ for SyntheticReplayTelemetrySource or explicitly add app/src/main/assets/synthetic_fixtures/ (authored vectors only) to Task 4 allowed paths.",
+      "required_regression_or_acceptance_test": "TEST-LOCAL-512, apk-validation.",
+      "blocks_l02a": false
+    },
+    {
+      "finding_id": "FIND-L01R-09",
+      "severity": "P2",
+      "affected_document": "specs/changes/LOC-001/requirements.md; specs/changes/LOC-001/validation.md; specs/changes/LOC-001/traceability.json",
+      "exact_section_or_line": "requirements.md AC-501.2 (line 19); validation.md TEST-LOCAL-522 (line 43); traceability.json (lines 27-35)",
+      "evidence": "AC-501.2 requires 'zero automatic fallback between cloud, simulator, and local map paths', but traceability.json maps AC-501.2 solely to TEST-LOCAL-522 (existing 157 debug + 157 pilot tests from FCT-002..004C), which have zero awareness of local map paths.",
+      "failure_scenario": "Silent fallback from local map failure to SimulatorRobotTransport or cloud pilot would not be detected by TEST-LOCAL-522.",
+      "recommended_correction": "Trace AC-501.2 additionally to TEST-LOCAL-513 (UI explicit mode switch / no auto-fallback to simulator) and TEST-LOCAL-516 (no cloud fallback from local).",
+      "required_regression_or_acceptance_test": "TEST-LOCAL-513, TEST-LOCAL-516, TEST-LOCAL-522.",
+      "blocks_l02a": false
+    },
+    {
+      "finding_id": "FIND-L01R-10",
+      "severity": "P3",
+      "affected_document": "specs/changes/LOC-001/validation.md; specs/changes/LOC-001/design.md",
+      "exact_section_or_line": "validation.md TEST-LOCAL-523 (line 44); design.md §1 (line 32)",
+      "evidence": "1. TEST-LOCAL-523 lists Target Policy Check 'android-smoke-test', whereas verification/checks/android_smoke_test.py lines 17-19 hardcode EXPECTED_PACKAGE = 'com.weback.robot' (not com.weback.robot.local) and the check is not in policies/checks.json. 2. design.md line 32 defines RasterSnapshot as an immutable domain model holding unsigned byte access; Kotlin data classes with ByteArray default to reference-equality equals/hashCode and unredacted ByteArray toString() unless overridden with defensive copy.",
+      "failure_scenario": "Confusion over running android_smoke_test.py on local APK during HIL, or brittle RasterSnapshot equality/accidental byte array mutation or log leakage.",
+      "recommended_correction": "Label TEST-LOCAL-523 check target as manual HIL acceptance (distinct from android_smoke_test.py), and explicitly mandate custom equals/hashCode/redacted toString + defensive byte copy on RasterSnapshot construction and accessor in design.md.",
+      "required_regression_or_acceptance_test": "TEST-LOCAL-507, TEST-LOCAL-517, TEST-LOCAL-523.",
+      "blocks_l02a": false
+    }
+  ]
+}

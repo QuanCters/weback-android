@@ -1,0 +1,42 @@
+{
+  "case_id": "HIL-04.4-SYSTEM-BACK",
+  "status": "PASS",
+  "first_map_ms": 5966,
+  "navigated_to_dashboard": true,
+  "sockets_after_dashboard_wait": [],
+  "socket_cleanup": {
+    "first_non_established_sample_ms": 136,
+    "first_socket_absent_sample_ms": 551,
+    "sample_count": 3,
+    "final_sockets": [],
+    "timing_note": "ADB polling latency limits kernel observation precision; app socket.close() <=1000ms wire SLA remains INCONCLUSIVE without bidirectional wire capture."
+  },
+  "app_socket_close_sla_1000ms": "INCONCLUSIVE",
+  "post_action_verification": {
+    "expected_state": "IDLE",
+    "observed_state_initial": "IDLE",
+    "observed_state_after_wait": "IDLE",
+    "canvas_desc_after": "No valid map raster received",
+    "raster_cleared": true,
+    "consent_cleared_initially": true,
+    "action_disabled_without_consent": true,
+    "no_auto_reconnect_wait_sec": 1.0,
+    "sockets_after_wait": [],
+    "fresh_consent_re_enables_button": true,
+    "scroll_trace": [
+      {
+        "step": 0,
+        "direction": "down",
+        "strategy": "scrollview_center",
+        "x": 540
+      }
+    ],
+    "passed": true
+  },
+  "screenshots": {
+    "pre_connect": "r2_hil04_4_pre_connect.png",
+    "streaming": "r2_hil04_4_streaming.png",
+    "dashboard": "r2_hil04_4_back_dashboard.png",
+    "terminal": "r2_hil04_4_reentered_idle.png"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "case_id": "HIL-04.1-STOP-LIVE",
+  "status": "PASS",
+  "prior_streaming_snapshot": {
+    "source_badge": "LOCAL READ-ONLY",
+    "connection_state_label": "STREAMING (LIVE)",
+    "acceptance_label": "Accepted (2 map frames)",
+    "age_label": "Map Age: 2001 ms (2s)",
+    "map_age_ms": 2001,
+    "counters_label": "Maps: 2 | Aux: 2 | Trajectory (opaque counts only): 2",
+    "map_count": 2,
+    "aux_count": 2,
+    "traj_count": 2,
+    "map_width": 227,
+    "map_height": 175,
+    "frame_generation": 79,
+    "a11y_summary": "LOCAL READ-ONLY, STREAMING (LIVE), Accepted (2 map frames), Map 227x175, generation 79, Map Age: 2001 ms (2s), Maps: 2 | Aux: 2 | Trajectory (opaque counts only): 2",
+    "viewport_label": "",
+    "canvas_desc": "",
+    "checkbox_checked": false,
+    "has_target_input": true,
+    "connect_enabled": false,
+    "reconnect_enabled": false,
+    "stop_enabled": true,
+    "play_enabled": false,
+    "resume_enabled": false,
+    "pause_enabled": false,
+    "restart_enabled": false
+  },
+  "first_map_ms": 6174,
+  "established_sockets": [
+    {
+      "proto": "tcp6",
+      "local_port": 37552,
+      "remote_port": 9999,
+      "state_hex": "01",
+      "state_name": "ESTABLISHED",
+      "tx_queue_bytes": 0,
+      "rx_queue_bytes": 0,
+      "uid": "10542"
+    }
+  ],
+  "ui_terminal_check_elapsed_ms": 1553,
+  "socket_cleanup": {
+    "first_non_established_sample_ms": 524,
+    "first_socket_absent_sample_ms": 1410,
+    "sample_count": 5,
+    "final_sockets": [],
+    "timing_note": "ADB polling latency limits kernel observation precision; app socket.close() <=1000ms wire SLA remains INCONCLUSIVE without bidirectional wire capture."
+  },
+  "app_socket_close_sla_1000ms": "INCONCLUSIVE",
+  "post_action_verification": {
+    "expected_state": "IDLE",
+    "observed_state_initial": "IDLE",
+    "observed_state_after_wait": "IDLE",
+    "canvas_desc_after": "No valid map raster received",
+    "raster_cleared": true,
+    "consent_cleared_initially": true,
+    "action_disabled_without_consent": true,
+    "no_auto_reconnect_wait_sec": 3.0,
+    "sockets_after_wait": [],
+    "fresh_consent_re_enables_button": true,
+    "scroll_trace": [
+      {
+        "step": 0,
+        "direction": "down",
+        "strategy": "scrollview_center",
+        "x": 540
+      }
+    ],
+    "passed": true
+  },
+  "screenshots": {
+    "pre_connect": "r2_hil04_1_pre_connect.png",
+    "streaming": "r2_hil04_1_streaming.png",
+    "terminal": "r2_hil04_1_stopped_idle.png"
+  }
+}

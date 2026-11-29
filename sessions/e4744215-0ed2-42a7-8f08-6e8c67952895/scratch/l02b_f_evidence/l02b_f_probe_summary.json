@@ -1,0 +1,145 @@
+{
+  "candidate_sha": "b9c0bed06dfbfdf04cb94d356b1fef37df82ce2d",
+  "baseline_control": {
+    "exit_code": 0,
+    "duration_seconds": 108.41,
+    "compile_succeeded": true,
+    "junit": {
+      "xml_file_count": 73,
+      "total": 217,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 217,
+      "failed_cases": []
+    },
+    "log_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_f_evidence/BASELINE_control.log",
+    "log_sha256": "1c2c3f636be8800b5ac36a03e1398b66876b6625629e7242e3d809a33e316945"
+  },
+  "m05_strict": {
+    "patch_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_f_evidence/M05_strict.patch",
+    "patch_sha256": "662d4903f627646a0b69336e8e7a849964c956e320554861dee633c41025d13e",
+    "decodeMap_javap_diff_sha256": "31759dba9acc2b9b16b9c1863c6fb23bdd0990d1073433173a379abdbafcab89",
+    "exit_code": 0,
+    "duration_seconds": 60.13,
+    "compile_succeeded": true,
+    "junit": {
+      "xml_file_count": 73,
+      "total": 217,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 217,
+      "failed_cases": []
+    },
+    "log_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_f_evidence/M05_strict_execution.log",
+    "log_sha256": "e8e108159aa122ecef6dbd901d15937d10970167e9c100552eeef2a5d8c47f1d"
+  },
+  "m05_equivalence_check": {
+    "checked_pairs": 1048576,
+    "mismatches": 0,
+    "min_prod": 1,
+    "max_prod": 1048576,
+    "rejected_boundary_pairs": 140,
+    "divergent_if_unguarded_count": 81,
+    "jvm_stdout": [
+      "jvm_pairs=1048576",
+      "jvm_mismatches=0",
+      "jvm_min=1",
+      "jvm_max=1048576"
+    ],
+    "report_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_f_evidence/m05_equivalence_check.txt",
+    "report_sha256": "44b4344cad4ceef0da41e54f5c8c62594a681d83b11c7882d145c402ca5ef4b7"
+  },
+  "m05_guard_supplemental": {
+    "id": "M05-GUARD",
+    "name": "dimension_upper_bound_bypass",
+    "target_file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt",
+    "patch_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_f_evidence/M05-GUARD_dimension_upper_bound_bypass.patch",
+    "patch_sha256": "bab3f8ee27f30ef1febb153c77271f221994b589332edcbecb1f0b40ad7de214",
+    "classification": "KILLED",
+    "exit_code": 1,
+    "duration_seconds": 60.72,
+    "compile_succeeded": true,
+    "junit": {
+      "xml_file_count": 73,
+      "total": 217,
+      "failures": 4,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 213,
+      "failed_cases": [
+        {
+          "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+          "name": "testMultiFaultLayoutPrecedenceAndExactFrameStartOffsetPropagation",
+          "kind": "failure",
+          "type": "java.lang.AssertionError",
+          "message": "java.lang.AssertionError: expected:<Failed(error=InvalidDimensions(frameStartOffset=0, width=1025, height=1))> but was:<Failed(error=UnsupportedLayout(frameStartOffset=0, kind=MAP, reasonCode=MAP_LENGTH_LAYOUT_MISMATCH))>",
+          "text_head": [
+            "java.lang.AssertionError: expected:<Failed(error=InvalidDimensions(frameStartOffset=0, width=1025, height=1))> but was:<Failed(error=UnsupportedLayout(frameStartOffset=0, kind=MAP, reasonCode=MAP_LENGTH_LAYOUT_MISMATCH))>",
+            "\tat org.junit.Assert.fail(Assert.java:89)",
+            "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+            "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+            "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+            "\tat com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testMultiFaultLayoutPrecedenceAndExactFrameStartOffsetPropagation(HoslamMapLayoutValidationTest.kt:301)",
+            "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+            "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)"
+          ]
+        },
+        {
+          "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+          "name": "testUnsignedHighBitAndOverflowProneDimensionsEmitInvalidDimensionsWithExactLongValues",
+          "kind": "failure",
+          "type": "java.lang.AssertionError",
+          "message": "java.lang.AssertionError: High-bit/overflow dimension (4294967295x4294967295) must emit exact Long InvalidDimensions expected:<Failed(error=InvalidDimensions(frameStartOffset=0, width=4294967295, height=4294967295))> but was:<Failed(error=UnsupportedLayout(frameStartOffset=0, kind=MAP, reasonCode=MAP_LENGTH_LAYOUT_MISMATCH))>",
+          "text_head": [
+            "java.lang.AssertionError: High-bit/overflow dimension (4294967295x4294967295) must emit exact Long InvalidDimensions expected:<Failed(error=InvalidDimensions(frameStartOffset=0, width=4294967295, height=4294967295))> but was:<Failed(error=UnsupportedLayout(frameStartOffset=0, kind=MAP, reasonCode=MAP_LENGTH_LAYOUT_MISMATCH))>",
+            "\tat org.junit.Assert.fail(Assert.java:89)",
+            "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+            "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+            "\tat com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testUnsignedHighBitAndOverflowProneDimensionsEmitInvalidDimensionsWithExactLongValues(HoslamMapLayoutValidationTest.kt:121)",
+            "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+            "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+            "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+          ]
+        },
+        {
+          "classname": "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest",
+          "name": "testDimensionsExceeding1024FailWithInvalidDimensions",
+          "kind": "failure",
+          "type": "java.lang.AssertionError",
+          "message": "java.lang.AssertionError: Dimension (1025x1) must emit InvalidDimensions expected:<Failed(error=InvalidDimensions(frameStartOffset=0, width=1025, height=1))> but was:<Failed(error=UnsupportedLayout(frameStartOffset=0, kind=MAP, reasonCode=MAP_LENGTH_LAYOUT_MISMATCH))>",
+          "text_head": [
+            "java.lang.AssertionError: Dimension (1025x1) must emit InvalidDimensions expected:<Failed(error=InvalidDimensions(frameStartOffset=0, width=1025, height=1))> but was:<Failed(error=UnsupportedLayout(frameStartOffset=0, kind=MAP, reasonCode=MAP_LENGTH_LAYOUT_MISMATCH))>",
+            "\tat org.junit.Assert.fail(Assert.java:89)",
+            "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+            "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+            "\tat com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testDimensionsExceeding1024FailWithInvalidDimensions(HoslamMapLayoutValidationTest.kt:92)",
+            "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+            "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+            "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+          ]
+        },
+        {
+          "classname": "com.weback.robot.protocol.local.codec.HoslamPropertyStressTest",
+          "name": "testSeededMalformedMapAuxTrajLayoutsFailDeterministicallyAcross300Trials",
+          "kind": "failure",
+          "type": "java.lang.AssertionError",
+          "message": "java.lang.AssertionError: Trial 13 exact error mismatch expected:<Failed(error=InvalidDimensions(frameStartOffset=20, width=4169, height=44))> but was:<Failed(error=UnsupportedLayout(frameStartOffset=20, kind=MAP, reasonCode=MAP_LENGTH_LAYOUT_MISMATCH))>",
+          "text_head": [
+            "java.lang.AssertionError: Trial 13 exact error mismatch expected:<Failed(error=InvalidDimensions(frameStartOffset=20, width=4169, height=44))> but was:<Failed(error=UnsupportedLayout(frameStartOffset=20, kind=MAP, reasonCode=MAP_LENGTH_LAYOUT_MISMATCH))>",
+            "\tat org.junit.Assert.fail(Assert.java:89)",
+            "\tat org.junit.Assert.failNotEquals(Assert.java:835)",
+            "\tat org.junit.Assert.assertEquals(Assert.java:120)",
+            "\tat com.weback.robot.protocol.local.codec.HoslamPropertyStressTest.testSeededMalformedMapAuxTrajLayoutsFailDeterministicallyAcross300Trials(HoslamPropertyStressTest.kt:383)",
+            "\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)",
+            "\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)",
+            "\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)"
+          ]
+        }
+      ]
+    },
+    "log_file": "/home/quan/.gemini/antigravity-cli/brain/e4744215-0ed2-42a7-8f08-6e8c67952895/scratch/l02b_f_evidence/M05-GUARD_dimension_upper_bound_bypass.log",
+    "log_sha256": "3b9dae2430798012157281404a77a0e4d04ffd06490b820704af1317961632d8"
+  }
+}

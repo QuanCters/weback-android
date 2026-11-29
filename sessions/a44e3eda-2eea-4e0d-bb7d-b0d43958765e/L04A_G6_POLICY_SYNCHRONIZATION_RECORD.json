@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "stage": "L04A-G6",
+  "phase": "Phase D",
+  "execution_owner_session": "a44e3eda-2eea-4e0d-bb7d-b0d43958765e",
+  "repository_target": "QuanCters/weback-android",
+  "landed_commit_sha": "d52d685de768cf187d7156a925e825f17ea91111",
+  "landed_tree_sha": "7f31920ee61f43219b85da753febbe5b6ad2d8b1",
+  "landed_canonical_policy_sha256": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24",
+  "prior_approved_policy_sha256": "fd870ee6b2b324aa1d2bfbe84d9282df13708821cb7d291d2560d0a80a77bbc4",
+  "v2_transition_authorization_sha256_verified_active_before_sync": "d57d1335a35a1a9bd07ac93264ac8939a68e49f7888e272e2d4b226a76594963",
+  "operations": [
+    {
+      "step": 1,
+      "action": "update_approved_policy_sha256",
+      "command": "gh variable set APPROVED_POLICY_SHA256 --repo QuanCters/weback-android --body \"84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24\"",
+      "started_at_utc": "2026-11-28T13:35:13Z",
+      "completed_at_utc": "2026-11-28T13:35:14Z",
+      "exit_code": 0
+    },
+    {
+      "step": 2,
+      "action": "read_back_approved_policy_sha256",
+      "command": "gh variable get APPROVED_POLICY_SHA256 --repo QuanCters/weback-android",
+      "observed_value": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24",
+      "exact_match_with_landed_policy": true,
+      "completed_at_utc": "2026-11-28T13:35:14Z",
+      "exit_code": 0
+    },
+    {
+      "step": 3,
+      "action": "delete_transition_authorization_after_verified_readback",
+      "command": "gh variable delete TRANSITION_AUTHORIZATION --repo QuanCters/weback-android",
+      "completed_at_utc": "2026-11-28T13:35:39Z",
+      "exit_code": 0
+    },
+    {
+      "step": 4,
+      "action": "verify_final_repository_variable_state",
+      "commands": [
+        "gh variable list --repo QuanCters/weback-android",
+        "gh variable get APPROVED_POLICY_SHA256 --repo QuanCters/weback-android",
+        "gh variable get TRANSITION_AUTHORIZATION --repo QuanCters/weback-android"
+      ],
+      "observed_approved_policy_sha256": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24",
+      "observed_transition_authorization": "UNSET (variable TRANSITION_AUTHORIZATION was not found)",
+      "completed_at_utc": "2026-11-28T13:35:41Z"
+    }
+  ],
+  "final_state": {
+    "APPROVED_POLICY_SHA256": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24",
+    "TRANSITION_AUTHORIZATION": null
+  }
+}

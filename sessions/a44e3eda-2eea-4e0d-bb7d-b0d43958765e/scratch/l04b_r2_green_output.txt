@@ -1,0 +1,40 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.10.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preLocalBuild UP-TO-DATE
+> Task :app:generateLocalBuildConfig UP-TO-DATE
+> Task :app:checkLocalAarMetadata UP-TO-DATE
+> Task :app:generateLocalResValues UP-TO-DATE
+> Task :app:mapLocalSourceSetPaths UP-TO-DATE
+> Task :app:generateLocalResources UP-TO-DATE
+> Task :app:mergeLocalResources UP-TO-DATE
+> Task :app:packageLocalResources UP-TO-DATE
+> Task :app:parseLocalLocalResources UP-TO-DATE
+> Task :app:createLocalCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksLocal UP-TO-DATE
+> Task :app:processLocalMainManifest UP-TO-DATE
+> Task :app:processLocalManifest UP-TO-DATE
+> Task :app:processLocalManifestForPackage UP-TO-DATE
+> Task :app:processLocalResources UP-TO-DATE
+> Task :app:javaPreCompileLocal UP-TO-DATE
+> Task :app:preLocalUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileLocalUnitTest UP-TO-DATE
+> Task :app:mergeLocalShaders UP-TO-DATE
+> Task :app:compileLocalShaders NO-SOURCE
+> Task :app:generateLocalAssets UP-TO-DATE
+> Task :app:mergeLocalAssets UP-TO-DATE
+> Task :app:packageLocalUnitTestForUnitTest UP-TO-DATE
+> Task :app:generateLocalUnitTestConfig UP-TO-DATE
+> Task :app:compileLocalKotlin
+> Task :app:compileLocalJavaWithJavac UP-TO-DATE
+> Task :app:bundleLocalClassesToRuntimeJar
+> Task :app:bundleLocalClassesToCompileJar
+> Task :app:processLocalJavaRes UP-TO-DATE
+> Task :app:compileLocalUnitTestKotlin
+> Task :app:compileLocalUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processLocalUnitTestJavaRes UP-TO-DATE
+> Task :app:testLocalUnitTest
+
+BUILD SUCCESSFUL in 50s
+28 actionable tasks: 5 executed, 23 up-to-date

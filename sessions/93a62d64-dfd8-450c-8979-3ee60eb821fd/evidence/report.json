@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "run_id": "ci-45431257327-1",
+  "tested_sha": "227a9f73bef5080add75250529e0c6e4cd57c1b9",
+  "base_sha": "4c7e78ca6c4a73290493fa543aaaa48336a181c3",
+  "policy_sha256": "4a004ac8d07178c4164193d827983dfa5a7d86c5245fbcb6df69497e976137fd",
+  "policy_modified_from_base": true,
+  "lane": "candidate",
+  "started_at": "2026-11-24T15:56:22.723560+00:00",
+  "finished_at": "2026-11-24T15:56:35.640793+00:00",
+  "environment": {
+    "python_version": "3.12.16",
+    "platform": "linux",
+    "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43"
+  },
+  "verdict": "PASS",
+  "checks": [
+    {
+      "id": "spec-hygiene",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_seconds": 0.0406,
+      "log_file": "spec-hygiene.log",
+      "log_sha256": "94d7a3f7fcea877808eb57ad1f6caa968f06f7b81d669e515fc1e16fa7e7fa20"
+    },
+    {
+      "id": "harness-selftests",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_seconds": 12.8765,
+      "log_file": "harness-selftests.log",
+      "log_sha256": "a99d04c51b63bf0998e4d95b5a4e6529fb83bfff782047648d6c150e079427d4",
+      "test_summary": {
+        "total": 106,
+        "passed": 106,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      }
+    }
+  ]
+}

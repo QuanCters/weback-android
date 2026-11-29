@@ -1,0 +1,153 @@
+{
+  "manifest_id": "L01F2_SPEC_CONTENT_MANIFEST",
+  "target_change_id": "LOC-001",
+  "target_revision": "1.2.0",
+  "generated_at_utc": "2026-11-27T09:03:25Z",
+  "repository_root": "/home/quan/workspace/project/weback-android",
+  "worktree_path": "/home/quan/workspace/project/weback-android/.worktrees/rapido-local-spec",
+  "branch": "spec/rapido-local-first",
+  "git_head_sha": "184175a14e5eb6659396c95624e2d3b08d1078a1",
+  "git_head_tree_sha": "4a460199553cb237114895d105f4e20971f409d6",
+  "tracked_git_diff_stat": "",
+  "untracked_worktree_file_count": 20,
+  "prior_l01r2_manifest_sha256": "016f04018555cd549ae347b02ad14a5e5663379a13a7deb31d87ca60d09074e8",
+  "canonical_manifest_hash_algorithm": "sha256(json.dumps(sorted_spec_files, sort_keys=True, separators=(',', ':')))",
+  "canonical_manifest_sha256": "38ee6b92acd9e92168d7b02ec0b94d7fb1c0bf4724ba87a8318aa16f846f651e",
+  "sorted_spec_files": [
+    {
+      "path": "docs/engineering/L01F2_FINDINGS_CLOSURE_MATRIX.md",
+      "bytes": 16613,
+      "lines": 95,
+      "sha256": "d0bbad8116e9ca1e3d926f928efe62709706e9b675e981dfdf786be1d2375c20"
+    },
+    {
+      "path": "docs/engineering/L01F2_REMEDIATION_REPORT.md",
+      "bytes": 9304,
+      "lines": 42,
+      "sha256": "9f0821fb74a3b27ba8d25e6149b5c86d9d539485546691e30209d26f172fc79f"
+    },
+    {
+      "path": "docs/engineering/L01F2_VERIFICATION_REPORT.md",
+      "bytes": 5647,
+      "lines": 43,
+      "sha256": "7f8311c1ed0cdfbca7d6cc0a1376bc8d10f859ffae59409b336963dcb38645d4"
+    },
+    {
+      "path": "docs/engineering/L01F_FINDINGS_CLOSURE_MATRIX.md",
+      "bytes": 27370,
+      "lines": 241,
+      "sha256": "8edb49679559773c4cc68c3d7026ccbcdc653ec95d2708fe4fe39c95c2e3aad2"
+    },
+    {
+      "path": "docs/engineering/L01F_PROTOCOL_CONTRACT_DECISIONS.md",
+      "bytes": 9164,
+      "lines": 75,
+      "sha256": "c3fd842ba6a814323cd1712708fc2f7f525b71fd751db2a3802f19c26feede21"
+    },
+    {
+      "path": "docs/engineering/L01F_SPEC_DIFF_REVIEW.md",
+      "bytes": 9452,
+      "lines": 44,
+      "sha256": "78a1528890bc3ff23349329317b4268586314626d4e164dce890f23d8aba4f3b"
+    },
+    {
+      "path": "docs/engineering/L01F_SPEC_REMEDIATION_REPORT.md",
+      "bytes": 9372,
+      "lines": 61,
+      "sha256": "576964b49d809b63fda538ba1a479b7b708f83c4bdb7007e93df1379fd64206a"
+    },
+    {
+      "path": "docs/engineering/L01F_T4_ARCHITECTURE_DECISIONS.md",
+      "bytes": 8729,
+      "lines": 60,
+      "sha256": "c7720e21023008030091b6f9374f1a06d1610f1518d3756d131af2bd1b305782"
+    },
+    {
+      "path": "docs/engineering/L01F_UPDATED_TRACEABILITY_REPORT.md",
+      "bytes": 8049,
+      "lines": 58,
+      "sha256": "88a3027530ae37884db54bc8dc8ce699b2db04b410275b6763ba36ffd45e5186"
+    },
+    {
+      "path": "docs/engineering/L01_BASELINE_RECONCILIATION_REPORT.md",
+      "bytes": 14344,
+      "lines": 135,
+      "sha256": "a131e40b7fcdb22f4c3b4bb9152827e49c7a1f37c0dddf9480f2b965b29c4af3"
+    },
+    {
+      "path": "docs/engineering/L01_SPEC_REVIEW_PACKET.md",
+      "bytes": 10686,
+      "lines": 83,
+      "sha256": "f6d9dbbee3e792febed8d68f1231a5a760fa2570ecab0221a23c9fbae7b8a743"
+    },
+    {
+      "path": "specs/changes/LOC-001/design.md",
+      "bytes": 38994,
+      "lines": 276,
+      "sha256": "17342ae9843beceffaf4bcd8ed754e91f3aa20da7d26d1e695f13e9d0fa44cb8"
+    },
+    {
+      "path": "specs/changes/LOC-001/hoslam-evidence-and-unknowns.md",
+      "bytes": 10024,
+      "lines": 75,
+      "sha256": "84c768ff3e406b8bb296a871e2ce9ff23e4ca69814273cb7484d9dbf8e2e48d9"
+    },
+    {
+      "path": "specs/changes/LOC-001/proposal.md",
+      "bytes": 12452,
+      "lines": 92,
+      "sha256": "a83217fc094c36ed9b00ff8827d84d07b3b2a1aeaf850b039831bd4736000a1a"
+    },
+    {
+      "path": "specs/changes/LOC-001/requirements.md",
+      "bytes": 22068,
+      "lines": 96,
+      "sha256": "7cc0523837f3475421225d9e4f64e89a20421dd4ce89c875b3902315021cd1a1"
+    },
+    {
+      "path": "specs/changes/LOC-001/risk-assessment.md",
+      "bytes": 7540,
+      "lines": 32,
+      "sha256": "4aeb07ca05965755aebd3f369c0acd9118cdffbe48e7d52c7c0d153da64d2cd1"
+    },
+    {
+      "path": "specs/changes/LOC-001/t4-transition-proposal.md",
+      "bytes": 20766,
+      "lines": 142,
+      "sha256": "6c54fa4f85f3fe25ce88d7f0d2f67f66acbbccab738e88af23b4ff95c59bd671"
+    },
+    {
+      "path": "specs/changes/LOC-001/tasks.md",
+      "bytes": 15489,
+      "lines": 108,
+      "sha256": "abc8a235576e8d898d68e5bb59073257b3767bd76a67e0e2997abd689e8d2dc5"
+    },
+    {
+      "path": "specs/changes/LOC-001/traceability.json",
+      "bytes": 23096,
+      "lines": 385,
+      "sha256": "4a835236c4e5336ed198eadc698cf5169ebd14fccc11cea42db95c35e0715144"
+    },
+    {
+      "path": "specs/changes/LOC-001/validation.md",
+      "bytes": 16523,
+      "lines": 49,
+      "sha256": "ef7e039dcc402f5e7ccb5a46da6b91d5e81fb61e1554953b5831067d6795be5a"
+    }
+  ],
+  "protected_assets_verified_sha256": {
+    "policies/checks.json": "fd870ee6b2b324aa1d2bfbe84d9282df13708821cb7d291d2560d0a80a77bbc4",
+    "policies/checks.baseline.json": "e688b6fef22290281facf91d26f42ae53ff527ca7f6b599a750d24d66873985e",
+    "policies/bootstrap_proposal.json": "71eb0d1d04d1224a1e637fdfce932766599a06f1dd277e4a16dc453b8f44b765",
+    "policies/fct001_checks_proposal.json": "890dce3ea4df275338155f111dc3c050a57706ecbb2ee8694d4bdb190810ff04",
+    "policies/quality-gates.md": "47e213919fc56746ab065664d53de8c282162e176658549c6ba2ac76f8158ba1",
+    "policies/risk-tiers.md": "19480f3778d585e698636316b2b59193a4961e7b3b5c01dfda71a789a3c3a9f0",
+    "policies/verification-integrity.md": "fb21fe7b2686d70184e46e0f7dcbddca34560a1060915c33713be76060962596",
+    "verification/run.py": "4587209ce3702a863abe71fdfa034fffc1886b09d3f117d9179caf1bd3e28baa",
+    "verification/checks/apk_validator.py": "ada34d5d3de80663322d196e2908bd10cc14438bcba30b2650f7c546a6db7237",
+    "verification/checks/transition.py": "0746e2970e083a984e15c8cea948969e0ee01004c12e0f49a23f1a974887ec91",
+    "verification/checks/spec_validator.py": "b7414949cd8e4450fce13f83b00f4c62c901c193c707f741cb779c3ec50421f7",
+    "verification/checks/evidence.py": "11a956e230781bbaef69435b5d5987fb93db0af5ec11dba513015d3bf06ce260",
+    ".github/workflows/ci.yml": "3b759572c0c5060ebedba453de333110b3e557bbabe96de6cbe88a6b8f31201b"
+  }
+}

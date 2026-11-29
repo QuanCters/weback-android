@@ -1,0 +1,63 @@
+{
+  "stage": "L05",
+  "revision": "R3",
+  "gate": "L05_R3_PHASE_G_RESIDUAL_FINDINGS_RECONCILIATION",
+  "title": "Reconciled Register of Residual Replay, Timer & UI Layout Findings",
+  "timestamp_utc": "2026-11-29T11:51:36Z",
+  "production_source_changes_made": 0,
+  "authorization_constraint": "No production source changes authorized in L05-R3; real findings are documented strictly with root-cause evidence, normative impact, and proposed future remediation + regression test specs.",
+  "findings": [
+    {
+      "finding_id": "R3-FIND-01",
+      "title": "Transient ~160 ms 'PLAYING (SYNTHETIC REPLAY — NOT LIVE)' ADB Dump Race",
+      "origin_disclosure": "L05_R2_SYNTHETIC_REPLAY_REPORT.md §1 Timing Note & r2_synthetic_replay_verified.json (mid_play_dump_state='UNKNOWN')",
+      "classification": "AUTOMATION_OBSERVATION_TIMING_ARTIFACT",
+      "normative_defect": false,
+      "blocks_l05_closure": false,
+      "evidence_verification": {
+        "source_mechanics": "SyntheticReplayTelemetrySource (SyntheticReplayTelemetrySource.kt) streams the 220-byte packaged valid_mixed.bin fixture in DEFAULT_CHUNK_SIZE_BYTES = 44 chunks at DEFAULT_STEP_DELAY_MS = 40L intervals (~160 ms total runtime). adb shell uiautomator dump takes longer than 160 ms to wait for accessibility idle and serialize XML, and StatusTruthfulnessCard had scrolled off the top viewport.",
+        "truthfulness_and_no_fallback_proven": [
+          "LocalMapTruthfulnessUiTest.kt (lines 104-124 and 299-319) directly asserts SYNTHETIC/non-live label 'PLAYING (SYNTHETIC REPLAY — NOT LIVE)', source badge 'SYNTHETIC REPLAY', a11y summary 'NOT LIVE' without positive 'LIVE', and repository.state.value.isLive == false under deterministic Compose Robolectric execution.",
+          "r2_replay_paused_top.png / r2_synthetic_replay_verified.json observed 'SYNTHETIC REPLAY' badge and 'PAUSED (SYNTHETIC REPLAY)' on RFCX90EZP3X with zero TCP :9999 sockets before, during, or after playback."
+        ],
+        "note_on_post_eof_label": "Post-EOF synthetic replay renders 'DISCONNECTED / STALE' (matching design.md §3.1 lines 208 and 217) alongside the persistent 'SYNTHETIC REPLAY' source badge and zero positive LIVE claims (verified by LocalMapTruthfulnessUiTest.kt lines 368-373)."
+      },
+      "recommended_action": "NONE_REQUIRED_FOR_CORRECTNESS (optional test-only/automation step delay note if physical hardware UI capture of mid-stream PLAYING state is ever desired in future)."
+    },
+    {
+      "finding_id": "R3-FIND-02",
+      "title": "10-Second STALE Watchdog Fires While SYNTHETIC_REPLAY Is PAUSED, Overwriting 'PAUSED (SYNTHETIC REPLAY)' With Bare 'STALE'",
+      "origin_disclosure": "L05_R2_SYNTHETIC_REPLAY_REPORT.md §2 Item 3 (task-1366 intermediate run observed 'STALE' at Maps: 3 after pausing >= 10,000 ms)",
+      "classification": "REAL_CODE_BEHAVIOR_AND_SPEC_GAP",
+      "normative_defect": true,
+      "normative_scope_impacted": "AC-505.2 (UI state/source truthfulness during paused SYNTHETIC_REPLAY) & design.md §3.1 / §3.3 (no explicit synthetic-pause exclusion defined for monitorStaleness / sessionCapJob).",
+      "severity": "MODERATE_NON_SAFETY_DEFECT_REQUIRING_POST_L05_FIX",
+      "live_lan_safety_impact": "NONE — LIVE_LAN_READ_ONLY exposes zero pause control (pause_enabled=false), and live > 10s staleness behavior operates strictly as required.",
+      "root_cause_proof": {
+        "repository_timer_bug": "In LocalMapRepository.kt (lines 501 and 765-781), monitorStaleness(expectedGen) loops only on `current.connectionState == LocalMapConnectionState.STREAMING` and enters STALE (`enterStaleLocked` 753-763, logging `STALE_ENTERED`) once `(clock.elapsedMs() - lastMapMs) > STALE_THRESHOLD_MS (10_000L)`. Pause entry points—`pauseReplay()` (236-254), `onScreenExit()` (281-295), and `onLifecycleBackground()` (307-320)—set `replayState = SyntheticReplayPlaybackState.PAUSED` without pausing or cancelling `staleJob` (501), `firstMapJob` (396-399, 924-937), or `sessionCapJob` (400-403, 955-970). Furthermore, `refreshClock()` (337-345, invoked on `ON_RESUME` via MapScreen.kt:58) calls `evaluateDueDeadlinesLocked()` (796-855) and `updateMapAgeAndStalenessLocked()` (741-751), comparing raw elapsed time without checking `replayState == PAUSED`. When PAUSED drifts into STALE (`isActiveSessionState()` at 1026-1030 includes STALE), `playOrResumeReplay()` (218-226) sets `replayState = PLAYING` while leaving `connectionState == STALE` until a subsequent MAP frame (or EndOfStream); if `sessionCapJob` (180_000L) fires while PAUSED, `transitionToSessionCapReachedLocked()` (880-907) cancels `collectionJob` and terminates the paused replay to DISCONNECTED.",
+        "viewmodel_label_masking": "In MapViewModel.kt (`mapToUiState()` lines 224-321, specifically 236-244), `repoState.replayState == SyntheticReplayPlaybackState.PAUSED` is checked ONLY inside the `LocalMapConnectionState.STREAMING` branch (236-243); once `connectionState == STALE` (line 244), it unconditionally returns `'STALE'`, masking `'PAUSED (SYNTHETIC REPLAY)'` on `local_map_state_label` while `replayState` remains `PAUSED`. Meanwhile button enablement at `MapViewModel.kt:292-298,316-318` keeps `canPlayOrResume = true` (rendered as `'Resume Replay'` at `MapScreen.kt:286-291`) and `canPauseReplay = false` (corroborated structurally in `r2_synthetic_replay.json:12-37` where `resume_enabled=true, pause_enabled=false` while top card had scrolled off viewport; intermediate `task-1366` observed `'STALE'` with `Maps: 3` per `L05_R2_SYNTHETIC_REPLAY_REPORT.md` §2 Item 3).",
+        "automated_test_coverage_gap": "In `LocalMapTruthfulnessUiTest.kt` (`305-355`), `syntheticReplaySourceAndFreshnessStayTruthfulAcrossPausedStaleEofErrorAndClockJump` pauses instantaneously at `t=1_000L`, immediately calls `playOrResumeReplay()` (`314`), and only advances `clock.nowMs` past `10_000 ms` (`337`) AFTER resuming—leaving paused `>= 10s` untested."
+      },
+      "remediation_blocker": "No production edits are permitted during Stage L05 hardware acceptance (`0` code edits in L05-R3).",
+      "proposed_post_l05_fix_and_regression_oracle": {
+        "spec_update_needed": "Clarify in `specs/changes/LOC-001/design.md` §3.1/§3.3 that `SYNTHETIC_REPLAY` in `PAUSED` state suspends/offsets live staleness, `firstMap`, `updateMapAgeAndStalenessLocked`, `evaluateDueDeadlinesLocked`, and 180s session-cap progression (or preserves explicit `PAUSED (SYNTHETIC REPLAY)` identity across `STALE`) per PO preference.",
+        "code_fix_outline": "Update `LocalMapRepository` (`pauseReplay`/`onScreenExit`/`onLifecycleBackground`/`playOrResumeReplay`/`monitorStaleness`/`updateMapAgeAndStalenessLocked`/`evaluateDueDeadlinesLocked`/`sessionCapJob`/`firstMapJob`) so pausing synthetic replay suspends/adjusts replay watchdog timing cleanly rather than decaying a paused offline player into `STALE`/`SESSION_LIMIT_REACHED`, and ensure `MapViewModel` preserves `PAUSED (SYNTHETIC REPLAY)` truthfulness whenever `replayState == PAUSED`.",
+        "regression_test_oracle": "Add `pausedSyntheticReplayPreservesPausedIdentityAndFrozenStateBeyondTenSecondAndCapThresholds` in `LocalMapRepositoryTest.kt` and `LocalMapTruthfulnessUiTest.kt` advancing `clock.nowMs` + coroutine scheduler past `10_001 ms` and `180_001 ms` while `PAUSED` (verified RED before fix, GREEN after fix)."
+      }
+    },
+    {
+      "finding_id": "R3-FIND-03",
+      "title": "Multi-Column Action Button Wrapping & Scroll Viewport Card Height on 1080x2340 @ 480dpi",
+      "origin_disclosure": "L05_R2_SYNTHETIC_REPLAY_REPORT.md §2 Items 1 & 2",
+      "classification": "VISUAL_UI_LAYOUT_POLISH_ITEM",
+      "normative_defect": false,
+      "blocks_l05_closure": false,
+      "severity": "LOW_NON_BLOCKING_UI_BACKLOG",
+      "evidence_verification": {
+        "source_mechanics": "MapScreen.kt (lines 130-177, 275-311, 383-414, 480-511) and MapCanvas.kt (lines 177-217) place 3-button (`Connect Live`/`Reconnect`/`Stop Live`, `SyntheticReplayControlsCard` row, `UnsupportedCapabilitiesCard` row 2) and 4-button (`Zoom +`/`Zoom -`/`Pan +`/`Reset View`) groups inside equal-width horizontal `Row` modifiers (`Modifier.weight(1f)`), causing label mid-word wrapping on `1080x2340 @ 480dpi`, while vertical card stacking pushes `StatusTruthfulnessCard` off-screen when scrolled to lower cards.",
+        "visual_proof": "Observed across r2_hil04_2_background_disconnected.png, r2_hil04_6_relaunched_idle.png, r2_replay_paused_top.png, and r2_replay_canvas.png."
+      },
+      "recommended_action": "Track in non-blocking post-L05 UI polish backlog (e.g., FlowRow / 2x2 button grid and compact vertical spacing; no L05 functional blocker)."
+    }
+  ]
+}

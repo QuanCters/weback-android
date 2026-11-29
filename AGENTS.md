@@ -42,7 +42,19 @@ Agents MUST NOT attempt to self-grant authority, bypass quality gates, or approv
 - **No Global Cleartext HTTP:** Android Network Security Config must deny cleartext traffic by default.
 - **No Deprecated Storage:** Do not use `EncryptedSharedPreferences`. Use modern Android Keystore primitives with authenticated AES-256-GCM.
 
-## 6. Execution Discipline & Stop Conditions
+## 6. Session Artifact Storage Rule
+
+All Antigravity/agent session artifacts (brain data, scratch files, artifacts) related to this project **MUST** be stored under:
+
+```
+sessions/<conversation_id>/
+```
+
+within this project directory (`/home/quan/workspace/project/weback-android/sessions/`).
+
+**Do NOT** store session data in `~/.gemini/antigravity-cli/brain/`. Any new conversation working on this project should write its artifacts here, not to the global brain directory.
+
+## 7. Execution Discipline & Stop Conditions
 
 Stop immediately and request clarification if:
 - A task requires modifying a contract, protocol schema, or architecture boundary not authorized in the spec.

@@ -1,0 +1,66 @@
+{
+  "stage": "L05",
+  "revision": "R2",
+  "gate": "L05_R2_HIL_02_MAP_RECEPTION",
+  "title": "Physical Map Reception Acceptance (Reused from L05-D1 Phase E Physical Android Session)",
+  "reuse_audit": {
+    "source_artifact": "L05_D1_ANDROID_COMPARISON.json",
+    "source_manifest_sha256": "a99ddcc9ac5e4c039072d42a032ecfd6f09d365e289f08ac10ec4137a4108cbc",
+    "device_serial": "RFCX90EZP3X",
+    "device_model": "SM-S911B",
+    "package": "com.weback.robot.local",
+    "installed_apk_sha256": "f490a36451650d1f1cd2812cfb0336d7619eb60b6b274f6e940785c84096e0c9",
+    "endpoint_sanitized": "<OWNER_CONFIRMED_ROBOT_IP>:9999",
+    "manual_ui_consent_executed": true,
+    "automatic_retries": 0,
+    "session_started_utc": "2026-11-29T10:34:53Z",
+    "session_stopped_utc": "2026-11-29T10:36:13Z",
+    "approx_total_session_duration_sec": 80,
+    "private_screenshots": [
+      "d1_android_pre_connect.png",
+      "d1_android_streaming_top.png",
+      "d1_android_raster_canvas.png",
+      "d1_android_clean_stop.png"
+    ],
+    "reuse_justified": true
+  },
+  "acceptance_criteria": {
+    "at_least_one_valid_map_rendered": {
+      "status": "PASS",
+      "observed": "Map 103x82 generation 1 (Acceptance: 'Accepted (1 map frames)'); rendered live on MapCanvas up to generation 35 (104x84)."
+    },
+    "first_map_within_normative_30s_deadline": {
+      "status": "PASS",
+      "first_map_elapsed_ms": 3309,
+      "normative_deadline_ms": 30000
+    },
+    "live_source_truthfully_identified": {
+      "status": "PASS",
+      "observed_source_badge": "LOCAL READ-ONLY",
+      "observed_state": "STREAMING (LIVE)"
+    },
+    "session_within_180s_cap": {
+      "status": "PASS",
+      "observed_duration_sec": 80,
+      "normative_cap_sec": 180
+    },
+    "no_synthetic_fallback": {
+      "status": "PASS",
+      "observed": "Kernel tcp6 ESTABLISHED socket to :9999 uid 10542; source badge LOCAL READ-ONLY; replay controls disabled while live."
+    },
+    "clean_stop_live_to_idle_and_socket_closed": {
+      "status": "PASS",
+      "observed": "Stop Live tapped via outer ScrollView control access; final state IDLE, Maps: 0, remaining Android :270F sockets: []."
+    },
+    "live_update_supporting_ui_and_geometry_progression": {
+      "status": "SUPPORTING_EVIDENCE_ONLY",
+      "observed": "Maps incremented 1 -> 3 -> 5 -> 35 (generations 1 -> 9 -> 14 -> 35); raster geometry changed from 103x82 to 104x84."
+    },
+    "formal_live_update_two_distinct_raster_sha256_hashes": {
+      "status": "INCONCLUSIVE",
+      "rationale": "Per LOC-001 AC-510.2 / R2 rule §8, >= 2 independently validated raster SHA-256 digests from the Android session's wire stream cannot be computed without bidirectional Android-to-robot packet capture; neither UI counters/dimensions nor Windows positive-control hashes substitute."
+    }
+  },
+  "overall_functional_verdict": "PASS",
+  "formal_live_update_hash_verdict": "INCONCLUSIVE"
+}

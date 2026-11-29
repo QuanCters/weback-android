@@ -1,0 +1,63 @@
+{
+  "stage": "L05",
+  "revision": "R1",
+  "title": "Stage L05 R1 Continuation Evidence Manifest",
+  "timestamp": "2026-11-29T10:21:40Z",
+  "conversation_id": "041729aa-4dcf-45d9-a2c5-3346335f367a",
+  "r0_manifest_anchor": {
+    "L05_EVIDENCE_MANIFEST.json": "8f74379b7425896f4e228ab89ca942c05eea9a3190e5cd74604d2e910b49ef10"
+  },
+  "overall_verdict": "L05_HIL_FAILED_REMEDIATION_REQUIRED",
+  "artifacts": {
+    "L05_CHECKPOINT.md": {
+      "sha256": "8a15eb4a7f46aea94be4d829a63110ee2c537636769fa0c749adb120e848fb27",
+      "size_bytes": 3563,
+      "path": "/home/quan/.gemini/antigravity-cli/brain/041729aa-4dcf-45d9-a2c5-3346335f367a/L05_CHECKPOINT.md"
+    },
+    "L05_R1_HIL_02_MAP_RECEPTION.json": {
+      "sha256": "5cc0cbf1b90e61a720eba2e316c1538530cbfc475edfb84164ed2ed1e18cb7b7",
+      "size_bytes": 3591,
+      "path": "/home/quan/.gemini/antigravity-cli/brain/041729aa-4dcf-45d9-a2c5-3346335f367a/L05_R1_HIL_02_MAP_RECEPTION.json"
+    },
+    "L05_R1_HIL_03_NETWORK_EVIDENCE.json": {
+      "sha256": "eb651307fabf242f3e170aad4cd575e94a7e417c1df0de8da3447d40de46d774",
+      "size_bytes": 4015,
+      "path": "/home/quan/.gemini/antigravity-cli/brain/041729aa-4dcf-45d9-a2c5-3346335f367a/L05_R1_HIL_03_NETWORK_EVIDENCE.json"
+    },
+    "L05_R1_HIL_04_LIFECYCLE_TEARDOWN.json": {
+      "sha256": "34ceecc3d6a27c155428d9b5b633c812ff21d71480099a0d6a92378d90546de2",
+      "size_bytes": 1344,
+      "path": "/home/quan/.gemini/antigravity-cli/brain/041729aa-4dcf-45d9-a2c5-3346335f367a/L05_R1_HIL_04_LIFECYCLE_TEARDOWN.json"
+    },
+    "L05_R1_HIL_05_SECOND_SESSION_RECOVERY.json": {
+      "sha256": "894408359c077d7463498e24cfae059b6700fffa695b8ac7f5ac2298fa1ea9aa",
+      "size_bytes": 1415,
+      "path": "/home/quan/.gemini/antigravity-cli/brain/041729aa-4dcf-45d9-a2c5-3346335f367a/L05_R1_HIL_05_SECOND_SESSION_RECOVERY.json"
+    },
+    "L05_R1_POST_LIVE_PRIVACY_REPORT.json": {
+      "sha256": "9e821bf2902123e1cd4ec2948376470b1c26cecdc510c670cd0826e949119c5f",
+      "size_bytes": 1799,
+      "path": "/home/quan/.gemini/antigravity-cli/brain/041729aa-4dcf-45d9-a2c5-3346335f367a/L05_R1_POST_LIVE_PRIVACY_REPORT.json"
+    },
+    "L05_R1_SANITIZED_TEST_RESULTS.json": {
+      "sha256": "a0323c396a650786fd51511af15de97a71d28e41df9c76ab1bd4e4fb54f285af",
+      "size_bytes": 3502,
+      "path": "/home/quan/.gemini/antigravity-cli/brain/041729aa-4dcf-45d9-a2c5-3346335f367a/L05_R1_SANITIZED_TEST_RESULTS.json"
+    },
+    "L05_R1_FINAL_HARDWARE_ACCEPTANCE_REPORT.md": {
+      "sha256": "ea35da169edb5642407e3d31889ccf657f865260c0014f0dcd419a54d0be27c6",
+      "size_bytes": 8684,
+      "path": "/home/quan/.gemini/antigravity-cli/brain/041729aa-4dcf-45d9-a2c5-3346335f367a/L05_R1_FINAL_HARDWARE_ACCEPTANCE_REPORT.md"
+    },
+    "L05_R1_INDEPENDENT_HIL_REVIEW.md": {
+      "sha256": "d8a768e4f774a87cedddb8876b1656f7fc79ed78907dcda31c31c9e7aea9ee55",
+      "size_bytes": 18102,
+      "path": "/home/quan/.gemini/antigravity-cli/brain/041729aa-4dcf-45d9-a2c5-3346335f367a/L05_R1_INDEPENDENT_HIL_REVIEW.md"
+    },
+    "L05_AUTOMATION_RUNNER.py": {
+      "sha256": "91a5d73e029010cd2380c34d5dc6042ecdd71189fd60fd0455f3bdd01f29e084",
+      "size_bytes": 35419,
+      "path": "/home/quan/.gemini/antigravity-cli/brain/041729aa-4dcf-45d9-a2c5-3346335f367a/L05_AUTOMATION_RUNNER.py"
+    }
+  }
+}

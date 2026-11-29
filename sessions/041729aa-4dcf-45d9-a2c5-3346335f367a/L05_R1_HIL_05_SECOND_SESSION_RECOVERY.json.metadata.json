@@ -1,0 +1,5 @@
+{
+  "summary":  "Stage L05 R1 second-session recovery and post-live synthetic replay status report, recorded NOT_RUN to preserve HIL-02 ERROR (FIRST_MAP_TIMEOUT) terminal state and honor fail-closed stop rules.",
+  "updatedAt":  "2026-11-29T10:14:26.225366119Z",
+  "userFacing":  true
+}

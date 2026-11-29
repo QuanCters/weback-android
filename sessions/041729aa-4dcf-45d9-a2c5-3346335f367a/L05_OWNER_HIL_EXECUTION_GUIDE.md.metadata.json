@@ -1,0 +1,5 @@
+{
+  "summary":  "Complete owner-operated L05 Hardware-in-the-Loop execution guide covering Windows/WSL/ADB setup and HIL-01 through HIL-05 with exact UI strings, pass/fail criteria, evidence collection, teardown/abort steps, and honest limitations.",
+  "updatedAt":  "2026-11-29T01:48:20.781860965Z",
+  "userFacing":  true
+}

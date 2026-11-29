@@ -1,0 +1,57 @@
+{
+  "case_id": "HIL-04.3-ROTATION-CONFIG-CHANGE",
+  "status": "PASS",
+  "first_map_ms": 6033,
+  "display_size_during_rotation": "1080x2340",
+  "settings_restored": {
+    "accelerometer_rotation": "0 -> 0",
+    "user_rotation": "0 -> 0",
+    "display_after_restore": "1080x2340"
+  },
+  "socket_cleanup": {
+    "first_non_established_sample_ms": 1573,
+    "first_socket_absent_sample_ms": 1573,
+    "sample_count": 1,
+    "final_sockets": [],
+    "timing_note": "ADB polling latency limits kernel observation precision; app socket.close() <=1000ms wire SLA remains INCONCLUSIVE without bidirectional wire capture."
+  },
+  "app_socket_close_sla_1000ms": "INCONCLUSIVE",
+  "post_action_verification": {
+    "expected_state": "DISCONNECTED (Configuration Changed \u2014 Manual Reconnect Required)",
+    "observed_state_initial": "DISCONNECTED (Configuration Changed \u2014 Manual Reconnect Required)",
+    "observed_state_after_wait": "DISCONNECTED (Configuration Changed \u2014 Manual Reconnect Required)",
+    "canvas_desc_after": "No valid map raster received",
+    "raster_cleared": true,
+    "consent_cleared_initially": true,
+    "action_disabled_without_consent": true,
+    "no_auto_reconnect_wait_sec": 3.0,
+    "sockets_after_wait": [],
+    "fresh_consent_re_enables_button": true,
+    "scroll_trace": [
+      {
+        "step": 0,
+        "direction": "down",
+        "strategy": "scrollview_center",
+        "x": 1138
+      },
+      {
+        "step": 1,
+        "direction": "down",
+        "strategy": "scrollview_center",
+        "x": 1138
+      },
+      {
+        "step": 2,
+        "direction": "down",
+        "strategy": "scrollview_center",
+        "x": 1138
+      }
+    ],
+    "passed": true
+  },
+  "screenshots": {
+    "pre_connect": "r2_hil04_3_pre_connect.png",
+    "streaming": "r2_hil04_3_streaming.png",
+    "terminal": "r2_hil04_3_rotated_disconnected.png"
+  }
+}

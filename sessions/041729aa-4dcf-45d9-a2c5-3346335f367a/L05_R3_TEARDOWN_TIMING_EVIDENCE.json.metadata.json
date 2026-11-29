@@ -1,0 +1,5 @@
+{
+  "summary":  "Require bracketing t0_before_adb_tap/t1_after_adb_tap (and/or InputDispatcher timestamps) in R4 teardown measurement design.",
+  "updatedAt":  "2026-11-29T11:59:32.873215694Z",
+  "userFacing":  true
+}

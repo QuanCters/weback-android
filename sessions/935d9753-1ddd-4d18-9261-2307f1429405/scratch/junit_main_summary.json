@@ -1,0 +1,1880 @@
+{
+  "testDebugUnitTest": {
+    "suite_count": 53,
+    "test_count": 133,
+    "total_time_s": 29.245,
+    "suites": [
+      {
+        "class": "com.weback.robot.ConnectivityRecoveryTest",
+        "tests": 3,
+        "time_s": 10.146
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotEmergencyCancellationTest",
+        "tests": 1,
+        "time_s": 5.193
+      },
+      {
+        "class": "com.weback.robot.ui.pilot.MainActivityMockPilotFlowTest",
+        "tests": 1,
+        "time_s": 4.515
+      },
+      {
+        "class": "com.weback.robot.app.pilot.Fct004AcceptanceRemediationTest",
+        "tests": 4,
+        "time_s": 2.91
+      },
+      {
+        "class": "com.weback.robot.ui.pilot.PilotSignInSheetTest",
+        "tests": 3,
+        "time_s": 1.456
+      },
+      {
+        "class": "com.weback.robot.security.PilotTlsHygieneTest",
+        "tests": 1,
+        "time_s": 1.206
+      },
+      {
+        "class": "com.weback.robot.ui.screens.DashboardScreenControlTest",
+        "tests": 4,
+        "time_s": 1.053
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "tests": 17,
+        "time_s": 0.459
+      },
+      {
+        "class": "com.weback.robot.app.session.T4SecurityRemediationRegressionTest",
+        "tests": 6,
+        "time_s": 0.444
+      },
+      {
+        "class": "com.weback.robot.protocol.auth.OkHttpAuthGatewayNegativeTest",
+        "tests": 1,
+        "time_s": 0.265
+      },
+      {
+        "class": "com.weback.robot.ui.pilot.PilotDeviceIdentityCardTest",
+        "tests": 1,
+        "time_s": 0.253
+      },
+      {
+        "class": "com.weback.robot.app.pilot.Fct004BPreInternetSecurityTest",
+        "tests": 5,
+        "time_s": 0.174
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotBudgetEnforcementTest",
+        "tests": 1,
+        "time_s": 0.168
+      },
+      {
+        "class": "com.weback.robot.security.KeystoreAeadTokenStoreTamperTest",
+        "tests": 2,
+        "time_s": 0.124
+      },
+      {
+        "class": "com.weback.robot.protocol.inventory.OkHttpDeviceInventoryGatewayTest",
+        "tests": 1,
+        "time_s": 0.116
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotInventoryCapabilityTest",
+        "tests": 1,
+        "time_s": 0.077
+      },
+      {
+        "class": "com.weback.robot.core.PilotBuildSeparationTest",
+        "tests": 1,
+        "time_s": 0.073
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "tests": 12,
+        "time_s": 0.069
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotProtocolProbeTest",
+        "tests": 1,
+        "time_s": 0.067
+      },
+      {
+        "class": "com.weback.robot.protocol.ws.OkHttpWebSocketTransportTest",
+        "tests": 2,
+        "time_s": 0.061
+      },
+      {
+        "class": "com.weback.robot.security.KeystoreAeadTokenStoreTest",
+        "tests": 1,
+        "time_s": 0.061
+      },
+      {
+        "class": "com.weback.robot.app.session.ReviewRegressionTest",
+        "tests": 3,
+        "time_s": 0.045
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotWebSocketBoundsTest",
+        "tests": 1,
+        "time_s": 0.039
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotKillSwitchTest",
+        "tests": 1,
+        "time_s": 0.038
+      },
+      {
+        "class": "com.weback.robot.security.EndpointTrustAndRedirectTest",
+        "tests": 4,
+        "time_s": 0.036
+      },
+      {
+        "class": "com.weback.robot.core.AppContainerTest",
+        "tests": 3,
+        "time_s": 0.025
+      },
+      {
+        "class": "com.weback.robot.protocol.auth.OkHttpAuthGatewayTest",
+        "tests": 3,
+        "time_s": 0.02
+      },
+      {
+        "class": "com.weback.robot.protocol.pilot.PilotStructuralBoundaryTest",
+        "tests": 1,
+        "time_s": 0.018
+      },
+      {
+        "class": "com.weback.robot.app.session.PersistenceOrderingFaultTest",
+        "tests": 1,
+        "time_s": 0.013
+      },
+      {
+        "class": "com.weback.robot.app.session.SessionCoordinatorTest",
+        "tests": 3,
+        "time_s": 0.013
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelTest",
+        "tests": 3,
+        "time_s": 0.011
+      },
+      {
+        "class": "com.weback.robot.app.session.SessionTimeSemanticsTest",
+        "tests": 2,
+        "time_s": 0.01
+      },
+      {
+        "class": "com.weback.robot.domain.DomainPurityTest",
+        "tests": 1,
+        "time_s": 0.01
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateMachineTest",
+        "tests": 2,
+        "time_s": 0.01
+      },
+      {
+        "class": "com.weback.robot.app.session.CrossAccountIsolationTest",
+        "tests": 1,
+        "time_s": 0.007
+      },
+      {
+        "class": "com.weback.robot.protocol.ws.WebSocketGenerationIsolationTest",
+        "tests": 1,
+        "time_s": 0.007
+      },
+      {
+        "class": "com.weback.robot.security.PilotIpAddressIsolationTest",
+        "tests": 2,
+        "time_s": 0.007
+      },
+      {
+        "class": "com.weback.robot.security.AuthorizedPilotEndpointTrustPolicyTest",
+        "tests": 2,
+        "time_s": 0.006
+      },
+      {
+        "class": "com.weback.robot.domain.AuthModelsTest",
+        "tests": 1,
+        "time_s": 0.005
+      },
+      {
+        "class": "com.weback.robot.protocol.ws.TelemetryOwnershipTest",
+        "tests": 1,
+        "time_s": 0.005
+      },
+      {
+        "class": "com.weback.robot.security.PilotSanitizedExporterTest",
+        "tests": 1,
+        "time_s": 0.005
+      },
+      {
+        "class": "com.weback.robot.security.SecretRedactorTest",
+        "tests": 1,
+        "time_s": 0.005
+      },
+      {
+        "class": "com.weback.robot.domain.pilot.PilotAuthorizationGateTest",
+        "tests": 4,
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.domain.ControlAvailabilityTest",
+        "tests": 1,
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.domain.TokenExpiryPolicyTest",
+        "tests": 5,
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateInvariantsTest",
+        "tests": 5,
+        "time_s": 0.002
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateTest",
+        "tests": 4,
+        "time_s": 0.002
+      },
+      {
+        "class": "com.weback.robot.domain.pilot.ReadOnlyPilotGuardTest",
+        "tests": 1,
+        "time_s": 0.002
+      },
+      {
+        "class": "com.weback.robot.domain.DeviceCapabilityClassifierTest",
+        "tests": 2,
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.RobotCommandTest",
+        "tests": 1,
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.RobotModeTest",
+        "tests": 1,
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.security.DiagnosticLoggerTest",
+        "tests": 1,
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.SessionStateMachineTest",
+        "tests": 1,
+        "time_s": 0.0
+      }
+    ],
+    "cases": [
+      {
+        "class": "com.weback.robot.ConnectivityRecoveryTest",
+        "name": "testConnectivityErrorMappingCoversAllVariantsWithoutSecretLeaks",
+        "time_s": 9.769
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotEmergencyCancellationTest",
+        "name": "testCancelsDuringLoginInventoryOriginQuarantineHandshakeReconnectDelayAndBlocksLateCallbacks",
+        "time_s": 5.193
+      },
+      {
+        "class": "com.weback.robot.ui.pilot.MainActivityMockPilotFlowTest",
+        "name": "testCompleteWiredOfflineMockPilotWorkflowAndReturnToSimulator",
+        "time_s": 4.515
+      },
+      {
+        "class": "com.weback.robot.app.pilot.Fct004AcceptanceRemediationTest",
+        "name": "fix403_blocksAuthorizationReplayAndEnforcesStricterReconnectAndHttpTimeoutBudgets",
+        "time_s": 2.025
+      },
+      {
+        "class": "com.weback.robot.security.PilotTlsHygieneTest",
+        "name": "testPilotClientEnforcesTimeoutNoRetryNoRedirectNoProxyAndFailsOnUntrustedTls",
+        "time_s": 1.206
+      },
+      {
+        "class": "com.weback.robot.ui.pilot.PilotSignInSheetTest",
+        "name": "testFlagSecureAndCharArrayWipeOnSubmitCancelErrorAndExit",
+        "time_s": 0.774
+      },
+      {
+        "class": "com.weback.robot.app.pilot.Fct004AcceptanceRemediationTest",
+        "name": "fix405_staleCleanupAndUnresolvedOldCleanupNeverCorruptOrSignOutNewerPilotRun",
+        "time_s": 0.628
+      },
+      {
+        "class": "com.weback.robot.ui.pilot.PilotSignInSheetTest",
+        "name": "testFlagSecureAppliedWhenHostedInModalBottomSheetDialogWindow",
+        "time_s": 0.558
+      },
+      {
+        "class": "com.weback.robot.ui.screens.DashboardScreenControlTest",
+        "name": "testEndToEndViewModelAndSimulatorInteractionViaComposeClicks",
+        "time_s": 0.426
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testConcurrentCloseDuringTimedTicksAndCommandsPreventsPostCloseMutation",
+        "time_s": 0.3
+      },
+      {
+        "class": "com.weback.robot.ui.screens.DashboardScreenControlTest",
+        "name": "testButtonEnablementMatrixAndOfflineBadgeAcrossAllControlStates",
+        "time_s": 0.267
+      },
+      {
+        "class": "com.weback.robot.protocol.auth.OkHttpAuthGatewayNegativeTest",
+        "name": "testRejects401_403_500_302_MalformedAndUntrustedUrls",
+        "time_s": 0.265
+      },
+      {
+        "class": "com.weback.robot.ui.pilot.PilotDeviceIdentityCardTest",
+        "name": "testDisplaysAuthSummaryEndpointReviewInventoryStatusTimerAndEmergencyDisconnect",
+        "time_s": 0.253
+      },
+      {
+        "class": "com.weback.robot.ConnectivityRecoveryTest",
+        "name": "testEndToEndOfflineLifecycleSignInPersistInventoryFilterWsTelemetryAndSignOut",
+        "time_s": 0.241
+      },
+      {
+        "class": "com.weback.robot.app.pilot.Fct004AcceptanceRemediationTest",
+        "name": "fix401_networkAdmissionBoundaryDeniesUnadmittedDirectAndStaleCallsBeforeMockWebServer",
+        "time_s": 0.232
+      },
+      {
+        "class": "com.weback.robot.ui.screens.DashboardScreenControlTest",
+        "name": "testClickDispatchAndFeedbackBannersInLightAndDarkThemes",
+        "time_s": 0.223
+      },
+      {
+        "class": "com.weback.robot.app.session.T4SecurityRemediationRegressionTest",
+        "name": "fix304_failedAccountReplacementWipesPriorAccountAndGatewayNegativeRemainsSideEffectFree",
+        "time_s": 0.177
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotBudgetEnforcementTest",
+        "name": "testEnforcesOneLoginOneInventoryAndCumulativeReconnectCapWithoutResettingOnOpen",
+        "time_s": 0.168
+      },
+      {
+        "class": "com.weback.robot.ui.screens.DashboardScreenControlTest",
+        "name": "testDisplayedMilestoneVersionLabelSynchronizedWithStringsAndUiState",
+        "time_s": 0.136
+      },
+      {
+        "class": "com.weback.robot.ConnectivityRecoveryTest",
+        "name": "testAndroidElapsedRealtimeIncludesDeepSleepInAuthLifetimeAndBootProvider",
+        "time_s": 0.134
+      },
+      {
+        "class": "com.weback.robot.ui.pilot.PilotSignInSheetTest",
+        "name": "testDefaultContainerStartsOfflineAndNeverAutoEnablesPilot",
+        "time_s": 0.123
+      },
+      {
+        "class": "com.weback.robot.protocol.inventory.OkHttpDeviceInventoryGatewayTest",
+        "name": "testFetchInventoryHeadersPayloadEmptyAndBoundaryHydration",
+        "time_s": 0.116
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testCloseWaitsForInFlightCommitAndOrdersSynchronously",
+        "time_s": 0.084
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotInventoryCapabilityTest",
+        "name": "testQuarantinesUnpinnedOriginsAndFiltersNonLaserOrMismatchedTargetDevice",
+        "time_s": 0.077
+      },
+      {
+        "class": "com.weback.robot.app.pilot.Fct004BPreInternetSecurityTest",
+        "name": "bSec03_absoluteMonotonicClockAndDeepSleepTriggersFullGenerationFencedCleanup",
+        "time_s": 0.076
+      },
+      {
+        "class": "com.weback.robot.core.PilotBuildSeparationTest",
+        "name": "testVariantIdentityLabelingAndDefaultOfflineIsolation",
+        "time_s": 0.073
+      },
+      {
+        "class": "com.weback.robot.security.KeystoreAeadTokenStoreTamperTest",
+        "name": "testTamperBitFlipBadVersionOversizeTruncationAndMissingKeyFailClosed",
+        "time_s": 0.07
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotProtocolProbeTest",
+        "name": "testCaptchaAbortsWithoutAutomationAndUtf8RejectionAbortsWithoutMd5Fallback",
+        "time_s": 0.067
+      },
+      {
+        "class": "com.weback.robot.app.pilot.Fct004BPreInternetSecurityTest",
+        "name": "bFix01_finalDispatchBindsSerializedLoginEnvelopeAccountAndCallingCode",
+        "time_s": 0.065
+      },
+      {
+        "class": "com.weback.robot.app.session.T4SecurityRemediationRegressionTest",
+        "name": "fix304_storageCleanupFailureDuringReplacementBlocksNewSessionDuplicateSingleFlightAndLateAccountAIgnored",
+        "time_s": 0.062
+      },
+      {
+        "class": "com.weback.robot.app.session.T4SecurityRemediationRegressionTest",
+        "name": "fix301_invalidateForEpochCancelledBeforeLockAcquisitionAndStaleClearNeverDeletesNewerAccount",
+        "time_s": 0.061
+      },
+      {
+        "class": "com.weback.robot.security.KeystoreAeadTokenStoreTest",
+        "name": "testAeadEnvelopeRoundTripDistinctCipherGeneratedIvsAndNoBackupFilesDir",
+        "time_s": 0.061
+      },
+      {
+        "class": "com.weback.robot.security.KeystoreAeadTokenStoreTamperTest",
+        "name": "testPostDecryptMalformedRecordAndClearFailureTombstonePreventSilentRestore",
+        "time_s": 0.054
+      },
+      {
+        "class": "com.weback.robot.app.session.T4SecurityRemediationRegressionTest",
+        "name": "fix303_delayedPersistencePreservesOriginalLifetimeRejectsExpiredAndGuardsRefreshOverflow",
+        "time_s": 0.048
+      },
+      {
+        "class": "com.weback.robot.app.session.T4SecurityRemediationRegressionTest",
+        "name": "fix302_combinedDeleteTombstoneAndKeystoreFailureOnLogoutNeverSilentlyRestoresOnRestart",
+        "time_s": 0.048
+      },
+      {
+        "class": "com.weback.robot.app.session.T4SecurityRemediationRegressionTest",
+        "name": "fix301_cancellationWhileWaitingForPersistenceLockStillExecutesDurableClear",
+        "time_s": 0.047
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotWebSocketBoundsTest",
+        "name": "testReadOnlyWsHydrationAndAutomaticDisconnectOnMonotonicObservationDeadline",
+        "time_s": 0.039
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotKillSwitchTest",
+        "name": "testEmergencyDisconnectRevokesNetworkBeforeSlowDiskAndReportsIncompleteStorageHonestly",
+        "time_s": 0.038
+      },
+      {
+        "class": "com.weback.robot.protocol.ws.OkHttpWebSocketTransportTest",
+        "name": "testWsUpgradeHeadersTelemetryStall401ShortCircuitAndConnectedExpiry",
+        "time_s": 0.031
+      },
+      {
+        "class": "com.weback.robot.app.session.ReviewRegressionTest",
+        "name": "testSelectDeviceAfterWsConnectDoesNotBreakGenerationAndSendStallSchedulesOnce",
+        "time_s": 0.03
+      },
+      {
+        "class": "com.weback.robot.protocol.ws.OkHttpWebSocketTransportTest",
+        "name": "test401HandshakeShortCircuitsReconnectsAndStaleGenerationIgnored",
+        "time_s": 0.029
+      },
+      {
+        "class": "com.weback.robot.security.EndpointTrustAndRedirectTest",
+        "name": "testMainSourcesContainNoGlobalSslMutationOrTrustAllTlsOrEncryptedPrefs",
+        "time_s": 0.026
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testQueuedCommandDuringCloseNeverDeadlocksOrAcknowledgesAfterClose",
+        "time_s": 0.025
+      },
+      {
+        "class": "com.weback.robot.app.pilot.Fct004AcceptanceRemediationTest",
+        "name": "fix402_exactAuthorizedAccountBindingRejectsWrongAccountAndRedactedAliasWithZeroRequests",
+        "time_s": 0.024
+      },
+      {
+        "class": "com.weback.robot.app.pilot.Fct004BPreInternetSecurityTest",
+        "name": "bSec01_singleUseTicketBlocksReplayAcrossMockWebServerAndDistinguishesIntermediateVerify",
+        "time_s": 0.019
+      },
+      {
+        "class": "com.weback.robot.protocol.pilot.PilotStructuralBoundaryTest",
+        "name": "testBlocksAllOutboundWsAppFramesAndArbitraryHttpPayloadsWhilePreservingControlFramesAndSimulator",
+        "time_s": 0.018
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testFullCleanPauseResumeDockMviLifecycle",
+        "time_s": 0.015
+      },
+      {
+        "class": "com.weback.robot.protocol.auth.OkHttpAuthGatewayTest",
+        "name": "testMockWebServerLoginEnvelopeContractAndSafeLogging",
+        "time_s": 0.014
+      },
+      {
+        "class": "com.weback.robot.app.pilot.Fct004BPreInternetSecurityTest",
+        "name": "bSec02_directAuthGatewayInvocationWithDifferentAccountInSameRegionMakesZeroNetworkRequests",
+        "time_s": 0.013
+      },
+      {
+        "class": "com.weback.robot.app.session.PersistenceOrderingFaultTest",
+        "name": "testLogoutDuringSuspendedSaveAndStaleClearNeverOverwritesNewerAccount",
+        "time_s": 0.013
+      },
+      {
+        "class": "com.weback.robot.core.AppContainerTest",
+        "name": "testContainerInstantiationAndSingletonScoping",
+        "time_s": 0.011
+      },
+      {
+        "class": "com.weback.robot.domain.DomainPurityTest",
+        "name": "testDomainPackageHasZeroFrameworkOrNetworkImports",
+        "time_s": 0.01
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testExternalCancellationCleansPendingWithoutSwallowingAndAllowsRecovery",
+        "time_s": 0.01
+      },
+      {
+        "class": "com.weback.robot.core.AppContainerTest",
+        "name": "testContainerCloseStopsActiveSimulatorJobs",
+        "time_s": 0.009
+      },
+      {
+        "class": "com.weback.robot.app.session.ReviewRegressionTest",
+        "name": "testTransientInventoryErrorPreservesLoadedStateAndRefreshAdvancesEpochAndSaveFailureClearsOldBlob",
+        "time_s": 0.008
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateMachineTest",
+        "name": "testExhaustiveEightByFourTransitionMatrixAcrossBoundariesAndFaults",
+        "time_s": 0.008
+      },
+      {
+        "class": "com.weback.robot.app.session.CrossAccountIsolationTest",
+        "name": "testRapidAccountSwitchDiscardsStaleAccountInventoryAndSelection",
+        "time_s": 0.007
+      },
+      {
+        "class": "com.weback.robot.protocol.ws.WebSocketGenerationIsolationTest",
+        "name": "testSupersededGenerationCallbacksAndReconnectTimersAreIgnored",
+        "time_s": 0.007
+      },
+      {
+        "class": "com.weback.robot.security.EndpointTrustAndRedirectTest",
+        "name": "testHardenedOkHttpClientDisablesAutomaticRedirectsOn3xx",
+        "time_s": 0.007
+      },
+      {
+        "class": "com.weback.robot.app.session.ReviewRegressionTest",
+        "name": "testCancellationExceptionPropagatesThroughOkHttpGateways",
+        "time_s": 0.006
+      },
+      {
+        "class": "com.weback.robot.app.session.SessionCoordinatorTest",
+        "name": "testConcurrentSignInCollapsesAndLogoutDuringLoginDiscardsPersistence",
+        "time_s": 0.006
+      },
+      {
+        "class": "com.weback.robot.app.session.SessionTimeSemanticsTest",
+        "name": "testProductionRefreshDisabledDefaultsToReauthAndSyntheticRefreshCollapses",
+        "time_s": 0.006
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testCloseWhileCommandPendingInAckDelayRejectsAndPreventsMutation",
+        "time_s": 0.006
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testTransportRejectionAndUnexpectedExceptionPreserveCommittedTelemetry",
+        "time_s": 0.006
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testStaleCompletionCannotOverwriteNewerCommandLifecycle",
+        "time_s": 0.006
+      },
+      {
+        "class": "com.weback.robot.domain.AuthModelsTest",
+        "name": "testCredentialModelsMaskSecretsInToString",
+        "time_s": 0.005
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testObsoleteDockingAndChargingJobsCancelledByNewerTransitions",
+        "time_s": 0.005
+      },
+      {
+        "class": "com.weback.robot.protocol.auth.OkHttpAuthGatewayTest",
+        "name": "testProductionTrustRemainsDisabledByDefaultInAuthGateway",
+        "time_s": 0.005
+      },
+      {
+        "class": "com.weback.robot.protocol.ws.TelemetryOwnershipTest",
+        "name": "testUnselectedUnknownAndUnsupportedTelemetryNeverMutatesRobotState",
+        "time_s": 0.005
+      },
+      {
+        "class": "com.weback.robot.security.PilotIpAddressIsolationTest",
+        "name": "testInjectedDnsFixtureBlocksNonGlobalDestinationBeforeSocketConnect",
+        "time_s": 0.005
+      },
+      {
+        "class": "com.weback.robot.security.PilotSanitizedExporterTest",
+        "name": "testExportsAllowlistedDiagnosticsAndScrubsAllSecretsAndPii",
+        "time_s": 0.005
+      },
+      {
+        "class": "com.weback.robot.security.SecretRedactorTest",
+        "name": "testRedactsHeadersOpaqueTokensJwtsNestedAndMalformedJsonUrlEncodedAndExceptions",
+        "time_s": 0.005
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testDuplicateAndConcurrentAdmissionsDispatchOnlyOnce",
+        "time_s": 0.005
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testPostSettlementDismissResetsFeedbackWithoutMutatingTelemetry",
+        "time_s": 0.005
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelTest",
+        "name": "testTelemetryUpdatesCollectedAndEmitted",
+        "time_s": 0.005
+      },
+      {
+        "class": "com.weback.robot.app.session.SessionCoordinatorTest",
+        "name": "testFailedSaveAndFailedClearFailClosed",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.app.session.SessionTimeSemanticsTest",
+        "name": "testRestoreSameBootPreservesLifetimeAndRebootOrRollbackRequiresReauth",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.core.AppContainerTest",
+        "name": "testInitialSimulatorTransportState",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testOneShotFailureInjectionAndCloseLifecycleLeakPrevention",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testBatteryProgressionClampsWithinBoundsWithoutOverflow",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testSimulatorConfigRejectsThresholdDisagreementAndInvalidBounds",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testCleanDrainageAutoReturnsBelowFifteenAndZeroBatteryUndockedEntersFault",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testConcurrentSendCommandSerializesSafelyViaStateMutex",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testFaultInjectionDuringAckDelayPreventsStaleCommandCommit",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testBatteryThresholdAgreementAcrossCommandAdmissionAndAutoReturn",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testLocallyInvalidCommandRejectedWithoutInvokingTransport",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testConflictingCommandAndDismissDuringPendingPreserveActiveLock",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testValidCommandLifecycleIdleToPendingToAcknowledgedWithSimulator",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testBoundedCommandTimeoutRejectsAndReleasesLock",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.app.session.SessionCoordinatorTest",
+        "name": "testAccountSwitchAndLate401EpochIsolation",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.domain.ControlAvailabilityTest",
+        "name": "testControlAvailabilityTruthTableAcrossAllModesAndOverlays",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testCommandVsTickRaceRevalidatesAtCommitPoint",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testInitialChargingAtHundredTransitionsToDockOnTick",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testDeterministicVirtualTimeReturnToDockChargingToDockLifecycle",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.security.AuthorizedPilotEndpointTrustPolicyTest",
+        "name": "testEnforcesExactAuthOriginAndPathAndRejectsDowngrades",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.security.AuthorizedPilotEndpointTrustPolicyTest",
+        "name": "testEnforcesPinnedDynamicOriginsAndQuarantinesUnpinnedWithoutTrustingHumanClickAlone",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testAcknowledgedSettlementDoesNotRollbackNewerTelemetry",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateMachineTest",
+        "name": "testRejectionPrecedenceOrderExplicitly",
+        "time_s": 0.002
+      },
+      {
+        "class": "com.weback.robot.domain.pilot.PilotAuthorizationGateTest",
+        "name": "testRejectsExpiredMismatchedAndIncompleteContexts",
+        "time_s": 0.002
+      },
+      {
+        "class": "com.weback.robot.domain.pilot.ReadOnlyPilotGuardTest",
+        "name": "testRejectsAllPhysicalRobotCommandsAndTriggersPilotAbort",
+        "time_s": 0.002
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testInitialZeroBatteryAndNonZeroErrorNormalization",
+        "time_s": 0.002
+      },
+      {
+        "class": "com.weback.robot.security.EndpointTrustAndRedirectTest",
+        "name": "testLoopbackTrustPolicyRejectsUntrustedOriginsAndPublicDns",
+        "time_s": 0.002
+      },
+      {
+        "class": "com.weback.robot.security.PilotIpAddressIsolationTest",
+        "name": "testRejectsAllIpv4AndIpv6SpecialUseRangesIncludingUlaCgnatAndMappedIpv6",
+        "time_s": 0.002
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testPreStartAndInactiveScopeCancellationNeverLeavesPendingStuck",
+        "time_s": 0.002
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelTest",
+        "name": "testInitialUiStateEmission",
+        "time_s": 0.002
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelTest",
+        "name": "testCustomInitialStateEmission",
+        "time_s": 0.002
+      },
+      {
+        "class": "com.weback.robot.app.pilot.Fct004BPreInternetSecurityTest",
+        "name": "bSec01_forgedAndTamperedAdmissionTicketsRejectedFailClosed",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.DeviceCapabilityClassifierTest",
+        "name": "testGroundedExcludedAndNonLaserFamilies",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.RobotCommandTest",
+        "name": "testCanonicalWireStatusTokens",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.RobotModeTest",
+        "name": "testAllEightRobotModesExist",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateInvariantsTest",
+        "name": "testBatteryBelowZeroThrows",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateInvariantsTest",
+        "name": "testBatteryAboveHundredThrows",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateTest",
+        "name": "testDefaultRobotStateValues",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.TokenExpiryPolicyTest",
+        "name": "testOverflowAndInvalidTimestampsFailClosed",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.TokenExpiryPolicyTest",
+        "name": "testSameBootProcessRestartPreservesRemainingLifetimeAndIgnoresJwtExpClaim",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.TokenExpiryPolicyTest",
+        "name": "testExact80PercentAnd100PercentBoundariesViaIndependentLiterals",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.pilot.PilotAuthorizationGateTest",
+        "name": "testEnforcesMonotonicDeadlineAndRevocation",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.pilot.PilotAuthorizationGateTest",
+        "name": "testRejectsMissingExternalApprovalAndUiCheckboxSubstitution",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.security.DiagnosticLoggerTest",
+        "name": "testAllowlistedStructuredDiagnosticLoggerSanitizesOutput",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.security.EndpointTrustAndRedirectTest",
+        "name": "testProductionPolicyDisabledAndNegativeUriValidation",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.DeviceCapabilityClassifierTest",
+        "name": "testGroundedLaserSlamPrefixesMapToMvpSupportedShadowWs",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateInvariantsTest",
+        "name": "testBoundaryZeroAndHundredValid",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateInvariantsTest",
+        "name": "testIsFaultConsistency",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateInvariantsTest",
+        "name": "testIsDockedAcrossAllEightModes",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateTest",
+        "name": "testDataClassCopyImmutability",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateTest",
+        "name": "testBatteryBoundaryValidation",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateTest",
+        "name": "testIsDockedPredicate",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.SessionStateMachineTest",
+        "name": "testValidStateTransitionsAndEpochFencing",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.TokenExpiryPolicyTest",
+        "name": "testDeepSleepAndPriorElapsedAccumulation",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.TokenExpiryPolicyTest",
+        "name": "testRebootUnknownBootAndClockRollbackFailClosed",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.pilot.PilotAuthorizationGateTest",
+        "name": "testDefaultsToDisabledAndNeverRestoresAcrossRestart",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testSimulatorConfigHasDocumentedSyntheticDefaults",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.protocol.auth.OkHttpAuthGatewayTest",
+        "name": "testRegionRouterMapsCnGlobalAndRejectsMalformed",
+        "time_s": 0.0
+      }
+    ]
+  },
+  "testPilotUnitTest": {
+    "suite_count": 53,
+    "test_count": 133,
+    "total_time_s": 24.032,
+    "suites": [
+      {
+        "class": "com.weback.robot.ConnectivityRecoveryTest",
+        "tests": 3,
+        "time_s": 6.183
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotEmergencyCancellationTest",
+        "tests": 1,
+        "time_s": 5.191
+      },
+      {
+        "class": "com.weback.robot.ui.pilot.MainActivityMockPilotFlowTest",
+        "tests": 1,
+        "time_s": 4.031
+      },
+      {
+        "class": "com.weback.robot.app.pilot.Fct004AcceptanceRemediationTest",
+        "tests": 4,
+        "time_s": 2.809
+      },
+      {
+        "class": "com.weback.robot.ui.pilot.PilotSignInSheetTest",
+        "tests": 3,
+        "time_s": 1.223
+      },
+      {
+        "class": "com.weback.robot.security.PilotTlsHygieneTest",
+        "tests": 1,
+        "time_s": 0.981
+      },
+      {
+        "class": "com.weback.robot.ui.screens.DashboardScreenControlTest",
+        "tests": 4,
+        "time_s": 0.956
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "tests": 17,
+        "time_s": 0.453
+      },
+      {
+        "class": "com.weback.robot.app.session.T4SecurityRemediationRegressionTest",
+        "tests": 6,
+        "time_s": 0.399
+      },
+      {
+        "class": "com.weback.robot.protocol.auth.OkHttpAuthGatewayNegativeTest",
+        "tests": 1,
+        "time_s": 0.253
+      },
+      {
+        "class": "com.weback.robot.ui.pilot.PilotDeviceIdentityCardTest",
+        "tests": 1,
+        "time_s": 0.248
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotBudgetEnforcementTest",
+        "tests": 1,
+        "time_s": 0.182
+      },
+      {
+        "class": "com.weback.robot.app.pilot.Fct004BPreInternetSecurityTest",
+        "tests": 5,
+        "time_s": 0.167
+      },
+      {
+        "class": "com.weback.robot.security.KeystoreAeadTokenStoreTamperTest",
+        "tests": 2,
+        "time_s": 0.117
+      },
+      {
+        "class": "com.weback.robot.protocol.inventory.OkHttpDeviceInventoryGatewayTest",
+        "tests": 1,
+        "time_s": 0.113
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotInventoryCapabilityTest",
+        "tests": 1,
+        "time_s": 0.081
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "tests": 12,
+        "time_s": 0.064
+      },
+      {
+        "class": "com.weback.robot.core.PilotBuildSeparationTest",
+        "tests": 1,
+        "time_s": 0.062
+      },
+      {
+        "class": "com.weback.robot.protocol.ws.OkHttpWebSocketTransportTest",
+        "tests": 2,
+        "time_s": 0.061
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotProtocolProbeTest",
+        "tests": 1,
+        "time_s": 0.06
+      },
+      {
+        "class": "com.weback.robot.security.KeystoreAeadTokenStoreTest",
+        "tests": 1,
+        "time_s": 0.055
+      },
+      {
+        "class": "com.weback.robot.app.session.ReviewRegressionTest",
+        "tests": 3,
+        "time_s": 0.041
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotWebSocketBoundsTest",
+        "tests": 1,
+        "time_s": 0.038
+      },
+      {
+        "class": "com.weback.robot.security.EndpointTrustAndRedirectTest",
+        "tests": 4,
+        "time_s": 0.035
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotKillSwitchTest",
+        "tests": 1,
+        "time_s": 0.033
+      },
+      {
+        "class": "com.weback.robot.core.AppContainerTest",
+        "tests": 3,
+        "time_s": 0.027
+      },
+      {
+        "class": "com.weback.robot.protocol.auth.OkHttpAuthGatewayTest",
+        "tests": 3,
+        "time_s": 0.019
+      },
+      {
+        "class": "com.weback.robot.protocol.pilot.PilotStructuralBoundaryTest",
+        "tests": 1,
+        "time_s": 0.018
+      },
+      {
+        "class": "com.weback.robot.app.session.SessionCoordinatorTest",
+        "tests": 3,
+        "time_s": 0.013
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelTest",
+        "tests": 3,
+        "time_s": 0.012
+      },
+      {
+        "class": "com.weback.robot.app.session.PersistenceOrderingFaultTest",
+        "tests": 1,
+        "time_s": 0.011
+      },
+      {
+        "class": "com.weback.robot.app.session.SessionTimeSemanticsTest",
+        "tests": 2,
+        "time_s": 0.01
+      },
+      {
+        "class": "com.weback.robot.domain.DomainPurityTest",
+        "tests": 1,
+        "time_s": 0.01
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateMachineTest",
+        "tests": 2,
+        "time_s": 0.008
+      },
+      {
+        "class": "com.weback.robot.domain.pilot.ReadOnlyPilotGuardTest",
+        "tests": 1,
+        "time_s": 0.007
+      },
+      {
+        "class": "com.weback.robot.protocol.ws.WebSocketGenerationIsolationTest",
+        "tests": 1,
+        "time_s": 0.007
+      },
+      {
+        "class": "com.weback.robot.security.PilotIpAddressIsolationTest",
+        "tests": 2,
+        "time_s": 0.007
+      },
+      {
+        "class": "com.weback.robot.app.session.CrossAccountIsolationTest",
+        "tests": 1,
+        "time_s": 0.006
+      },
+      {
+        "class": "com.weback.robot.domain.AuthModelsTest",
+        "tests": 1,
+        "time_s": 0.006
+      },
+      {
+        "class": "com.weback.robot.security.PilotSanitizedExporterTest",
+        "tests": 1,
+        "time_s": 0.006
+      },
+      {
+        "class": "com.weback.robot.protocol.ws.TelemetryOwnershipTest",
+        "tests": 1,
+        "time_s": 0.005
+      },
+      {
+        "class": "com.weback.robot.security.AuthorizedPilotEndpointTrustPolicyTest",
+        "tests": 2,
+        "time_s": 0.005
+      },
+      {
+        "class": "com.weback.robot.security.SecretRedactorTest",
+        "tests": 1,
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.domain.ControlAvailabilityTest",
+        "tests": 1,
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateInvariantsTest",
+        "tests": 5,
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.domain.DeviceCapabilityClassifierTest",
+        "tests": 2,
+        "time_s": 0.002
+      },
+      {
+        "class": "com.weback.robot.domain.TokenExpiryPolicyTest",
+        "tests": 5,
+        "time_s": 0.002
+      },
+      {
+        "class": "com.weback.robot.domain.pilot.PilotAuthorizationGateTest",
+        "tests": 4,
+        "time_s": 0.002
+      },
+      {
+        "class": "com.weback.robot.domain.RobotModeTest",
+        "tests": 1,
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateTest",
+        "tests": 4,
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.security.DiagnosticLoggerTest",
+        "tests": 1,
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.RobotCommandTest",
+        "tests": 1,
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.SessionStateMachineTest",
+        "tests": 1,
+        "time_s": 0.0
+      }
+    ],
+    "cases": [
+      {
+        "class": "com.weback.robot.ConnectivityRecoveryTest",
+        "name": "testConnectivityErrorMappingCoversAllVariantsWithoutSecretLeaks",
+        "time_s": 5.849
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotEmergencyCancellationTest",
+        "name": "testCancelsDuringLoginInventoryOriginQuarantineHandshakeReconnectDelayAndBlocksLateCallbacks",
+        "time_s": 5.191
+      },
+      {
+        "class": "com.weback.robot.ui.pilot.MainActivityMockPilotFlowTest",
+        "name": "testCompleteWiredOfflineMockPilotWorkflowAndReturnToSimulator",
+        "time_s": 4.031
+      },
+      {
+        "class": "com.weback.robot.app.pilot.Fct004AcceptanceRemediationTest",
+        "name": "fix403_blocksAuthorizationReplayAndEnforcesStricterReconnectAndHttpTimeoutBudgets",
+        "time_s": 2.02
+      },
+      {
+        "class": "com.weback.robot.security.PilotTlsHygieneTest",
+        "name": "testPilotClientEnforcesTimeoutNoRetryNoRedirectNoProxyAndFailsOnUntrustedTls",
+        "time_s": 0.981
+      },
+      {
+        "class": "com.weback.robot.ui.pilot.PilotSignInSheetTest",
+        "name": "testFlagSecureAndCharArrayWipeOnSubmitCancelErrorAndExit",
+        "time_s": 0.71
+      },
+      {
+        "class": "com.weback.robot.app.pilot.Fct004AcceptanceRemediationTest",
+        "name": "fix405_staleCleanupAndUnresolvedOldCleanupNeverCorruptOrSignOutNewerPilotRun",
+        "time_s": 0.584
+      },
+      {
+        "class": "com.weback.robot.ui.pilot.PilotSignInSheetTest",
+        "name": "testFlagSecureAppliedWhenHostedInModalBottomSheetDialogWindow",
+        "time_s": 0.425
+      },
+      {
+        "class": "com.weback.robot.ui.screens.DashboardScreenControlTest",
+        "name": "testEndToEndViewModelAndSimulatorInteractionViaComposeClicks",
+        "time_s": 0.369
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testConcurrentCloseDuringTimedTicksAndCommandsPreventsPostCloseMutation",
+        "time_s": 0.298
+      },
+      {
+        "class": "com.weback.robot.ui.screens.DashboardScreenControlTest",
+        "name": "testButtonEnablementMatrixAndOfflineBadgeAcrossAllControlStates",
+        "time_s": 0.267
+      },
+      {
+        "class": "com.weback.robot.protocol.auth.OkHttpAuthGatewayNegativeTest",
+        "name": "testRejects401_403_500_302_MalformedAndUntrustedUrls",
+        "time_s": 0.253
+      },
+      {
+        "class": "com.weback.robot.ui.pilot.PilotDeviceIdentityCardTest",
+        "name": "testDisplaysAuthSummaryEndpointReviewInventoryStatusTimerAndEmergencyDisconnect",
+        "time_s": 0.248
+      },
+      {
+        "class": "com.weback.robot.ConnectivityRecoveryTest",
+        "name": "testEndToEndOfflineLifecycleSignInPersistInventoryFilterWsTelemetryAndSignOut",
+        "time_s": 0.219
+      },
+      {
+        "class": "com.weback.robot.ui.screens.DashboardScreenControlTest",
+        "name": "testClickDispatchAndFeedbackBannersInLightAndDarkThemes",
+        "time_s": 0.201
+      },
+      {
+        "class": "com.weback.robot.app.pilot.Fct004AcceptanceRemediationTest",
+        "name": "fix401_networkAdmissionBoundaryDeniesUnadmittedDirectAndStaleCallsBeforeMockWebServer",
+        "time_s": 0.182
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotBudgetEnforcementTest",
+        "name": "testEnforcesOneLoginOneInventoryAndCumulativeReconnectCapWithoutResettingOnOpen",
+        "time_s": 0.182
+      },
+      {
+        "class": "com.weback.robot.app.session.T4SecurityRemediationRegressionTest",
+        "name": "fix304_failedAccountReplacementWipesPriorAccountAndGatewayNegativeRemainsSideEffectFree",
+        "time_s": 0.149
+      },
+      {
+        "class": "com.weback.robot.ui.screens.DashboardScreenControlTest",
+        "name": "testDisplayedMilestoneVersionLabelSynchronizedWithStringsAndUiState",
+        "time_s": 0.117
+      },
+      {
+        "class": "com.weback.robot.ConnectivityRecoveryTest",
+        "name": "testAndroidElapsedRealtimeIncludesDeepSleepInAuthLifetimeAndBootProvider",
+        "time_s": 0.115
+      },
+      {
+        "class": "com.weback.robot.protocol.inventory.OkHttpDeviceInventoryGatewayTest",
+        "name": "testFetchInventoryHeadersPayloadEmptyAndBoundaryHydration",
+        "time_s": 0.113
+      },
+      {
+        "class": "com.weback.robot.ui.pilot.PilotSignInSheetTest",
+        "name": "testDefaultContainerStartsOfflineAndNeverAutoEnablesPilot",
+        "time_s": 0.087
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testCloseWaitsForInFlightCommitAndOrdersSynchronously",
+        "time_s": 0.083
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotInventoryCapabilityTest",
+        "name": "testQuarantinesUnpinnedOriginsAndFiltersNonLaserOrMismatchedTargetDevice",
+        "time_s": 0.081
+      },
+      {
+        "class": "com.weback.robot.app.pilot.Fct004BPreInternetSecurityTest",
+        "name": "bSec03_absoluteMonotonicClockAndDeepSleepTriggersFullGenerationFencedCleanup",
+        "time_s": 0.074
+      },
+      {
+        "class": "com.weback.robot.security.KeystoreAeadTokenStoreTamperTest",
+        "name": "testPostDecryptMalformedRecordAndClearFailureTombstonePreventSilentRestore",
+        "time_s": 0.068
+      },
+      {
+        "class": "com.weback.robot.app.session.T4SecurityRemediationRegressionTest",
+        "name": "fix304_storageCleanupFailureDuringReplacementBlocksNewSessionDuplicateSingleFlightAndLateAccountAIgnored",
+        "time_s": 0.062
+      },
+      {
+        "class": "com.weback.robot.core.PilotBuildSeparationTest",
+        "name": "testVariantIdentityLabelingAndDefaultOfflineIsolation",
+        "time_s": 0.062
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotProtocolProbeTest",
+        "name": "testCaptchaAbortsWithoutAutomationAndUtf8RejectionAbortsWithoutMd5Fallback",
+        "time_s": 0.06
+      },
+      {
+        "class": "com.weback.robot.app.pilot.Fct004BPreInternetSecurityTest",
+        "name": "bFix01_finalDispatchBindsSerializedLoginEnvelopeAccountAndCallingCode",
+        "time_s": 0.058
+      },
+      {
+        "class": "com.weback.robot.security.KeystoreAeadTokenStoreTest",
+        "name": "testAeadEnvelopeRoundTripDistinctCipherGeneratedIvsAndNoBackupFilesDir",
+        "time_s": 0.055
+      },
+      {
+        "class": "com.weback.robot.app.session.T4SecurityRemediationRegressionTest",
+        "name": "fix302_combinedDeleteTombstoneAndKeystoreFailureOnLogoutNeverSilentlyRestoresOnRestart",
+        "time_s": 0.051
+      },
+      {
+        "class": "com.weback.robot.security.KeystoreAeadTokenStoreTamperTest",
+        "name": "testTamperBitFlipBadVersionOversizeTruncationAndMissingKeyFailClosed",
+        "time_s": 0.049
+      },
+      {
+        "class": "com.weback.robot.app.session.T4SecurityRemediationRegressionTest",
+        "name": "fix303_delayedPersistencePreservesOriginalLifetimeRejectsExpiredAndGuardsRefreshOverflow",
+        "time_s": 0.048
+      },
+      {
+        "class": "com.weback.robot.app.session.T4SecurityRemediationRegressionTest",
+        "name": "fix301_cancellationWhileWaitingForPersistenceLockStillExecutesDurableClear",
+        "time_s": 0.047
+      },
+      {
+        "class": "com.weback.robot.app.session.T4SecurityRemediationRegressionTest",
+        "name": "fix301_invalidateForEpochCancelledBeforeLockAcquisitionAndStaleClearNeverDeletesNewerAccount",
+        "time_s": 0.042
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotWebSocketBoundsTest",
+        "name": "testReadOnlyWsHydrationAndAutomaticDisconnectOnMonotonicObservationDeadline",
+        "time_s": 0.038
+      },
+      {
+        "class": "com.weback.robot.app.pilot.PilotKillSwitchTest",
+        "name": "testEmergencyDisconnectRevokesNetworkBeforeSlowDiskAndReportsIncompleteStorageHonestly",
+        "time_s": 0.033
+      },
+      {
+        "class": "com.weback.robot.protocol.ws.OkHttpWebSocketTransportTest",
+        "name": "testWsUpgradeHeadersTelemetryStall401ShortCircuitAndConnectedExpiry",
+        "time_s": 0.032
+      },
+      {
+        "class": "com.weback.robot.app.session.ReviewRegressionTest",
+        "name": "testSelectDeviceAfterWsConnectDoesNotBreakGenerationAndSendStallSchedulesOnce",
+        "time_s": 0.029
+      },
+      {
+        "class": "com.weback.robot.protocol.ws.OkHttpWebSocketTransportTest",
+        "name": "test401HandshakeShortCircuitsReconnectsAndStaleGenerationIgnored",
+        "time_s": 0.029
+      },
+      {
+        "class": "com.weback.robot.security.EndpointTrustAndRedirectTest",
+        "name": "testMainSourcesContainNoGlobalSslMutationOrTrustAllTlsOrEncryptedPrefs",
+        "time_s": 0.026
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testQueuedCommandDuringCloseNeverDeadlocksOrAcknowledgesAfterClose",
+        "time_s": 0.025
+      },
+      {
+        "class": "com.weback.robot.app.pilot.Fct004AcceptanceRemediationTest",
+        "name": "fix402_exactAuthorizedAccountBindingRejectsWrongAccountAndRedactedAliasWithZeroRequests",
+        "time_s": 0.022
+      },
+      {
+        "class": "com.weback.robot.app.pilot.Fct004BPreInternetSecurityTest",
+        "name": "bSec01_singleUseTicketBlocksReplayAcrossMockWebServerAndDistinguishesIntermediateVerify",
+        "time_s": 0.021
+      },
+      {
+        "class": "com.weback.robot.protocol.pilot.PilotStructuralBoundaryTest",
+        "name": "testBlocksAllOutboundWsAppFramesAndArbitraryHttpPayloadsWhilePreservingControlFramesAndSimulator",
+        "time_s": 0.018
+      },
+      {
+        "class": "com.weback.robot.protocol.auth.OkHttpAuthGatewayTest",
+        "name": "testMockWebServerLoginEnvelopeContractAndSafeLogging",
+        "time_s": 0.014
+      },
+      {
+        "class": "com.weback.robot.core.AppContainerTest",
+        "name": "testContainerInstantiationAndSingletonScoping",
+        "time_s": 0.013
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testFullCleanPauseResumeDockMviLifecycle",
+        "time_s": 0.013
+      },
+      {
+        "class": "com.weback.robot.app.pilot.Fct004BPreInternetSecurityTest",
+        "name": "bSec02_directAuthGatewayInvocationWithDifferentAccountInSameRegionMakesZeroNetworkRequests",
+        "time_s": 0.012
+      },
+      {
+        "class": "com.weback.robot.app.session.PersistenceOrderingFaultTest",
+        "name": "testLogoutDuringSuspendedSaveAndStaleClearNeverOverwritesNewerAccount",
+        "time_s": 0.011
+      },
+      {
+        "class": "com.weback.robot.core.AppContainerTest",
+        "name": "testContainerCloseStopsActiveSimulatorJobs",
+        "time_s": 0.01
+      },
+      {
+        "class": "com.weback.robot.domain.DomainPurityTest",
+        "name": "testDomainPackageHasZeroFrameworkOrNetworkImports",
+        "time_s": 0.01
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testExternalCancellationCleansPendingWithoutSwallowingAndAllowsRecovery",
+        "time_s": 0.01
+      },
+      {
+        "class": "com.weback.robot.domain.pilot.ReadOnlyPilotGuardTest",
+        "name": "testRejectsAllPhysicalRobotCommandsAndTriggersPilotAbort",
+        "time_s": 0.007
+      },
+      {
+        "class": "com.weback.robot.protocol.ws.WebSocketGenerationIsolationTest",
+        "name": "testSupersededGenerationCallbacksAndReconnectTimersAreIgnored",
+        "time_s": 0.007
+      },
+      {
+        "class": "com.weback.robot.app.session.CrossAccountIsolationTest",
+        "name": "testRapidAccountSwitchDiscardsStaleAccountInventoryAndSelection",
+        "time_s": 0.006
+      },
+      {
+        "class": "com.weback.robot.app.session.ReviewRegressionTest",
+        "name": "testTransientInventoryErrorPreservesLoadedStateAndRefreshAdvancesEpochAndSaveFailureClearsOldBlob",
+        "time_s": 0.006
+      },
+      {
+        "class": "com.weback.robot.app.session.SessionCoordinatorTest",
+        "name": "testConcurrentSignInCollapsesAndLogoutDuringLoginDiscardsPersistence",
+        "time_s": 0.006
+      },
+      {
+        "class": "com.weback.robot.app.session.SessionTimeSemanticsTest",
+        "name": "testProductionRefreshDisabledDefaultsToReauthAndSyntheticRefreshCollapses",
+        "time_s": 0.006
+      },
+      {
+        "class": "com.weback.robot.domain.AuthModelsTest",
+        "name": "testCredentialModelsMaskSecretsInToString",
+        "time_s": 0.006
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateMachineTest",
+        "name": "testExhaustiveEightByFourTransitionMatrixAcrossBoundariesAndFaults",
+        "time_s": 0.006
+      },
+      {
+        "class": "com.weback.robot.security.EndpointTrustAndRedirectTest",
+        "name": "testHardenedOkHttpClientDisablesAutomaticRedirectsOn3xx",
+        "time_s": 0.006
+      },
+      {
+        "class": "com.weback.robot.security.PilotSanitizedExporterTest",
+        "name": "testExportsAllowlistedDiagnosticsAndScrubsAllSecretsAndPii",
+        "time_s": 0.006
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testTransportRejectionAndUnexpectedExceptionPreserveCommittedTelemetry",
+        "time_s": 0.006
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelTest",
+        "name": "testTelemetryUpdatesCollectedAndEmitted",
+        "time_s": 0.006
+      },
+      {
+        "class": "com.weback.robot.app.session.ReviewRegressionTest",
+        "name": "testCancellationExceptionPropagatesThroughOkHttpGateways",
+        "time_s": 0.005
+      },
+      {
+        "class": "com.weback.robot.protocol.auth.OkHttpAuthGatewayTest",
+        "name": "testProductionTrustRemainsDisabledByDefaultInAuthGateway",
+        "time_s": 0.005
+      },
+      {
+        "class": "com.weback.robot.protocol.ws.TelemetryOwnershipTest",
+        "name": "testUnselectedUnknownAndUnsupportedTelemetryNeverMutatesRobotState",
+        "time_s": 0.005
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testDuplicateAndConcurrentAdmissionsDispatchOnlyOnce",
+        "time_s": 0.005
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testStaleCompletionCannotOverwriteNewerCommandLifecycle",
+        "time_s": 0.005
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testConflictingCommandAndDismissDuringPendingPreserveActiveLock",
+        "time_s": 0.005
+      },
+      {
+        "class": "com.weback.robot.app.session.SessionTimeSemanticsTest",
+        "name": "testRestoreSameBootPreservesLifetimeAndRebootOrRollbackRequiresReauth",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.core.AppContainerTest",
+        "name": "testInitialSimulatorTransportState",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testOneShotFailureInjectionAndCloseLifecycleLeakPrevention",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testCleanDrainageAutoReturnsBelowFifteenAndZeroBatteryUndockedEntersFault",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testObsoleteDockingAndChargingJobsCancelledByNewerTransitions",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testConcurrentSendCommandSerializesSafelyViaStateMutex",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testCloseWhileCommandPendingInAckDelayRejectsAndPreventsMutation",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testBatteryThresholdAgreementAcrossCommandAdmissionAndAutoReturn",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.security.PilotIpAddressIsolationTest",
+        "name": "testInjectedDnsFixtureBlocksNonGlobalDestinationBeforeSocketConnect",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.security.SecretRedactorTest",
+        "name": "testRedactsHeadersOpaqueTokensJwtsNestedAndMalformedJsonUrlEncodedAndExceptions",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testPostSettlementDismissResetsFeedbackWithoutMutatingTelemetry",
+        "time_s": 0.004
+      },
+      {
+        "class": "com.weback.robot.app.session.SessionCoordinatorTest",
+        "name": "testFailedSaveAndFailedClearFailClosed",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.app.session.SessionCoordinatorTest",
+        "name": "testAccountSwitchAndLate401EpochIsolation",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.domain.ControlAvailabilityTest",
+        "name": "testControlAvailabilityTruthTableAcrossAllModesAndOverlays",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testBatteryProgressionClampsWithinBoundsWithoutOverflow",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testFaultInjectionDuringAckDelayPreventsStaleCommandCommit",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testCommandVsTickRaceRevalidatesAtCommitPoint",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testInitialChargingAtHundredTransitionsToDockOnTick",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testDeterministicVirtualTimeReturnToDockChargingToDockLifecycle",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.security.AuthorizedPilotEndpointTrustPolicyTest",
+        "name": "testEnforcesExactAuthOriginAndPathAndRejectsDowngrades",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.security.EndpointTrustAndRedirectTest",
+        "name": "testLoopbackTrustPolicyRejectsUntrustedOriginsAndPublicDns",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.security.PilotIpAddressIsolationTest",
+        "name": "testRejectsAllIpv4AndIpv6SpecialUseRangesIncludingUlaCgnatAndMappedIpv6",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testLocallyInvalidCommandRejectedWithoutInvokingTransport",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testValidCommandLifecycleIdleToPendingToAcknowledgedWithSimulator",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testAcknowledgedSettlementDoesNotRollbackNewerTelemetry",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testBoundedCommandTimeoutRejectsAndReleasesLock",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelTest",
+        "name": "testInitialUiStateEmission",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelTest",
+        "name": "testCustomInitialStateEmission",
+        "time_s": 0.003
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateMachineTest",
+        "name": "testRejectionPrecedenceOrderExplicitly",
+        "time_s": 0.002
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testInitialZeroBatteryAndNonZeroErrorNormalization",
+        "time_s": 0.002
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testSimulatorConfigRejectsThresholdDisagreementAndInvalidBounds",
+        "time_s": 0.002
+      },
+      {
+        "class": "com.weback.robot.security.AuthorizedPilotEndpointTrustPolicyTest",
+        "name": "testEnforcesPinnedDynamicOriginsAndQuarantinesUnpinnedWithoutTrustingHumanClickAlone",
+        "time_s": 0.002
+      },
+      {
+        "class": "com.weback.robot.ui.DashboardViewModelControlTest",
+        "name": "testPreStartAndInactiveScopeCancellationNeverLeavesPendingStuck",
+        "time_s": 0.002
+      },
+      {
+        "class": "com.weback.robot.app.pilot.Fct004BPreInternetSecurityTest",
+        "name": "bSec01_forgedAndTamperedAdmissionTicketsRejectedFailClosed",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.DeviceCapabilityClassifierTest",
+        "name": "testGroundedLaserSlamPrefixesMapToMvpSupportedShadowWs",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.DeviceCapabilityClassifierTest",
+        "name": "testGroundedExcludedAndNonLaserFamilies",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.RobotModeTest",
+        "name": "testAllEightRobotModesExist",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateInvariantsTest",
+        "name": "testBatteryBelowZeroThrows",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateInvariantsTest",
+        "name": "testIsFaultConsistency",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateTest",
+        "name": "testBatteryBoundaryValidation",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.TokenExpiryPolicyTest",
+        "name": "testSameBootProcessRestartPreservesRemainingLifetimeAndIgnoresJwtExpClaim",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.pilot.PilotAuthorizationGateTest",
+        "name": "testDefaultsToDisabledAndNeverRestoresAcrossRestart",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.pilot.PilotAuthorizationGateTest",
+        "name": "testRejectsExpiredMismatchedAndIncompleteContexts",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.security.DiagnosticLoggerTest",
+        "name": "testAllowlistedStructuredDiagnosticLoggerSanitizesOutput",
+        "time_s": 0.001
+      },
+      {
+        "class": "com.weback.robot.domain.RobotCommandTest",
+        "name": "testCanonicalWireStatusTokens",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateInvariantsTest",
+        "name": "testBatteryAboveHundredThrows",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateInvariantsTest",
+        "name": "testBoundaryZeroAndHundredValid",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateInvariantsTest",
+        "name": "testIsDockedAcrossAllEightModes",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateTest",
+        "name": "testDefaultRobotStateValues",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateTest",
+        "name": "testDataClassCopyImmutability",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.RobotStateTest",
+        "name": "testIsDockedPredicate",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.SessionStateMachineTest",
+        "name": "testValidStateTransitionsAndEpochFencing",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.TokenExpiryPolicyTest",
+        "name": "testOverflowAndInvalidTimestampsFailClosed",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.TokenExpiryPolicyTest",
+        "name": "testDeepSleepAndPriorElapsedAccumulation",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.TokenExpiryPolicyTest",
+        "name": "testRebootUnknownBootAndClockRollbackFailClosed",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.TokenExpiryPolicyTest",
+        "name": "testExact80PercentAnd100PercentBoundariesViaIndependentLiterals",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.pilot.PilotAuthorizationGateTest",
+        "name": "testEnforcesMonotonicDeadlineAndRevocation",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.domain.pilot.PilotAuthorizationGateTest",
+        "name": "testRejectsMissingExternalApprovalAndUiCheckboxSubstitution",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.protocol.SimulatorRobotTransportTest",
+        "name": "testSimulatorConfigHasDocumentedSyntheticDefaults",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.protocol.auth.OkHttpAuthGatewayTest",
+        "name": "testRegionRouterMapsCnGlobalAndRejectsMalformed",
+        "time_s": 0.0
+      },
+      {
+        "class": "com.weback.robot.security.EndpointTrustAndRedirectTest",
+        "name": "testProductionPolicyDisabledAndNegativeUriValidation",
+        "time_s": 0.0
+      }
+    ]
+  }
+}

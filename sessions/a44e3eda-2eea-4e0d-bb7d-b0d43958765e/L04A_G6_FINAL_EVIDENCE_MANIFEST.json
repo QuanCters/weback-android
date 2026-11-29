@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-28T13:57:18.804847+00:00",
+  "stage": "L04A-G6",
+  "change_id": "LOC-001",
+  "revision": "1.3.0",
+  "risk_tier": "T4",
+  "execution_owner_session": "a44e3eda-2eea-4e0d-bb7d-b0d43958765e",
+  "prior_revoked_owner_session": "26bd4ed1-f821-4ba8-87c6-41ec5c7301e5",
+  "earlier_stopped_session": "dfa49825-9245-48ba-8889-5667279178ad",
+  "formal_g5_reviewer_session": "84980f0b-77bf-4be7-9ac6-eb6ceb3a2f82",
+  "final_verdict": "L04A_MERGED_POLICY_SYNCHRONIZED_AWAITING_L04B_G3_T4_AUTHORIZATION",
+  "git_provenance": {
+    "repository": "QuanCters/weback-android",
+    "pull_request_number": 22,
+    "pull_request_state": "MERGED",
+    "merged_at": "2026-11-28T13:24:35Z",
+    "accepted_candidate_sha": "0a732564935a7828712ce91db5c1f2315c090107",
+    "accepted_candidate_tree_sha": "7f31920ee61f43219b85da753febbe5b6ad2d8b1",
+    "accepted_candidate_parent_sha": "e591f466f9efe3f81452348ce945d565c3410e76",
+    "prior_canonical_base_sha": "6f67aff9e04faa88a01f83eaf5d960802e14665a",
+    "prior_canonical_base_tree_sha": "28a074248ac52487a51647f81ad2dfa103f12120",
+    "merged_main_sha": "d52d685de768cf187d7156a925e825f17ea91111",
+    "merged_main_tree_sha": "7f31920ee61f43219b85da753febbe5b6ad2d8b1",
+    "merged_main_parent_shas": [
+      "6f67aff9e04faa88a01f83eaf5d960802e14665a"
+    ],
+    "changed_files_count": 94,
+    "preserved_worktree": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04a",
+    "preserved_branch": "feature/loc-001-l04a-t4-variant-separation"
+  },
+  "repository_variables_final": {
+    "APPROVED_POLICY_SHA256": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24",
+    "TRANSITION_AUTHORIZATION": null
+  },
+  "landed_policies": {
+    "checks_json": {
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04a/policies/checks.json",
+      "size_bytes": 5832,
+      "sha256": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24"
+    },
+    "checks_baseline_json": {
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04a/policies/checks.baseline.json",
+      "size_bytes": 4288,
+      "sha256": "fd870ee6b2b324aa1d2bfbe84d9282df13708821cb7d291d2560d0a80a77bbc4"
+    }
+  },
+  "built_local_and_debug_apks": {
+    "app_local_apk": {
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04a/app/build/outputs/apk/local/app-local.apk",
+      "size_bytes": 24788275,
+      "sha256": "b83787fdb6d968bfd3c2543d4cc707e63a9f7f66521e898c8c0044bcc5457b09"
+    },
+    "app_debug_apk": {
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04a/app/build/outputs/apk/debug/app-debug.apk",
+      "size_bytes": 25707431,
+      "sha256": "c60f8a408f3f1883b018baabc2ae6e9d1f14f2791b5922abcf7435467376d9f4"
+    },
+    "app_pilot_apk": {
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04a/app/build/outputs/apk/pilot/app-pilot.apk",
+      "size_bytes": 25707491,
+      "sha256": "ceb2944e263fb56e5250ffbcb059e4712d88c728ecfd9ef006948d84567a789b"
+    },
+    "app_release_unsigned_apk": {
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04a/app/build/outputs/apk/release/app-release-unsigned.apk",
+      "size_bytes": 19995830,
+      "sha256": "05e1a60e086b62d0f4211a0f23acf3f5a9c26f7a2af3633987b723c854015e95"
+    }
+  },
+  "preserved_prior_evidence": {
+    "L04A_TRANSITION_AUTHORIZATION_PROPOSAL_V1": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/L04A_TRANSITION_AUTHORIZATION_PROPOSAL.json",
+      "size_bytes": 716,
+      "sha256": "e06e279df88ec07b9ebacb3e123476ddf71669c681fbdfe92627e3fc2712ee52"
+    },
+    "L04A_TRANSITION_AUTHORIZATION_PROPOSAL_V2": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/L04A_TRANSITION_AUTHORIZATION_PROPOSAL_V2.json",
+      "size_bytes": 929,
+      "sha256": "d57d1335a35a1a9bd07ac93264ac8939a68e49f7888e272e2d4b226a76594963"
+    },
+    "L04A_T_FINAL_G5_REVIEW": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/L04A_T_FINAL_G5_REVIEW.md",
+      "size_bytes": 11995,
+      "sha256": "41084c3f77bf480263f556237ca54759a5ff6fd0b93e77c65aee3921c6e5c2ce"
+    },
+    "L04A_T_FINAL_EVIDENCE_MANIFEST": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/L04A_T_FINAL_EVIDENCE_MANIFEST.json",
+      "size_bytes": 10869,
+      "sha256": "3329c1cc19621d334e0d272c1c7a8df008d1ec4672b878664a847289dffe010d"
+    },
+    "local_transition_15_report": {
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04a/artifacts/verification/l04a-t-local-transition-15/report.json",
+      "size_bytes": 5355,
+      "sha256": "d2d8d8baf242cbdd4d8356fae8b2107820847ea62eb0a66cea24d892c9903340"
+    },
+    "pr22_ci_attempt2_report": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/scratch/remote-ci-46146340518/evidence_attempt2/ci-46146340518-2/report.json",
+      "size_bytes": 5331,
+      "sha256": "00496bcc13f7d2639f6c926489b42c71922fe23fa72c2bde7a2aed6e2cadb7c6"
+    },
+    "pr22_ci_attempt1_failed_meta": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/scratch/remote-ci-46146340518/run_meta_attempt1.json",
+      "size_bytes": 3943,
+      "sha256": "248a824ac5e04d02b5c0cc32bfd903108fc67e442122dbd696e73242758a8943"
+    },
+    "pr22_ci_attempt1_failed_log": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/26bd4ed1-f821-4ba8-87c6-41ec5c7301e5/scratch/remote-ci-46146340518/run_full_attempt1.log",
+      "size_bytes": 99938,
+      "sha256": "bd66342c7697cef067edd9f866e74e89454b14719c8a88baafbcbe20b1b8ddde"
+    }
+  },
+  "post_merge_ci_runs": {
+    "phase_c_transition_push_attempt1": {
+      "workflow_run_id": 46149476856,
+      "attempt": 1,
+      "job_id": 140992752727,
+      "run_id": "ci-46149476856-1",
+      "is_transition": true,
+      "policy_file": "policies/checks.json",
+      "verdict": "PASS",
+      "checks_passed": 15,
+      "checks_total": 15,
+      "run_meta": {
+        "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/post-merge-transition-46149476856-attempt1/run_meta.json",
+        "size_bytes": 3996,
+        "sha256": "9e734a8dea39814a42f594e2c99e5544f6d36ceff53e93a9a48fefb5302f7079"
+      },
+      "job_log": {
+        "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/post-merge-transition-46149476856-attempt1/job_140992752727.log",
+        "size_bytes": 84007,
+        "sha256": "89be9055f89575bb501352ae061fbe9a23b11aef1d20dda4696b882aaeb51f46"
+      },
+      "report_json": {
+        "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/post-merge-transition-46149476856-attempt1/evidence/ci-46149476856-1/report.json",
+        "size_bytes": 5328,
+        "sha256": "86a38dc20a261754c84010dfeb72a5dee4edccf6f7aa6f191ccb98cf20982d16"
+      }
+    },
+    "phase_e_steady_state_push_attempt2": {
+      "workflow_run_id": 46149476856,
+      "attempt": 2,
+      "job_id": 140995636982,
+      "run_id": "ci-46149476856-2",
+      "is_transition": false,
+      "policy_file": "policies/checks.json",
+      "baseline_fallback": false,
+      "verdict": "PASS",
+      "checks_passed": 15,
+      "checks_total": 15,
+      "run_meta": {
+        "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/steady-state-46149476856-attempt2/run_meta.json",
+        "size_bytes": 3996,
+        "sha256": "a09b3005075ead8d452e0b196e959a2e5ac8eb67338315ab2ea7501b52c8618a"
+      },
+      "job_log": {
+        "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/steady-state-46149476856-attempt2/job_140995636982.log",
+        "size_bytes": 84271,
+        "sha256": "d95fe4fc3c5f9e6ab4f2e2788fafbf9195adcd43f19f337d208493ed03372204"
+      },
+      "candidate_report_json": {
+        "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/steady-state-46149476856-attempt2/evidence/ci-46149476856-2/report.json",
+        "size_bytes": 5332,
+        "sha256": "b52160c271cb9bb39b0235db25fc33039c0662c7df0265bfe2505abb417513f5"
+      },
+      "diagnostic_report_json": {
+        "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/steady-state-46149476856-attempt2/evidence/ci-46149476856-2-diagnostic/report.json",
+        "size_bytes": 5338,
+        "sha256": "d4d872d2a9b48750140597e0be2221fda5e0e70ddcce89fa9201efa91aaafe6b"
+      }
+    }
+  },
+  "g6_deliverables": {
+    "L04A_G6_FINAL_MERGE_REPORT.md": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/L04A_G6_FINAL_MERGE_REPORT.md",
+      "size_bytes": 6182,
+      "sha256": "ebf24f7b8e50346d8284d2ff6c966b6bef637ea1774ae9a518c2b332eea86195"
+    },
+    "L04A_G6_POST_MERGE_TRANSITION_EVIDENCE.json": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/L04A_G6_POST_MERGE_TRANSITION_EVIDENCE.json",
+      "size_bytes": 4030,
+      "sha256": "ba13e71f29fcf20a4b46466084b6e134b54221ace2485e11f6ee7516a2b28baa"
+    },
+    "L04A_G6_POLICY_SYNCHRONIZATION_RECORD.json": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/L04A_G6_POLICY_SYNCHRONIZATION_RECORD.json",
+      "size_bytes": 2466,
+      "sha256": "5437dcc5fbfcba7cf163fd425764bd6eb295cb1a2aaed5dfcc7d559a329ed98e"
+    },
+    "L04A_G6_STEADY_STATE_VERIFICATION.md": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/L04A_G6_STEADY_STATE_VERIFICATION.md",
+      "size_bytes": 4625,
+      "sha256": "1e6261a73e5a443a0a266b2c1724cb267eb096db9282cab1ffa333afa5a2fa94"
+    },
+    "L04A_G6_TRACEABILITY_CLOSURE_PROPOSAL.md": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/L04A_G6_TRACEABILITY_CLOSURE_PROPOSAL.md",
+      "size_bytes": 7860,
+      "sha256": "b3a32e4677a10146c15908f9d20173d516b153302d35a9d88a24247087b311f9"
+    },
+    "L04B_IMPLEMENTATION_READINESS_HANDOFF.md": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/L04B_IMPLEMENTATION_READINESS_HANDOFF.md",
+      "size_bytes": 12919,
+      "sha256": "b9dbb1787ab409c3deb8b10a64512c965973ef94cfe13f9e8ba77ae49a710b65"
+    },
+    "L04A_CHECKPOINT.md": {
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/L04A_CHECKPOINT.md",
+      "size_bytes": 2575,
+      "sha256": "bcd2667106f151410a6a2501f7f705eb8e42d5d74752b5965498ebe01a286263"
+    }
+  }
+}

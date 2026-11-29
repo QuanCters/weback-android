@@ -1,0 +1,123 @@
+{
+  "schema_version": "l04b-r2-findings-register-v1",
+  "stage": "L04B-R2",
+  "change_id": "LOC-001",
+  "task": "Task 6",
+  "baseline_candidate_sha": "4d0c8205e625d670bc933013d65a2993ecdbc8d6",
+  "final_candidate_sha": "0eef66be8545064279766e0cef7642c44f698a9b",
+  "final_candidate_tree_sha": "cb7dbf916d2cb759f5f39b977852264ae6489d9b",
+  "canonical_base_sha": "d52d685de768cf187d7156a925e825f17ea91111",
+  "prior_g5_reviewer_id": "da443915-b52f-4552-8730-39237eb9e3c9",
+  "execution_owner_id": "a44e3eda-2eea-4e0d-bb7d-b0d43958765e",
+  "findings": [
+    {
+      "id": "R2-P1-01",
+      "severity": "P1",
+      "challenge_summary": "Socket registration and generation ownership race in ReceiveOnlyTcpSource and non-atomic activeSource check-then-clear in VariantStreamSource.onCompletion",
+      "triage_disposition": "CONFIRMED_DEFECT",
+      "status": "CLOSED",
+      "root_cause_on_4d0c8205": [
+        "ReceiveOnlyTcpSource.closeSessionSocket() performed activeSessions.remove(sessionGeneration) ?: return before setting closedOrCancelled and closing the socket; if close() ran while unconnectedSocketFactory()/socketOpener() was in flight, the reader subsequently registered the late socket on the detached TrackedSession and called closeSessionSocket(), which observed null from activeSessions.remove() and exited without closing the late socket.",
+        "ReceiveOnlyTcpSource.rawSocket.connect() catch block previously called closeSession(), setting closedOrCancelled=true on organic connect I/O failures before emitting StreamFailure.",
+        "VariantStreamSource.openStream().onCompletion read and cleared @Volatile activeSource non-atomically (if (activeSource === delegate) activeSource = null), allowing old-generation cleanup to race with newer-generation openStream() publication or VariantStreamSource.close() before Flow collection started."
+      ],
+      "red_reproduction": {
+        "tested_sha": "4d0c8205e625d670bc933013d65a2993ecdbc8d6",
+        "log_file": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/l04b_r2_red_details.txt",
+        "outcome": "FAILED_AS_EXPECTED",
+        "assertion_error": "java.lang.AssertionError: R2-P1-01: late-created socket after concurrent close() MUST be explicitly closed at ReceiveOnlyTcpBoundaryTest.kt:419"
+      },
+      "minimal_patch": {
+        "file": "app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt",
+        "lines": "41-193, 221-310",
+        "changes": [
+          "Replaced split AtomicReference/AtomicBoolean and lockless ConcurrentHashMap session cleanup with monitor-synchronized sessionsLock + TrackedSession.lock (attachSocketIfOpen rejects if closedOrCancelled, detachSocket detaches on organic connect exception without marking user cancellation, closeAndDetach atomically marks closed and extracts socket, closeSession always invokes session.closeAndDetach() even if already removed from activeSessions).",
+          "Replaced VariantStreamSource @Volatile activeSource check-then-clear with ownershipLock + ActiveStreamHandle (synchronized activeHandle check-and-clear on handle identity and cancellation flag gating cold Flow collection)."
+        ]
+      },
+      "regression_tests": [
+        "com.weback.robot.protocol.local.ReceiveOnlyTcpBoundaryTest#closeRacingWithBlockedUnconnectedFactoryClosesLateSocketAndVariantStreamSourcePreservesNewerGeneration",
+        "com.weback.robot.protocol.local.ReceiveOnlyTcpBoundaryTest#connectingBlockedSocketClosesWithin1000msOnCancellationAndFailingConnectClosesSocket",
+        "com.weback.robot.protocol.local.ReceiveOnlyTcpBoundaryTest#cancellationAndCloseUnblockBlockedReadPromptlyWithZeroOutboundBytes",
+        "com.weback.robot.protocol.local.ReceiveOnlyTcpBoundaryTest#generationSafeCloseDoesNotCloseNewerSessionSocketAndMismatchedPeerIsRejected"
+      ],
+      "mutation_verification": [
+        "M-L04B-06 (REVALIDATED_PRIOR: KILLED)",
+        "M-L04B-07 (REVALIDATED_PRIOR: KILLED)",
+        "M-L04B-08 (REVALIDATED_PRIOR: KILLED)",
+        "M-L04B-17 (REVALIDATED_PRIOR_REFACTORED: KILLED)",
+        "M-L04B-18 (NEW_R2_P1_01: KILLED)",
+        "M-L04B-19 (NEW_R2_P1_01: KILLED)"
+      ],
+      "green_outcome": "PASS on 0eef66be (180/180 local, CI 46176357568-1 PASS, l04b-r2-local 15/15 PASS)"
+    },
+    {
+      "id": "R2-P1-02",
+      "severity": "P1",
+      "challenge_summary": "Absolute deadline enforcement gap when Connected or MAP/Stream events arrive after 5,000ms / 30,000ms / 180,000ms before scheduled watchdogs resume",
+      "triage_disposition": "CONFIRMED_DEFECT",
+      "status": "CLOSED",
+      "root_cause_on_4d0c8205": [
+        "LocalMapRepository.handleStreamEvent() only checked partial-frame IN_FRAME_TIMEOUT and STALE inline, cancelling connectTimeoutJob on Connected without checking (nowMs - sessionStartedElapsedMs) >= 5_000 ms and omitting inline FIRST_MAP_TIMEOUT (30_000 ms) and SESSION_CAP (180_000 ms) evaluation before accepting late BytesChunk/EndOfStream/StreamFailure events.",
+        "connectDeadlineStartedElapsedMs and connectedElapsedMs were not stored or cleared alongside partialFrameStartedElapsedMs, duplicating deadline evaluation logic across the 4 watchdog coroutines."
+      ],
+      "red_reproduction": {
+        "tested_sha": "4d0c8205e625d670bc933013d65a2993ecdbc8d6",
+        "log_file": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/l04b_r2_red_details.txt",
+        "outcome": "FAILED_AS_EXPECTED",
+        "assertion_error": "java.lang.AssertionError: expected:<ERROR> but was:<WAITING_FOR_MAP> at LocalTimeoutAndEofTest.kt:532"
+      },
+      "minimal_patch": {
+        "file": "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt",
+        "lines": "69-71, 170-175, 337-390, 790-980",
+        "changes": [
+          "Added explicit connectDeadlineStartedElapsedMs and connectedElapsedMs anchors alongside partialFrameStartedElapsedMs with clearDeadlineAnchorsLocked() across all terminal/idle/disconnect transitions.",
+          "Implemented unified chronological deadline evaluator evaluateDueDeadlinesLocked(expectedGen, nowMs) invoked at entry of handleStreamEvent(), refreshClock(), and all 4 watchdog coroutines, enforcing earliest expired deadline with design.md §3.3 Error precedence (already-committed Error wins; otherwise expired SESSION_LIMIT_REACHED wins cleanly) and preserving existing 15s partial-frame and synthetic replay behavior.",
+          "Removed duplicate inline IN_FRAME_TIMEOUT block in handleBytesChunkLocked now handled identically by evaluateDueDeadlinesLocked()."
+        ]
+      },
+      "regression_tests": [
+        "com.weback.robot.app.local.LocalTimeoutAndEofTest#enforcesAbsoluteDeadlinesAtStreamEventBoundariesBeforeWatchdogCoroutinesResume",
+        "com.weback.robot.app.local.LocalTimeoutAndEofTest#coalescedAuxAndTrajectoryCompletionResetsInFrameDeadlineForTrailingPartialBytes",
+        "com.weback.robot.app.local.LocalTimeoutAndEofTest#enforcesAllEightInFrameDeadlineAndPartialBoundaryCasesAnd180sSessionCapVsErrorRace"
+      ],
+      "mutation_verification": [
+        "M-L04B-10 (REVALIDATED_PRIOR: KILLED)",
+        "M-L04B-11 (REVALIDATED_PRIOR: KILLED)",
+        "M-L04B-12 (REVALIDATED_PRIOR_REFACTORED: KILLED)",
+        "M-L04B-13 (REVALIDATED_PRIOR: KILLED)",
+        "M-L04B-16 (REVALIDATED_PRIOR: KILLED)",
+        "M-L04B-20 (NEW_R2_P1_02: KILLED)",
+        "M-L04B-21 (NEW_R2_P1_02: KILLED)",
+        "M-L04B-22 (NEW_R2_P1_02: KILLED)"
+      ],
+      "green_outcome": "PASS on 0eef66be (180/180 local, 243/243 debug, 243/243 pilot, CI 46176357568-1 PASS)"
+    },
+    {
+      "id": "R2-V01",
+      "severity": "V1 (Verification Oracle Gap)",
+      "challenge_summary": "Weak assertion observedGenerations.last() <= 20L in LocalBackpressureBoundsTest.kt:122 could not distinguish conflation from non-conflated delivery or prove latest generation 20L convergence",
+      "triage_disposition": "CONFIRMED_ORACLE_GAP_PRODUCTION_BOUNDED",
+      "status": "CLOSED",
+      "production_buffering_audit": {
+        "receive_only_tcp_channel_capacity": "callbackFlow uses default Channel.Factory.BUFFERED (capacity 64 items) suspending send(); each BytesChunk holds <= readChunkSizeBytes (DEFAULT_READ_CHUNK_SIZE_BYTES = 8_192 bytes, max ~512 KiB transient IO chunk buffer).",
+        "framer_buffering": "HoslamStreamFramer holds only 12-byte staging header + single active incomplete frame (<= 2_097_152 bytes); zero completed-frame backlog queue.",
+        "repository_conflation": "LocalMapRepository.state is MutableStateFlow (conflated capacity 1), retaining strictly 1 latest RasterSnapshot (<= 1024x1024 bytes) plus single in-progress decode.",
+        "ui_bitmap_caching": "MapCanvas caches strictly 1 ImageBitmap keyed by snapshot.frameGeneration."
+      },
+      "strengthened_verification": {
+        "file": "app/src/testLocal/java/com/weback/robot/app/local/LocalBackpressureBoundsTest.kt",
+        "lines": "45-210",
+        "changes": [
+          "Added explicit negative control using MutableSharedFlow(extraBufferCapacity = 32) proving non-conflated delivery yields size == 20 and fails the strengthened < 20 conflation oracle.",
+          "Replaced sleep-based delay(25) loop with deterministic CompletableDeferred synchronization: frame 1 blocks collector -> frames 2..20 burst to DISCONNECTED(REMOTE_EOF) with collector still at [1L] -> collector unblocked -> asserts finalObserved.first() == 1L, finalObserved.last() == 20L, finalObserved.size < 20, final 1024x1024 SHA-256, mapCount == 20L, 0 main-thread socket I/O, and <= 200 diagnostic entries."
+        ]
+      },
+      "mutation_verification": [
+        "In-test nonConflatingFlow negative control (20/20 delivered, rejected by < 20 oracle)",
+        "M-L04B-23 (NEW_R2_V01: freezing frameGeneration = 1L on MAP decode — KILLED behaviorally by strengthened LocalBackpressureBoundsTest)"
+      ],
+      "green_outcome": "PASS on 0eef66be (confirmed < 20 intermediate conflation + final gen 20L convergence + existing 1024x1024 raster SHA & bitmap recomposition assertions intact)"
+    }
+  ]
+}

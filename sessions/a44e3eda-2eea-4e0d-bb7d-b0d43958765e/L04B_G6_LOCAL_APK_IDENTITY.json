@@ -1,0 +1,51 @@
+{
+  "artifact": "L04B_G6_LOCAL_APK_IDENTITY",
+  "phase": "PHASE_A_PREFLIGHT",
+  "apk_path_relative": "app/build/outputs/apk/local/app-local.apk",
+  "apk_path_absolute": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/build/outputs/apk/local/app-local.apk",
+  "built_on_candidate_sha": "0eef66be8545064279766e0cef7642c44f698a9b",
+  "built_on_tree_sha": "cb7dbf916d2cb759f5f39b977852264ae6489d9b",
+  "merged_main_sha": null,
+  "merged_main_tree_sha": null,
+  "tree_equivalence_verified": null,
+  "sha256": "f490a36451650d1f1cd2812cfb0336d7619eb60b6b274f6e940785c84096e0c9",
+  "size_bytes": 25157705,
+  "application_id": "com.weback.robot.local",
+  "version_code": 1,
+  "version_name": "0.1.0-alpha",
+  "min_sdk": 31,
+  "target_sdk": 35,
+  "compile_sdk": 35,
+  "application_label": "WeBack Robot Local Map (Read-Only)",
+  "launchable_activity": "com.weback.robot.MainActivity",
+  "uses_permissions": [
+    "android.permission.INTERNET",
+    "com.weback.robot.local.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+  ],
+  "uses_cleartext_traffic": false,
+  "network_security_config_declared": true,
+  "debuggable": true,
+  "signing": {
+    "apksigner_verified": true,
+    "scheme_v1": false,
+    "scheme_v2": true,
+    "scheme_v3": false,
+    "scheme_v3_1": false,
+    "scheme_v4": false,
+    "signer_dn": "C=US, O=Android, CN=Android Debug",
+    "cert_sha256": "18c66cc394a5453a60eb8fabfa02a9975c32ee7208e84c33ff590f741d6df0d0",
+    "cert_sha1": "70fe61912211e7e9307f4ce3651efbe8e168f5f1",
+    "key_algorithm": "RSA",
+    "key_size_bits": 2048,
+    "public_key_sha256": "8cc20901828f90edbfba1d5a0f218a19dbe8f11352094d1ef0b90c754206f7ab"
+  },
+  "apk_validator_local_status": "PASS",
+  "dex_inventory": {
+    "reference": "scratch/l04b_r2_dex_inventory.json",
+    "dex_file_count": 10,
+    "total_class_count": 452,
+    "live_class_count": 22,
+    "live_kt_facade_count": 0,
+    "cloud_class_count": 0
+  }
+}

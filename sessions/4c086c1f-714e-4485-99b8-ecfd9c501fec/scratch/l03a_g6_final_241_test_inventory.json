@@ -1,0 +1,406 @@
+{
+  "total": 241,
+  "classes": {
+    "com.weback.robot.ConnectivityRecoveryTest": [
+      "testConnectivityErrorMappingCoversAllVariantsWithoutSecretLeaks",
+      "testAndroidElapsedRealtimeIncludesDeepSleepInAuthLifetimeAndBootProvider",
+      "testEndToEndOfflineLifecycleSignInPersistInventoryFilterWsTelemetryAndSignOut"
+    ],
+    "com.weback.robot.app.local.LocalAppContainerNonFallbackTest": [
+      "ac501_3_defaultAppContainerExposesProviderFactoryAndResolutionOracleSeams"
+    ],
+    "com.weback.robot.app.local.LocalDiagnosticLoggerTest": [
+      "loggerEnforcesBoundedRingBufferAndMaxLineLength",
+      "diagnosticEventStructurallyExcludesStringsThrowablesAndByteArrays"
+    ],
+    "com.weback.robot.app.local.LocalMapRepositoryTest": [
+      "zeroMapCleanEofRejectsMapViewAcceptanceEvenWithAuxAndTrajectoryFrames",
+      "syntheticReplaySurvivesConfigChangeAndStopsLiveSourceCleanlyOnConfigChange",
+      "malformedStreamFailsWithoutPartialMapCorruptionAndEnforcesInFrameDeadline",
+      "auxAndTrajectoryNeverResetMapFreshnessOrRecoverFromStale_killsM11b",
+      "syntheticValidMixedReplayDeliversFourMapsOneAuxOneTrajAndCleanEof",
+      "repositoryInvokesInjectedCodecFactoriesPerSessionWithoutTransportFallbackDependencies"
+    ],
+    "com.weback.robot.app.local.SyntheticReplayTelemetrySourceTest": [
+      "shaMismatchOrMissingAssetEmitsTypedAssetLoadFailure",
+      "packagedAssetStreamsExactValidMixedBytesWithDefensiveCopies",
+      "pauseAndResumeGateMidStreamEmissionDeterministically",
+      "streamInterfaceExposesZeroWriteOrCommandMethods"
+    ],
+    "com.weback.robot.app.pilot.Fct004AcceptanceRemediationTest": [
+      "fix401_networkAdmissionBoundaryDeniesUnadmittedDirectAndStaleCallsBeforeMockWebServer",
+      "fix405_staleCleanupAndUnresolvedOldCleanupNeverCorruptOrSignOutNewerPilotRun",
+      "fix403_blocksAuthorizationReplayAndEnforcesStricterReconnectAndHttpTimeoutBudgets",
+      "fix402_exactAuthorizedAccountBindingRejectsWrongAccountAndRedactedAliasWithZeroRequests"
+    ],
+    "com.weback.robot.app.pilot.Fct004BPreInternetSecurityTest": [
+      "bSec01_singleUseTicketBlocksReplayAcrossMockWebServerAndDistinguishesIntermediateVerify",
+      "bSec01_forgedAndTamperedAdmissionTicketsRejectedFailClosed",
+      "bSec02_directAuthGatewayInvocationWithDifferentAccountInSameRegionMakesZeroNetworkRequests",
+      "bFix01_finalDispatchBindsSerializedLoginEnvelopeAccountAndCallingCode",
+      "bSec03_absoluteMonotonicClockAndDeepSleepTriggersFullGenerationFencedCleanup"
+    ],
+    "com.weback.robot.app.pilot.Fct004CApprovedOperationScopeTest": [
+      "loginPlusInventoryPermitsAtMostOneInventoryAndContradictoryListsFailClosed",
+      "loginOnlyExternalRecordProducesLoginOnlyRuntimeAuthorizationAndZeroInventoryRequests"
+    ],
+    "com.weback.robot.app.pilot.Fct004CDurableConsumptionFaultTest": [
+      "realRuntimeModeRejectsUnsupportedOrMissingInstalledApkVerification",
+      "unreadableMalformedAndUnwritableLedgerFailClosedWithZeroNetwork",
+      "reusedAuthIdReusedDigestActivationFailureAfterConsumptionAndPendingDeleteFailure"
+    ],
+    "com.weback.robot.app.pilot.Fct004CExpiryAndTeardownTest": [
+      "enforces15MinMonotonicExpiryGenerationFencedTeardownAndStorageFailureReporting"
+    ],
+    "com.weback.robot.app.pilot.Fct004CExternalApprovalTrustBoundaryTest": [
+      "rejectsPasswordInRecordMissingProvenanceRefApkMismatchAndReuseAcrossRestart",
+      "unprovisionedOrDigestMismatchedOrModifiedRecordCannotActivateLiveSession"
+    ],
+    "com.weback.robot.app.pilot.Fct004CInventoryValidationTest": [
+      "preApprovedOriginPermitsOneTargetInventoryQueryWithZeroWsAndExposesTargetOnly",
+      "missingMismatchedUnsupportedOrMalformedTargetTerminatesRunSafely"
+    ],
+    "com.weback.robot.app.pilot.Fct004CPilotAdmissionTest": [
+      "acceptsStrictZeroWsFct004CBudgetsAndRejectsExceeding15MinOrWsMismatch",
+      "offlineBuildRejectsLivePilotActivationWhilePilotBuildAcceptsValidContext",
+      "rejectsMissingPlaceholderIncompleteCheckboxAndMockAuthorizations"
+    ],
+    "com.weback.robot.app.pilot.Fct004CProtocolEnvelopeTest": [
+      "capturesEvidenceGroundedLoginEnvelopeAndEnforcesSingleAttemptZeroRetryZeroMismatchRequests"
+    ],
+    "com.weback.robot.app.pilot.Fct004CQuarantineTerminationTest": [
+      "unknownDynamicOriginRetainsOnlySanitizedSummaryDiscardsTokenRevokesAuthAndBlocksFollowUpRequests"
+    ],
+    "com.weback.robot.app.pilot.PilotBudgetEnforcementTest": [
+      "testEnforcesOneLoginOneInventoryAndCumulativeReconnectCapWithoutResettingOnOpen"
+    ],
+    "com.weback.robot.app.pilot.PilotEmergencyCancellationTest": [
+      "testCancelsDuringLoginInventoryOriginQuarantineHandshakeReconnectDelayAndBlocksLateCallbacks"
+    ],
+    "com.weback.robot.app.pilot.PilotInventoryCapabilityTest": [
+      "testQuarantinesUnpinnedOriginsAndFiltersNonLaserOrMismatchedTargetDevice"
+    ],
+    "com.weback.robot.app.pilot.PilotKillSwitchTest": [
+      "testEmergencyDisconnectRevokesNetworkBeforeSlowDiskAndReportsIncompleteStorageHonestly"
+    ],
+    "com.weback.robot.app.pilot.PilotProtocolProbeTest": [
+      "testCaptchaAbortsWithoutAutomationAndUtf8RejectionAbortsWithoutMd5Fallback"
+    ],
+    "com.weback.robot.app.pilot.PilotWebSocketBoundsTest": [
+      "testReadOnlyWsHydrationAndAutomaticDisconnectOnMonotonicObservationDeadline"
+    ],
+    "com.weback.robot.app.session.CrossAccountIsolationTest": [
+      "testRapidAccountSwitchDiscardsStaleAccountInventoryAndSelection"
+    ],
+    "com.weback.robot.app.session.PersistenceOrderingFaultTest": [
+      "testLogoutDuringSuspendedSaveAndStaleClearNeverOverwritesNewerAccount"
+    ],
+    "com.weback.robot.app.session.ReviewRegressionTest": [
+      "testCancellationExceptionPropagatesThroughOkHttpGateways",
+      "testTransientInventoryErrorPreservesLoadedStateAndRefreshAdvancesEpochAndSaveFailureClearsOldBlob",
+      "testSelectDeviceAfterWsConnectDoesNotBreakGenerationAndSendStallSchedulesOnce"
+    ],
+    "com.weback.robot.app.session.SessionCoordinatorTest": [
+      "testFailedSaveAndFailedClearFailClosed",
+      "testAccountSwitchAndLate401EpochIsolation",
+      "testConcurrentSignInCollapsesAndLogoutDuringLoginDiscardsPersistence"
+    ],
+    "com.weback.robot.app.session.SessionTimeSemanticsTest": [
+      "testProductionRefreshDisabledDefaultsToReauthAndSyntheticRefreshCollapses",
+      "testRestoreSameBootPreservesLifetimeAndRebootOrRollbackRequiresReauth"
+    ],
+    "com.weback.robot.app.session.T4SecurityRemediationRegressionTest": [
+      "fix304_storageCleanupFailureDuringReplacementBlocksNewSessionDuplicateSingleFlightAndLateAccountAIgnored",
+      "fix303_delayedPersistencePreservesOriginalLifetimeRejectsExpiredAndGuardsRefreshOverflow",
+      "fix301_cancellationWhileWaitingForPersistenceLockStillExecutesDurableClear",
+      "fix304_failedAccountReplacementWipesPriorAccountAndGatewayNegativeRemainsSideEffectFree",
+      "fix302_combinedDeleteTombstoneAndKeystoreFailureOnLogoutNeverSilentlyRestoresOnRestart",
+      "fix301_invalidateForEpochCancelledBeforeLockAcquisitionAndStaleClearNeverDeletesNewerAccount"
+    ],
+    "com.weback.robot.core.AppContainerTest": [
+      "testContainerInstantiationAndSingletonScoping",
+      "testContainerCloseStopsActiveSimulatorJobs",
+      "testInitialSimulatorTransportState"
+    ],
+    "com.weback.robot.core.PilotBuildSeparationTest": [
+      "testVariantIdentityLabelingAndDefaultOfflineIsolation"
+    ],
+    "com.weback.robot.domain.AuthModelsTest": [
+      "testCredentialModelsMaskSecretsInToString"
+    ],
+    "com.weback.robot.domain.ControlAvailabilityTest": [
+      "testControlAvailabilityTruthTableAcrossAllModesAndOverlays"
+    ],
+    "com.weback.robot.domain.DeviceCapabilityClassifierTest": [
+      "testGroundedLaserSlamPrefixesMapToMvpSupportedShadowWs",
+      "testGroundedExcludedAndNonLaserFamilies"
+    ],
+    "com.weback.robot.domain.DomainPurityTest": [
+      "testDomainPackageHasZeroFrameworkOrNetworkImports"
+    ],
+    "com.weback.robot.domain.RobotCommandTest": [
+      "testCanonicalWireStatusTokens"
+    ],
+    "com.weback.robot.domain.RobotModeTest": [
+      "testAllEightRobotModesExist"
+    ],
+    "com.weback.robot.domain.RobotStateInvariantsTest": [
+      "testBatteryBelowZeroThrows",
+      "testBatteryAboveHundredThrows",
+      "testBoundaryZeroAndHundredValid",
+      "testIsFaultConsistency",
+      "testIsDockedAcrossAllEightModes"
+    ],
+    "com.weback.robot.domain.RobotStateMachineTest": [
+      "testRejectionPrecedenceOrderExplicitly",
+      "testExhaustiveEightByFourTransitionMatrixAcrossBoundariesAndFaults"
+    ],
+    "com.weback.robot.domain.RobotStateTest": [
+      "testDefaultRobotStateValues",
+      "testDataClassCopyImmutability",
+      "testBatteryBoundaryValidation",
+      "testIsDockedPredicate"
+    ],
+    "com.weback.robot.domain.SessionStateMachineTest": [
+      "testValidStateTransitionsAndEpochFencing"
+    ],
+    "com.weback.robot.domain.TokenExpiryPolicyTest": [
+      "testOverflowAndInvalidTimestampsFailClosed",
+      "testDeepSleepAndPriorElapsedAccumulation",
+      "testSameBootProcessRestartPreservesRemainingLifetimeAndIgnoresJwtExpClaim",
+      "testRebootUnknownBootAndClockRollbackFailClosed",
+      "testExact80PercentAnd100PercentBoundariesViaIndependentLiterals"
+    ],
+    "com.weback.robot.domain.pilot.PilotAuthorizationGateTest": [
+      "testEnforcesMonotonicDeadlineAndRevocation",
+      "testRejectsMissingExternalApprovalAndUiCheckboxSubstitution",
+      "testDefaultsToDisabledAndNeverRestoresAcrossRestart",
+      "testRejectsExpiredMismatchedAndIncompleteContexts"
+    ],
+    "com.weback.robot.domain.pilot.ReadOnlyPilotGuardTest": [
+      "testRejectsAllPhysicalRobotCommandsAndTriggersPilotAbort"
+    ],
+    "com.weback.robot.protocol.SimulatorRobotTransportTest": [
+      "testOneShotFailureInjectionAndCloseLifecycleLeakPrevention",
+      "testConcurrentCloseDuringTimedTicksAndCommandsPreventsPostCloseMutation",
+      "testSimulatorConfigHasDocumentedSyntheticDefaults",
+      "testBatteryProgressionClampsWithinBoundsWithoutOverflow",
+      "testInitialZeroBatteryAndNonZeroErrorNormalization",
+      "testSimulatorConfigRejectsThresholdDisagreementAndInvalidBounds",
+      "testCleanDrainageAutoReturnsBelowFifteenAndZeroBatteryUndockedEntersFault",
+      "testObsoleteDockingAndChargingJobsCancelledByNewerTransitions",
+      "testConcurrentSendCommandSerializesSafelyViaStateMutex",
+      "testFaultInjectionDuringAckDelayPreventsStaleCommandCommit",
+      "testCommandVsTickRaceRevalidatesAtCommitPoint",
+      "testInitialChargingAtHundredTransitionsToDockOnTick",
+      "testCloseWhileCommandPendingInAckDelayRejectsAndPreventsMutation",
+      "testQueuedCommandDuringCloseNeverDeadlocksOrAcknowledgesAfterClose",
+      "testCloseWaitsForInFlightCommitAndOrdersSynchronously",
+      "testBatteryThresholdAgreementAcrossCommandAdmissionAndAutoReturn",
+      "testDeterministicVirtualTimeReturnToDockChargingToDockLifecycle"
+    ],
+    "com.weback.robot.protocol.auth.OkHttpAuthGatewayNegativeTest": [
+      "testRejects401_403_500_302_MalformedAndUntrustedUrls"
+    ],
+    "com.weback.robot.protocol.auth.OkHttpAuthGatewayTest": [
+      "testProductionTrustRemainsDisabledByDefaultInAuthGateway",
+      "testRegionRouterMapsCnGlobalAndRejectsMalformed",
+      "testMockWebServerLoginEnvelopeContractAndSafeLogging"
+    ],
+    "com.weback.robot.protocol.inventory.OkHttpDeviceInventoryGatewayTest": [
+      "testFetchInventoryHeadersPayloadEmptyAndBoundaryHydration"
+    ],
+    "com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest": [
+      "testInvalidAuxLengthsFailWithUnsupportedLayout",
+      "testArbitraryOpaqueBitPatternsIncludingIeee754NaNAndInfinityDecodeWithoutInterpretationOrCrash",
+      "testDefensiveEmpty16ByteAndValidNonEmptyTrajectoryFramesEmitExactOpaqueSlotCount",
+      "testValid20ByteAuxFramesSucceedWithOpaqueByteCount4",
+      "testNoFloatCoordinateParsingOrUnverifiedPoseHeadingBatteryCalibrationModelsExist",
+      "testMisalignedTrajectoryLengthsFailWithUnsupportedLayout"
+    ],
+    "com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest": [
+      "testImportedSyntheticFixturesMatchAuthoritativeHashesAndSizes",
+      "testCallerChunkArrayMutationAfterFeedDoesNotAffectFraming",
+      "testCoalescedValidMixedSingleChunkMatchesIndependentManifestExpectations",
+      "testFixedChunkSizes1Byte7Bytes12BytesProduceIdenticalValidMixedFrames",
+      "testEmptyChunksAndSliceOffsetsDoNotCorruptStream",
+      "testInvalidFeedSliceBoundsFailWithIllegalArgumentException",
+      "testDeterministicSeededRandomChunkPartitionsProduceIdenticalFrames",
+      "testEverySplitPositionAcrossValidMixedAndSmallLiteralFrames"
+    ],
+    "com.weback.robot.protocol.local.codec.HoslamFramerEofTest": [
+      "testEmptyStreamFollowedByFinishIsCleanEndOfStream",
+      "testTruncatedBinFixtureFailsWithTruncatedFrameAtOffset0And43BytesRead",
+      "testTerminalFailureIsolationAcrossAllErrorKindsAndCleanResetRecovery",
+      "testCleanBoundaryEndOfStreamIsIdempotent",
+      "testValidFrameFollowedByMalformedFramePreservesValidPrefixAndSuppressesTrailingFrames",
+      "testValidFrameFollowedByTruncatedFrameEmitsPriorFrameThenFailsAtFinish",
+      "testTruncationAtEveryRelevantByteOffsetAcrossValidMixedStream"
+    ],
+    "com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest": [
+      "testSupportsAllThreeLiteralMagicHeadersWithExactChecksumAndOffsets",
+      "testReadU32LeUsesUnsignedMaskingAcrossAllFourByteLanes",
+      "testHighBitUnsignedByteValuesInBodyAndLengthContributePositivelyToChecksum",
+      "testExactMagicMatchingRejectsSingleByteOrCaseModifications",
+      "testAcceptsMaximumEnvelopeSize2MiBWithValidChecksum",
+      "testFramingAcceptsValidEnvelopeFixturesBadPaddingAndZeroWidthForL02BRejection"
+    ],
+    "com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest": [
+      "testUnsignedHighBitAndAboveCapLengthsEmitStrictlyFrameTooLarge",
+      "testDeterministicErrorPrecedenceWithMultipleSimultaneousDefects",
+      "testDeclaredLengthsBelow16EmitInvalidLengthWhile16Succeeds",
+      "testInvalidChecksumFromBodyMutationOrChecksumWordMutation",
+      "testSyntheticNegativeFixturesProduceExactErrorsAtOffset0"
+    ],
+    "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest": [
+      "testBadPaddingFixtureAndNonzeroPaddingAtEveryApplicablePositionEmitInvalidPadding",
+      "testAllFourValidPaddingLengthsDecodeCleanly",
+      "testMultiFaultLayoutPrecedenceAndExactFrameStartOffsetPropagation",
+      "testUnsignedHighBitAndOverflowProneDimensionsEmitInvalidDimensionsWithExactLongValues",
+      "testMaxValid1024x1024MapDimensionsPassLayoutValidation",
+      "testMapTotalLengthBelow40EmitsUnsupportedLayoutAcrossAllShortEnvelopeSizes",
+      "testZeroWidthFixtureAndZeroHeightDimensionsEmitInvalidDimensions",
+      "testShortAndLongRasterLayoutsWithValidEnvelopeEmitLayoutMismatch",
+      "testDimensionsExceeding1024FailWithInvalidDimensions"
+    ],
+    "com.weback.robot.protocol.local.codec.HoslamPropertyStressTest": [
+      "testSeededValidStreamReassemblyMatchesSingleChunkBaselineAcross200Sessions",
+      "testSeededMutatedAndAdversarialStreamsFailClosedWithBoundedInternalBuffers",
+      "testMaximumValid1024x1024RasterDecodesWithinBoundedMemoryWithoutOom",
+      "testSeededValidMixedMapAuxTrajectoryStreamsDecodeDeterministicallyAcross150Sessions",
+      "testSeededMalformedMapAuxTrajLayoutsFailDeterministicallyAcross300Trials",
+      "testRepeatedMaxSizeFramesRespectSingleActiveBufferLifecycle"
+    ],
+    "com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest": [
+      "testRasterSnapshotDefensiveInputAndOutputMutationIsolationAndBoundsSafePixelAt",
+      "testRasterSnapshotAndDecoderRejectInvalidConstructorArguments",
+      "testAsymmetricRasterDecodesInExactRowMajorTopLeftOrderWithoutFlipOrNormalization",
+      "testRasterSnapshotEqualityHashCodeAndRedactedToString",
+      "testValidZlibCompressedBytesInPayloadAreReturnedAsRawPixelsWithoutInflaterDecompression",
+      "testValidMixedAllFourMapsMatchManifestGoldenPixelsAndSha256",
+      "testCodecAndMapDomainSourcesContainZeroZlibOrCompressionReferences"
+    ],
+    "com.weback.robot.protocol.local.codec.RawHoslamFrameContractTest": [
+      "testConstructorDefensivelyCopiesInputArray",
+      "testHoslamFrameInitRejectsInvalidLengthsAndSlotCountOverflows",
+      "testToStringRedactsPayloadAndNeverLeaksBinaryContents",
+      "testOutOfBoundsByteAccessThrowsIndexOutOfBoundsException",
+      "testMutatingReturnedCopiesDoesNotAlterFrameState",
+      "testContentEqualityAndHashCode"
+    ],
+    "com.weback.robot.protocol.pilot.PilotStructuralBoundaryTest": [
+      "testBlocksAllOutboundWsAppFramesAndArbitraryHttpPayloadsWhilePreservingControlFramesAndSimulator"
+    ],
+    "com.weback.robot.protocol.ws.OkHttpWebSocketTransportTest": [
+      "test401HandshakeShortCircuitsReconnectsAndStaleGenerationIgnored",
+      "testWsUpgradeHeadersTelemetryStall401ShortCircuitAndConnectedExpiry"
+    ],
+    "com.weback.robot.protocol.ws.TelemetryOwnershipTest": [
+      "testUnselectedUnknownAndUnsupportedTelemetryNeverMutatesRobotState"
+    ],
+    "com.weback.robot.protocol.ws.WebSocketGenerationIsolationTest": [
+      "testSupersededGenerationCallbacksAndReconnectTimersAreIgnored"
+    ],
+    "com.weback.robot.security.AuthorizedPilotEndpointTrustPolicyTest": [
+      "testEnforcesExactAuthOriginAndPathAndRejectsDowngrades",
+      "testEnforcesPinnedDynamicOriginsAndQuarantinesUnpinnedWithoutTrustingHumanClickAlone"
+    ],
+    "com.weback.robot.security.DiagnosticLoggerTest": [
+      "testAllowlistedStructuredDiagnosticLoggerSanitizesOutput"
+    ],
+    "com.weback.robot.security.EndpointTrustAndRedirectTest": [
+      "testHardenedOkHttpClientDisablesAutomaticRedirectsOn3xx",
+      "testMainSourcesContainNoGlobalSslMutationOrTrustAllTlsOrEncryptedPrefs",
+      "testProductionPolicyDisabledAndNegativeUriValidation",
+      "testLoopbackTrustPolicyRejectsUntrustedOriginsAndPublicDns"
+    ],
+    "com.weback.robot.security.KeystoreAeadTokenStoreTamperTest": [
+      "testPostDecryptMalformedRecordAndClearFailureTombstonePreventSilentRestore",
+      "testTamperBitFlipBadVersionOversizeTruncationAndMissingKeyFailClosed"
+    ],
+    "com.weback.robot.security.KeystoreAeadTokenStoreTest": [
+      "testAeadEnvelopeRoundTripDistinctCipherGeneratedIvsAndNoBackupFilesDir"
+    ],
+    "com.weback.robot.security.PilotIpAddressIsolationTest": [
+      "testRejectsAllIpv4AndIpv6SpecialUseRangesIncludingUlaCgnatAndMappedIpv6",
+      "testInjectedDnsFixtureBlocksNonGlobalDestinationBeforeSocketConnect"
+    ],
+    "com.weback.robot.security.PilotSanitizedExporterTest": [
+      "testExportsAllowlistedDiagnosticsAndScrubsAllSecretsAndPii"
+    ],
+    "com.weback.robot.security.PilotTlsHygieneTest": [
+      "testPilotClientEnforcesTimeoutNoRetryNoRedirectNoProxyAndFailsOnUntrustedTls"
+    ],
+    "com.weback.robot.security.SecretRedactorTest": [
+      "testRedactsHeadersOpaqueTokensJwtsNestedAndMalformedJsonUrlEncodedAndExceptions"
+    ],
+    "com.weback.robot.ui.DashboardViewModelControlTest": [
+      "testFullCleanPauseResumeDockMviLifecycle",
+      "testLocallyInvalidCommandRejectedWithoutInvokingTransport",
+      "testPreStartAndInactiveScopeCancellationNeverLeavesPendingStuck",
+      "testTransportRejectionAndUnexpectedExceptionPreserveCommittedTelemetry",
+      "testDuplicateAndConcurrentAdmissionsDispatchOnlyOnce",
+      "testStaleCompletionCannotOverwriteNewerCommandLifecycle",
+      "testExternalCancellationCleansPendingWithoutSwallowingAndAllowsRecovery",
+      "testPostSettlementDismissResetsFeedbackWithoutMutatingTelemetry",
+      "testConflictingCommandAndDismissDuringPendingPreserveActiveLock",
+      "testValidCommandLifecycleIdleToPendingToAcknowledgedWithSimulator",
+      "testAcknowledgedSettlementDoesNotRollbackNewerTelemetry",
+      "testBoundedCommandTimeoutRejectsAndReleasesLock"
+    ],
+    "com.weback.robot.ui.DashboardViewModelTest": [
+      "testTelemetryUpdatesCollectedAndEmitted",
+      "testInitialUiStateEmission",
+      "testCustomInitialStateEmission"
+    ],
+    "com.weback.robot.ui.map.LocalMapActivityNavigationTest": [
+      "syntheticReplaySurvivesRecreateAndExplicitNavigationHasZeroFallbackOnEmptyAndErrorStreams",
+      "ac501_3_nonFallbackOracleRequiresRealProviderAndCachedResolutionTelemetryAcrossScenarios"
+    ],
+    "com.weback.robot.ui.map.LocalMapTruthfulnessUiTest": [
+      "errorAfterValidMapDisplaysErrorStaleWithoutLiveClaim",
+      "fixedClockTruthfullyDisplaysLiveStaleErrorEofAndAccessibleSemantics",
+      "syntheticReplaySourceAndFreshnessStayTruthfulAcrossPausedStaleEofErrorAndClockJump",
+      "mapCanvasCachesSingleBitmapPerFrameGenerationAcrossZoomAndPan",
+      "unsupportedCapabilitiesDisabledAndVisiblyLabeledUnsupported"
+    ],
+    "com.weback.robot.ui.map.LocalReplayViewerTest": [
+      "malformedFixturesShowErrorWithoutPartialRenderAndPreservePriorValidMapOnlyWhenPriorExisted",
+      "zeroMapCleanEofStreamFailsMapViewAcceptanceWithoutRenderingCanvas",
+      "syntheticAssetReplaySupportsPlayPauseRestartAndVisualPanZoomReset",
+      "grayscaleSnapshotMapsArgbUnsignedBytesCorrectly"
+    ],
+    "com.weback.robot.ui.pilot.Fct004CLiveLifecycleRegressionTest": [
+      "closeWhileLoginPendingRevokesNetworkImmediatelyWithoutWaitingForSlowDiskCleanup",
+      "closeDuringAuthorizedReadyRevokesAuthorizationAndBackDoesNotHideActiveLiveSession",
+      "activityRecreationWhileAuthenticatedRestoresLiveUiOwnership",
+      "lateResponseFollowingRevocationCannotRestoreAuthorizationOrOverwriteNewerSession",
+      "mockSwitchingBlockedDuringAndAfterCleanupFailureAndFailureRemainsVisible"
+    ],
+    "com.weback.robot.ui.pilot.Fct004CLiveWorkflowActivityTest": [
+      "resumingMainActivityAfterMonotonicDeepSleepDeadlineExpiresAndWipesWithoutManualClicks",
+      "activityLiveWorkflowSeparatesOfflineBuildEnforcesQuarantineAndCompletesPreApprovedTargetInventory"
+    ],
+    "com.weback.robot.ui.pilot.Fct004CMockExpiryReadinessTest": [
+      "boundedOneMinuteMockOptionExpiresAutomaticallyOnMonotonicClockAndPreserves30MinMax"
+    ],
+    "com.weback.robot.ui.pilot.MainActivityMockPilotFlowTest": [
+      "testCompleteWiredOfflineMockPilotWorkflowAndReturnToSimulator"
+    ],
+    "com.weback.robot.ui.pilot.PilotDeviceIdentityCardTest": [
+      "testDisplaysAuthSummaryEndpointReviewInventoryStatusTimerAndEmergencyDisconnect"
+    ],
+    "com.weback.robot.ui.pilot.PilotSignInSheetTest": [
+      "testFlagSecureAppliedWhenHostedInModalBottomSheetDialogWindow",
+      "testDefaultContainerStartsOfflineAndNeverAutoEnablesPilot",
+      "testModeSpecificCredentialLabelsAndFlagSecureDuringLiveAuthReview",
+      "testFlagSecureAndCharArrayWipeOnSubmitCancelErrorAndExit"
+    ],
+    "com.weback.robot.ui.screens.DashboardScreenControlTest": [
+      "testEndToEndViewModelAndSimulatorInteractionViaComposeClicks",
+      "testClickDispatchAndFeedbackBannersInLightAndDarkThemes",
+      "testDisplayedMilestoneVersionLabelSynchronizedWithStringsAndUiState",
+      "testButtonEnablementMatrixAndOfflineBadgeAcrossAllControlStates"
+    ]
+  }
+}

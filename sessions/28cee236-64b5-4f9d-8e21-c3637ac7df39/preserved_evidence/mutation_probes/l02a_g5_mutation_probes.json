@@ -1,0 +1,97 @@
+{
+  "stage": "L02A-G5",
+  "candidate_sha": "da5287f334b0a72c36d6289135c552f08a393d20",
+  "candidate_tree_sha": "fb075ad83247c7755bbc43e591c2e0258c7aa25a",
+  "canonical_base_sha": "ddd4846ba99a6c7162f81c39a383098095030eea",
+  "merged_main_sha": "563732f2b0ae4b60f304d3d275918d144e48e429",
+  "scope_disclaimer": "Targeted G5 L02A framing/envelope mutation probes executed in isolated /tmp/l02a-g5-review/mutation-ws strictly against PR #17 tests (HoslamG5ChallengeTest.kt removed). Does NOT satisfy or claim completion of Task 3 / L02B's 11-mutant TEST-LOCAL-511 contract, which remains NOT_RUN.",
+  "test_command": "./gradlew testDebugUnitTest --tests \"com.weback.robot.protocol.local.codec.*\" --no-daemon",
+  "probes": [
+    {
+      "id": "M1_signed_u32_lane3",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamByteUtils.kt",
+      "original_snippet": "((bytes[offset + 3].toLong() and 0xFFL) shl 24)",
+      "mutated_snippet": "(bytes[offset + 3].toLong() shl 24)",
+      "gradle_exit": 1,
+      "killed": true,
+      "failing_tests_count": 2,
+      "killed_by": [
+        "HoslamFramerMagicChecksumTest.testReadU32LeUsesUnsignedMaskingAcrossAllFourByteLanes",
+        "HoslamFramerNegativeTest.testUnsignedHighBitAndAboveCapLengthsEmitStrictlyFrameTooLarge"
+      ]
+    },
+    {
+      "id": "M2_signed_int_length_cast",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamStreamFramer.kt",
+      "original_snippet": "val declaredLength = HoslamByteUtils.readU32Le(headerBuffer, 8)\n        if (declaredLength < MIN_FRAME_BYTES) {",
+      "mutated_snippet": "val declaredLength = HoslamByteUtils.readU32Le(headerBuffer, 8)\n        if (declaredLength.toInt() < MIN_FRAME_BYTES) {",
+      "gradle_exit": 1,
+      "killed": true,
+      "failing_tests_count": 1,
+      "killed_by": [
+        "HoslamFramerNegativeTest.testUnsignedHighBitAndAboveCapLengthsEmitStrictlyFrameTooLarge"
+      ]
+    },
+    {
+      "id": "M3_checksum_bypass",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamStreamFramer.kt",
+      "original_snippet": "if (computedChecksum != expectedChecksum) {",
+      "mutated_snippet": "if (false && computedChecksum != expectedChecksum) {",
+      "gradle_exit": 1,
+      "killed": true,
+      "failing_tests_count": 3,
+      "killed_by": [
+        "HoslamFramerEofTest.testTerminalFailureIsolationAcrossAllErrorKindsAndCleanResetRecovery",
+        "HoslamFramerNegativeTest.testInvalidChecksumFromBodyMutationOrChecksumWordMutation",
+        "HoslamFramerNegativeTest.testSyntheticNegativeFixturesProduceExactErrorsAtOffset0"
+      ]
+    },
+    {
+      "id": "M4_compilable_terminal_bypass",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamStreamFramer.kt",
+      "original_snippet": "        val existingError = terminalError\n        if (existingError != null) {\n            return HoslamFeedResult.Failed(emptyList(), existingError)\n        }",
+      "mutated_snippet": "        // Mutant M4: bypass terminalError guard in feed()",
+      "note": "Supersedes initial non-compilable M4_terminal_failure_bypass (`if (false && existingError != null) {`) which failed Kotlin smart-cast compilation at line 56.",
+      "gradle_exit": 1,
+      "killed": true,
+      "failing_tests_count": 3,
+      "killed_by": [
+        "HoslamFramerEofTest.testTerminalFailureIsolationAcrossAllErrorKindsAndCleanResetRecovery",
+        "HoslamFramerEofTest.testValidFrameFollowedByMalformedFramePreservesValidPrefixAndSuppressesTrailingFrames",
+        "HoslamPropertyStressTest.testSeededMutatedAndAdversarialStreamsFailClosedWithBoundedInternalBuffers"
+      ]
+    },
+    {
+      "id": "M5_raw_frame_no_defensive_copy",
+      "file": "app/src/main/java/com/weback/robot/domain/map/RawHoslamFrame.kt",
+      "original_snippet": "private val bytes: ByteArray = rawFrameBytes.copyOf()",
+      "mutated_snippet": "private val bytes: ByteArray = rawFrameBytes",
+      "gradle_exit": 1,
+      "killed": true,
+      "failing_tests_count": 1,
+      "killed_by": [
+        "RawHoslamFrameContractTest.testConstructorDefensivelyCopiesInputArray"
+      ]
+    },
+    {
+      "id": "M6_max_plus_one_off_by_one",
+      "file": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamStreamFramer.kt",
+      "original_snippet": "if (declaredLength > MAX_FRAME_BYTES) {",
+      "mutated_snippet": "if (declaredLength > MAX_FRAME_BYTES + 1L) {",
+      "gradle_exit": 1,
+      "killed": true,
+      "failing_tests_count": 4,
+      "killed_by": [
+        "HoslamFramerEofTest.testTerminalFailureIsolationAcrossAllErrorKindsAndCleanResetRecovery",
+        "HoslamFramerNegativeTest.testUnsignedHighBitAndAboveCapLengthsEmitStrictlyFrameTooLarge",
+        "HoslamFramerNegativeTest.testDeterministicErrorPrecedenceWithMultipleSimultaneousDefects",
+        "HoslamFramerNegativeTest.testSyntheticNegativeFixturesProduceExactErrorsAtOffset0"
+      ]
+    }
+  ],
+  "summary": {
+    "total_compilable_probes": 6,
+    "killed": 6,
+    "survived": 0
+  }
+}

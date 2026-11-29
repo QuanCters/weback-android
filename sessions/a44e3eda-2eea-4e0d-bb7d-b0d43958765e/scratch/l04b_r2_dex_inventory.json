@@ -1,0 +1,75 @@
+{
+  "debug": {
+    "apk_path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/build/outputs/apk/debug/app-debug.apk",
+    "size_bytes": 26009731,
+    "sha256": "6e59e63a97507e2a71d1c7c199ba5fe933d570bd54e26898c07fe94218ab93c5",
+    "dex_file_count": 12,
+    "total_weback_dex": 854,
+    "live_rule_matches": [],
+    "live_kt_facades": [],
+    "cloud_rule_match_count": 427
+  },
+  "pilot": {
+    "apk_path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/build/outputs/apk/pilot/app-pilot.apk",
+    "size_bytes": 26009787,
+    "sha256": "f0c7b9f954a59250201e59a9cbaa7380123cab8de1b88150ad98df50c9b621dc",
+    "dex_file_count": 12,
+    "total_weback_dex": 854,
+    "live_rule_matches": [],
+    "live_kt_facades": [],
+    "cloud_rule_match_count": 427
+  },
+  "local": {
+    "apk_path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/build/outputs/apk/local/app-local.apk",
+    "size_bytes": 25157705,
+    "sha256": "f490a36451650d1f1cd2812cfb0336d7619eb60b6b274f6e940785c84096e0c9",
+    "dex_file_count": 10,
+    "total_weback_dex": 452,
+    "live_rule_matches": [
+      "Lcom/weback/robot/protocol/local/ReceiveOnlyTcpSource$$ExternalSyntheticLambda0;",
+      "Lcom/weback/robot/protocol/local/ReceiveOnlyTcpSource$Companion;",
+      "Lcom/weback/robot/protocol/local/ReceiveOnlyTcpSource$TrackedSession;",
+      "Lcom/weback/robot/protocol/local/ReceiveOnlyTcpSource$VariantStreamSource$$ExternalSyntheticLambda0;",
+      "Lcom/weback/robot/protocol/local/ReceiveOnlyTcpSource$VariantStreamSource$$ExternalSyntheticLambda1;",
+      "Lcom/weback/robot/protocol/local/ReceiveOnlyTcpSource$VariantStreamSource$ActiveStreamHandle;",
+      "Lcom/weback/robot/protocol/local/ReceiveOnlyTcpSource$VariantStreamSource$openStream$2$1;",
+      "Lcom/weback/robot/protocol/local/ReceiveOnlyTcpSource$VariantStreamSource$openStream$2;",
+      "Lcom/weback/robot/protocol/local/ReceiveOnlyTcpSource$VariantStreamSource$openStream$3;",
+      "Lcom/weback/robot/protocol/local/ReceiveOnlyTcpSource$VariantStreamSource;",
+      "Lcom/weback/robot/protocol/local/ReceiveOnlyTcpSource$openStream$1$$ExternalSyntheticLambda0;",
+      "Lcom/weback/robot/protocol/local/ReceiveOnlyTcpSource$openStream$1$readerJob$1;",
+      "Lcom/weback/robot/protocol/local/ReceiveOnlyTcpSource$openStream$1;",
+      "Lcom/weback/robot/protocol/local/ReceiveOnlyTcpSource;",
+      "Lcom/weback/robot/security/LocalDiagnosticSanitizer;",
+      "Lcom/weback/robot/security/LocalLanTrustPolicy$Companion;",
+      "Lcom/weback/robot/security/LocalLanTrustPolicy$RejectionReason;",
+      "Lcom/weback/robot/security/LocalLanTrustPolicy$ValidatedEndpoint;",
+      "Lcom/weback/robot/security/LocalLanTrustPolicy$ValidationResult$Accepted;",
+      "Lcom/weback/robot/security/LocalLanTrustPolicy$ValidationResult$Rejected;",
+      "Lcom/weback/robot/security/LocalLanTrustPolicy$ValidationResult;",
+      "Lcom/weback/robot/security/LocalLanTrustPolicy;"
+    ],
+    "live_kt_facades": [],
+    "cloud_rule_match_count": 0
+  },
+  "release": {
+    "apk_path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/build/outputs/apk/release/app-release-unsigned.apk",
+    "size_bytes": 20028598,
+    "sha256": "5d79d56fbcafaeca2a1cc1cb65491e1d658301045a6138c6fb6ebe699bc5aa7f",
+    "dex_file_count": 2,
+    "total_weback_dex": 427,
+    "live_rule_matches": [],
+    "live_kt_facades": [],
+    "cloud_rule_match_count": 0
+  },
+  "pilot_android_test": {
+    "apk_path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/build/outputs/apk/androidTest/pilot/app-pilot-androidTest.apk",
+    "size_bytes": 979348,
+    "sha256": "0f2b6e40ddc4e8eb5a7144bd49f4f991ffdee1b8bed433e972c2ba0dd337928b",
+    "dex_file_count": 5,
+    "total_weback_dex": 18,
+    "live_rule_matches": [],
+    "live_kt_facades": [],
+    "cloud_rule_match_count": 0
+  }
+}

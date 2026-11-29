@@ -1,0 +1,27 @@
+=== M05 EXECUTABLE DOMAIN & BYTECODE EQUIVALENCE CHECK ===
+Candidate SHA: b9c0bed06dfbfdf04cb94d356b1fef37df82ce2d
+
+[1] Python Exhaustive Bounded Domain Check ([1..1024] x [1..1024]):
+    Pairs evaluated         : 1048576
+    Mismatches              : 0
+    Observed min(width*h)   : 1
+    Observed max(width*h)   : 1048576 (strictly < Int.MAX_VALUE=2147483647)
+
+[2] Boundary & Overflow-Prone u32 Guard Short-Circuit Check (12x12 = 144 pairs):
+    In-domain pairs checked : 4
+    Out-of-domain pairs     : 140 (all exit at HoslamFrameDecoder.kt:74 before line 84)
+    Unreachable Int32 overflows prevented by line 74 guard (sample): 81 of 140
+      - w=0x1, h=0x80000000: long_mul=2147483648 vs i32_mul=-2147483648 (never reached due to line 74 return)
+      - w=0x1, h=0xffffffff: long_mul=4294967295 vs i32_mul=-1 (never reached due to line 74 return)
+      - w=0x400, h=0x10000000: long_mul=274877906944 vs i32_mul=0 (never reached due to line 74 return)
+      - w=0x400, h=0x7fffffff: long_mul=2199023254528 vs i32_mul=-1024 (never reached due to line 74 return)
+      - w=0x400, h=0x80000000: long_mul=2199023255552 vs i32_mul=0 (never reached due to line 74 return)
+      - w=0x400, h=0xffffffff: long_mul=4398046510080 vs i32_mul=-1024 (never reached due to line 74 return)
+      - w=0x401, h=0x10000000: long_mul=275146342400 vs i32_mul=268435456 (never reached due to line 74 return)
+      - w=0x401, h=0x7fffffff: long_mul=2201170738175 vs i32_mul=2147482623 (never reached due to line 74 return)
+
+[3] Real HotSpot JVM Execution (`long*long` vs `(long)((int)w*(int)h)` over 1,048,576 pairs):
+    jvm_pairs=1048576
+    jvm_mismatches=0
+    jvm_min=1
+    jvm_max=1048576

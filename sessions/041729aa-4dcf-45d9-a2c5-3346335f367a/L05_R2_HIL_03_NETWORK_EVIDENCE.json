@@ -1,0 +1,42 @@
+{
+  "stage": "L05",
+  "revision": "R2",
+  "gate": "L05_R2_HIL_03_NETWORK_EVIDENCE",
+  "title": "Physical Android-to-Robot Wire Capture Assessment & HIL-03 Status",
+  "assessment_timestamp_utc": "2026-11-29T10:43:03Z",
+  "complete_bidirectional_android_capture_available": false,
+  "status": "INCONCLUSIVE",
+  "assessed_mechanisms": [
+    {
+      "vantage_point": "Windows host (PktMon.exe / netsh trace / Wireshark / Wi-Fi interface)",
+      "observed_state": "PktMon status returns 'Failed to communicate with the PktMon driver: Access is denied.' (non-elevated); netsh trace idle; tshark/dumpcap/wireshark absent; standard WPA2 Wi-Fi station cannot capture peer unicast frames between phone and robot.",
+      "suitability": "UNSUITABLE_AND_UNAVAILABLE"
+    },
+    {
+      "vantage_point": "WSL2 workstation (eth0)",
+      "observed_state": "Hyper-V virtual NAT /20 subnet isolated from home Wi-Fi /24; tcpdump/tshark/dumpcap absent.",
+      "suitability": "UNSUITABLE_ISOLATED_NAT"
+    },
+    {
+      "vantage_point": "Android test phone (SM-S911B RFCX90EZP3X, non-root uid=2000)",
+      "observed_state": "Unrooted shell; tcpdump absent; local VPN interception unauthorized; /proc/net/tcp6 observes kernel socket state only.",
+      "suitability": "UNSUITABLE_NO_WIRE_CAPTURE"
+    },
+    {
+      "vantage_point": "LAN Router / AP / Managed Switch Mirror",
+      "observed_state": "No router/AP SSH credentials, capture interface, or mirror port provisioned/authorized.",
+      "suitability": "UNAVAILABLE_NOT_PROVISIONED"
+    }
+  ],
+  "hil_03_criteria": {
+    "positive_incoming_application_payload_wire": "INCONCLUSIVE",
+    "zero_outbound_application_payload_wire": "INCONCLUSIVE",
+    "tcp_sequence_aware_stream_reconstruction": "INCONCLUSIVE",
+    "valid_hoslam_frame_decoding_wire": "INCONCLUSIVE",
+    "distinct_raster_sha256_gte_2_wire": "INCONCLUSIVE",
+    "session_duration_and_zero_unexpected_reconnects_wire": "INCONCLUSIVE",
+    "teardown_fin_rst_within_1000ms_wire": "INCONCLUSIVE"
+  },
+  "explicit_non_substitution_statement": "Neither native Windows positive-control write_calls_issued=0 (Phase C), nor source code / loopback unit tests, nor UI MAP counters/dimension changes are substituted for missing Android-to-robot wire-level capture.",
+  "closure_plan_reference": "L05_R2_NETWORK_OBSERVABILITY_CLOSURE_PLAN.md"
+}

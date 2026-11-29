@@ -1,0 +1,25 @@
+{
+  "revision": "R1",
+  "gate": "L05_R1_HIL_04_LIFECYCLE_TEARDOWN",
+  "title": "Active-Session Lifecycle Teardown & Reconnect Suppression",
+  "execution_timestamp": "2026-11-29T10:11:39Z",
+  "functional_status": "NOT_RUN_BLOCKED_BY_HIL_02",
+  "measured_network_teardown_status": "INCONCLUSIVE",
+  "blocking_reason": "HIL-02 failed with ERROR (FIRST_MAP_TIMEOUT) and 0 MAP frames received. Per explicit execution rules ('If HIL-02 succeeds...' and 'If connection fails or no MAP arrives, preserve the exact terminal state and stop dependent tests'), active-session lifecycle teardown tests were not executed.",
+  "required_scenarios_pending_valid_map": [
+    "Stop Live",
+    "Android Home / Background (ON_STOP !isChangingConfigurations)",
+    "Rotation / Configuration Change",
+    "System Back",
+    "Back to Simulator",
+    "Force-stop and relaunch of com.weback.robot.local"
+  ],
+  "hil02_terminal_observations": {
+    "terminal_timeout_teardown": "On FIRST_MAP_TIMEOUT (30,506 ms), app cleared consent checkbox, kept Connect Live/Reconnect/Stop Live disabled, preserved ERROR (FIRST_MAP_TIMEOUT) with 0 auto-reconnects, and transitioned client socket through FIN_WAIT2 to fully closed.",
+    "device_rotation_settings_preserved": {
+      "accelerometer_rotation": 0,
+      "user_rotation": 0,
+      "modified_during_r1": false
+    }
+  }
+}

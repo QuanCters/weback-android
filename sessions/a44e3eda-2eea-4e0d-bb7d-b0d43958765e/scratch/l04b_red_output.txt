@@ -1,0 +1,193 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.10.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preLocalBuild UP-TO-DATE
+> Task :app:generateLocalBuildConfig
+> Task :app:generateLocalResValues
+> Task :app:checkLocalAarMetadata
+> Task :app:mapLocalSourceSetPaths
+> Task :app:generateLocalResources
+> Task :app:packageLocalResources
+> Task :app:mergeLocalResources
+> Task :app:createLocalCompatibleScreenManifests
+> Task :app:extractDeepLinksLocal
+> Task :app:parseLocalLocalResources
+> Task :app:processLocalMainManifest
+> Task :app:processLocalManifest
+> Task :app:processLocalManifestForPackage
+> Task :app:javaPreCompileLocal
+> Task :app:preLocalUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileLocalUnitTest
+> Task :app:mergeLocalShaders
+> Task :app:compileLocalShaders NO-SOURCE
+> Task :app:generateLocalAssets UP-TO-DATE
+> Task :app:mergeLocalAssets
+> Task :app:processLocalResources
+> Task :app:packageLocalUnitTestForUnitTest
+> Task :app:generateLocalUnitTestConfig
+> Task :app:compileLocalKotlin
+> Task :app:compileLocalJavaWithJavac
+> Task :app:bundleLocalClassesToCompileJar
+> Task :app:bundleLocalClassesToRuntimeJar
+> Task :app:processLocalJavaRes
+
+> Task :app:compileLocalUnitTestKotlin FAILED
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalBackpressureBoundsTest.kt:7:40 Unresolved reference 'ReceiveOnlyTcpSource'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalBackpressureBoundsTest.kt:62:29 Unresolved reference 'ReceiveOnlyTcpSource'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalBackpressureBoundsTest.kt:66:34 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalBackpressureBoundsTest.kt:66:44 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalBackpressureBoundsTest.kt:75:53 Unresolved reference 'toSocketAddress'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalBackpressureBoundsTest.kt:139:29 Unresolved reference 'ReceiveOnlyTcpSource'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalBackpressureBoundsTest.kt:143:34 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalBackpressureBoundsTest.kt:143:44 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalBackpressureBoundsTest.kt:148:53 Unresolved reference 'toSocketAddress'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt:23:40 Unresolved reference 'ReceiveOnlyTcpSource'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt:56:66 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt:61:41 Unresolved reference 'toSocketAddress'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt:94:33 Unresolved reference 'ReceiveOnlyTcpSource'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt:97:34 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt:97:38 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt:109:22 Unresolved reference 'startLiveSession'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt:122:22 Unresolved reference 'startLiveSession'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt:125:22 Unresolved reference 'updateTargetHost'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt:132:22 Unresolved reference 'startLiveSession'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt:142:33 Unresolved reference 'ReceiveOnlyTcpSource'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt:149:22 Unresolved reference 'updateTargetHost'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt:150:22 Unresolved reference 'startLiveSession'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt:160:51 Unresolved reference 'streamErrorCode'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt:215:21 Unresolved reference 'ReceiveOnlyTcpSource'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt:224:42 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt:224:46 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalTimeoutAndEofTest.kt:82:49 Unresolved reference 'CONNECT_TIMEOUT'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalTimeoutAndEofTest.kt:83:90 Unresolved reference 'streamErrorCode'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/app/local/LocalTimeoutAndEofTest.kt:99:49 Unresolved reference 'TRUST_REJECTED'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/core/LocalBuildSeparationTest.kt:48:58 Unresolved reference 'supportsLiveLan'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:14:34 Unresolved reference 'LocalDiagnosticSanitizer'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:15:34 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:96:26 Unresolved reference 'ReceiveOnlyTcpSource'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:99:31 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:100:29 Unresolved reference 'LocalDiagnosticSanitizer'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:102:34 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:102:44 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:105:55 Unresolved reference 'toSocketAddress'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:109:46 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:110:31 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:110:31 Not enough information to infer type argument for 'T'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:111:32 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:111:32 Not enough information to infer type argument for 'T'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:141:26 Unresolved reference 'ReceiveOnlyTcpSource'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:145:34 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:145:44 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:148:55 Unresolved reference 'toSocketAddress'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:170:29 Unresolved reference 'ReceiveOnlyTcpSource'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:173:30 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:173:33 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:178:56 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:192:33 Unresolved reference 'ReceiveOnlyTcpSource'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:196:34 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:196:37 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:205:61 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:224:26 Unresolved reference 'ReceiveOnlyTcpSource'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:228:34 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:228:44 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:231:55 Unresolved reference 'toSocketAddress'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:237:47 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:254:73 Unresolved reference 'ReceiveOnlyTcpSource'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:254:101 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:254:101 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
+val <T> KClass<T>.java: Class<T>
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:275:17 Unresolved reference 'ReceiveOnlyTcpSource'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/protocol/local/ReceiveOnlyTcpBoundaryTest.kt:287:49 Unresolved reference 'TRUST_REJECTED'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:15:26 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:33:88 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:34:39 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:34:86 Unresolved reference 'endpoint'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:55:33 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:60:34 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:61:37 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:62:48 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:63:48 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:64:48 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:66:44 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:67:45 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:68:46 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:69:47 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:70:47 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:71:48 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:72:45 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:74:54 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:75:53 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:76:52 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:77:51 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:78:51 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:79:52 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:80:52 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:82:37 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:83:39 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:84:41 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:85:54 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:86:49 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:88:43 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:89:45 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:90:45 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:91:48 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:92:48 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:93:43 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:94:53 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:95:44 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:96:44 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:97:49 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:98:47 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:100:43 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:101:43 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:102:45 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:103:44 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:104:49 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:105:43 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:106:49 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:107:41 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:108:41 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:109:42 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:110:46 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:111:44 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:112:45 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:113:45 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:115:42 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:116:44 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:117:44 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:118:48 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:119:46 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:120:48 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:125:90 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:129:25 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:129:72 Unresolved reference 'reason'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:136:66 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalLanTrustPolicyTest.kt:137:33 Unresolved reference 'endpoint'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalPrivacyRedactionTest.kt:17:40 Unresolved reference 'ReceiveOnlyTcpSource'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalPrivacyRedactionTest.kt:80:25 Unresolved reference 'LocalDiagnosticSanitizer'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalPrivacyRedactionTest.kt:112:29 Unresolved reference 'ReceiveOnlyTcpSource'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalPrivacyRedactionTest.kt:115:27 Unresolved reference 'LocalLanTrustPolicy'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalPrivacyRedactionTest.kt:118:30 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalPrivacyRedactionTest.kt:118:33 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalPrivacyRedactionTest.kt:138:78 Unresolved reference 'streamErrorCode'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalPrivacyRedactionTest.kt:202:30 Unresolved reference 'ReceiveOnlyTcpSource'.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalPrivacyRedactionTest.kt:206:34 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalPrivacyRedactionTest.kt:206:44 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/src/testLocal/java/com/weback/robot/security/LocalPrivacyRedactionTest.kt:211:53 Unresolved reference 'toSocketAddress'.
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileLocalUnitTestKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 6s
+26 actionable tasks: 26 executed

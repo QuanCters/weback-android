@@ -1,0 +1,52 @@
+{
+  "repo_dir": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l03a",
+  "mutants": [
+    {
+      "id": "M11b-AUX",
+      "description": "Aux frame falsely resets map freshness timestamp and clears STALE to STREAMING",
+      "exit_code": 1,
+      "compiled": true,
+      "killed_by_assertion": true,
+      "failures": [
+        {
+          "test": "auxAndTrajectoryNeverResetMapFreshnessOrRecoverFromStale_killsM11b",
+          "type": "java.lang.AssertionError",
+          "message": "java.lang.AssertionError: expected:<1000> but was:<5000>"
+        }
+      ]
+    },
+    {
+      "id": "M11b-TRAJ",
+      "description": "Trajectory frame falsely resets map freshness timestamp and clears STALE to STREAMING",
+      "exit_code": 1,
+      "compiled": true,
+      "killed_by_assertion": true,
+      "failures": [
+        {
+          "test": "auxAndTrajectoryNeverResetMapFreshnessOrRecoverFromStale_killsM11b",
+          "type": "java.lang.AssertionError",
+          "message": "java.lang.AssertionError: expected:<1000> but was:<9000>"
+        }
+      ]
+    },
+    {
+      "id": "M11b-ZERO-MAP-ACCEPT",
+      "description": "Zero-map EndOfStream falsely accepts map view despite mapCount == 0",
+      "exit_code": 1,
+      "compiled": true,
+      "killed_by_assertion": true,
+      "failures": [
+        {
+          "test": "zeroMapCleanEofRejectsMapViewAcceptanceEvenWithAuxAndTrajectoryFrames",
+          "type": "java.lang.AssertionError",
+          "message": "java.lang.AssertionError: expected:<EOF_BEFORE_FIRST_MAP> but was:<REMOTE_EOF>"
+        }
+      ]
+    }
+  ],
+  "all_killed": true,
+  "control": {
+    "exit_code": 0,
+    "failures": []
+  }
+}

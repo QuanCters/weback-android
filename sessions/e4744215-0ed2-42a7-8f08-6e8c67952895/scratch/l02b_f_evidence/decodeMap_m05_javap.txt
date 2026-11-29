@@ -1,0 +1,216 @@
+  private final com.weback.robot.protocol.local.codec.HoslamDecodeResult decodeMap(com.weback.robot.domain.map.RawHoslamFrame, long);
+    Code:
+       0: aload_1
+       1: invokevirtual #87                 // Method com/weback/robot/domain/map/RawHoslamFrame.getTotalLength:()I
+       4: bipush        40
+       6: if_icmpge     39
+       9: new           #89                 // class com/weback/robot/protocol/local/codec/HoslamDecodeResult$Failed
+      12: dup
+      13: new           #91                 // class com/weback/robot/domain/map/LocalCodecError$UnsupportedLayout
+      16: dup
+      17: aload_1
+      18: invokevirtual #95                 // Method com/weback/robot/domain/map/RawHoslamFrame.getFrameStartOffset:()J
+      21: getstatic     #99                 // Field com/weback/robot/domain/map/HoslamFrameKind.MAP:Lcom/weback/robot/domain/map/HoslamFrameKind;
+      24: ldc           #101                // String MAP_LENGTH_BELOW_40
+      26: invokespecial #104                // Method com/weback/robot/domain/map/LocalCodecError$UnsupportedLayout."<init>":(JLcom/weback/robot/domain/map/HoslamFrameKind;Ljava/lang/String;)V
+      29: checkcast     #106                // class com/weback/robot/domain/map/LocalCodecError
+      32: invokespecial #109                // Method com/weback/robot/protocol/local/codec/HoslamDecodeResult$Failed."<init>":(Lcom/weback/robot/domain/map/LocalCodecError;)V
+      35: checkcast     #80                 // class com/weback/robot/protocol/local/codec/HoslamDecodeResult
+      38: areturn
+      39: iconst_0
+      40: istore        5
+      42: bipush        8
+      44: newarray       byte
+      46: astore        6
+      48: iload         5
+      50: bipush        8
+      52: if_icmpge     80
+      55: iload         5
+      57: istore        7
+      59: aload         6
+      61: iload         7
+      63: aload_1
+      64: bipush        28
+      66: iload         7
+      68: iadd
+      69: invokevirtual #113                // Method com/weback/robot/domain/map/RawHoslamFrame.frameByteAt:(I)I
+      72: i2b
+      73: bastore
+      74: iinc          5, 1
+      77: goto          48
+      80: aload         6
+      82: astore        4
+      84: getstatic     #119                // Field com/weback/robot/protocol/local/codec/HoslamByteUtils.INSTANCE:Lcom/weback/robot/protocol/local/codec/HoslamByteUtils;
+      87: aload         4
+      89: iconst_0
+      90: invokevirtual #123                // Method com/weback/robot/protocol/local/codec/HoslamByteUtils.readU32Le$app_debug:([BI)J
+      93: lstore        5
+      95: getstatic     #119                // Field com/weback/robot/protocol/local/codec/HoslamByteUtils.INSTANCE:Lcom/weback/robot/protocol/local/codec/HoslamByteUtils;
+      98: aload         4
+     100: iconst_4
+     101: invokevirtual #123                // Method com/weback/robot/protocol/local/codec/HoslamByteUtils.readU32Le$app_debug:([BI)J
+     104: lstore        7
+     106: lconst_1
+     107: lload         5
+     109: lcmp
+     110: ifgt          130
+     113: lload         5
+     115: ldc2_w        #124                // long 1025l
+     118: lcmp
+     119: ifge          126
+     122: iconst_1
+     123: goto          131
+     126: iconst_0
+     127: goto          131
+     130: iconst_0
+     131: ifeq          162
+     134: lconst_1
+     135: lload         7
+     137: lcmp
+     138: ifgt          158
+     141: lload         7
+     143: ldc2_w        #124                // long 1025l
+     146: lcmp
+     147: ifge          154
+     150: iconst_1
+     151: goto          159
+     154: iconst_0
+     155: goto          159
+     158: iconst_0
+     159: ifne          191
+     162: new           #89                 // class com/weback/robot/protocol/local/codec/HoslamDecodeResult$Failed
+     165: dup
+     166: new           #127                // class com/weback/robot/domain/map/LocalCodecError$InvalidDimensions
+     169: dup
+     170: aload_1
+     171: invokevirtual #95                 // Method com/weback/robot/domain/map/RawHoslamFrame.getFrameStartOffset:()J
+     174: lload         5
+     176: lload         7
+     178: invokespecial #130                // Method com/weback/robot/domain/map/LocalCodecError$InvalidDimensions."<init>":(JJJ)V
+     181: checkcast     #106                // class com/weback/robot/domain/map/LocalCodecError
+     184: invokespecial #109                // Method com/weback/robot/protocol/local/codec/HoslamDecodeResult$Failed."<init>":(Lcom/weback/robot/domain/map/LocalCodecError;)V
+     187: checkcast     #80                 // class com/weback/robot/protocol/local/codec/HoslamDecodeResult
+     190: areturn
+     191: lload         5
+     193: l2i
+     194: lload         7
+     196: l2i
+     197: imul
+     198: i2l
+     199: lstore        9
+     201: lload         9
+     203: ldc2_w        #131                // long 1048576l
+     206: lcmp
+     207: ifle          239
+     210: new           #89                 // class com/weback/robot/protocol/local/codec/HoslamDecodeResult$Failed
+     213: dup
+     214: new           #127                // class com/weback/robot/domain/map/LocalCodecError$InvalidDimensions
+     217: dup
+     218: aload_1
+     219: invokevirtual #95                 // Method com/weback/robot/domain/map/RawHoslamFrame.getFrameStartOffset:()J
+     222: lload         5
+     224: lload         7
+     226: invokespecial #130                // Method com/weback/robot/domain/map/LocalCodecError$InvalidDimensions."<init>":(JJJ)V
+     229: checkcast     #106                // class com/weback/robot/domain/map/LocalCodecError
+     232: invokespecial #109                // Method com/weback/robot/protocol/local/codec/HoslamDecodeResult$Failed."<init>":(Lcom/weback/robot/domain/map/LocalCodecError;)V
+     235: checkcast     #80                 // class com/weback/robot/protocol/local/codec/HoslamDecodeResult
+     238: areturn
+     239: ldc2_w        #133                // long 36l
+     242: lload         9
+     244: ladd
+     245: lstore        11
+     247: lload         11
+     249: ldc2_w        #135                // long 3l
+     252: ladd
+     253: ldc2_w        #137                // long -4l
+     256: land
+     257: lstore        13
+     259: aload_1
+     260: invokevirtual #87                 // Method com/weback/robot/domain/map/RawHoslamFrame.getTotalLength:()I
+     263: i2l
+     264: lload         13
+     266: ldc2_w        #139                // long 4l
+     269: ladd
+     270: lcmp
+     271: ifeq          304
+     274: new           #89                 // class com/weback/robot/protocol/local/codec/HoslamDecodeResult$Failed
+     277: dup
+     278: new           #91                 // class com/weback/robot/domain/map/LocalCodecError$UnsupportedLayout
+     281: dup
+     282: aload_1
+     283: invokevirtual #95                 // Method com/weback/robot/domain/map/RawHoslamFrame.getFrameStartOffset:()J
+     286: getstatic     #99                 // Field com/weback/robot/domain/map/HoslamFrameKind.MAP:Lcom/weback/robot/domain/map/HoslamFrameKind;
+     289: ldc           #142                // String MAP_LENGTH_LAYOUT_MISMATCH
+     291: invokespecial #104                // Method com/weback/robot/domain/map/LocalCodecError$UnsupportedLayout."<init>":(JLcom/weback/robot/domain/map/HoslamFrameKind;Ljava/lang/String;)V
+     294: checkcast     #106                // class com/weback/robot/domain/map/LocalCodecError
+     297: invokespecial #109                // Method com/weback/robot/protocol/local/codec/HoslamDecodeResult$Failed."<init>":(Lcom/weback/robot/domain/map/LocalCodecError;)V
+     300: checkcast     #80                 // class com/weback/robot/protocol/local/codec/HoslamDecodeResult
+     303: areturn
+     304: lload         11
+     306: l2i
+     307: istore        15
+     309: lload         13
+     311: l2i
+     312: istore        16
+     314: iload         15
+     316: istore        17
+     318: iload         17
+     320: iload         16
+     322: if_icmpge     365
+     325: aload_1
+     326: iload         17
+     328: invokevirtual #113                // Method com/weback/robot/domain/map/RawHoslamFrame.frameByteAt:(I)I
+     331: ifeq          359
+     334: new           #89                 // class com/weback/robot/protocol/local/codec/HoslamDecodeResult$Failed
+     337: dup
+     338: new           #144                // class com/weback/robot/domain/map/LocalCodecError$InvalidPadding
+     341: dup
+     342: aload_1
+     343: invokevirtual #95                 // Method com/weback/robot/domain/map/RawHoslamFrame.getFrameStartOffset:()J
+     346: invokespecial #147                // Method com/weback/robot/domain/map/LocalCodecError$InvalidPadding."<init>":(J)V
+     349: checkcast     #106                // class com/weback/robot/domain/map/LocalCodecError
+     352: invokespecial #109                // Method com/weback/robot/protocol/local/codec/HoslamDecodeResult$Failed."<init>":(Lcom/weback/robot/domain/map/LocalCodecError;)V
+     355: checkcast     #80                 // class com/weback/robot/protocol/local/codec/HoslamDecodeResult
+     358: areturn
+     359: iinc          17, 1
+     362: goto          318
+     365: aload_1
+     366: invokevirtual #151                // Method com/weback/robot/domain/map/RawHoslamFrame.copyBytes:()[B
+     369: astore        17
+     371: aload         17
+     373: bipush        12
+     375: bipush        28
+     377: invokestatic  #157                // Method kotlin/collections/ArraysKt.copyOfRange:([BII)[B
+     380: astore        18
+     382: aload         17
+     384: bipush        36
+     386: iload         15
+     388: invokestatic  #157                // Method kotlin/collections/ArraysKt.copyOfRange:([BII)[B
+     391: astore        19
+     393: new           #159                // class com/weback/robot/domain/map/RasterSnapshot
+     396: dup
+     397: lload         5
+     399: l2i
+     400: lload         7
+     402: l2i
+     403: aload         19
+     405: aload         18
+     407: lload_2
+     408: invokespecial #162                // Method com/weback/robot/domain/map/RasterSnapshot."<init>":(II[B[BJ)V
+     411: astore        20
+     413: new           #164                // class com/weback/robot/protocol/local/codec/HoslamDecodeResult$Decoded
+     416: dup
+     417: new           #166                // class com/weback/robot/domain/map/HoslamFrame$Map
+     420: dup
+     421: aload_1
+     422: invokevirtual #95                 // Method com/weback/robot/domain/map/RawHoslamFrame.getFrameStartOffset:()J
+     425: aload_1
+     426: invokevirtual #87                 // Method com/weback/robot/domain/map/RawHoslamFrame.getTotalLength:()I
+     429: aload_1
+     430: invokevirtual #169                // Method com/weback/robot/domain/map/RawHoslamFrame.getChecksum:()J
+     433: aload         20
+     435: invokespecial #172                // Method com/weback/robot/domain/map/HoslamFrame$Map."<init>":(JIJLcom/weback/robot/domain/map/RasterSnapshot;)V
+     438: checkcast     #174                // class com/weback/robot/domain/map/HoslamFrame
+     441: invokespecial #177                // Method com/weback/robot/protocol/local/codec/HoslamDecodeResult$Decoded."<init>":(Lcom/weback/robot/domain/map/HoslamFrame;)V
+     444: checkcast     #80                 // class com/weback/robot/protocol/local/codec/HoslamDecodeResult
+     447: areturn

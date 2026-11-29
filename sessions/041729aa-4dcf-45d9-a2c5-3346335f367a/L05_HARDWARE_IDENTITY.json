@@ -1,0 +1,60 @@
+{
+  "timestamp": "2026-11-29T02:06:15Z",
+  "gate": "L05_HARDWARE_IDENTITY",
+  "test_phone": {
+    "serial": "RFCX90EZP3X",
+    "manufacturer": "samsung",
+    "model": "SM-S911B",
+    "android_release": "14",
+    "android_sdk": 34,
+    "display": {
+      "width": 1080,
+      "height": 2340,
+      "density_dpi": 480,
+      "orientation": 0
+    },
+    "network": {
+      "interface": "wlan0",
+      "ipv4_address": "192.168.1.149",
+      "subnet_mask": "/24",
+      "gateway_subnet": "192.168.1.0/24"
+    }
+  },
+  "installed_package": {
+    "application_id": "com.weback.robot.local",
+    "version_code": 1,
+    "version_name": "0.1.0-alpha",
+    "min_sdk": 31,
+    "target_sdk": 35,
+    "signatures": "PackageSignatures{1782b9c version:2, signatures:[7b8da411]}",
+    "requested_permissions": [
+      "android.permission.INTERNET",
+      "com.weback.robot.local.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+    ],
+    "granted_permissions": [
+      "android.permission.INTERNET"
+    ],
+    "prohibited_permissions_absent": {
+      "ACCESS_FINE_LOCATION": true,
+      "ACCESS_COARSE_LOCATION": true,
+      "BLUETOOTH": true,
+      "BLUETOOTH_CONNECT": true,
+      "BLUETOOTH_SCAN": true,
+      "ACCESS_WIFI_STATE": true,
+      "CHANGE_WIFI_STATE": true
+    },
+    "device_apk_path": "/data/app/~~Vb1MkdnWW7YNUylVD46yFg==/com.weback.robot.local-7IjlVAB3RyTHkdjT9DALOg==/base.apk",
+    "device_apk_sha256": "f490a36451650d1f1cd2812cfb0336d7619eb60b6b274f6e940785c84096e0c9",
+    "worktree_apk_path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/build/outputs/apk/local/app-local.apk",
+    "worktree_apk_sha256": "f490a36451650d1f1cd2812cfb0336d7619eb60b6b274f6e940785c84096e0c9",
+    "binary_identity_verified": true,
+    "reinstall_required": false
+  },
+  "robot_target": {
+    "model": "Rapido R8S",
+    "owner_candidate_ipv4": "192.168.1.252",
+    "port": 9999,
+    "current_endpoint_identity_status": "CANDIDATE_UNCONFIRMED",
+    "live_connection_permitted": false
+  }
+}

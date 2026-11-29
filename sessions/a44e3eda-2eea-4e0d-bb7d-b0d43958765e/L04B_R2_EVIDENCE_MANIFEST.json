@@ -1,0 +1,222 @@
+{
+  "schema_version": "l04b-r2-evidence-manifest-v2",
+  "generated_at_utc": "2026-11-28T18:58:34.814511+00:00",
+  "stage": "L04B-R2",
+  "change_id": "LOC-001",
+  "revision": "1.3.0",
+  "task": "Task 6",
+  "risk_tier": "T4",
+  "resolved_execution_owner_id": "a44e3eda-2eea-4e0d-bb7d-b0d43958765e",
+  "repository": "QuanCters/weback-android",
+  "worktree": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b",
+  "branch": "feature/loc-001-l04b-live-lan-map",
+  "pr_number": 23,
+  "pr_state": "OPEN",
+  "pr_is_draft": true,
+  "canonical_base_sha": "d52d685de768cf187d7156a925e825f17ea91111",
+  "prior_candidate_sha": "4d0c8205e625d670bc933013d65a2993ecdbc8d6",
+  "final_candidate_sha": "0eef66be8545064279766e0cef7642c44f698a9b",
+  "final_candidate_tree_sha": "cb7dbf916d2cb759f5f39b977852264ae6489d9b",
+  "approved_policy_sha256": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24",
+  "transition_authorization_var": "UNSET",
+  "is_transition": false,
+  "challenged_findings": {
+    "R2-P1-01": "CLOSED",
+    "R2-P1-02": "CLOSED",
+    "R2-V01": "CLOSED"
+  },
+  "authoritative_local_run": {
+    "run_id": "l04b-r2-local",
+    "required_checks_passed": 15,
+    "required_checks_total": 15,
+    "selftests": "203/203",
+    "debug_unit_tests": "243/243",
+    "pilot_unit_tests": "243/243",
+    "local_unit_tests": "180/180",
+    "evidence_audit": "PASSED"
+  },
+  "authoritative_ci_run": {
+    "run_id": 46176357568,
+    "attempt": 1,
+    "job_id": 141075862539,
+    "report_run_id": "ci-46176357568-1",
+    "required_checks_passed": 15,
+    "required_checks_total": 15,
+    "selftests": "203/203",
+    "debug_unit_tests": "243/243",
+    "pilot_unit_tests": "243/243",
+    "local_unit_tests": "180/180",
+    "evidence_audit": "PASSED"
+  },
+  "mutation_testing": {
+    "executed_in_r2": 15,
+    "killed_in_r2": 15,
+    "reused_unaffected": 8,
+    "reused_killed": 8,
+    "combined_effective_coverage": "23/23",
+    "all_killed": true,
+    "tested_sha": "0eef66be8545064279766e0cef7642c44f698a9b"
+  },
+  "independent_g5_delta_review": {
+    "agent_conversation_id": "75d5ce05-905f-4296-b5c5-5177c76dac0c",
+    "prior_g5_reviewer_id": "da443915-b52f-4552-8730-39237eb9e3c9",
+    "verdict": "G5_ENDORSED",
+    "open_p0": 0,
+    "open_p1": 0,
+    "open_p2": 0
+  },
+  "l05_hardware_acceptance_status": "NOT_RUN / BLOCKED_PENDING_APPROVAL",
+  "verdict": "READY_FOR_L04B_G6_MERGE_APPROVAL",
+  "artifacts": [
+    {
+      "role": "l04b_r2_focused_findings_register",
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/L04B_R2_FOCUSED_FINDINGS_REGISTER.json",
+      "size_bytes": 10145,
+      "sha256": "f01507f3421ff0d3aa0a42c0ceda375120052d157c7c9edaf29683175c8cdce5"
+    },
+    {
+      "role": "l04b_r2_regression_and_mutation_evidence",
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/L04B_R2_REGRESSION_AND_MUTATION_EVIDENCE.json",
+      "size_bytes": 27494,
+      "sha256": "963d201d33836c6e88e467866dcdc17da4101477a88fb737e27810016ef846d6"
+    },
+    {
+      "role": "l04b_r2_final_verification_report",
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/L04B_R2_FINAL_VERIFICATION_REPORT.md",
+      "size_bytes": 12229,
+      "sha256": "1ddbd5b68f5250d94483d459b3c51f04620bfdea36599308c439ad5f53471654"
+    },
+    {
+      "role": "l04b_r2_independent_g5_delta_endorsement",
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/L04B_R2_G5_DELTA_REVIEW.md",
+      "size_bytes": 5445,
+      "sha256": "a55ea4224ef10f142e14cab46d12019aa1569c35b94064893bcd2862f72586cc"
+    },
+    {
+      "role": "l05_r2_refreshed_hardware_acceptance_handoff",
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/L05_HARDWARE_ACCEPTANCE_HANDOFF_R2.md",
+      "size_bytes": 3977,
+      "sha256": "d62486395a9f5e09146e3908e242f636ee41edfd31c29e12dd422bfadb191c90"
+    },
+    {
+      "role": "l04b_r2_execution_checkpoint",
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/L04B_CHECKPOINT.md",
+      "size_bytes": 1573,
+      "sha256": "5c2f3bd2f7cdee863442130db1d39028660d15a57e1581906561eb68258eb0f3"
+    },
+    {
+      "role": "l04b_r2_tdd_red_failure_traces",
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/l04b_r2_red_details.txt",
+      "size_bytes": 11582,
+      "sha256": "8cced0d8a9af330090f8f87a000027fa2f5b2fa103188e1e8f5ada739739bb6e"
+    },
+    {
+      "role": "authoritative_local_r2_candidate_report",
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/l04b-r2-local/report.json",
+      "size_bytes": 5344,
+      "sha256": "d301c357a082d6bc7d050484f64276e6042737cc45e517e112f58405d17cd348"
+    },
+    {
+      "role": "authoritative_remote_ci_run3_report",
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/ci-46176357568/verification-evidence/ci-46176357568-1/report.json",
+      "size_bytes": 5333,
+      "sha256": "7a462090c20b4894c0ff09066cea8aad0723402dfc1eb9b91e635b6d411011ba"
+    },
+    {
+      "role": "diagnostic_remote_ci_run3_report",
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/ci-46176357568/verification-evidence/ci-46176357568-1-diagnostic/report.json",
+      "size_bytes": 5336,
+      "sha256": "e0dac1031d585c0614d723d03a8f5efc5d52f198648c85e04766bc89dbd66763"
+    },
+    {
+      "role": "remote_ci_run3_metadata",
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/ci-46176357568/run-meta.json",
+      "size_bytes": 3911,
+      "sha256": "64d86f994051824e7be8e4cf8ce668494c21ac73fee02c2d25de7fcb91c05ceb"
+    },
+    {
+      "role": "post_commit_r2_5apk_multi_dex_inventory",
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/l04b_r2_dex_inventory.json",
+      "size_bytes": 3908,
+      "sha256": "81edb603646224a09c8b1158355d139713eb1f4161844b36ef7cb9bdbdf8d562"
+    },
+    {
+      "role": "post_commit_r2_junit_identity_audit",
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/l04b_r2_junit_identity_audit.json",
+      "size_bytes": 640,
+      "sha256": "5f78671331f9fc0bb2d4e17cc5d4e7ca928c2ae840653d812eb42c30faa43816"
+    },
+    {
+      "role": "preserved_prior_4d0c8205_verification_report",
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/L04B_IMPLEMENTATION_AND_VERIFICATION_REPORT.md",
+      "size_bytes": 17668,
+      "sha256": "fd1c72dd2ba37518aca2c24809666f56f2300d837fe1b129577e3e0a456d2a88"
+    },
+    {
+      "role": "preserved_prior_4d0c8205_g5_review",
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/L04B_FINAL_G5_REVIEW.md",
+      "size_bytes": 6694,
+      "sha256": "23f14d8be0d8186661bfa293b3ff7fa25a36746757d1e94bfd3ea024d0b6d012"
+    },
+    {
+      "role": "preserved_prior_4d0c8205_mutation_evidence",
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/L04B_MUTATION_EVIDENCE.json",
+      "size_bytes": 23840,
+      "sha256": "1a1aa23a58ff5a55492a9cac5f0cbeb12081c8e454127a26403267ca9fc9d3af"
+    },
+    {
+      "role": "preserved_prior_4d0c8205_evidence_manifest",
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/L04B_EVIDENCE_MANIFEST.json",
+      "size_bytes": 7885,
+      "sha256": "792f9d157bf4454d46831303dd9f909d99e3ca3d4db6e19bc35fe091b0e3c9c5"
+    },
+    {
+      "role": "preserved_prior_4d0c8205_l05_handoff",
+      "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/L05_HARDWARE_ACCEPTANCE_HANDOFF.md",
+      "size_bytes": 5449,
+      "sha256": "1d466003836295259011d2af5a7be043bc0c1e7c8023a2efa2bbbae14bf6f594"
+    },
+    {
+      "role": "active_approved_policy",
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/policies/checks.json",
+      "size_bytes": 5832,
+      "sha256": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24"
+    },
+    {
+      "role": "loc_001_traceability_matrix",
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/specs/changes/LOC-001/traceability.json",
+      "size_bytes": 27762,
+      "sha256": "71a5b754ab33e7ad06655b31a9013963343f62a40324c3d7801f3d86d4c951ba"
+    },
+    {
+      "role": "built_local_apk_for_l05",
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/build/outputs/apk/local/app-local.apk",
+      "size_bytes": 25157705,
+      "sha256": "f490a36451650d1f1cd2812cfb0336d7619eb60b6b274f6e940785c84096e0c9"
+    },
+    {
+      "role": "built_debug_offline_apk_for_l05",
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/build/outputs/apk/debug/app-debug.apk",
+      "size_bytes": 26009731,
+      "sha256": "6e59e63a97507e2a71d1c7c199ba5fe933d570bd54e26898c07fe94218ab93c5"
+    },
+    {
+      "role": "built_pilot_apk_control",
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/build/outputs/apk/pilot/app-pilot.apk",
+      "size_bytes": 26009787,
+      "sha256": "f0c7b9f954a59250201e59a9cbaa7380123cab8de1b88150ad98df50c9b621dc"
+    },
+    {
+      "role": "built_release_unsigned_apk",
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/build/outputs/apk/release/app-release-unsigned.apk",
+      "size_bytes": 20028598,
+      "sha256": "5d79d56fbcafaeca2a1cc1cb65491e1d658301045a6138c6fb6ebe699bc5aa7f"
+    },
+    {
+      "role": "built_pilot_android_test_apk",
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l04b/app/build/outputs/apk/androidTest/pilot/app-pilot-androidTest.apk",
+      "size_bytes": 979348,
+      "sha256": "0f2b6e40ddc4e8eb5a7144bd49f4f991ffdee1b8bed433e972c2ba0dd337928b"
+    }
+  ]
+}

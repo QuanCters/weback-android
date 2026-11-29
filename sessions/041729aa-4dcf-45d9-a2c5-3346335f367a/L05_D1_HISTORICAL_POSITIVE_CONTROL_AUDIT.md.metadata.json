@@ -1,0 +1,5 @@
+{
+  "summary":  "Redact literal WSL virtual NAT IPv4 prefix in L05_D1_HISTORICAL_POSITIVE_CONTROL_AUDIT.md line 58 to ensure 0 raw address strings across sanitized deliverables.",
+  "updatedAt":  "2026-11-29T10:38:04.561701974Z",
+  "userFacing":  true
+}

@@ -1,0 +1,135 @@
+{
+  "stage": "L05-D2",
+  "generated_utc": "2026-11-29T13:10:10Z",
+  "prior_owner_session_recovery": {
+    "recovered_retrospectively": false,
+    "exact_reason_unobservable_why": [
+      "Process PID 17152 (which opened the 3 owner live sockets around 12:43:55, 12:44:01, and 12:44:25 UTC) was terminated via launcher Recents 'remove task' (SIGKILL) at 19:53:15.113 local (12:53:15.113 UTC) and cold-launched as PID 32539 at 19:53:15.897 local, 30 seconds before agent pre-session inspection.",
+      "On initial read-only ADB inspection (approx 12:53:45Z), MainActivity (PID 32539) was on Dashboard / Simulator Mode (Offline) IDLE with zero port 9999 sockets.",
+      "Production LocalDiagnosticLogger (app/src/main/java/com/weback/robot/app/local/LocalDiagnosticLogger.kt) stores sanitized entries strictly in an in-memory ArrayDeque<String> (maxEntries = 100) and never writes logs to Android logcat or persistent disk storage."
+    ],
+    "ringbuffer_forensics_pid_17152": {
+      "log_file_private": "l05_evidence/logs/d2_initial_ringbuffer_logcat.txt",
+      "total_lines": 249874,
+      "socket_tag_events": [
+        {
+          "line": 154696,
+          "local_time": "11-29 19:42:53.024",
+          "utc_approx": "12:42:53.024",
+          "event": "TrafficStats: tagSocket(109)"
+        },
+        {
+          "line": 158938,
+          "local_time": "11-29 19:43:55.407",
+          "utc_approx": "12:43:55.407",
+          "event": "TrafficStats: tagSocket(109)"
+        },
+        {
+          "line": 159388,
+          "local_time": "11-29 19:44:01.830",
+          "utc_approx": "12:44:01.830",
+          "event": "TrafficStats: tagSocket(109)"
+        },
+        {
+          "line": 161038,
+          "local_time": "11-29 19:44:25.133",
+          "utc_approx": "12:44:25.133",
+          "event": "TrafficStats: tagSocket(109)"
+        }
+      ],
+      "pcap_correlation": "The final 3 tagSocket(109) timestamps (19:43:55.407, 19:44:01.830, 19:44:25.133 local = 12:43:55.407, 12:44:01.830, 12:44:25.133 UTC) precede the 3 router PCAP SYNs (49288 at 12:43:55.488Z, 33756 at 12:44:01.893Z, 34658 at 12:44:25.344Z) by ~64..211 ms. An earlier tagSocket(109) at 19:42:53.024 local (12:42:53.024 UTC) has no corresponding <OWNER_CONFIRMED_ROBOT_IP>:9999 flow inside the router PCAP.",
+      "crashes_or_fatal_exceptions": 0,
+      "backgrounding_during_19_43_55_to_19_44_36": false,
+      "later_background_events": [
+        {
+          "line": 169525,
+          "text": "11-29 19:46:53.204 17152 17152 D ViewRootImpl@7d56cd0[MainActivity]: WindowStopped on com.weback.robot.local/com.weback.robot.MainActivity set to true"
+        },
+        {
+          "line": 34182,
+          "text": "11-29 18:57:22.465  2790  5252 D FreecessController: com.weback.robot.local(state: Initial -> Frozen, Reason: uidIdle)"
+        },
+        {
+          "line": 109653,
+          "text": "11-29 19:33:00.591  2790  5252 D FreecessController: com.weback.robot.local(state: Initial -> Frozen, Reason: uidIdle)"
+        },
+        {
+          "line": 180251,
+          "text": "11-29 19:48:19.247  2790  5252 D FreecessController: com.weback.robot.local(state: Initial -> Frozen, Reason: uidIdle)"
+        },
+        {
+          "line": 238311,
+          "text": "11-29 19:53:15.113  2790  3096 I ActivityManager: Killing 17152:com.weback.robot.local/u0a542 (adj 920): remove task"
+        },
+        {
+          "line": 238927,
+          "text": "11-29 19:53:15.422  1545  1545 I Zygote  : Process 17152 exited due to signal 9 (Killed)"
+        },
+        {
+          "line": 239376,
+          "text": "11-29 19:53:15.898  2790  3107 I ActivityManager: Start proc 32539:com.weback.robot.local/u0a542 for activelaunch {com.weback.robot.local/com.weback.robot.MainActivity}"
+        }
+      ],
+      "distinguishable_terminal_causes_unisolated_for_prior_sessions": [
+        "REMOTE_EOF",
+        "STREAM_IO_ERROR",
+        "CODEC_ERROR",
+        "IN_FRAME_TIMEOUT",
+        "FIRST_MAP_TIMEOUT",
+        "SESSION_LIMIT_REACHED",
+        "BACKGROUNDED",
+        "CONFIG_CHANGE_RECONNECT_REQUIRED"
+      ],
+      "note_on_non_crash_non_lifecycle": "Ringbuffer evidence rules out an Android process crash (FATAL/AndroidRuntime), backgrounding (onStop), or configuration rotation during the 12:43:55..12:44:36 UTC owner window; distinguishing among REMOTE_EOF, STREAM_IO_ERROR, CODEC_ERROR, or IN_FRAME_TIMEOUT for those killed prior sessions is impossible retrospectively."
+    }
+  },
+  "l05_d2_controlled_diagnostic_session_terminal_state": {
+    "session_started_utc": "2026-11-29T13:01:55Z",
+    "session_finished_utc": "2026-11-29T13:04:16Z",
+    "connection_state": "IDLE",
+    "terminal_reason": "USER_STOPPED_AT_BOUNDED_SAFETY_CAP (premature 3-5s disconnect NOT reproduced; tapped Stop Live after ~141 s continuous live streaming)",
+    "codec_error_code": "NONE",
+    "stream_error_code": "NONE",
+    "max_live_counters_before_stop": {
+      "map_count": 64,
+      "aux_count": 64,
+      "traj_count": 64,
+      "frame_generation": 64
+    },
+    "last_rendered_raster_dimensions": "308x325",
+    "final_preserved_counters_after_user_stop": {
+      "map_count": 0,
+      "aux_count": 0,
+      "traj_count": 0
+    },
+    "map_age_ms_final": 0,
+    "retained_map_visible_after_user_stop": false,
+    "stop_live_disabled_after_user_stop": true,
+    "socket_teardown_sequence": [
+      {
+        "host_elapsed_ms": 143379,
+        "phone_epoch_ms": 1795957452272,
+        "sockets": [
+          {
+            "proto": "tcp6",
+            "local_port": 56902,
+            "remote_port": 9999,
+            "state_hex": "05",
+            "state_name": "FIN_WAIT2",
+            "tx_queue_bytes": 0,
+            "rx_queue_bytes": 0,
+            "uid": "0"
+          }
+        ]
+      },
+      {
+        "host_elapsed_ms": 144349,
+        "phone_epoch_ms": 1795957453206,
+        "sockets": []
+      },
+      {
+        "post_session_port_9999_sockets": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "stage": "L04A-G6",
+  "phase": "Phase C",
+  "execution_owner_session": "a44e3eda-2eea-4e0d-bb7d-b0d43958765e",
+  "pull_request": {
+    "number": 22,
+    "state": "MERGED",
+    "merged_at": "2026-11-28T13:24:35Z",
+    "candidate_sha": "0a732564935a7828712ce91db5c1f2315c090107",
+    "merge_commit_sha": "d52d685de768cf187d7156a925e825f17ea91111"
+  },
+  "provenance": {
+    "merged_commit_sha": "d52d685de768cf187d7156a925e825f17ea91111",
+    "sole_parent_sha": "6f67aff9e04faa88a01f83eaf5d960802e14665a",
+    "parent_count": 1,
+    "merged_tree_sha": "7f31920ee61f43219b85da753febbe5b6ad2d8b1",
+    "candidate_tree_exact_match": true,
+    "changed_files_count": 94,
+    "protected_changed_paths": [
+      "policies/checks.baseline.json",
+      "policies/checks.json",
+      "specs/changes/LOC-001/traceability.json",
+      "verification/checks/apk_validator.py",
+      "verification/selftests/test_apk_validator.py"
+    ],
+    "landed_canonical_policy_sha256": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24",
+    "landed_baseline_policy_sha256": "fd870ee6b2b324aa1d2bfbe84d9282df13708821cb7d291d2560d0a80a77bbc4"
+  },
+  "post_merge_transition_ci": {
+    "workflow_run_id": 46149476856,
+    "attempt": 1,
+    "job_id": 140992752727,
+    "run_id": "ci-46149476856-1",
+    "url": "https://github.com/QuanCters/weback-android/actions/runs/46149476856",
+    "event_name": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "resolved_context": {
+      "candidate_sha": "d52d685de768cf187d7156a925e825f17ea91111",
+      "base_sha": "6f67aff9e04faa88a01f83eaf5d960802e14665a",
+      "parent_shas": [
+        "6f67aff9e04faa88a01f83eaf5d960802e14665a"
+      ],
+      "tree_sha": "7f31920ee61f43219b85da753febbe5b6ad2d8b1",
+      "policy_file": "policies/checks.json",
+      "expected_policy_sha256": "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24",
+      "is_transition": true,
+      "required_checks_count": 15
+    },
+    "results": {
+      "lane": "candidate",
+      "verdict": "PASS",
+      "checks_passed": 15,
+      "checks_total": 15,
+      "harness_selftests": "203/203",
+      "android_unit_tests": "243/243",
+      "pilot_android_unit_tests": "243/243",
+      "local_android_unit_tests": "156/156",
+      "apk_validations": {
+        "apk-validation": {
+          "status": "PASS",
+          "policy": "offline",
+          "application_id": "com.weback.robot",
+          "apk_sha256": "b4c4f41855e8086e094b3af6a17519679a48b1a91251bfcfa6877356ba70edfa"
+        },
+        "pilot-apk-validation": {
+          "status": "PASS",
+          "policy": "pilot",
+          "application_id": "com.weback.robot.pilot",
+          "apk_sha256": "5ae4a31876eef1f1e4e59fa88b3714ef270f3bbed1037df16d3d4ffac015c2a0"
+        },
+        "local-apk-validation": {
+          "status": "PASS",
+          "policy": "local",
+          "application_id": "com.weback.robot.local",
+          "apk_sha256": "23da9f035ab44aad1e326677ff783876adada35b5fb83ea7391cc0079d1e5f26"
+        }
+      },
+      "ci_evidence_audit": "PASSED",
+      "local_re_audit": "PASSED"
+    },
+    "preserved_artifacts": {
+      "run_meta_json": {
+        "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/post-merge-transition-46149476856-attempt1/run_meta.json",
+        "sha256": "9e734a8dea39814a42f594e2c99e5544f6d36ceff53e93a9a48fefb5302f7079"
+      },
+      "job_log": {
+        "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/post-merge-transition-46149476856-attempt1/job_140992752727.log",
+        "sha256": "89be9055f89575bb501352ae061fbe9a23b11aef1d20dda4696b882aaeb51f46"
+      },
+      "report_json": {
+        "path": "/home/quan/.gemini/antigravity-cli/brain/a44e3eda-2eea-4e0d-bb7d-b0d43958765e/scratch/post-merge-transition-46149476856-attempt1/evidence/ci-46149476856-1/report.json",
+        "sha256": "86a38dc20a261754c84010dfeb72a5dee4edccf6f7aa6f191ccb98cf20982d16"
+      }
+    }
+  }
+}

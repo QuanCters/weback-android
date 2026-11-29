@@ -1,0 +1,144 @@
+{
+  "stage": "L05-D1",
+  "title": "Physical HOSLAM Stream Root Cause Isolation (LOC-001 U02)",
+  "owner_session_id": "041729aa-4dcf-45d9-a2c5-3346335f367a",
+  "generated_utc": "2026-11-29T10:38:40Z",
+  "final_verdict": "L05_D1_WINDOWS_AND_ANDROID_STREAMING_CONFIRMED",
+  "baseline_preservation": {
+    "canonical_main": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
+    "l04b_r2_candidate": "0eef66be8545064279766e0cef7642c44f698a9b",
+    "accepted_apk_sha256": "f490a36451650d1f1cd2812cfb0336d7619eb60b6b274f6e940785c84096e0c9",
+    "l05_r1_manifest_sha256": "0fffcbf523b8309969ce7ac5e014c6824b2c74478dcfd49392da6ad1c2d4e13d",
+    "l05_r1_manifest_preserved": true
+  },
+  "sanitization_audit": {
+    "scanned_files": [
+      "L05_CHECKPOINT.md",
+      "L05_D1_ANDROID_COMPARISON.json",
+      "L05_D1_ANDROID_COMPARISON.json.metadata.json",
+      "L05_D1_ANDROID_COMPARISON_RUNNER.py",
+      "L05_D1_CURRENT_ENVIRONMENT.json",
+      "L05_D1_HISTORICAL_POSITIVE_CONTROL_AUDIT.md",
+      "L05_D1_HISTORICAL_POSITIVE_CONTROL_AUDIT.md.metadata.json",
+      "L05_D1_HYPOTHESIS_MATRIX.json",
+      "L05_D1_ROOT_CAUSE_REPORT.md",
+      "L05_D1_WINDOWS_POSITIVE_CONTROL.json",
+      "L05_D1_WINDOWS_RECEIVE_ONLY_RUNNER.py"
+    ],
+    "leaks_detected": 0,
+    "json_validation": "PASS"
+  },
+  "sanitized_artifacts": [
+    {
+      "filename": "L05_CHECKPOINT.md",
+      "bytes": 4664,
+      "sha256": "2ee29ce0e174c4b090791d1c3a9de681c089151792d7047ca29514d5deacb751"
+    },
+    {
+      "filename": "L05_D1_ANDROID_COMPARISON.json",
+      "bytes": 17979,
+      "sha256": "dd4214d9335c20c19d3452f585e61477129f79f277695eb96265f6014dfc5678"
+    },
+    {
+      "filename": "L05_D1_ANDROID_COMPARISON.json.metadata.json",
+      "bytes": 246,
+      "sha256": "06a7818e9aa82941eab94d14784fef52a04f3148902b1eaaac72fa3fb91ba59d"
+    },
+    {
+      "filename": "L05_D1_ANDROID_COMPARISON_RUNNER.py",
+      "bytes": 15599,
+      "sha256": "fd0350c1799b746590e38b8229e76f3061e54aba1cbf2accb3df977533b17d94"
+    },
+    {
+      "filename": "L05_D1_CURRENT_ENVIRONMENT.json",
+      "bytes": 3279,
+      "sha256": "dd509b914c8e07441eac2d81dc5cbc93046f528c1ab2b4a4437cf96a82957d77"
+    },
+    {
+      "filename": "L05_D1_HISTORICAL_POSITIVE_CONTROL_AUDIT.md",
+      "bytes": 5341,
+      "sha256": "1de63f4abeb1abebd9d1101f6d13c6c99443fab2c8db2a6a61889162168d20e3"
+    },
+    {
+      "filename": "L05_D1_HISTORICAL_POSITIVE_CONTROL_AUDIT.md.metadata.json",
+      "bytes": 253,
+      "sha256": "e73397de9634f69f3b44b8092c02eb14cbb6235d8c983cab54644608f0534e82"
+    },
+    {
+      "filename": "L05_D1_HYPOTHESIS_MATRIX.json",
+      "bytes": 6656,
+      "sha256": "0cf932c59ce8c9bf92ef0a154d4300edff97adab9ae875891349069f33d91cfe"
+    },
+    {
+      "filename": "L05_D1_ROOT_CAUSE_REPORT.md",
+      "bytes": 9727,
+      "sha256": "74ab26b3f314163fbfaa11cb5a3da779f467f31ae37b0725182cda996d9d18e8"
+    },
+    {
+      "filename": "L05_D1_WINDOWS_POSITIVE_CONTROL.json",
+      "bytes": 2574,
+      "sha256": "7aa3739f85255a2255bc5df960051e78c602598a4aebf1e3430c63a235b8c15e"
+    },
+    {
+      "filename": "L05_D1_WINDOWS_RECEIVE_ONLY_RUNNER.py",
+      "bytes": 22914,
+      "sha256": "9aa5501c6ed2f8d1a5cfe5b3e19c0b422095c57584202aa864cf92ff94c5fa3c"
+    }
+  ],
+  "private_evidence_inventory": [
+    {
+      "relative_path": "l05_evidence/logs/d1_android_logcat.txt",
+      "bytes": 543244,
+      "sha256": "2eafdc1e5b0f1e33a30f4be6aafff6a8ec5674b5524ca1171f834e801399cd52",
+      "privacy_classification": "LOCAL_PRIVATE_ONLY"
+    },
+    {
+      "relative_path": "l05_evidence/raw_private/d1_android_clean_stop.png",
+      "bytes": 269502,
+      "sha256": "8786e59d72a25a46af530776d805c9f7e02da872707d4d315a5f2e17e5611490",
+      "privacy_classification": "LOCAL_PRIVATE_ONLY"
+    },
+    {
+      "relative_path": "l05_evidence/raw_private/d1_android_pre_connect.png",
+      "bytes": 275292,
+      "sha256": "876aaec1e9c2760b0c02609c51d389846afb616e4bbfd2597192e4584fc7a90d",
+      "privacy_classification": "LOCAL_PRIVATE_ONLY"
+    },
+    {
+      "relative_path": "l05_evidence/raw_private/d1_android_raster_canvas.png",
+      "bytes": 219029,
+      "sha256": "157fc9ce81efb2d7111e56f9894f89b7af92e8f581de2b29485b5bc48bb89ae7",
+      "privacy_classification": "LOCAL_PRIVATE_ONLY"
+    },
+    {
+      "relative_path": "l05_evidence/raw_private/d1_android_stopped_idle.png",
+      "bytes": 177436,
+      "sha256": "c9898ad7433aaa96d3376368c4ff39de968620d1137caa4e09eeddedd8cf04e0",
+      "privacy_classification": "LOCAL_PRIVATE_ONLY"
+    },
+    {
+      "relative_path": "l05_evidence/raw_private/d1_android_streaming_top.png",
+      "bytes": 281530,
+      "sha256": "26087b7e7a8c12f4cf179f9577fe878da5785fdd0d43aa19e8a7e82a0690c8de",
+      "privacy_classification": "LOCAL_PRIVATE_ONLY"
+    },
+    {
+      "relative_path": "l05_evidence/raw_private/d1_windows_capture.bin",
+      "bytes": 18760,
+      "sha256": "da80df5a03a74a2093a6d88c6c4218efb476aa8677aa4f22074cdb20dfa1affb",
+      "privacy_classification": "LOCAL_PRIVATE_ONLY"
+    },
+    {
+      "relative_path": "l05_evidence/test_results/d1_android_comparison.json",
+      "bytes": 17979,
+      "sha256": "dd4214d9335c20c19d3452f585e61477129f79f277695eb96265f6014dfc5678",
+      "privacy_classification": "LOCAL_PRIVATE_ONLY"
+    },
+    {
+      "relative_path": "l05_evidence/test_results/d1_android_comparison.json.metadata.json",
+      "bytes": 163,
+      "sha256": "de5abcfd3697429660530969edae3cdfc0295823bcd7ec3333f940b4559bf855",
+      "privacy_classification": "LOCAL_PRIVATE_ONLY"
+    }
+  ]
+}

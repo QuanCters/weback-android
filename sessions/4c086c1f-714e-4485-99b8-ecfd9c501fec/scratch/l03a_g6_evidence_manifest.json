@@ -1,0 +1,621 @@
+{
+  "schema_version": 1,
+  "stage": "L03A-G6",
+  "git_identity": {
+    "worktree": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l03a",
+    "branch": "feature/loc-001-l03a-map-viewer",
+    "head_sha": "54df3dd685a0913f3343bf37ea60285449486cee",
+    "head_tree_sha": "0bf90b30308ad6a39dc35b87f9385ec5a4d8fc60",
+    "sole_parent_sha": "f36eece7a19a4d3d1017fd88c29756f534d1e74a",
+    "origin_main_sha": "f36eece7a19a4d3d1017fd88c29756f534d1e74a",
+    "origin_main_tree_sha": "70af6aba3fb34a9b24626b7b1a91acab05976f2c",
+    "working_tree_dirty": []
+  },
+  "protected_assets": {
+    "policies/checks.json": "fd870ee6b2b324aa1d2bfbe84d9282df13708821cb7d291d2560d0a80a77bbc4",
+    "policies/checks.baseline.json": "e688b6fef22290281facf91d26f42ae53ff527ca7f6b599a750d24d66873985e"
+  },
+  "changed_files_count": 21,
+  "changed_files": [
+    {
+      "status": "A",
+      "path": "app/src/main/assets/synthetic_fixtures/manifest.json",
+      "size_bytes": 2140,
+      "sha256": "a7adc22e4a639f9e6a3f5e2b0c4e97b2e39821fd47e9ae86ab7e5f73ec5bec93"
+    },
+    {
+      "status": "A",
+      "path": "app/src/main/assets/synthetic_fixtures/valid_mixed.bin",
+      "size_bytes": 220,
+      "sha256": "631aa7fabc331da5b9245a193a4f00c0a242096e487db96dfca2707835a46fe5"
+    },
+    {
+      "status": "M",
+      "path": "app/src/main/java/com/weback/robot/MainActivity.kt",
+      "size_bytes": 21683,
+      "sha256": "8ff1291e3cfec940196c3271a72811d4ae7d921be6cc4dc1f97b3bebacbe9312"
+    },
+    {
+      "status": "A",
+      "path": "app/src/main/java/com/weback/robot/app/local/LocalDiagnosticLogger.kt",
+      "size_bytes": 2678,
+      "sha256": "5312ade3b9c34026f1162bacd5c566da34c3c1b84a7fe95065c94f251bbe4156"
+    },
+    {
+      "status": "A",
+      "path": "app/src/main/java/com/weback/robot/app/local/LocalMapModels.kt",
+      "size_bytes": 4737,
+      "sha256": "a1f3d629a5cbf7860534f087783c5326b545ef5ea3e4baeb4f534d3aa4f02292"
+    },
+    {
+      "status": "A",
+      "path": "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt",
+      "size_bytes": 32013,
+      "sha256": "a18da774a0d2c2191670de8bc884827567703acceb53d553d4b190d93d5fb0ad"
+    },
+    {
+      "status": "M",
+      "path": "app/src/main/java/com/weback/robot/core/AppContainer.kt",
+      "size_bytes": 31478,
+      "sha256": "85336036de5518bd0e659765ec7252c3f3d1b3b00dfcf68d15128f2ac61180ba"
+    },
+    {
+      "status": "A",
+      "path": "app/src/main/java/com/weback/robot/protocol/local/LocalTelemetryStreamSource.kt",
+      "size_bytes": 1804,
+      "sha256": "50178556bf846f8c0428b786f0dda7b651490cb92ec030b786ac8c39328eb48f"
+    },
+    {
+      "status": "A",
+      "path": "app/src/main/java/com/weback/robot/protocol/local/SyntheticReplayTelemetrySource.kt",
+      "size_bytes": 5203,
+      "sha256": "bfbeccccb6baae6359cd2c8d6520676d5336339738ec247c11aab77ef8875559"
+    },
+    {
+      "status": "A",
+      "path": "app/src/main/java/com/weback/robot/ui/map/MapCanvas.kt",
+      "size_bytes": 8903,
+      "sha256": "0f6e7f4f819935260d9266735c2e4e83362402ceadbfddae51a2cd8c9893ee63"
+    },
+    {
+      "status": "A",
+      "path": "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt",
+      "size_bytes": 13868,
+      "sha256": "65b80b04627e645636105ebda9d76586c590ad2f33ac8192f603279769fd40d6"
+    },
+    {
+      "status": "A",
+      "path": "app/src/main/java/com/weback/robot/ui/map/MapViewModel.kt",
+      "size_bytes": 8938,
+      "sha256": "8710a835bdcc9e06b6a3b1b415d447cb95f0762bca7fc4e083d91b2ce3b50e0e"
+    },
+    {
+      "status": "M",
+      "path": "app/src/main/java/com/weback/robot/ui/screens/DashboardScreen.kt",
+      "size_bytes": 18983,
+      "sha256": "fa429f86d71bdfeb590dc357afaa6c8340008e4611200b724dba3729024b8c95"
+    },
+    {
+      "status": "M",
+      "path": "app/src/main/res/values/strings.xml",
+      "size_bytes": 3664,
+      "sha256": "8a22610474c30fc8430b12cb6855c52e5fea0250585456d4a2b1555af1c69776"
+    },
+    {
+      "status": "A",
+      "path": "app/src/test/java/com/weback/robot/app/local/LocalDiagnosticLoggerTest.kt",
+      "size_bytes": 2310,
+      "sha256": "8a287c2cfe05240db61b60c9e81a988840272872d967d266864b93735efe1cb3"
+    },
+    {
+      "status": "A",
+      "path": "app/src/test/java/com/weback/robot/app/local/LocalMapRepositoryTest.kt",
+      "size_bytes": 14661,
+      "sha256": "b27d4a8c631a40d101c9ae2d2550123a2e925db4735b7dc14b0adecf90e75cc3"
+    },
+    {
+      "status": "A",
+      "path": "app/src/test/java/com/weback/robot/app/local/SyntheticReplayTelemetrySourceTest.kt",
+      "size_bytes": 5838,
+      "sha256": "34160aef41623a27a21799ba39726eaeb54928568771cc0b5442861777fce89c"
+    },
+    {
+      "status": "A",
+      "path": "app/src/test/java/com/weback/robot/ui/map/LocalMapActivityNavigationTest.kt",
+      "size_bytes": 11361,
+      "sha256": "955659406cd079b274f71acda6b410876e04f6b267ac8e4b82c7450c97b51bd8"
+    },
+    {
+      "status": "A",
+      "path": "app/src/test/java/com/weback/robot/ui/map/LocalMapTruthfulnessUiTest.kt",
+      "size_bytes": 11511,
+      "sha256": "17c7f99a46ebd6067353d4e071dff718805b3f39733a567de7c8a562c5d3b33c"
+    },
+    {
+      "status": "A",
+      "path": "app/src/test/java/com/weback/robot/ui/map/LocalReplayViewerTest.kt",
+      "size_bytes": 11652,
+      "sha256": "48652dcd3a20af990bdbd1b2ce49e9ccab3041783e45524e393de4e40d41c84c"
+    },
+    {
+      "status": "M",
+      "path": "specs/changes/LOC-001/traceability.json",
+      "size_bytes": 24491,
+      "sha256": "b8bcde30ec11b6ebd15130d6c9577ec61b7dc3856ebdd5124ed8108e0f4afd09"
+    }
+  ],
+  "evidence_files_sha256": {
+    "L03A_G3_PREFLIGHT_AND_BASELINE_EVIDENCE.md": "595191f75b4ecb7096fcf41efe4d20154d683847ac9545b41029f3934cb8d51b",
+    "L03A_G5_DELIVERY_EVIDENCE.md": "6aa0dcc7a10a395259ac1f84b622a0945d9bc11d87f99e6aceecbc16cb06ecb6",
+    "l03a_candidate_01_report.json": "5ce18dda05a460bfd7266b5976214914821c109d59e83fda30611123d2520f63",
+    "ci_46101339930_report.json": "0ab49d207a41f56ab30a602ab398b0281ab860c54285b3c42995c806cd4b1287",
+    "run_m11b_mutation_check.py": "e29140011a9e6bc81302be344f4378ccd1de23c68abcbbf770c2a2dbe94c7bc2",
+    "m11b_mutation_evidence.json": "37c658b60476cd69a5bbe931ad998203b9db048c757f31549f8a56c8051ef603",
+    "test_local_509_v2_sanitized_summary.json": "a38619dd6234a9b2457d9ee2879ee3e077146e19efd33e310e25d82fb223966d"
+  },
+  "apk_artifacts": {
+    "debug_apk": {
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l03a/app/build/outputs/apk/debug/app-debug.apk",
+      "bytes": 26486675,
+      "sha256": "952f3e97e3e624aecb61152ae5e8f1c668bbb6a7020dc2cebc8587f5d683b8c2",
+      "assets": {
+        "assets/synthetic_fixtures/manifest.json": {
+          "bytes": 2140,
+          "sha256": "a7adc22e4a639f9e6a3f5e2b0c4e97b2e39821fd47e9ae86ab7e5f73ec5bec93"
+        },
+        "assets/synthetic_fixtures/valid_mixed.bin": {
+          "bytes": 220,
+          "sha256": "631aa7fabc331da5b9245a193a4f00c0a242096e487db96dfca2707835a46fe5"
+        }
+      }
+    },
+    "pilot_apk": {
+      "path": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l03a/app/build/outputs/apk/pilot/app-pilot.apk",
+      "bytes": 26486735,
+      "sha256": "9b75f4cad0c3244210ec998d2532d750e26131a79ef59747bf2139960a352b29"
+    }
+  },
+  "test_identity_preservation": {
+    "baseline_l02b_delivery_matches_f36eece_app_src": true,
+    "baseline_debug_count": 217,
+    "baseline_pilot_count": 217,
+    "candidate_debug_count": 237,
+    "candidate_pilot_count": 237,
+    "candidate_debug_failures_errors_skipped": [
+      0,
+      0,
+      0
+    ],
+    "candidate_pilot_failures_errors_skipped": [
+      0,
+      0,
+      0
+    ],
+    "missing_from_candidate_debug": [],
+    "missing_from_candidate_pilot": [],
+    "added_l03a_tests": [
+      "com.weback.robot.app.local.LocalDiagnosticLoggerTest#diagnosticEventStructurallyExcludesStringsThrowablesAndByteArrays",
+      "com.weback.robot.app.local.LocalDiagnosticLoggerTest#loggerEnforcesBoundedRingBufferAndMaxLineLength",
+      "com.weback.robot.app.local.LocalMapRepositoryTest#auxAndTrajectoryNeverResetMapFreshnessOrRecoverFromStale_killsM11b",
+      "com.weback.robot.app.local.LocalMapRepositoryTest#malformedStreamFailsWithoutPartialMapCorruptionAndEnforcesInFrameDeadline",
+      "com.weback.robot.app.local.LocalMapRepositoryTest#syntheticReplaySurvivesConfigChangeAndStopsLiveSourceCleanlyOnConfigChange",
+      "com.weback.robot.app.local.LocalMapRepositoryTest#syntheticValidMixedReplayDeliversFourMapsOneAuxOneTrajAndCleanEof",
+      "com.weback.robot.app.local.LocalMapRepositoryTest#zeroMapCleanEofRejectsMapViewAcceptanceEvenWithAuxAndTrajectoryFrames",
+      "com.weback.robot.app.local.SyntheticReplayTelemetrySourceTest#packagedAssetStreamsExactValidMixedBytesWithDefensiveCopies",
+      "com.weback.robot.app.local.SyntheticReplayTelemetrySourceTest#pauseAndResumeGateMidStreamEmissionDeterministically",
+      "com.weback.robot.app.local.SyntheticReplayTelemetrySourceTest#shaMismatchOrMissingAssetEmitsTypedAssetLoadFailure",
+      "com.weback.robot.app.local.SyntheticReplayTelemetrySourceTest#streamInterfaceExposesZeroWriteOrCommandMethods",
+      "com.weback.robot.ui.map.LocalMapActivityNavigationTest#syntheticReplaySurvivesRecreateAndExplicitNavigationHasZeroFallbackOnEmptyAndErrorStreams",
+      "com.weback.robot.ui.map.LocalMapTruthfulnessUiTest#errorAfterValidMapDisplaysErrorStaleWithoutLiveClaim",
+      "com.weback.robot.ui.map.LocalMapTruthfulnessUiTest#fixedClockTruthfullyDisplaysLiveStaleErrorEofAndAccessibleSemantics",
+      "com.weback.robot.ui.map.LocalMapTruthfulnessUiTest#mapCanvasCachesSingleBitmapPerFrameGenerationAcrossZoomAndPan",
+      "com.weback.robot.ui.map.LocalMapTruthfulnessUiTest#unsupportedCapabilitiesDisabledAndVisiblyLabeledUnsupported",
+      "com.weback.robot.ui.map.LocalReplayViewerTest#grayscaleSnapshotMapsArgbUnsignedBytesCorrectly",
+      "com.weback.robot.ui.map.LocalReplayViewerTest#malformedFixturesShowErrorWithoutPartialRenderAndPreservePriorValidMapOnlyWhenPriorExisted",
+      "com.weback.robot.ui.map.LocalReplayViewerTest#syntheticAssetReplaySupportsPlayPauseRestartAndVisualPanZoomReset",
+      "com.weback.robot.ui.map.LocalReplayViewerTest#zeroMapCleanEofStreamFailsMapViewAcceptanceWithoutRenderingCanvas"
+    ]
+  },
+  "local_candidate_report": {
+    "schema_version": 1,
+    "run_id": "l03a-candidate-01",
+    "tested_sha": "54df3dd685a0913f3343bf37ea60285449486cee",
+    "base_sha": "f36eece7a19a4d3d1017fd88c29756f534d1e74a",
+    "policy_sha256": "fd870ee6b2b324aa1d2bfbe84d9282df13708821cb7d291d2560d0a80a77bbc4",
+    "policy_modified_from_base": false,
+    "lane": "candidate",
+    "started_at": "2026-11-28T02:54:13.191702+00:00",
+    "finished_at": "2026-11-28T02:59:56.606525+00:00",
+    "environment": {
+      "python_version": "3.12.3",
+      "platform": "linux",
+      "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39"
+    },
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "spec-hygiene",
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_seconds": 0.185,
+        "log_file": "spec-hygiene.log",
+        "log_sha256": "3cd463d6c99ff18821159bce8f6b378793c98463fad6479937dc96969fa9ec8a"
+      },
+      {
+        "id": "harness-selftests",
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_seconds": 18.0434,
+        "log_file": "harness-selftests.log",
+        "log_sha256": "04e948d33eed3c68f5180e37b3f4452a920b97b2744dafe72ff9a9e80ecf683f",
+        "test_summary": {
+          "total": 195,
+          "passed": 195,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0
+        }
+      },
+      {
+        "id": "gradle-wrapper-validation",
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_seconds": 0.0634,
+        "log_file": "gradle-wrapper-validation.log",
+        "log_sha256": "df2153fd9f69ee2b7c30f218251ca8b588fcf52067419d645ddd81cffddd6b08"
+      },
+      {
+        "id": "android-lint",
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_seconds": 17.8654,
+        "log_file": "android-lint.log",
+        "log_sha256": "fde3cc94f6a8fc5dcdbbe34d4d21cbf886a39749e13bddeaa4f76f7b9b59041d"
+      },
+      {
+        "id": "android-unit-tests",
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_seconds": 117.8202,
+        "log_file": "android-unit-tests.log",
+        "log_sha256": "9a866bdf835e4dd0a592ec5e3528e4d7971c82a7f5785d5e4b7cf9aca2bc7b9b",
+        "test_summary": {
+          "total": 237,
+          "passed": 237,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0
+        }
+      },
+      {
+        "id": "android-build",
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_seconds": 29.2194,
+        "log_file": "android-build.log",
+        "log_sha256": "dc15dec877aec04ffae11a830c3a905d2e476165d59edc25ac4399456d21843a"
+      },
+      {
+        "id": "apk-validation",
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_seconds": 5.8078,
+        "log_file": "apk-validation.log",
+        "log_sha256": "db13926bc299c606ef14aee2a7bba8f196e8d9c670d0519a7a0132a42ad3a062"
+      },
+      {
+        "id": "pilot-android-lint",
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_seconds": 18.1939,
+        "log_file": "pilot-android-lint.log",
+        "log_sha256": "764a6e4d1f7e570cf64a6722112c4dec936405d37fd49b0df81b6d4bb0e06af5"
+      },
+      {
+        "id": "pilot-android-unit-tests",
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_seconds": 126.3689,
+        "log_file": "pilot-android-unit-tests.log",
+        "log_sha256": "994e220198ceddb7cdd51825beabb633738b331604248ce48c231828ed84c1e6",
+        "test_summary": {
+          "total": 237,
+          "passed": 237,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0
+        }
+      },
+      {
+        "id": "pilot-android-build",
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_seconds": 29.5623,
+        "log_file": "pilot-android-build.log",
+        "log_sha256": "3cf980649f0431667b6bc89b7f6daf01c5b27b129c245f8270f7a2f79f3a72da"
+      },
+      {
+        "id": "pilot-apk-validation",
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_seconds": 5.6627,
+        "log_file": "pilot-apk-validation.log",
+        "log_sha256": "3c5f9db6885f62d5fe1089bc26c4ff8e2d8053a061fd6bf80d15c61a65d138c9"
+      }
+    ]
+  },
+  "remote_ci_report": {
+    "schema_version": 1,
+    "run_id": "ci-46101339930-1",
+    "tested_sha": "54df3dd685a0913f3343bf37ea60285449486cee",
+    "base_sha": "f36eece7a19a4d3d1017fd88c29756f534d1e74a",
+    "policy_sha256": "fd870ee6b2b324aa1d2bfbe84d9282df13708821cb7d291d2560d0a80a77bbc4",
+    "policy_modified_from_base": false,
+    "lane": "candidate",
+    "started_at": "2026-11-28T03:09:37.185200+00:00",
+    "finished_at": "2026-11-28T03:15:05.001395+00:00",
+    "environment": {
+      "python_version": "3.12.16",
+      "platform": "linux",
+      "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43"
+    },
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "spec-hygiene",
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_seconds": 0.1009,
+        "log_file": "spec-hygiene.log",
+        "log_sha256": "3cd463d6c99ff18821159bce8f6b378793c98463fad6479937dc96969fa9ec8a"
+      },
+      {
+        "id": "harness-selftests",
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_seconds": 14.6827,
+        "log_file": "harness-selftests.log",
+        "log_sha256": "772f9da089f362bb55871aede06641f63469036a6a4643ce63b35288e605b7ee",
+        "test_summary": {
+          "total": 195,
+          "passed": 195,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0
+        }
+      },
+      {
+        "id": "gradle-wrapper-validation",
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_seconds": 0.041,
+        "log_file": "gradle-wrapper-validation.log",
+        "log_sha256": "df2153fd9f69ee2b7c30f218251ca8b588fcf52067419d645ddd81cffddd6b08"
+      },
+      {
+        "id": "android-lint",
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_seconds": 49.2776,
+        "log_file": "android-lint.log",
+        "log_sha256": "1a5b4cc9dcad336c6baa4088c5dfb7fb804d3c9754b83ef0e20b533198507da1"
+      },
+      {
+        "id": "android-unit-tests",
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_seconds": 69.7744,
+        "log_file": "android-unit-tests.log",
+        "log_sha256": "bd2ff2241f48f5498cb325574528adc63a22765e4ef99599a3ec468dcc8a9843",
+        "test_summary": {
+          "total": 237,
+          "passed": 237,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0
+        }
+      },
+      {
+        "id": "android-build",
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_seconds": 18.4995,
+        "log_file": "android-build.log",
+        "log_sha256": "2509d63d49fff80e315fe633458d938c04d740736c737b2953040a469378bf9e"
+      },
+      {
+        "id": "apk-validation",
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_seconds": 4.2562,
+        "log_file": "apk-validation.log",
+        "log_sha256": "82452e56238427a8280a67c13e9a73485b6c509b41df8c31ccdec1ce9719c3ef"
+      },
+      {
+        "id": "pilot-android-lint",
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_seconds": 74.4793,
+        "log_file": "pilot-android-lint.log",
+        "log_sha256": "2d779bed0fdc56de5c130e6387abf6236dacc06fa168e754a52d14ea722fc7b5"
+      },
+      {
+        "id": "pilot-android-unit-tests",
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_seconds": 75.1981,
+        "log_file": "pilot-android-unit-tests.log",
+        "log_sha256": "1a22e2111b727611c1303f048b4d3516127c5894c002809202a339e1e93f2696",
+        "test_summary": {
+          "total": 237,
+          "passed": 237,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0
+        }
+      },
+      {
+        "id": "pilot-android-build",
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_seconds": 18.0496,
+        "log_file": "pilot-android-build.log",
+        "log_sha256": "71e8d76daed6afe7578d5d4079e5dbf27d992ca426b2e0edb11642b49904709f"
+      },
+      {
+        "id": "pilot-apk-validation",
+        "status": "PASS",
+        "exit_code": 0,
+        "duration_seconds": 3.4559,
+        "log_file": "pilot-apk-validation.log",
+        "log_sha256": "8561a971d071192efe55bded9889380fa5863c27951d311727b02b423e78c6cf"
+      }
+    ]
+  },
+  "m11b_mutation_report": {
+    "repo_dir": "/home/quan/workspace/project/weback-android/.worktrees/loc-001-l03a",
+    "mutants": [
+      {
+        "id": "M11b-AUX",
+        "description": "Aux frame falsely resets map freshness timestamp and clears STALE to STREAMING",
+        "exit_code": 1,
+        "compiled": true,
+        "killed_by_assertion": true,
+        "failures": [
+          {
+            "test": "auxAndTrajectoryNeverResetMapFreshnessOrRecoverFromStale_killsM11b",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<1000> but was:<5000>"
+          }
+        ]
+      },
+      {
+        "id": "M11b-TRAJ",
+        "description": "Trajectory frame falsely resets map freshness timestamp and clears STALE to STREAMING",
+        "exit_code": 1,
+        "compiled": true,
+        "killed_by_assertion": true,
+        "failures": [
+          {
+            "test": "auxAndTrajectoryNeverResetMapFreshnessOrRecoverFromStale_killsM11b",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<1000> but was:<9000>"
+          }
+        ]
+      },
+      {
+        "id": "M11b-ZERO-MAP-ACCEPT",
+        "description": "Zero-map EndOfStream falsely accepts map view despite mapCount == 0",
+        "exit_code": 1,
+        "compiled": true,
+        "killed_by_assertion": true,
+        "failures": [
+          {
+            "test": "zeroMapCleanEofRejectsMapViewAcceptanceEvenWithAuxAndTrajectoryFrames",
+            "type": "java.lang.AssertionError",
+            "message": "java.lang.AssertionError: expected:<EOF_BEFORE_FIRST_MAP> but was:<REMOTE_EOF>"
+          }
+        ]
+      }
+    ],
+    "all_killed": true,
+    "control": {
+      "exit_code": 0,
+      "failures": []
+    }
+  },
+  "owner_test_local_509_summary": {
+    "test_id": "TEST-LOCAL-509",
+    "runner_version": "2.0.0",
+    "mode": "private_capture",
+    "status": "PASS",
+    "canonical_repo_commit": "f36eece7a19a4d3d1017fd88c29756f534d1e74a",
+    "canonical_tree": "70af6aba3fb34a9b24626b7b1a91acab05976f2c",
+    "production_kotlin_sources_verified": true,
+    "capture_sha256_precheck": "PASS",
+    "python_reference_verdict": "PASS",
+    "kotlin_codec_verdict": "PASS",
+    "all_frame_checksums_valid": true,
+    "differential_match_all_frames": true,
+    "differential_frames_compared": 230,
+    "differential_per_frame_mismatches": 0,
+    "bytes_consumed": 4602152,
+    "total_frames": 230,
+    "frame_counts": {
+      "MAP": 77,
+      "AUX": 77,
+      "TRAJECTORY": 76
+    },
+    "map_dimensions": {
+      "278x213": 28,
+      "278x214": 49
+    },
+    "map_padding_bytes": {
+      "2": 28,
+      "0": 49
+    },
+    "unique_raster_sha256_count": 73,
+    "first_raster_sha256_verified": true,
+    "final_raster_sha256_verified": true,
+    "first_map_checksum_verified": true,
+    "last_map_checksum_verified": true,
+    "chunking_strategies_verified": [
+      {
+        "strategy": "single_coalesced",
+        "passed": true,
+        "chunk_count": 1,
+        "duration_ms": 108
+      },
+      {
+        "strategy": "fixed_1_byte",
+        "passed": true,
+        "chunk_count": 4602154,
+        "duration_ms": 190
+      },
+      {
+        "strategy": "fixed_7_byte",
+        "passed": true,
+        "chunk_count": 657453,
+        "duration_ms": 50
+      },
+      {
+        "strategy": "fixed_12_byte",
+        "passed": true,
+        "chunk_count": 383515,
+        "duration_ms": 24
+      },
+      {
+        "strategy": "reusable_mutated_17_byte",
+        "passed": true,
+        "chunk_count": 270715,
+        "duration_ms": 55
+      },
+      {
+        "strategy": "seeded_prng_1337_small",
+        "passed": true,
+        "chunk_count": 143166,
+        "duration_ms": 66
+      },
+      {
+        "strategy": "seeded_prng_509_mixed",
+        "passed": true,
+        "chunk_count": 1128,
+        "duration_ms": 18
+      }
+    ],
+    "failure_reason": null,
+    "capture_sha256": "f31a89d74346ec7f9d5e74970d454cd69c3a66759dff907d6150cfaeeb41358a"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "stage": "L05-D1",
+  "phase": "C",
+  "started_utc": "2026-11-29T10:31:11Z",
+  "finished_utc": "2026-11-29T10:32:27Z",
+  "execution_host": {
+    "native_windows_network_stack": true,
+    "not_wsl_network_stack": true,
+    "windows_pid": 20324,
+    "os_version": "Microsoft Windows NT 10.0.26300.0",
+    "powershell_version": "5.1.26100.9818",
+    "client_interface": "Wi-Fi",
+    "local_ip_sanitized": "<WINDOWS_WIFI_IP>",
+    "local_ephemeral_port": 47871
+  },
+  "target_policy": {
+    "target_sanitized": "<OWNER_CONFIRMED_ROBOT_IP>",
+    "port": 9999,
+    "address_family": "IPv4 (InterNetwork)",
+    "dns_lookup_performed": false,
+    "outbound_application_bytes_sent": 0,
+    "write_calls_issued": 0,
+    "automatic_retries": 0
+  },
+  "connection_metrics": {
+    "connect_success": true,
+    "connect_ms": 19,
+    "ttfb_ms": 798,
+    "soft_window_sec": 30,
+    "max_duration_sec": 75,
+    "observed_duration_ms": 76009,
+    "total_wall_ms": 76067,
+    "bytes_at_soft_window_30s": 18760,
+    "total_bytes_received": 18760,
+    "eof_observed": false,
+    "terminal_reason": "BOUNDED_WINDOW_COMPLETE",
+    "error_message_sanitized": null,
+    "chunk_count": 3
+  },
+  "capture_verification": {
+    "capture_sha256": "da80df5a03a74a2093a6d88c6c4218efb476aa8677aa4f22074cdb20dfa1affb",
+    "capture_stored_privately": true,
+    "verify_capture_tool_passed": true,
+    "verify_capture_summary": {
+      "bytes": 18760,
+      "sha256": "da80df5a03a74a2093a6d88c6c4218efb476aa8677aa4f22074cdb20dfa1affb",
+      "counts": {
+        "map": 2,
+        "aux": 2,
+        "trajectory": 2
+      },
+      "dimensions": {
+        "89x103": 2
+      },
+      "padding": {
+        "1": 2
+      },
+      "unique_rasters": 1
+    },
+    "verify_capture_error": null,
+    "incremental_frame_scan": {
+      "total_bytes": 18760,
+      "frame_count": 6,
+      "counts": {
+        "map": 2,
+        "aux": 2,
+        "trajectory": 2
+      },
+      "first_map_end_offset": 9208,
+      "first_map_ms": 798,
+      "bad_magic_offset": null,
+      "checksum_failures": 0,
+      "trailing_incomplete_bytes": 0
+    }
+  },
+  "network_state_verification": {
+    "pre_session_port_9999_sockets": 0,
+    "post_session_port_9999_sockets": 1,
+    "post_session_sockets_details": [
+      {
+        "LocalPort": 47871,
+        "RemotePort": 9999,
+        "State": 7,
+        "OwningProcess": 20324
+      }
+    ],
+    "windows_neighbor_after": {
+      "interface": "Wi-Fi",
+      "mac_oui_prefix_sanitized": "34:20:03:<REDACTED>",
+      "state": 5
+    }
+  },
+  "phase_d_gate_outcome": "OUTCOME_A_VALID_MAP"
+}

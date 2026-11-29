@@ -1,0 +1,36 @@
+{
+  "timestamp": "2026-11-29T02:18:20Z",
+  "gate": "L05_HIL_02_MAP_RECEPTION",
+  "status": "NOT_RUN_AWAITING_HUMAN_ENDPOINT_CONFIRMATION",
+  "preconditions": {
+    "robot_target_model": "Rapido R8S",
+    "candidate_ipv4": "192.168.1.252",
+    "port": 9999,
+    "current_status": "CANDIDATE_UNCONFIRMED",
+    "human_confirmation_required": true,
+    "subnet_scanning_permitted": false
+  },
+  "acceptance_criteria": {
+    "connect_deadline": {
+      "threshold_ms": 5000,
+      "status": "NOT_RUN"
+    },
+    "first_map_deadline": {
+      "threshold_ms": 30000,
+      "status": "NOT_RUN"
+    },
+    "session_cap": {
+      "threshold_ms": 180000,
+      "status": "NOT_RUN"
+    },
+    "map_viewing_acceptance": {
+      "requirement": ">= 1 valid MAP frame rendered on canvas with LOCAL READ-ONLY badge",
+      "status": "NOT_RUN"
+    },
+    "live_update_acceptance": {
+      "requirement": ">= 2 distinct raster SHA-256 digests independently verified from captured stream",
+      "status": "NOT_RUN"
+    }
+  },
+  "gating_rationale": "In accordance with PO authorization section 2, the historical IP 192.168.1.252 must be verified via owner confirmation or DHCP inventory before live TCP connection. Automated probing is strictly prohibited."
+}

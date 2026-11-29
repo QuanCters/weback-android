@@ -1,0 +1,37 @@
+{
+  "stage": "L02A-G6",
+  "source_review": "L02A-G5 (verdict: READY_FOR_L02A_G6_MERGE_APPROVAL)",
+  "merged_pr": 17,
+  "candidate_sha": "da5287f334b0a72c36d6289135c552f08a393d20",
+  "merged_main_sha": "563732f2b0ae4b60f304d3d275918d144e48e429",
+  "disposition": "ACCEPTED_NON_BLOCKING_FOR_FUTURE_APPLICABLE_STAGES",
+  "advisories": [
+    {
+      "id": "ADV-L02A-01",
+      "status": "RECORDED_DEFERRED",
+      "blocking": false,
+      "location": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamStreamFramer.kt:199 & app/src/main/java/com/weback/robot/domain/map/RawHoslamFrame.kt:36",
+      "summary": "Profile transient allocation before optimizing ownership.",
+      "detail": "finalizeCompleteFrame passes frameBuf into RawHoslamFrame(..., rawFrameBytes = frameBuf) and clears activeFrameBuffer = null, while RawHoslamFrame's public constructor performs rawFrameBytes.copyOf(). Retained framer state remains bounded, and public defensive copy guarantees hold; only optimize via an internal factory path if future profiling shows GC pressure at high 2 MiB frame rates.",
+      "applicable_future_stages": ["L04B", "L05", "Performance follow-up"]
+    },
+    {
+      "id": "ADV-L02A-02",
+      "status": "RECORDED_DEFERRED",
+      "blocking": false,
+      "location": "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamStreamFramer.kt:102",
+      "summary": "Require a new framer or explicit reset at session boundaries.",
+      "detail": "Per design.md section 2.2, clean EndOfStream finish() does not latch terminalError. Callers across session boundaries (L03A SyntheticReplayTelemetrySource, L04B ReceiveOnlyTcpSource / LocalMapRepository) must instantiate a fresh HoslamStreamFramer per session/generation or explicitly call reset().",
+      "applicable_future_stages": ["L03A", "L04B"]
+    },
+    {
+      "id": "ADV-L02A-03",
+      "status": "RECORDED_DEFERRED",
+      "blocking": false,
+      "location": "app/src/test/java/com/weback/robot/protocol/local/codec/HoslamPropertyStressTest.kt:74,200 & RawHoslamFrameContractTest.kt:110",
+      "summary": "Strengthen selected test assertions when permitted.",
+      "detail": "1) Compare chunked reassembly against original streamParts bytes per frame directly in HoslamPropertyStressTest.testSeededValidStreamReassemblyMatchesSingleChunkBaselineAcross200Sessions; 2) assert cleanCount > 0 alongside failureCount > 300 in the adversarial stress test; 3) add frameByteAt bounds checks alongside bodyByteAt bounds checks in RawHoslamFrameContractTest (already independently covered by HoslamG5ChallengeTest.challenge11).",
+      "applicable_future_stages": ["L02B", "Test maintenance follow-up"]
+    }
+  ]
+}

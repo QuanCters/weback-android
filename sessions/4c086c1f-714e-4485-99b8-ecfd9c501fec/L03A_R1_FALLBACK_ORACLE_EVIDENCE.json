@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "stage": "L03A-R1",
+  "ac_id": "AC-501.3",
+  "test_oracle": "TEST-LOCAL-513",
+  "candidate_identity": {
+    "repository": "QuanCters/weback-android",
+    "pr_number": 20,
+    "branch": "feature/loc-001-l03a-map-viewer",
+    "canonical_base_sha": "f36eece7a19a4d3d1017fd88c29756f534d1e74a",
+    "canonical_base_tree": "70af6aba3fb34a9b24626b7b1a91acab05976f2c",
+    "preserved_original_candidate_sha": "54df3dd685a0913f3343bf37ea60285449486cee",
+    "preserved_original_candidate_tree": "0bf90b30308ad6a39dc35b87f9385ec5a4d8fc60",
+    "corrected_candidate_sha": "7a254b3d7ada8b93d883623a1d91376ebfff81bf",
+    "corrected_candidate_tree": "a31d8b8343eff19df45edad13e33ecbecacc401c",
+    "parent_commit_chain": [
+      "7a254b3d7ada8b93d883623a1d91376ebfff81bf",
+      "54df3dd685a0913f3343bf37ea60285449486cee",
+      "f36eece7a19a4d3d1017fd88c29756f534d1e74a"
+    ]
+  },
+  "oracle_taxonomy": {
+    "1_provider_invocation_seams": [
+      "DefaultAppContainer.robotTransportProvider: (() -> RobotTransport)?",
+      "DefaultAppContainer.authGatewayProvider: (() -> AuthGateway)?",
+      "DefaultAppContainer.inventoryGatewayProvider: (() -> DeviceInventoryGateway)?",
+      "DefaultAppContainer.realtimeTransportProvider: (() -> RealtimeSessionTransport)?",
+      "DefaultAppContainer.localStreamSourceProvider: (() -> LocalTelemetryStreamSource)?"
+    ],
+    "2_factory_invocation_seams": [
+      "LocalMapRepository.framerFactory: () -> HoslamStreamFramer",
+      "LocalMapRepository.decoderFactory: () -> HoslamFrameDecoder",
+      "DashboardViewModel.Factory",
+      "MapViewModel.Factory"
+    ],
+    "3_cached_and_lazy_resolution_seams": [
+      "DefaultAppContainer.dependencyResolutionObserver: ((AppContainerDependency) -> Unit)? invoked in resolveDependency(...) across ROBOT_TRANSPORT, AUTH_GATEWAY, INVENTORY_GATEWAY, REALTIME_TRANSPORT, SESSION_COORDINATOR, INVENTORY_REPOSITORY, LOCAL_TELEMETRY_SOURCE, LOCAL_MAP_REPOSITORY"
+    ],
+    "4_operation_call_seams": [
+      "SpyRobotTransport.sendCommandCount",
+      "SpyAuthGateway.signInCount",
+      "SpyInventoryGateway.fetchThingsCount",
+      "SpyRealtimeTransport.connectCount",
+      "SpyRealtimeTransport.sendOutboundCount"
+    ],
+    "5_structural_isolation_evidence": [
+      "LocalMapRepository, MapViewModel, and LocalTelemetryStreamSource hold zero RobotTransport or cloud gateway/transport fields",
+      "LocalMapRepositoryTest#repositoryInvokesInjectedCodecFactoriesPerSessionWithoutTransportFallbackDependencies"
+    ]
+  },
+  "red_evidence_before_production_edit": {
+    "production_sha_under_test": "54df3dd685a0913f3343bf37ea60285449486cee",
+    "command": "./gradlew testDebugUnitTest --tests \"com.weback.robot.core.AppContainerTest\" --tests \"com.weback.robot.ui.map.LocalMapActivityNavigationTest\" --no-daemon",
+    "compiled_cleanly": true,
+    "exit_code": 1,
+    "tests_completed": 6,
+    "tests_failed": 2,
+    "failing_oracles": [
+      {
+        "test": "AppContainerTest > ac501_3_defaultAppContainerExposesProviderFactoryAndResolutionOracleSeams",
+        "failure_type": "java.lang.AssertionError",
+        "reason": "DefaultAppContainer lacked injectable Function0 provider and Function1 dependencyResolutionObserver seams (found 0)"
+      },
+      {
+        "test": "LocalMapActivityNavigationTest > ac501_3_nonFallbackOracleRequiresRealProviderAndCachedResolutionTelemetryAcrossScenarios",
+        "failure_type": "java.lang.AssertionError",
+        "reason": "DefaultAppContainer lacked real provider/factory and resolution observation seams (found 0 of 6)"
+      }
+    ],
+    "raw_log_path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/l03a_r1_red_output.txt"
+  },
+  "green_evidence_after_minimal_seam": {
+    "command": "./gradlew testDebugUnitTest --tests \"com.weback.robot.core.AppContainerTest\" --tests \"com.weback.robot.app.local.LocalMapRepositoryTest\" --tests \"com.weback.robot.ui.map.LocalMapActivityNavigationTest\" --tests \"com.weback.robot.ui.map.LocalReplayViewerTest\" --tests \"com.weback.robot.ui.map.LocalMapTruthfulnessUiTest\" --tests \"com.weback.robot.domain.DomainPurityTest\" --no-daemon",
+    "exit_code": 0,
+    "scenarios_verified": [
+      "Scenario 1: Valid synthetic replay (valid_mixed.bin) + Activity.recreate() + explicit btn_back_to_simulator + post-navigation btn_clean (SpyRobotTransport.sendCommandCount transitions 0 -> 1 only on explicit user action)",
+      "Scenario 2: Zero-map clean EOF (byteArrayOf()) with immediate provider/cached-resolution/operation delta=0 assertions BEFORE system Back navigation",
+      "Scenario 3: Codec error before first MAP (bad_checksum.bin) -> ERROR (INVALID_CHECKSUM) with immediate delta=0 assertions + system Back",
+      "Scenario 4: Codec error after valid MAP -> ERROR / STALE (INVALID_CHECKSUM) with immediate delta=0 assertions + explicit btn_back_to_simulator"
+    ],
+    "recreate_note": "During Activity.recreate(), MainActivity ComponentActivity.by viewModels evaluates its factoryProducer once against the already-cached RobotTransport singleton (ROBOT_TRANSPORT resolution delta = 1, robotProviderCount delta = 0, cloud deltas = 0); all in-screen local replay/EOF/error/back steps assert ROBOT_TRANSPORT resolution delta == 0.",
+    "raw_log_path": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/l03a_r1_green_output.txt"
+  },
+  "anti_vacuity_negative_controls": {
+    "script": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/run_ac501_3_antivacuity_check.py",
+    "evidence_file": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/ac501_3_antivacuity_evidence.json",
+    "control_exit_code": 0,
+    "all_detected": true,
+    "probes": [
+      {
+        "id": "AV-1-CACHED-ROBOT-TRANSPORT-SELECTION",
+        "compiled": true,
+        "detected_by_assertion": true,
+        "assertion_message": "valid_replay.enter: unexpected cached/lazy container resolution delta for ROBOT_TRANSPORT expected:<0> but was:<1>"
+      },
+      {
+        "id": "AV-2-AUTH-GATEWAY-PROVIDER-RESOLUTION",
+        "compiled": true,
+        "detected_by_assertion": true,
+        "assertion_message": "valid_replay.enter: unexpected authGatewayProvider delta expected:<0> but was:<1>"
+      },
+      {
+        "id": "AV-3-REALTIME-TRANSPORT-PROVIDER-RESOLUTION",
+        "compiled": true,
+        "detected_by_assertion": true,
+        "assertion_message": "valid_replay.enter: unexpected realtimeTransportProvider delta expected:<0> but was:<1>"
+      },
+      {
+        "id": "AV-4-AUTO-NAV-FALLBACK-ON-ZERO-MAP-EOF",
+        "compiled": true,
+        "detected_by_assertion": true,
+        "assertion_message": "Failed to assert Text + EditableText contains 'Map View Not Accepted (0 valid maps received)' (auto-navigated back to simulator)"
+      }
+    ]
+  },
+  "m11b_revalidation": {
+    "script": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/run_m11b_mutation_check.py",
+    "evidence_file": "/home/quan/.gemini/antigravity-cli/brain/4c086c1f-714e-4485-99b8-ecfd9c501fec/scratch/l03a_r1_m11b_mutation_evidence.json",
+    "control_exit_code": 0,
+    "all_killed": true,
+    "killed_mutants": [
+      "M11b-AUX (expected:<1000> but was:<5000>)",
+      "M11b-TRAJ (expected:<1000> but was:<9000>)",
+      "M11b-ZERO-MAP-ACCEPT (expected:<EOF_BEFORE_FIRST_MAP> but was:<REMOTE_EOF>)"
+    ]
+  }
+}
