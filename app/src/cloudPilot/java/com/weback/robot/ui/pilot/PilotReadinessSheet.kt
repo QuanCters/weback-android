@@ -768,7 +768,7 @@ fun PilotReadinessSheet(
                                         style = MaterialTheme.typography.bodySmall
                                     )
                                 }
-                                if (item.capability.compatibility.isMvpControlSupported) {
+                                if (item.canObservePilotTelemetry) {
                                     OutlinedButton(
                                         onClick = { onSelectDevice(item.thingName) },
                                         modifier = Modifier.testTag("btn_observe_${item.thingName}")

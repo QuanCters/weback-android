@@ -58,7 +58,7 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
         synchronized(lock) {
             if (closed || epoch != activeEpoch || gen != generation) return false
             val current = selectedDevice ?: return false
-            if (!current.capability.compatibility.isMvpControlSupported) return false
+            if (!current.canObservePilotTelemetry) return false
             if (current.thingName != thingName) return false
             _robotState.value = updatedState
             return true
