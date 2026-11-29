@@ -1,6 +1,6 @@
 # Feature-First adoption — consolidated owner decision
 
-**PENDING PO AND LEAD. Implementation is blocked.** This is one batch decision for ordinary offline/simulator work on WB-001..035. The owners can accept the proposed column as a unit or record exceptions by ID. An exception blocks its dependent scope until reconciled. Record the exact reviewed adoption commit, date, role and identity for each signature. Git authorship, review-ready verdicts and baseline test results confer no approval.
+**Approved by QuanCters in both roles on 2026-11-29. Awaiting governance landing.** This is one batch decision for ordinary offline/simulator work on WB-001..035. The owners can accept the proposed column as a unit or record exceptions by ID. An exception blocks its dependent scope until reconciled. Record the exact reviewed adoption commit, date, role and identity for each signature. Git authorship, review-ready verdicts and baseline test results confer no approval.
 
 ## Decision scope
 
@@ -47,7 +47,9 @@
 
 | Role | Decision | Identity | Date (UTC) | Exact adoption commit | Exceptions / limitations |
 |---|---|---|---|---|---|
-| Product Owner | PENDING | — | — | — | — |
-| Lead Maintainer | PENDING | — | — | — | — |
+| Product Owner | APPROVED | QuanCters | 2026-11-29 | `96eaf78e0cfc55158fcf3fed30619aa16b924da5` | All twenty decisions as proposed. Retained boundaries below. |
+| Lead Maintainer | APPROVED | QuanCters | 2026-11-29 | `96eaf78e0cfc55158fcf3fed30619aa16b924da5` | All twenty decisions as proposed. Retained boundaries below. |
 
-Once both signatures and the applicable governance/LOC amendments are effective, record them here, set adoption to APPROVED in progress.json and resume the agent-runbook at WB-001. No additional routine per-feature approval is required within the signed scope. The scheduler uses the single feature index for dependencies and continues with independent ready features.
+The owner explicitly confirmed both roles and the approving identity in session `01a228c9-8bc0-7150-906f-61fd180a9e14`. D-02 selects twelve fields. The two EOF totals and cross-process persistence are deferred. Formal L05 remains INCONCLUSIVE. Existing safety, privacy, protocol evidence and verification integrity requirements apply. Physical experiments, firmware modifications, WAN isolation, protected-policy changes, protected-branch merge and public release require separate authorization. No further exceptions.
+
+Once the approved governance and LOC amendments have landed, record the landing revisions here, set adoption to APPROVED in progress.json and resume the agent-runbook at WB-001. No additional routine per-feature approval is required within the signed scope. The scheduler uses the single feature index for dependencies and continues with independent ready features.
