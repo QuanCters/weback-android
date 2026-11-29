@@ -1,19 +1,17 @@
 {
   "schema_version": 1,
   "baseline": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
-  "adoption": "PENDING",
+  "adoption": "APPROVED",
   "features": [
     {
       "id": "WB-001",
-      "implementation": "RECONCILING",
+      "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
-      "next_action": "After governance landing, implement and test WB-001-REQ-02..04 using the reconciled feature index. Apply WB-001-VAL-01 to the actual registry.",
+      "blockers": [],
+      "next_action": "Validate catalog differences and integrate source-specific capabilities at selection, UI and dispatch boundaries.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -26,9 +24,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -41,9 +37,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Apply the signed detailed contract, path allocation and dependencies in the approval register.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -56,9 +50,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Apply the signed detailed contract, path allocation and dependencies in the approval register.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -71,9 +63,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Apply the signed detailed contract, path allocation and dependencies in the approval register.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -86,9 +76,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -101,9 +89,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -116,9 +102,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -131,9 +115,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -146,9 +128,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -161,9 +141,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -176,9 +154,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -191,9 +167,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -206,9 +180,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -221,9 +193,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -236,9 +206,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -251,9 +219,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -266,9 +232,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -281,9 +245,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -296,9 +258,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -311,9 +271,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -326,9 +284,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -341,9 +297,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -356,9 +310,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -371,9 +323,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -386,9 +336,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -401,9 +349,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -416,9 +362,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -431,9 +375,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -446,9 +388,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -461,9 +401,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -476,9 +414,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -491,9 +427,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -506,9 +440,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -521,9 +453,7 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "GOV-LAND"
-      ],
+      "blockers": [],
       "next_action": "Reconcile existing implementation and applicable evidence",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
@@ -534,7 +464,7 @@
     {
       "id": "R3-FIND-02",
       "feature": "WB-003",
-      "status": "CONFIRMED_AWAITING_APPROVAL",
+      "status": "CONFIRMED_OPEN",
       "baseline": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
       "symptom": "Paused synthetic replay ages into STALE and can exhaust the session cap.",
       "cause": "Repository deadlines use live time and the ViewModel masks pause outside STREAMING.",
@@ -546,11 +476,13 @@
   ],
   "approval_register": "approval-register.md",
   "approved_package": "96eaf78e0cfc55158fcf3fed30619aa16b924da5",
-  "adoption_effective_when": "Constitution and applicable adoption/LOC amendments landed; record landing SHAs.",
   "blocker_register": {
-    "GOV-LAND": "Joint scope/design approval recorded. Constitution PR 24 and subsequent product/LOC PR 25 require separate protected-main landing.",
     "MODEL-EVIDENCE": "Consult feature-specific U IDs and activation conditions in protocol-evidence.md and the feature index.",
     "PHYSICAL": "No active hardware, cloud, WAN, firmware or release authorization in this execution."
   },
-  "status_dimensions": "Approved specifications are identified by approved_package and approval_register; tests and assurance describe this batch, and baseline_assessment records historical reuse separately. Extended obligations use deferred-assurance.md."
+  "status_dimensions": "Approved specifications are identified by approved_package and approval_register; tests and assurance describe this batch, and baseline_assessment records historical reuse separately. Extended obligations use deferred-assurance.md.",
+  "landings": {
+    "constitution": "fd40a86f7cb7f226cce8d65f06e44728f5ff7d13",
+    "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
+  }
 }

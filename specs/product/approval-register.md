@@ -1,6 +1,6 @@
 # Feature-First adoption — consolidated owner decision
 
-**Approved by QuanCters in both roles on 2026-11-29. Awaiting governance landing.** This is one batch decision for ordinary offline/simulator work on WB-001..035. The owners can accept the proposed column as a unit or record exceptions by ID. An exception blocks its dependent scope until reconciled. Record the exact reviewed adoption commit, date, role and identity for each signature. Git authorship, review-ready verdicts and baseline test results confer no approval.
+**Approved by QuanCters in both roles on 2026-11-29. Effective on main.** This is one batch decision for ordinary offline/simulator work on WB-001..035. The owners can accept the proposed column as a unit or record exceptions by ID. An exception blocks its dependent scope until reconciled. Record the exact reviewed adoption commit, date, role and identity for each signature. Git authorship, review-ready verdicts and baseline test results confer no approval.
 
 ## Decision scope
 
@@ -45,7 +45,9 @@
 
 ## Landing record
 
-The constitution amendment became effective on main at `fd40a86f7cb7f226cce8d65f06e44728f5ff7d13` via PR #24 on 2026-11-29. QuanCters authorized a normal squash merge only for verified head ff4fa53e. The required candidate check passed. The landed tree matched the reviewed constitutional tree. Product and LOC adoption still require PR #25 and their separate merge authorization.
+The constitution amendment became effective on main at `fd40a86f7cb7f226cce8d65f06e44728f5ff7d13` via PR #24 on 2026-11-29. QuanCters authorized a normal squash merge only for verified head ff4fa53e. The required candidate check passed. The landed tree matched the reviewed constitutional tree.
+
+PR #25 landed at `5d7800a96378afffb7e7cb160f1707ba7baf3bdf` on 2026-11-29 under the separate conditional squash authorization from QuanCters. Its tree matches the reviewed head `816f18046187b9f8b33eb50b6e55f9153b5a86c5`. All 15 candidate checks passed in run 46303904245. Both scoped LOC amendments and the product batch are effective. Subsequent protected-main merges and release retain their own authorization requirements.
 
 ## Signature record
 
@@ -56,4 +58,4 @@ The constitution amendment became effective on main at `fd40a86f7cb7f226cce8d65f
 
 The owner explicitly confirmed both roles and the approving identity in session `01a228c9-8bc0-7150-906f-61fd180a9e14`. D-02 selects twelve fields. The two EOF totals and cross-process persistence are deferred. Formal L05 remains INCONCLUSIVE. Existing safety, privacy, protocol evidence and verification integrity requirements apply. Physical experiments, firmware modifications, WAN isolation, protected-policy changes, protected-branch merge and public release require separate authorization. No further exceptions.
 
-Once the approved governance and LOC amendments have landed, record the landing revisions here, set adoption to APPROVED in progress.json and resume the agent-runbook at WB-001. No additional routine per-feature approval is required within the signed scope. The scheduler uses the single feature index for dependencies and continues with independent ready features.
+The scheduler starts at WB-001 under the signed batch. No additional routine per-feature approval is required within the signed scope. The scheduler uses the single feature index for dependencies and continues with independent ready features.
