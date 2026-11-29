@@ -5,40 +5,106 @@
   "features": [
     {
       "id": "WB-001",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
+      "activation": "NOT_APPLICABLE",
+      "candidate_sha": "4a756bffc605c85946918b8b3aa8fd772e79e029",
+      "tests": [
+        {
+          "requirement": "WB-001-REQ-01",
+          "case": "test_new_removed_and_reclassified_entries_stay_visible",
+          "path": "specs/product/tools/test_catalog_diff.py",
+          "oracle": "Literal UNREVIEWED, MISSING_FROM_SOURCE and CATEGORY_CHANGED expected rows. Frozen crosswalk has no differences."
+        },
+        {
+          "requirement": "WB-001-REQ-02",
+          "case": "DeviceCapabilityRegistryTest.missingUnknownAndExcludedModelsAreNeverEnabled",
+          "oracle": "Explicit missing, unknown, peripheral and simulator inputs. Only selected software paths are supported."
+        },
+        {
+          "requirement": "WB-001-REQ-03",
+          "case": "InventorySelectionRefreshTest, TelemetryOwnershipTest, DeviceCapabilityRegistryTest.modelEvidenceIsScopedToTheSelectedSource",
+          "oracle": "Older or ambiguous inventory cannot restore capabilities; unavailable source stays unavailable."
+        },
+        {
+          "requirement": "WB-001-REQ-04",
+          "case": "test_matrix_keeps_physical_and_assurance_separate; descriptorsContainOnlySanitizedModelScopeAndEvidence",
+          "oracle": "Allowlisted columns exclude private IDs; unsupported and deferred survive unchanged."
+        }
+      ],
+      "blockers": [],
+      "next_action": "Check protected PR 26 and its separately authorized integration.",
+      "integration": "LOCAL_DEBUG_AND_LOCAL_PASS_PR_26_OPEN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED",
+      "inventory_evidence": "feature-index.json: baseline_assessment, legacy_workflows, legacy_activity_groups and inventory_sources",
+      "review": {
+        "commit": "4a756bffc605c85946918b8b3aa8fd772e79e029",
+        "pr": 26,
+        "codex": "COMPLETED_NO_FINDINGS"
+      },
+      "validation": {
+        "testDebugUnitTest": 251,
+        "testLocalUnitTest": 185,
+        "catalog_tests": 4,
+        "skipped": 0,
+        "errors": 0,
+        "failures": 0,
+        "gradle_args": "--offline :app:testDebugUnitTest :app:testLocalUnitTest",
+        "catalog_command": "python3 -m unittest discover -s specs/product/tools -p test_catalog_diff.py"
+      }
+    },
+    {
+      "id": "WB-002",
+      "implementation": "IMPLEMENTED",
+      "assurance": "NOT_RUN",
+      "activation": "EXISTING_READ_ONLY",
+      "candidate_sha": "0bb8d444d91f6022180aa5a548b02b2801de67b1",
+      "tests": [
+        {
+          "requirement": "WB-002-REQ-01",
+          "case": "ReceiveOnlyTcpBoundaryTest, LocalLifecycleTeardownTest",
+          "oracle": "Manual consent and target invalidation, no outbound stream."
+        },
+        {
+          "requirement": "WB-002-REQ-02",
+          "case": "LocalTimeoutAndEofTest",
+          "oracle": "Absolute deadline boundaries and stale/AUX behavior."
+        },
+        {
+          "requirement": "WB-002-REQ-03",
+          "case": "LocalTimeoutAndEofTest, LocalLifecycleTeardownTest",
+          "oracle": "Typed EOF/error, cancellation and manual reconnect."
+        },
+        {
+          "requirement": "WB-002-REQ-04",
+          "case": "LanRasterCycleTest.sixtyFourSplitMapsKeepTheLastVerifiedRasterOnTruncatedEof",
+          "oracle": "All 64 snapshots match independently generated pixel arrays and SHA-256 values; incomplete final frame retains the accepted prefix."
+        }
+      ],
+      "blockers": [],
+      "next_action": "Complete independent review and integration; retain DA-04 and formal L05.",
+      "integration": "STACKED_PR_27",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED",
+      "validation": {
+        "testLocalUnitTest": 186,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "id": "WB-003",
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [],
-      "next_action": "Validate catalog differences and integrate source-specific capabilities at selection, UI and dispatch boundaries.",
-      "integration": "NOT_RUN",
-      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED",
-      "inventory_evidence": "feature-index.json: baseline_assessment, legacy_workflows, legacy_activity_groups and inventory_sources"
-    },
-    {
-      "id": "WB-002",
-      "implementation": "NOT_STARTED_IN_THIS_PACK",
-      "assurance": "NOT_RUN",
-      "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
-      "tests": [],
-      "blockers": [],
-      "next_action": "Reconcile existing implementation and applicable evidence",
-      "integration": "NOT_RUN",
-      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
-    },
-    {
-      "id": "WB-003",
-      "implementation": "RECONCILING",
-      "assurance": "NOT_RUN",
-      "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
-      "tests": [],
-      "blockers": [],
-      "next_action": "Apply the signed detailed contract, path allocation and dependencies in the approval register.",
+      "blockers": [
+        "REP-011-ORACLE"
+      ],
+      "next_action": "Capture all pre-fix base assertions. Resolve TEST-REP-011 first-byte anchor with owners before changing contract.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED"
@@ -472,13 +538,28 @@
       "regression_oracle": "REP001_REGRESSION_MATRIX.json",
       "red": "NOT_RUN",
       "green": "NOT_RUN"
+    },
+    {
+      "id": "WB-001-DEF-01",
+      "feature": "WB-001",
+      "requirement": "WB-001-REQ-03",
+      "status": "FIXED_VERIFIED_ON_CANDIDATE",
+      "symptom": "Stale inventory selection retained Laser capability after authoritative model replacement. A late successful refresh restored a removed row.",
+      "cause": "Selection was not reconciled on successful refresh and same-epoch refreshes lacked request ordering.",
+      "red": "InventorySelectionRefreshTest: 2 behavioral failures before repair; model mismatch and stale Loaded instead of Empty.",
+      "verifier": "Full permanent suite run against e53384c without the repair; all three behavioral assertions failed.",
+      "green": "All 3 new selection cases passed on final candidate. Full debug 251/251 and local 185/185; no skips.",
+      "fix": "4a756bffc605c85946918b8b3aa8fd772e79e029",
+      "regression": "app/src/testCloudPilot/java/com/weback/robot/app/session/InventorySelectionRefreshTest.kt",
+      "review": "PR 26 completed code review at exact head, no findings."
     }
   ],
   "approval_register": "approval-register.md",
   "approved_package": "96eaf78e0cfc55158fcf3fed30619aa16b924da5",
   "blocker_register": {
     "MODEL-EVIDENCE": "Consult feature-specific U IDs and activation conditions in protocol-evidence.md and the feature index.",
-    "PHYSICAL": "No active hardware, cloud, WAN, firmware or release authorization in this execution."
+    "PHYSICAL": "No active hardware, cloud, WAN, firmware or release authorization in this execution.",
+    "REP-011-ORACLE": "TEST-REP-011 expects a 15000 ms partial-frame deadline 1 ms after its first byte. Proposed correction sets first byte to playback 0 and pauses at 14999. Other rows proceed."
   },
   "status_dimensions": "Approved specifications are identified by approved_package and approval_register; tests and assurance describe this batch, and baseline_assessment records historical reuse separately. Extended obligations use deferred-assurance.md.",
   "landings": {
