@@ -1,5 +1,7 @@
 # Engineering Roadmap — WeBack Android Project
 
+The milestones below preserve historical scope and gate evidence. After signed batch adoption, the [product roadmap](product/roadmap.md) governs development sequencing within its approved offline scope. Integration and release still require their designated gates.
+
 **Document ID:** SPEC-ROAD-01  
 **Version:** 1.1.0 (Proposed Calibrated Baseline)  
 **Effective Date:** 2026-11-24  

@@ -1,0 +1,3 @@
+# Launch instruction (after adoption)
+
+Read root AGENTS.md and the approved `specs/product/adoption.md`, then execute `specs/product/agent-runbook.md` using `feature-index.json` and the per-feature requirements, plan and validation. Reconcile current state, start at the highest-priority ready feature, self-validate and add permanent regression tests for confirmed bugs, checkpoint after each slice and continue independent work automatically. Do not stop for routine reports or retry a blocked feature indefinitely. Respect evidence/authorization, protected CI, physical safety, privacy and merge boundaries. End with a candidate or explicit blocked ledger and publish sanitized artifacts only.

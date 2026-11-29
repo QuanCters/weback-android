@@ -1,0 +1,30 @@
+{
+  "feature_id": "WB-008",
+  "status": "PROPOSED",
+  "requirements": [
+    {
+      "id": "WB-008-REQ-01",
+      "validation_id": "WB-008-VAL-01",
+      "result": "NOT_RUN",
+      "test_case": null
+    },
+    {
+      "id": "WB-008-REQ-02",
+      "validation_id": "WB-008-VAL-02",
+      "result": "NOT_RUN",
+      "test_case": null
+    },
+    {
+      "id": "WB-008-REQ-03",
+      "validation_id": "WB-008-VAL-03",
+      "result": "NOT_RUN",
+      "test_case": null
+    },
+    {
+      "id": "WB-008-REQ-04",
+      "validation_id": "WB-008-VAL-04",
+      "result": "NOT_RUN",
+      "test_case": null
+    }
+  ]
+}

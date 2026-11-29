@@ -1,0 +1,50 @@
+{
+  "feature_id": "WB-004",
+  "status": "PROPOSED",
+  "requirements": [
+    {
+      "id": "WB-004-REQ-01",
+      "validation_id": "WB-004-VAL-01",
+      "result": "NOT_RUN",
+      "test_case": null,
+      "reviewed_requirements": [
+        "REQ-OBS-601",
+        "REQ-OBS-602",
+        "REQ-OBS-605",
+        "REQ-OBS-610"
+      ]
+    },
+    {
+      "id": "WB-004-REQ-02",
+      "validation_id": "WB-004-VAL-02",
+      "result": "NOT_RUN",
+      "test_case": null,
+      "reviewed_requirements": [
+        "REQ-OBS-605",
+        "REQ-OBS-606"
+      ]
+    },
+    {
+      "id": "WB-004-REQ-03",
+      "validation_id": "WB-004-VAL-03",
+      "result": "NOT_RUN",
+      "test_case": null,
+      "reviewed_requirements": [
+        "REQ-OBS-604",
+        "REQ-OBS-607",
+        "REQ-OBS-609"
+      ]
+    },
+    {
+      "id": "WB-004-REQ-04",
+      "validation_id": "WB-004-VAL-04",
+      "result": "NOT_RUN",
+      "test_case": null,
+      "reviewed_requirements": [
+        "REQ-OBS-603",
+        "REQ-OBS-608"
+      ]
+    }
+  ],
+  "contract": "../changes/OBS-001"
+}

@@ -1,0 +1,11 @@
+# Product checkpoint
+- Actual session / owner / candidate / baseline / branch:
+- Adoption approval anchor:
+- Active feature and allowed paths:
+- Completed basic tests (actual commands/results):
+- Hardware and assurance statuses (separate):
+- Bugs/regression references:
+- Blocked features and exact unlock condition:
+- Ready independent tasks / next action:
+- Shared resource ownership and pending integration:
+- Sanitized evidence publication commit:

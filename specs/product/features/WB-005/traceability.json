@@ -1,0 +1,50 @@
+{
+  "feature_id": "WB-005",
+  "status": "PROPOSED",
+  "requirements": [
+    {
+      "id": "WB-005-REQ-01",
+      "validation_id": "WB-005-VAL-01",
+      "result": "NOT_RUN",
+      "test_case": null,
+      "reviewed_requirements": [
+        "REQ-UX-1",
+        "REQ-UX-2",
+        "REQ-UX-3",
+        "REQ-UX-8"
+      ]
+    },
+    {
+      "id": "WB-005-REQ-02",
+      "validation_id": "WB-005-VAL-02",
+      "result": "NOT_RUN",
+      "test_case": null,
+      "reviewed_requirements": [
+        "REQ-UX-5",
+        "REQ-UX-10",
+        "REQ-UX-11"
+      ]
+    },
+    {
+      "id": "WB-005-REQ-03",
+      "validation_id": "WB-005-VAL-03",
+      "result": "NOT_RUN",
+      "test_case": null,
+      "reviewed_requirements": [
+        "REQ-UX-4",
+        "REQ-UX-7"
+      ]
+    },
+    {
+      "id": "WB-005-REQ-04",
+      "validation_id": "WB-005-VAL-04",
+      "result": "NOT_RUN",
+      "test_case": null,
+      "reviewed_requirements": [
+        "REQ-UX-6",
+        "REQ-UX-9"
+      ]
+    }
+  ],
+  "contract": "../../docs/engineering/UX-001"
+}

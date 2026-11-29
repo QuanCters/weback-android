@@ -1,0 +1,24 @@
+{
+  "feature_id": "WB-034",
+  "status": "PROPOSED",
+  "requirements": [
+    {
+      "id": "WB-034-REQ-01",
+      "validation_id": "WB-034-VAL-01",
+      "result": "NOT_RUN",
+      "test_case": null
+    },
+    {
+      "id": "WB-034-REQ-02",
+      "validation_id": "WB-034-VAL-02",
+      "result": "NOT_RUN",
+      "test_case": null
+    },
+    {
+      "id": "WB-034-REQ-03",
+      "validation_id": "WB-034-VAL-03",
+      "result": "NOT_RUN",
+      "test_case": null
+    }
+  ]
+}

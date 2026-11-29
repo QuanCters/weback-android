@@ -1,0 +1,555 @@
+{
+  "schema_version": 1,
+  "baseline": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
+  "status": "PROPOSED_BATCH_SPEC",
+  "features": [
+    {
+      "id": "WB-001",
+      "title": "Device capabilities and feature inventory",
+      "priority": "P0",
+      "risk": "T2",
+      "dependencies": [],
+      "baseline": "PARTIAL_EXISTING",
+      "activation_gate": "LOCAL_ONLY",
+      "goal": "A truthful per-device inventory and capability registry shared by all product screens.",
+      "evidence": "RE_BASELINE §3, §7; FCT-002, FCT-003; LOC-001 AC-510.1; U01/U11.",
+      "path": "features/WB-001",
+      "requirement_count": 4
+    },
+    {
+      "id": "WB-002",
+      "title": "LAN map session and connection UX",
+      "priority": "P0",
+      "risk": "T3",
+      "dependencies": [
+        "WB-001"
+      ],
+      "baseline": "IMPLEMENTED_FUNCTIONAL",
+      "activation_gate": "LOCAL_READ_ONLY_EXISTING",
+      "goal": "Preserve accepted live LAN reception; improve recoverability and visibility only where defects are reproduced.",
+      "evidence": "LOC-001 AC-502/503/506/507/508; D1/R2/D2; U02/U11.",
+      "path": "features/WB-002",
+      "requirement_count": 4
+    },
+    {
+      "id": "WB-003",
+      "title": "Synthetic replay clock semantics",
+      "priority": "P1",
+      "risk": "T2",
+      "dependencies": [
+        "WB-001"
+      ],
+      "baseline": "KNOWN_DEFECT",
+      "activation_gate": "LOCAL_ONLY",
+      "goal": "Pause replay indefinitely without mislabeling it as stale live telemetry.",
+      "evidence": "R3-FIND-02; AC-505.1/505.2/508.1.",
+      "path": "features/WB-003",
+      "requirement_count": 4,
+      "implementation_contract": "../../docs/engineering/REP-001",
+      "contract_id": "REP-001"
+    },
+    {
+      "id": "WB-004",
+      "title": "Local diagnostic inspector",
+      "priority": "P1",
+      "risk": "T3",
+      "dependencies": [
+        "WB-002",
+        "WB-003"
+      ],
+      "baseline": "MISSING",
+      "activation_gate": "LOCAL_ONLY",
+      "goal": "Expose privacy-safe terminal diagnostics and explicit copy/export.",
+      "evidence": "D2 terminal-state evidence; LocalDiagnosticLogger memory-only; R3 and OBS-001 proposals.",
+      "path": "features/WB-004",
+      "requirement_count": 4,
+      "implementation_contract": "../changes/OBS-001",
+      "contract_id": "OBS-001"
+    },
+    {
+      "id": "WB-005",
+      "title": "Map-first screen and accessibility",
+      "priority": "P1",
+      "risk": "T2",
+      "dependencies": [
+        "WB-001",
+        "WB-002",
+        "WB-004"
+      ],
+      "baseline": "PARTIAL_EXISTING",
+      "activation_gate": "LOCAL_ONLY",
+      "goal": "Usable map-first UI with always reachable Stop Live and truthful capability affordances.",
+      "evidence": "R3-FIND-03, D1/R2 scroll behavior; AC-505.2/510.1.",
+      "path": "features/WB-005",
+      "requirement_count": 4,
+      "implementation_contract": "../../docs/engineering/UX-001",
+      "contract_id": "UX-001"
+    },
+    {
+      "id": "WB-006",
+      "title": "Device identity and local transport trust",
+      "priority": "P0",
+      "risk": "T4",
+      "dependencies": [
+        "WB-001"
+      ],
+      "baseline": "READ_ONLY_TRUST_EXISTING",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Define a separate trusted identity binding for future physical commands.",
+      "evidence": "U01/U11; AC-507.1/507.2; existing local unauthenticated TCP notice.",
+      "path": "features/WB-006",
+      "requirement_count": 4
+    },
+    {
+      "id": "WB-007",
+      "title": "Cloud sign-in and session recovery",
+      "priority": "P1",
+      "risk": "T4",
+      "dependencies": [
+        "WB-001"
+      ],
+      "baseline": "PILOT_PARTIAL",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Reuse existing pilot auth to support legitimate owner sign-in where backend permits.",
+      "evidence": "FCT-003/004 auth requirements, UNK-AUTH-01..08; RE_BASELINE; current server availability unknown.",
+      "path": "features/WB-007",
+      "requirement_count": 4
+    },
+    {
+      "id": "WB-008",
+      "title": "Device list, selection and management",
+      "priority": "P1",
+      "risk": "T3",
+      "dependencies": [
+        "WB-001",
+        "WB-007"
+      ],
+      "baseline": "PILOT_PARTIAL",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Show owned devices, selected device and model capabilities; manage only supported account operations.",
+      "evidence": "FCT-003/004 inventory; RE_BASELINE §3, REG-01; UNK-INV-01.",
+      "path": "features/WB-008",
+      "requirement_count": 4
+    },
+    {
+      "id": "WB-009",
+      "title": "Cloud WebSocket and shadow transport",
+      "priority": "P1",
+      "risk": "T4",
+      "dependencies": [
+        "WB-006",
+        "WB-007",
+        "WB-008"
+      ],
+      "baseline": "PILOT_READ_ONLY",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Provide approved cloud transport and reported-state mapping without conflating desired state with physical ACK.",
+      "evidence": "FCT-002/003/004; RE_BASELINE REG-01 and model routing; server acceptance unresolved.",
+      "path": "features/WB-009",
+      "requirement_count": 4
+    },
+    {
+      "id": "WB-010",
+      "title": "Robot status and battery telemetry",
+      "priority": "P0",
+      "risk": "T3",
+      "dependencies": [
+        "WB-001"
+      ],
+      "baseline": "SIMULATOR_ONLY_OR_PARTIAL",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Show real battery, charge, operation, docking and fault status only from verified sources.",
+      "evidence": "LF-011/U07; FCT-002 simulated RobotState; cloud pilot status semantics separate.",
+      "path": "features/WB-010",
+      "requirement_count": 4
+    },
+    {
+      "id": "WB-011",
+      "title": "Cleaning duration, area and progress",
+      "priority": "P2",
+      "risk": "T2",
+      "dependencies": [
+        "WB-010"
+      ],
+      "baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Display actual cleaning metrics and distinguish elapsed app observation from device-reported metrics.",
+      "evidence": "LF-011; original feature inventory to confirm; U07/U03.",
+      "path": "features/WB-011",
+      "requirement_count": 3
+    },
+    {
+      "id": "WB-012",
+      "title": "Command dispatch foundation",
+      "priority": "P0",
+      "risk": "T4",
+      "dependencies": [
+        "WB-001",
+        "WB-006",
+        "WB-010"
+      ],
+      "baseline": "SIMULATOR_EXISTING",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Extend existing typed command architecture with explicit real/fixture boundaries and acknowledgement semantics.",
+      "evidence": "FCT-002 REQ-CTRL-201..204; U08/U11; AC-510.1.",
+      "path": "features/WB-012",
+      "requirement_count": 4
+    },
+    {
+      "id": "WB-013",
+      "title": "Start, pause, resume and stop cleaning",
+      "priority": "P0",
+      "risk": "T4",
+      "dependencies": [
+        "WB-012"
+      ],
+      "baseline": "SIMULATOR_EXISTING",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Support model-verified cleaning lifecycle with separately evidenced Stop semantics.",
+      "evidence": "FCT-002 observed Clean/Pause/GoHome tokens for cloud; U08; LF-012.",
+      "path": "features/WB-013",
+      "requirement_count": 4
+    },
+    {
+      "id": "WB-014",
+      "title": "Return to dock",
+      "priority": "P0",
+      "risk": "T4",
+      "dependencies": [
+        "WB-012"
+      ],
+      "baseline": "SIMULATOR_EXISTING",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Request supported docking and distinguish returning from confirmed dock/charge.",
+      "evidence": "FCT-002 GoHome static evidence; U08; LF-012.",
+      "path": "features/WB-014",
+      "requirement_count": 3
+    },
+    {
+      "id": "WB-015",
+      "title": "Locate robot",
+      "priority": "P2",
+      "risk": "T4",
+      "dependencies": [
+        "WB-012"
+      ],
+      "baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Allow an explicit supported locate action without interpreting it as map pose.",
+      "evidence": "LF-012/U08; legacy feature catalog required.",
+      "path": "features/WB-015",
+      "requirement_count": 3
+    },
+    {
+      "id": "WB-016",
+      "title": "Suction power",
+      "priority": "P1",
+      "risk": "T4",
+      "dependencies": [
+        "WB-012"
+      ],
+      "baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Read and set supported suction levels with device-confirmed feedback.",
+      "evidence": "Original mission wind_power; LF-011/013; U07/U08; exact model enum unknown.",
+      "path": "features/WB-016",
+      "requirement_count": 3
+    },
+    {
+      "id": "WB-017",
+      "title": "Water flow and mop settings",
+      "priority": "P1",
+      "risk": "T4",
+      "dependencies": [
+        "WB-012"
+      ],
+      "baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Control supported water flow while preventing inappropriate activation.",
+      "evidence": "Original mission water_level 1/2/3 legacy proposal; U07/U08; LF-013.",
+      "path": "features/WB-017",
+      "requirement_count": 3
+    },
+    {
+      "id": "WB-018",
+      "title": "Cleaning mode selection",
+      "priority": "P1",
+      "risk": "T4",
+      "dependencies": [
+        "WB-012"
+      ],
+      "baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Expose only supported automatic, spot, edge or other actual model modes.",
+      "evidence": "Legacy feature inventory; U08/LF-013; exact Rapido R8S supported modes unknown.",
+      "path": "features/WB-018",
+      "requirement_count": 3
+    },
+    {
+      "id": "WB-019",
+      "title": "Map coordinate calibration and occupancy semantics",
+      "priority": "P1",
+      "risk": "T3",
+      "dependencies": [
+        "WB-002"
+      ],
+      "baseline": "UNRESOLVED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Resolve scale, origin, orientation and grayscale semantics while retaining truthful raw raster.",
+      "evidence": "LOC-001 U03/U06; AC-503.2; E-002; metadata bytes 12..27 opaque.",
+      "path": "features/WB-019",
+      "requirement_count": 4
+    },
+    {
+      "id": "WB-020",
+      "title": "Trajectory overlay",
+      "priority": "P1",
+      "risk": "T3",
+      "dependencies": [
+        "WB-019"
+      ],
+      "baseline": "OPAQUE_COUNTS_ONLY",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Display a validated route aligned with map coordinates.",
+      "evidence": "LOC-001 U04; AC-504.1/504.2; hosltraj slot layout only.",
+      "path": "features/WB-020",
+      "requirement_count": 3
+    },
+    {
+      "id": "WB-021",
+      "title": "Robot position and heading",
+      "priority": "P1",
+      "risk": "T3",
+      "dependencies": [
+        "WB-019",
+        "WB-020"
+      ],
+      "baseline": "UNRESOLVED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Render actual robot pose/heading only from independently supported semantics.",
+      "evidence": "LOC-001 U03/U04/U05; hoslcac body is opaque four bytes.",
+      "path": "features/WB-021",
+      "requirement_count": 3
+    },
+    {
+      "id": "WB-022",
+      "title": "Cloud map ingestion",
+      "priority": "P2",
+      "risk": "T3",
+      "dependencies": [
+        "WB-009"
+      ],
+      "baseline": "PARTIAL_OR_UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Support legacy cloud maps as a distinct source when approved and available.",
+      "evidence": "RE_BASELINE REG-04 ZLIB cloud path; LOC-001 AC-503.2 forbids ZLIB on local HOSLAM; FCT-005 original roadmap.",
+      "path": "features/WB-022",
+      "requirement_count": 3
+    },
+    {
+      "id": "WB-023",
+      "title": "Map management and local snapshots",
+      "priority": "P2",
+      "risk": "T3",
+      "dependencies": [
+        "WB-002",
+        "WB-019"
+      ],
+      "baseline": "UNCONFIRMED",
+      "activation_gate": "LOCAL_ONLY",
+      "goal": "Provide explicit local map browsing and supported robot map operations without default map persistence.",
+      "evidence": "Original mission long-term map management; LOC-001 privacy; model-specific map IDs unknown.",
+      "path": "features/WB-023",
+      "requirement_count": 3
+    },
+    {
+      "id": "WB-024",
+      "title": "Room selection and room cleaning",
+      "priority": "P2",
+      "risk": "T4",
+      "dependencies": [
+        "WB-012",
+        "WB-019"
+      ],
+      "baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Allow user selection of confirmed device rooms and supported room-clean request.",
+      "evidence": "LF-013/U03/U06/U08; original mission room partitioning future scope.",
+      "path": "features/WB-024",
+      "requirement_count": 3
+    },
+    {
+      "id": "WB-025",
+      "title": "Zone and spot cleaning",
+      "priority": "P2",
+      "risk": "T4",
+      "dependencies": [
+        "WB-012",
+        "WB-019"
+      ],
+      "baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Create valid user-selected regions/points and issue supported confirmed requests.",
+      "evidence": "LF-013; U03/U08; original mission zone/spot future scope.",
+      "path": "features/WB-025",
+      "requirement_count": 3
+    },
+    {
+      "id": "WB-026",
+      "title": "No-go zones and virtual walls",
+      "priority": "P2",
+      "risk": "T4",
+      "dependencies": [
+        "WB-012",
+        "WB-019"
+      ],
+      "baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Edit supported boundaries without misrepresenting them as enforced safety barriers.",
+      "evidence": "LF-013/U03/U08; original mission virtual forbidden walls future scope.",
+      "path": "features/WB-026",
+      "requirement_count": 3
+    },
+    {
+      "id": "WB-027",
+      "title": "Cleaning schedules",
+      "priority": "P1",
+      "risk": "T4",
+      "dependencies": [
+        "WB-012"
+      ],
+      "baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Manage actual device/cloud schedules with explicit time semantics and confirmation.",
+      "evidence": "RE_BASELINE REG-01 REST countdown desired wrapper; FCT-007 roadmap; LF-013.",
+      "path": "features/WB-027",
+      "requirement_count": 4
+    },
+    {
+      "id": "WB-028",
+      "title": "Cleaning history",
+      "priority": "P2",
+      "risk": "T2",
+      "dependencies": [
+        "WB-010",
+        "WB-011"
+      ],
+      "baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Show actual cleaning runs and metrics, with privacy-aware data retention.",
+      "evidence": "FCT-007 original roadmap; legacy feature catalog; LF-013.",
+      "path": "features/WB-028",
+      "requirement_count": 3
+    },
+    {
+      "id": "WB-029",
+      "title": "Consumables and maintenance",
+      "priority": "P2",
+      "risk": "T2",
+      "dependencies": [
+        "WB-010"
+      ],
+      "baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Show supported consumable counters and user-confirmed maintenance actions.",
+      "evidence": "Original feature inventory required; U07/U08; no verified consumable fields yet.",
+      "path": "features/WB-029",
+      "requirement_count": 3
+    },
+    {
+      "id": "WB-030",
+      "title": "Robot settings and device information",
+      "priority": "P2",
+      "risk": "T3",
+      "dependencies": [
+        "WB-001",
+        "WB-010"
+      ],
+      "baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Show model, firmware, capabilities and documented settings safely.",
+      "evidence": "U01/U07/U08; original legacy model catalog and FCT-003 inventory.",
+      "path": "features/WB-030",
+      "requirement_count": 3
+    },
+    {
+      "id": "WB-031",
+      "title": "BLE and SoftAP provisioning",
+      "priority": "P2",
+      "risk": "T4",
+      "dependencies": [
+        "WB-001",
+        "WB-006"
+      ],
+      "baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Provide secure supported onboarding for an owner-controlled robot, not speculative legacy provisioning.",
+      "evidence": "RE_BASELINE REG-02/03; original FCT-008 roadmap; BLE 86-character legacy slicing not byte-safe.",
+      "path": "features/WB-031",
+      "requirement_count": 4
+    },
+    {
+      "id": "WB-032",
+      "title": "WAN-independent operation and transport selection",
+      "priority": "P0",
+      "risk": "T4",
+      "dependencies": [
+        "WB-001",
+        "WB-002"
+      ],
+      "baseline": "UNKNOWN",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "goal": "Make local-first behavior explicit and determine offline support feature by feature.",
+      "evidence": "LOC-001 U10/LF-014/AC-510.3; L06 deferred; local MAP reception while WAN available only.",
+      "path": "features/WB-032",
+      "requirement_count": 4
+    },
+    {
+      "id": "WB-033",
+      "title": "Product dashboard, navigation and integration",
+      "priority": "P1",
+      "risk": "T2",
+      "dependencies": [
+        "WB-001",
+        "WB-005"
+      ],
+      "baseline": "PARTIAL_EXISTING",
+      "activation_gate": "LOCAL_ONLY",
+      "goal": "Integrate coherent product navigation with truthful feature states and minimal friction.",
+      "evidence": "README, FCT-002 dashboard, LOC-001, UX/OBS proposals.",
+      "path": "features/WB-033",
+      "requirement_count": 4
+    },
+    {
+      "id": "WB-034",
+      "title": "Firmware / alternative local agent compatibility assessment",
+      "priority": "P3",
+      "risk": "T4",
+      "dependencies": [
+        "WB-001",
+        "WB-006"
+      ],
+      "baseline": "OUT_OF_SCOPE_IMPLEMENTATION",
+      "activation_gate": "RESEARCH_ONLY",
+      "goal": "Document feasibility of future local agent or firmware compatibility without modifying robot.",
+      "evidence": "U01/U09/LF-015; RE_BASELINE out-of-scope MCU/SLAM firmware.",
+      "path": "features/WB-034",
+      "requirement_count": 3
+    },
+    {
+      "id": "WB-035",
+      "title": "Product candidate build and final assurance",
+      "priority": "P0",
+      "risk": "T4",
+      "dependencies": [
+        "WB-033"
+      ],
+      "baseline": "DEFERRED_ASSURANCE",
+      "activation_gate": "FINAL_ONLY",
+      "goal": "Produce a usable candidate and later close deferred assurance before release.",
+      "evidence": "Constitution C-006/C-012/C-013; AC-510.2/510.3; R2/R3/D2; existing policies.",
+      "path": "features/WB-035",
+      "requirement_count": 4
+    }
+  ]
+}

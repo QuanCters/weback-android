@@ -1,0 +1,204 @@
+{
+  "schema": "rep001.allowed-paths/1.1",
+  "change_id": "REP-001",
+  "revision": "1.1.0",
+  "canonical_base": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
+  "status": "DRAFT_AWAITING_HUMAN_APPROVAL",
+  "authorization_state": "NO_PRODUCTION_EDIT_AUTHORIZED",
+  "purpose": "Closed allowlist of paths an authorized REP-001 implementation may modify or add. Anything not listed is out of scope. Protected paths are explicitly excluded.",
+  "implementation_preconditions": [
+    "REP001_REQUIREMENTS.md approved by Product Owner",
+    "REP001_DESIGN.md approved by Lead Maintainer",
+    "REP001_VALIDATION.md and REP001_REGRESSION_MATRIX.json approved",
+    "REP001_INDEPENDENT_SPEC_REVIEW.md blocking findings closed",
+    "Q-REP-01 through Q-REP-08 resolved",
+    "Separately authorized LOC-001 normative amendment approved (REQ-REP-012)",
+    "RED evidence captured on canonical base before any production edit",
+    "Separate isolated implementation worktree (not L04B, not R4, not L05-R4)"
+  ],
+  "allowed_modify_or_add": [
+    {
+      "path": "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt",
+      "change_class": "production",
+      "justification": "Owns the connection FSM, playback state, deadline anchors, evaluator, and watchdog jobs. Must become clock-domain aware, reject events while paused, and freeze synthetic deadlines on pause.",
+      "expected_change": "Immutable clock-domain binding per generation; playback clock ownership; same-domain reads in the evaluator AND all waitAndFire* loops and monitorStaleness; pause freeze; paused-event rejection; live path unchanged.",
+      "risk": "T2",
+      "must_preserve": [
+        "live connect 5000 ms",
+        "live first map 30000 ms",
+        "live stale strict greater-than 10000 ms",
+        "live in-frame 15000 ms from first byte",
+        "live session cap 180000 ms",
+        "base tie rule: SESSION_CAP wins any tie; otherwise FIRST_MAP_TIMEOUT before IN_FRAME_TIMEOUT",
+        "generation fencing and terminal monotonicity",
+        "live teardown behavior",
+        "existing public entry points and replay playOrResume facade",
+        "Connected must remain accepted while PAUSED so first-map and session-cap anchors are installed",
+        "session cap maps replay state to COMPLETED when a valid map exists, else FAILED",
+        "LocalMapRepositoryTest.syntheticValidMixedReplay... must still pass with a non-advancing injected clock; playback time must derive only from injected MonotonicClock deltas, never from a wall or uptime source"
+      ]
+    },
+    {
+      "path": "app/src/main/java/com/weback/robot/app/local/LocalMapModels.kt",
+      "change_class": "production",
+      "justification": "State model must expose clock-domain metadata and logical replay time to the presentation layer without exposing raw live timestamps.",
+      "expected_change": "Additive fields only: clockDomain and sessionClockElapsedMs. Existing fields, enums, order, and derived properties preserved.",
+      "risk": "T1",
+      "must_preserve": [
+        "all enum values and order",
+        "existing LocalMapRepositoryState field names and defaults",
+        "isLive false for synthetic",
+        "isStale semantics for retained snapshots"
+      ]
+    },
+    {
+      "path": "app/src/main/java/com/weback/robot/app/local/ReplayPlaybackClock.kt",
+      "change_class": "production_new_file",
+      "justification": "Single-responsibility playback clock with accumulation semantics and deterministic testability.",
+      "expected_change": "New file only. No live clock behavior. No persistence.",
+      "risk": "T1",
+      "must_preserve": [
+        "monotonic non-decreasing per generation",
+        "negative delta clamped to 0",
+        "overflow-safe subtraction",
+        "no wall-clock or timezone dependency"
+      ]
+    },
+    {
+      "path": "app/src/main/java/com/weback/robot/ui/map/MapViewModel.kt",
+      "change_class": "production",
+      "justification": "Label derivation consults replayState only in the STREAMING branch, so a paused replay in STALE, CONNECTING, or WAITING_FOR_MAP renders a bare connection label.",
+      "expected_change": "Minimal label-precedence change limited to synthetic replay across those four branches. Live labels unchanged.",
+      "risk": "T2",
+      "must_preserve": [
+        "LIVE positive label only for LIVE_LAN_READ_ONLY + STREAMING + not paused",
+        "all existing live label strings",
+        "button enablement semantics",
+        "existing PAUSED (SYNTHETIC REPLAY) and PLAYING (SYNTHETIC REPLAY — NOT LIVE) strings asserted by existing tests",
+        "accessibility summary derives from source badge plus state label"
+      ]
+    },
+    {
+      "path": "app/src/test/java/com/weback/robot/app/local/ReplayPlaybackClockTest.kt",
+      "change_class": "test_new_file",
+      "justification": "Unit oracle for playback clock accumulation, freeze, resume, reset, and negative delta.",
+      "expected_change": "New file only. Literal expectations.",
+      "risk": "T1"
+    },
+    {
+      "path": "app/src/test/java/com/weback/robot/app/local/ReplayClockRepositoryTest.kt",
+      "change_class": "test_new_file",
+      "justification": "Repository-level fake-clock oracle for pause, resume, restart, boundaries, paused-event rejection, and lifecycle.",
+      "expected_change": "New file only. New local test doubles; do not reuse the private nested classes in existing test files.",
+      "risk": "T1"
+    },
+    {
+      "path": "app/src/test/java/com/weback/robot/ui/map/ReplayClockTruthfulnessUiTest.kt",
+      "change_class": "test_new_file",
+      "justification": "UI oracle for paused identity across STALE/CONNECTING/WAITING_FOR_MAP, frozen age, and absence of positive LIVE claims.",
+      "expected_change": "New file only.",
+      "risk": "T1"
+    },
+    {
+      "path": "app/src/testLocal/java/com/weback/robot/app/local/ReplayClockBoundaryTest.kt",
+      "change_class": "test_new_file",
+      "justification": "Exact boundary and live non-regression oracle in the local variant where the fake-clock tooling already exists.",
+      "expected_change": "New file only.",
+      "risk": "T1"
+    },
+    {
+      "path": "sessions/50f0e8c8-d6f2-4fa9-ab82-f6d291d0723d/",
+      "change_class": "evidence",
+      "justification": "Session evidence directory for this change.",
+      "expected_change": "Documentation and sanitized evidence only.",
+      "risk": "T0",
+      "must_preserve": ["no secrets", "no raw IPs", "no binary fixtures"]
+    },
+    {
+      "path": "specs/changes/REP-001/",
+      "change_class": "specification_optional",
+      "justification": "Optional promotion of the approved REP-001 specification into the canonical specs tree, only after human approval and only if requested.",
+      "expected_change": "Copies of approved artifacts plus traceability. No edits to LOC-001.",
+      "risk": "T1",
+      "must_preserve": ["LOC-001 files unmodified"]
+    }
+  ],
+  "allowed_read_only": [
+    "specs/constitution.md",
+    "specs/tech-stack.md",
+    "docs/reference/RE_BASELINE.md",
+    "specs/changes/LOC-001/",
+    "app/src/main/java/com/weback/robot/core/MonotonicClock.kt",
+    "app/src/main/java/com/weback/robot/core/DispatcherProvider.kt",
+    "app/src/main/java/com/weback/robot/core/OfflineAppContainer.kt",
+    "app/src/main/java/com/weback/robot/core/AppContainer.kt",
+    "app/src/main/java/com/weback/robot/WeBackApplication.kt",
+    "app/src/main/java/com/weback/robot/protocol/local/SyntheticReplayTelemetrySource.kt",
+    "app/src/main/java/com/weback/robot/protocol/local/LocalTelemetryStreamSource.kt",
+    "app/src/main/java/com/weback/robot/domain/map/RasterSnapshot.kt",
+    "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt",
+    "app/src/main/java/com/weback/robot/MainActivity.kt",
+    "app/src/test/java/com/weback/robot/testutils/TestDispatcherProvider.kt",
+    "app/src/test/java/com/weback/robot/app/local/",
+    "app/src/test/java/com/weback/robot/ui/map/",
+    "app/src/test/java/com/weback/robot/protocol/local/codec/HoslamTestFixtures.kt",
+    "app/src/testLocal/java/com/weback/robot/app/local/",
+    "app/src/testLocal/java/com/weback/robot/ui/map/",
+    "app/src/test/resources/"
+  ],
+  "prohibited": [
+    {"path": "policies/", "reason": "Protected governance assets; zero-tolerance for agent modification."},
+    {"path": "verification/", "reason": "Protected verification harness; must remain unchanged."},
+    {"path": ".github/", "reason": "CI workflows; no CI reruns or workflow edits authorized."},
+    {"path": "app/src/main/AndroidManifest.xml", "reason": "No permission, component, or manifest change is required."},
+    {"path": "app/src/local/AndroidManifest.xml", "reason": "No permission or network change is required."},
+    {"path": "app/build.gradle.kts", "reason": "No variant, dependency, or build-config change is required."},
+    {"path": "gradle/", "reason": "Dependency pinning must remain untouched."},
+    {"path": "gradle.properties", "reason": "Build configuration must remain untouched."},
+    {"path": "app/src/main/java/com/weback/robot/protocol/local/SyntheticReplayTelemetrySource.kt", "reason": "Source ownership is byte pacing and pause gating only. Clock semantics belong to the repository. Changing it would broaden scope and risk offset/EOF behavior."},
+    {"path": "app/src/main/java/com/weback/robot/protocol/local/LocalTelemetryStreamSource.kt", "reason": "Transport contract must remain stable. Widening it to add pause/resume is an alternative design that requires separate approval."},
+    {"path": "app/src/main/java/com/weback/robot/protocol/local/codec/", "reason": "HOSLAM framing/decoding is out of scope."},
+    {"path": "app/src/main/java/com/weback/robot/core/MonotonicClock.kt", "reason": "Live monotonic clock semantics must not change."},
+    {"path": "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt", "reason": "No UI structure change is required for the freeze design."},
+    {"path": "app/src/main/java/com/weback/robot/ui/map/MapCanvas.kt", "reason": "Rendering is out of scope."},
+    {"path": "app/src/main/java/com/weback/robot/MainActivity.kt", "reason": "Lifecycle plumbing already distinguishes configuration change from background."},
+    {"path": "app/src/main/java/com/weback/robot/app/local/LocalDiagnosticLogger.kt", "reason": "Diagnostic privacy and bounded logging are out of scope."},
+    {"path": "app/src/main/java/com/weback/robot/app/local/LocalLiveLanCapability.kt", "reason": "Live capability plumbing is out of scope."},
+    {"path": "app/src/main/assets/synthetic_fixtures/", "reason": "Fixture bytes and manifest are frozen protected evidence."},
+    {"path": "app/src/test/java/com/weback/robot/app/local/LocalMapRepositoryTest.kt", "reason": "Existing regression test; must not be edited or weakened."},
+    {"path": "app/src/test/java/com/weback/robot/app/local/SyntheticReplayTelemetrySourceTest.kt", "reason": "Existing regression test; must not be edited or weakened."},
+    {"path": "app/src/test/java/com/weback/robot/ui/map/LocalReplayViewerTest.kt", "reason": "Existing regression test; must not be edited or weakened."},
+    {"path": "app/src/test/java/com/weback/robot/ui/map/LocalMapTruthfulnessUiTest.kt", "reason": "Existing regression test; must not be edited or weakened."},
+    {"path": "app/src/test/java/com/weback/robot/ui/map/OfflineLocalMapActivityNavigationTest.kt", "reason": "Existing regression test; must not be edited or weakened."},
+    {"path": "app/src/testLocal/java/com/weback/robot/app/local/LocalTimeoutAndEofTest.kt", "reason": "Primary live non-regression guard; must remain byte-identical."},
+    {"path": "app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt", "reason": "Primary live lifecycle guard; must remain byte-identical."},
+    {"path": "app/src/testLocal/java/com/weback/robot/app/local/LocalBackpressureBoundsTest.kt", "reason": "Memory/backpressure guard; must remain byte-identical."},
+    {"path": "specs/changes/LOC-001/", "reason": "Frozen approved change. REP-001 must not mutate it; the required amendment is a separate governed action (REQ-REP-012)."},
+    {"path": "docs/", "reason": "Reference baselines and engineering notes are read-only for this change."},
+    {"path": "sessions/", "reason": "Only the REP-001 session directory may be written. Other sessions are read-only evidence."}
+  ],
+  "environment_prohibitions": [
+    "no physical hardware",
+    "no ADB",
+    "no robot or network connection",
+    "no APK build, install, or diff",
+    "no CI rerun",
+    "no protected policy modification",
+    "no merge into main",
+    "no force-push",
+    "no interference with L05-R4 worktree, APK, environment, or execution owner",
+    "no reuse of L04B or R4 worktrees"
+  ],
+  "verification_commands_planned": [
+    "./gradlew :app:testDebugUnitTest --tests 'com.weback.robot.app.local.*'",
+    "./gradlew :app:testDebugUnitTest --tests 'com.weback.robot.ui.map.*'",
+    "./gradlew :app:testLocalUnitTest --tests 'com.weback.robot.app.local.LocalTimeoutAndEofTest'",
+    "./gradlew :app:testLocalUnitTest --tests 'com.weback.robot.app.local.LocalLifecycleTeardownTest'"
+  ],
+  "change_budget": {
+    "max_production_files": 4,
+    "max_new_test_files": 4,
+    "max_production_lines_changed": 400,
+    "explicit_justification_required_above": true
+  }
+}
