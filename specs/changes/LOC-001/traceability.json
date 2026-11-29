@@ -261,6 +261,8 @@
       "acceptance_criteria": [
         {
           "ac_id": "AC-508.1",
+          "historical_live_status": "VERIFIED",
+          "synthetic_amendment": "WB-003 / REP-001 source-specific deadlines and lifecycle. Verification NOT_RUN.",
           "description": "Canonical normative FSM (Idle/Connecting/WaitingForMap/Streaming/Stale/Disconnected/Error across all active & terminal transitions, SESSION_LIMIT_REACHED at 180s not corruption, Background->Disconnected(BACKGROUNDED), Rotation->Disconnected(CONFIG_CHANGE_RECONNECT_REQUIRED), Stop/TargetChange/Exit->Idle), absolute 15s in-frame deadline, <=1_000ms close, and exact retention rules.",
           "stage_owner": "L04B",
           "task_id": "Task 6",
@@ -270,7 +272,7 @@
           "test_oracle": "TEST-LOCAL-518, TEST-LOCAL-519, TEST-LOCAL-520",
           "pack_test_id": "V-T01, V-T02, V-T03",
           "evidence_ref": "app/src/testLocal/java/com/weback/robot/app/local/{LocalTimeoutAndEofTest,LocalLifecycleTeardownTest,LocalBackpressureBoundsTest}.kt (all normative FSM cells, unified watchdog+event-boundary enforcement of connect 5s / firstMap 30s / stale 10s+clock-jump / abs inFrame 15s with coalesced Map/Aux/Trajectory completion reset / 180s session cap vs Error race, <=1000ms blocked connect/read socket teardown, ActivityScenario Back/recreate/background + consent reset, generation fencing, barrier-synchronized 1024x1024 backpressure conflation <20 + latest gen 20 delivery, 0 main-thread I/O) + isolated single-fault mutants M-L04B-10..14, M-L04B-16, M-L04B-20..23 KILLED (PASS)",
-          "status": "VERIFIED"
+          "status": "PLANNED"
         },
         {
           "ac_id": "AC-508.2",
@@ -355,7 +357,7 @@
         },
         {
           "ac_id": "AC-510.3",
-          "description": "Separately authorized device-scoped WAN isolation (HIL-06 for LF-014) and research backlog (U01..U12) closure require independent evidence, negative controls, and separate per-feature spec PRs prior to any LF-010..LF-015 implementation.",
+          "description": "Approved offline and simulator work may proceed during incomplete Task 7. Activation requires model-specific evidence, negative controls and approved contracts. Physical experiments and device-scoped WAN isolation need separate written authorization.",
           "stage_owner": "L06",
           "task_id": "Task 8",
           "verification_check_id": "android-smoke-test",

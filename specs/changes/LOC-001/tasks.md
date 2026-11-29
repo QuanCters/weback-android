@@ -103,6 +103,6 @@
 
 ### Task 8: Separately Authorized WAN Isolation (`L06`) & Unknown Closure Backlog (`L07+`)
 - **Planning Alias:** `L06` + `L07+` (`T4` / Research)
-- **Prerequisite:** `Task 7` (`L05`) passed and separate written authorization for device-scoped WAN isolation (`HIL-06`) or research closure experiments (`U01`..`U12`).
-- **Scope:** Execute `HIL-06` (device-scoped WAN block preserving LAN, reversible, no router-wide disruption) and independent closure studies for `LF-010`..`LF-015` via separate per-feature specification PRs.
+- **Prerequisite:** Approved product batch for offline research and simulator work. Separately authorized physical research may proceed before formal L05 closure only within its written scope. Device-scoped WAN isolation requires specific written HIL-06 authorization.
+- **Scope:** Execute `HIL-06` (device-scoped WAN block preserving LAN, reversible, no router-wide disruption) and independent closure studies for `LF-010`..`LF-015` against approved feature-specific contracts with independent evidence and negative controls.
 - **Maps to:** `REQ-LOCAL-510` (`AC-510.3`).

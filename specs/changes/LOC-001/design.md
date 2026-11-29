@@ -259,7 +259,11 @@ stateDiagram-v2
     Error --> Disconnected: Background / Rotation(clears retained map)
 ```
 
-### 3.3 Monotonic Budgets & Race Rules (`elapsedRealtimeMs()`)
+### 3.3 Source-specific monotonic budgets and race rules
+
+The live rows in §3 and the following live budgets govern `LIVE_LAN_READ_ONLY`. Each synthetic generation uses one playback clock for anchors, watchdog wakeups, event-boundary checks and displayed age. Playback starts at zero, advances only while playing, and preserves remaining budget on explicit resume. Synthetic has no connect timer. Accept Connected even while paused to install anchors. After Connected enforce stale strictly above 10 s, partial frame at 15 s from first byte, first map at 30 s and cap at 180 s. The cap wins simultaneous uncommitted deadlines, then first map, then partial frame. Drop paused bytes, EOF and failure events. Restart invalidates the generation. Rotation preserves replay, background and screen exit pause it in process, and process death returns to idle. Explicit stop clears the snapshot. See the [reviewed replay contract](../../../docs/engineering/REP-001/REP001_REQUIREMENTS.md) for EOF, tie, retention and label cases. The unbounded pre-Connected interval is an explicit synthetic residual risk.
+
+Live budgets:
 - Connect timeout: `5_000 ms`; first valid map deadline: `30_000 ms`; staleness: `10_000 ms`; absolute incomplete-frame deadline: `15_000 ms` from 1st frame byte (`never` extended by partial trickle); max live session cap: `180_000 ms`; teardown `socket.close()` SLA: `<= 1_000 ms`.
 - Serialized mutex keyed by `activeGenerationId` discards late callbacks from superseded generations; if `SESSION_LIMIT_REACHED` (`180 s`) races with an already-committed `Error`, `Error` wins, otherwise `SESSION_LIMIT_REACHED` wins cleanly without corruption.
 - Offline synthetic replay (`L03A`) holds zero network sockets and preserves replay state across `Activity.recreate()`. Live LAN TCP (`L04B`) closes cleanly to `Disconnected(CONFIG_CHANGE_RECONNECT_REQUIRED)` on rotation or `Disconnected(BACKGROUNDED)` on `ON_STOP` (`!isChangingConfigurations` / `ProcessLifecycleOwner`), clearing retained household map pixels and requiring manual reconnect.
