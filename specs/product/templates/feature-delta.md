@@ -1,0 +1,2 @@
+# Feature delta — WB-<new ID>
+Use a new ID, update index and dependency graph. Record frozen catalog finding, actual model support, goal, evidence level, priority/risk and activation gate. Create `requirements.md` with distinct REQ IDs and observable acceptance, `plan.md` with implementation order/paths/dependencies, `validation.md` with independent VAL oracles and conditional HIL, and `traceability.json`. Material scope/contract changes need approval. Run pack checker. No silently enabling unknown capabilities.

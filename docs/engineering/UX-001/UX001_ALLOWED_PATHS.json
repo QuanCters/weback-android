@@ -1,0 +1,255 @@
+{
+  "$schema": "internal:ux001/allowed-paths/1.0.0",
+  "document_id": "UX001-PATHS-01",
+  "change_id": "UX-001",
+  "revision": "0.1.0",
+  "base_commit": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
+  "worktree": ".worktrees/ux-001-spec",
+  "branch": "spec/UX-001-map-viewer",
+  "status": "DESIGN_ONLY",
+  "purpose": "Exhaustive, closed allowlist of files the UX-001 IMPLEMENTATION may modify once it is authorized. Nothing outside this list may be touched. Every entry names the owning task, the change class, and the reason it is allowed.",
+  "authorization": {
+    "granted": false,
+    "required_gate": "G3 Implementation Ready",
+    "required_approvals": ["Product Owner (G0/G1)", "Lead Maintainer (G2/G3)"],
+    "note": "This file defines scope only. It does not authorize any edit."
+  },
+  "modify": [
+    {
+      "path": "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt",
+      "task": "UX-T2, UX-T3, UX-T4, UX-T6, UX-T7, UX-T8, UX-T9, UX-T10, UX-T11",
+      "change_class": "presentation_restructure",
+      "reason": "Region extraction, pinned dock, FitRow adoption, orientation branch, stale sibling, unsupported consolidation, heading/liveRegion semantics, font-scale ladder, inert OBS slot.",
+      "risk_notes": [
+        "Holds 30 of the 32 frozen test tags; every one must remain present with identical text.",
+        "Must contain no string literal naming an FSM state (AC-906.1)."
+      ]
+    },
+    {
+      "path": "app/src/main/java/com/weback/robot/ui/map/MapCanvas.kt",
+      "task": "UX-T2, UX-T3, UX-T7, UX-T10",
+      "change_class": "presentation_restructure",
+      "reason": "Remove the fixed 240 dp height in favour of an injected mapHeight; add the interaction gate; add the additive stale indicator; adopt FitRow for the four map controls.",
+      "risk_notes": [
+        "toArgbPixels()/toGrayscaleImageBitmap() and the per-frameGeneration bitmap cache must remain behaviourally unchanged (AC-503.2).",
+        "map_viewport_label formatting must remain byte-identical (AC-906.5)."
+      ]
+    },
+    {
+      "path": "app/src/main/res/values/strings.xml",
+      "task": "UX-T4, UX-T5, UX-T7, UX-T9, UX-T10, UX-T11",
+      "change_class": "additive_resources",
+      "reason": "New strings for the dock warning, replay informational line, stale indicator, interaction toggle descriptions, card headings, and the OBS placeholder.",
+      "risk_notes": [
+        "ADDITIVE ONLY. Existing string values are frozen: local_map_viewer_title, action_back_to_simulator, local_map_canvas_title, local_map_no_frame, local_replay_controls_title, action_replay_play/resume/pause/restart, action_zoom_in/out, action_pan_right, action_reset_view, and all local_unsupported_* entries.",
+        "No new string may name an FSM state (AC-906.1) or claim liveness."
+      ]
+    },
+    {
+      "path": "app/src/test/java/com/weback/robot/ui/map/Ux001LayoutTest.kt",
+      "task": "UX-T2, UX-T3, UX-T4, UX-T6, UX-T10",
+      "change_class": "new_test",
+      "reason": "Shape/size/column-count oracles for REQ-UX-1, -2, -3, -8.",
+      "risk_notes": ["New file. Shared source set (runs in testDebug, testPilot, testLocal)."]
+    },
+    {
+      "path": "app/src/test/java/com/weback/robot/ui/map/Ux001AccessibilityTest.kt",
+      "task": "UX-T9, UX-T11",
+      "change_class": "new_test",
+      "reason": "Semantics oracles for REQ-UX-9, REQ-UX-10.",
+      "risk_notes": ["New file. Shared source set."]
+    },
+    {
+      "path": "app/src/test/java/com/weback/robot/ui/map/Ux001TruthfulnessTest.kt",
+      "task": "UX-T4, UX-T7",
+      "change_class": "new_test",
+      "reason": "State-matrix and structural-scan oracles for REQ-UX-3, REQ-UX-6, REQ-UX-7.",
+      "risk_notes": ["New file. Shared source set."]
+    },
+    {
+      "path": "app/src/test/java/com/weback/robot/ui/map/Ux001GestureTest.kt",
+      "task": "UX-T5",
+      "change_class": "new_test",
+      "reason": "Gesture-separation oracle for REQ-UX-4.",
+      "risk_notes": ["New file. Shared source set."]
+    },
+    {
+      "path": "app/src/test/java/com/weback/robot/ui/map/Ux001CompatibilityTest.kt",
+      "task": "UX-T1, UX-T12",
+      "change_class": "new_test",
+      "reason": "Frozen-tag inventory and no-weakening diff audit for REQ-UX-11.",
+      "risk_notes": ["New file. Shared source set."]
+    },
+    {
+      "path": "app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt",
+      "task": "UX-T4",
+      "change_class": "authorized_test_adaptation",
+      "reason": "Relocating btn_live_stop into the pinned dock removes its scrollable ancestor.",
+      "allowed_edit": {
+        "line_at_base": 493,
+        "before": "composeRule.onNodeWithTag(\"btn_live_stop\").performScrollTo().performClick()",
+        "after": "composeRule.onNodeWithTag(\"btn_live_stop\").assertIsDisplayed().assertIsEnabled().performClick()",
+        "net_assertion_delta": 2,
+        "weakening": false,
+        "proof": "Removes one capability (performScrollTo) and adds two assertions (assertIsDisplayed, assertIsEnabled). The new chain fails in every case where the old chain passed while the control was off-screen."
+      },
+      "risk_notes": [
+        "ONLY this line region may change. The 32 surrounding map-screen assertions and the 5 lifecycle-state assertions are frozen.",
+        "Any further change requires an amendment committed before the edit, accompanied by a no-weakening proof."
+      ]
+    }
+  ],
+  "forbidden": [
+    {
+      "path": "app/src/main/java/com/weback/robot/ui/map/MapViewModel.kt",
+      "reason": "Status/source label derivation is the single owner of truth (DP-2). The PAUSED/STALE gap is owned by R3-FIND-02, not UX-001 (NG-04)."
+    },
+    {
+      "path": "app/src/main/java/com/weback/robot/app/local/**",
+      "reason": "Repository FSM, deadlines, generation fencing, diagnostic events. Owned by LOC-001 AC-508.1/AC-508.2 (NG-02)."
+    },
+    {
+      "path": "app/src/main/java/com/weback/robot/domain/**",
+      "reason": "Pure domain models and codec. DomainPurityTest must stay green. No UI change requires touching domain (NG-02)."
+    },
+    {
+      "path": "app/src/main/java/com/weback/robot/protocol/**",
+      "reason": "Framing, decoding, transports. Receive-only structure must remain untouched (NG-03)."
+    },
+    {
+      "path": "app/src/main/java/com/weback/robot/security/**",
+      "reason": "SecretRedactor and DiagnosticLogger are shared frozen assets (NG-05, FIX-05)."
+    },
+    {
+      "path": "app/src/local/**",
+      "reason": "LocalLanTrustPolicy and ReceiveOnlyTcpSource define the trust boundary (NG-03, AC-507.2)."
+    },
+    {
+      "path": "app/src/cloudPilot/**",
+      "reason": "Frozen cloud pilot surface. UX-001 is presentation-only for the local viewer."
+    },
+    {
+      "path": "app/src/main/AndroidManifest.xml",
+      "reason": "No permission or component change is required (NG-08, AC-506.1)."
+    },
+    {
+      "path": "app/src/*/AndroidManifest.xml",
+      "reason": "Same as above, for every build variant."
+    },
+    {
+      "path": "app/src/main/res/xml/network_security_config.xml",
+      "reason": "Cleartext policy is a security control (NG-08)."
+    },
+    {
+      "path": "app/build.gradle.kts",
+      "reason": "No dependency may be added (AC-908.4). Source-set layout must not change."
+    },
+    {
+      "path": "gradle/**",
+      "reason": "Pinned toolchain (C-011)."
+    },
+    {
+      "path": "policies/**",
+      "reason": "Protected verification policy (C-008, NG-09)."
+    },
+    {
+      "path": "verification/**",
+      "reason": "Protected harness (C-008, NG-09)."
+    },
+    {
+      "path": ".github/**",
+      "reason": "Protected CI definition (NG-09)."
+    },
+    {
+      "path": "specs/constitution.md",
+      "reason": "Constitution amendments require their own dedicated PR (Constitution §3.1)."
+    },
+    {
+      "path": "specs/changes/LOC-001/**",
+      "reason": "LOC-001 remains the authority for the FSM, codec and trust guarantees UX-001 must preserve."
+    },
+    {
+      "path": "AGENTS.md",
+      "reason": "Root agent instructions are out of scope for a UI change."
+    },
+    {
+      "path": "sessions/**",
+      "reason": "Historical session evidence is immutable. UX-001 publishes new artifacts to its own session directory only."
+    },
+    {
+      "path": ".worktrees/loc-001-l04b/**",
+      "reason": "Explicit hard stop in the change request."
+    },
+    {
+      "path": ".worktrees/fct-004c-candidate/**",
+      "reason": "Explicit hard stop in the change request."
+    },
+    {
+      "path": ".worktrees/obs-001-spec/**",
+      "reason": "OBS-001 owns diagnostics; UX-001 must not pre-empt its domain (goal 10, NG-06)."
+    }
+  ],
+  "protected_invariants": [
+    {
+      "id": "PI-01",
+      "invariant": "All 32 frozen testTag identifiers remain present with identical text.",
+      "enforced_by": "TEST-UX-511",
+      "can_be_waived": false
+    },
+    {
+      "id": "PI-02",
+      "invariant": "Every frozen tag except btn_live_stop retains exactly one scrollable ancestor.",
+      "enforced_by": "TEST-UX-511",
+      "can_be_waived": false
+    },
+    {
+      "id": "PI-03",
+      "invariant": "No existing assertion is deleted, disabled, or weakened; the sole adaptation is assertion-positive.",
+      "enforced_by": "TEST-UX-511 + AV-07",
+      "can_be_waived": false
+    },
+    {
+      "id": "PI-04",
+      "invariant": "Safety guarantees SAFE-01..SAFE-10 each retain a live detector.",
+      "enforced_by": "TEST-UX-509",
+      "can_be_waived": false
+    },
+    {
+      "id": "PI-05",
+      "invariant": "The unauthenticated/unencrypted LAN warning and the application-level-controls disclosure keep byte-identical wording.",
+      "enforced_by": "TEST-UX-509",
+      "can_be_waived": false
+    },
+    {
+      "id": "PI-06",
+      "invariant": "No forbidden fabrication (battery, pose, heading, metric distance, occupancy class, trajectory, progress, room/zone label) is rendered or modelled.",
+      "enforced_by": "TEST-UX-507 + TEST-UX-509",
+      "can_be_waived": false
+    },
+    {
+      "id": "PI-07",
+      "invariant": "Zero new permissions; zero manifest changes.",
+      "enforced_by": "TEST-UX-511 path audit",
+      "can_be_waived": false
+    },
+    {
+      "id": "PI-08",
+      "invariant": "Exactly one live region exists and it is local_map_state_label.",
+      "enforced_by": "TEST-UX-508",
+      "can_be_waived": false
+    }
+  ],
+  "path_audit": {
+    "method": "Compare the implementation diff's changed-file set against `modify` and `forbidden`. Any file outside `modify` is a FAIL; any file inside `forbidden` is a critical FAIL regardless of size.",
+    "fail_closed": true,
+    "note": "A dirty worktree or an unreported generator artifact is a FAIL, not a warning (C-012)."
+  },
+  "change_count": {
+    "modify": 9,
+    "forbidden": 22,
+    "protected_invariants": 8,
+    "modified_existing_production_files": 3,
+    "new_test_files": 5,
+    "modified_existing_test_files": 1
+  }
+}

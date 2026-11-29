@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "baseline",
+    "adoption",
+    "features",
+    "bugs"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "baseline": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "adoption": {
+      "enum": [
+        "PENDING",
+        "APPROVED"
+      ]
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "implementation",
+          "assurance",
+          "activation",
+          "candidate_sha",
+          "tests",
+          "blockers",
+          "next_action"
+        ],
+        "properties": {
+          "id": {
+            "pattern": "^WB-[0-9]{3}$"
+          },
+          "implementation": {
+            "enum": [
+              "NOT_STARTED_IN_THIS_PACK",
+              "RECONCILING",
+              "READY",
+              "IMPLEMENTING",
+              "IMPLEMENTED",
+              "BASIC_TEST_PASS",
+              "BLOCKED",
+              "UNSUPPORTED",
+              "RESEARCH_COMPLETE"
+            ]
+          },
+          "assurance": {
+            "enum": [
+              "NOT_RUN",
+              "BASIC_PASS",
+              "HARDWARE_PENDING",
+              "HARDWARE_CONFIRMED",
+              "DEFERRED",
+              "INCONCLUSIVE",
+              "FAIL"
+            ]
+          },
+          "activation": {
+            "enum": [
+              "NOT_AUTHORIZED",
+              "SIMULATOR_ONLY",
+              "EXISTING_READ_ONLY",
+              "AUTHORIZED_CONTRACT",
+              "HARDWARE_CONFIRMED",
+              "NOT_APPLICABLE"
+            ]
+          },
+          "candidate_sha": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "tests": {
+            "type": "array"
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "next_action": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "bugs": {
+      "type": "array"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+# Protocol contract — <feature ID> / <model>
+- Model/firmware scope, transport, endpoint identity and authorization:
+- Evidence IDs, primary source, exact provenance, E0/E1/E2/E3 classification:
+- Read-only vs mutation, fields, types, units, bounds, framing, valid values:
+- Independent literal fixture and expected decode/encode (sanitized synthetic where possible):
+- Negative/held-out examples and counter-hypotheses:
+- State preconditions, freshness, correlation, ACK vs reported physical completion:
+- Timeout/cancellation, uncertain outcome, no automatic retry:
+- Privacy/security and variant/permission impact:
+- Known unknowns, activation restriction and owner/Lead approval record:
+- Hardware evidence (if separately authorized) or NOT_RUN:

@@ -1,0 +1,358 @@
+{
+  "schema_version": 1,
+  "baseline": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
+  "adoption": "PENDING",
+  "features": [
+    {
+      "id": "WB-001",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-002",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-003",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-004",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-005",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-006",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-007",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-008",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-009",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-010",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-011",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-012",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-013",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-014",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-015",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-016",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-017",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-018",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-019",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-020",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-021",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-022",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-023",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-024",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-025",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-026",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-027",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-028",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-029",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-030",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-031",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-032",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-033",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-034",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    },
+    {
+      "id": "WB-035",
+      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "assurance": "NOT_RUN",
+      "activation": "NOT_AUTHORIZED",
+      "candidate_sha": null,
+      "tests": [],
+      "blockers": [],
+      "next_action": "Reconcile existing implementation and applicable evidence"
+    }
+  ],
+  "bugs": []
+}

@@ -1,0 +1,53 @@
+# Feature-First adoption — consolidated owner decision
+
+**PENDING PO AND LEAD. Implementation is blocked.** This is one batch decision for ordinary offline/simulator work on WB-001..035. The owners can accept the proposed column as a unit or record exceptions by ID. An exception blocks its dependent scope until reconciled. Record the exact reviewed adoption commit, date, role and identity for each signature. Git authorship, review-ready verdicts and baseline test results confer no approval.
+
+## Decision scope
+
+| Sign-off | What the owner accepts |
+|---|---|
+| PO (G0/G1) | Product mission, roadmap, scope, risk and observable criteria. REP T2, OBS T3, UX T2 with its three elevated controls (all-state truthfulness, Stop Live reachability, accessibility tree). Select the twenty decisions below. |
+| Lead (G2/G3) | Product stack, design and independent oracles for each sufficient contract. Approve the three reviewed allowlists, replay regression matrix, inspector threat model, UX accessibility matrix, verified discovery correction, sole net-positive test adaptation and the serialized path allocation. |
+| Both | Constitution-only amendment under §3.1, roadmap and AGENTS transition, LOC Task 8 progression, scoped replay amendment, OBS fallback and staged UX/OBS slot. Approve the [adoption ADR](adoption-adr.md), including slice-specific diff audits and both integrated UI configurations. Actual merge, protected changes, live experiments and release retain their separate authorities. |
+
+## Proposed decisions
+
+| ID | Proposed owner decision |
+|---|---|
+| Q-REP-01 | Pause freezes freshness and presents paused synthetic identity. |
+| Q-REP-02 | Foreground leaves replay paused until explicit Resume. |
+| Q-REP-03 | Enforce the 180 s cap in playback time after Connected. |
+| Q-REP-04 | Stale starts strictly above 10,000 ms. |
+| Q-REP-05 | Retain on screen exit only in-process. Process death resets replay. |
+| Q-REP-06 | Use `PAUSED (SYNTHETIC REPLAY)` also from stale, connecting and waiting for the first map. |
+| Q-REP-07 | Approve the source-scoped LOC-001 AC-508.1/design §3.3 amendment below. Record its landed revision before REP production edits. |
+| Q-REP-08 | Play while playing is idempotent. |
+| OBS D-01 | Classify the inspector T3. |
+| OBS D-02 | Use the 12-field fallback. Omit both terminal EOF totals and the LOC accessor. Preserve the conditional 14-field design and its oracle for a later explicit T4 decision. |
+| OBS D-03 | Render enums in the inspector. Keep the map ViewModel label table with its existing owner. |
+| OBS D-04 | Export only on an explicit clipboard gesture. |
+| OBS D-05 | Use the registered checks. A dedicated obs-* policy transition is outside this batch. |
+| OBS D-06 | Defer cross-process persistence (OBS001-D01) to a separate T4 proposal. |
+| UX Q-01 | Echo mapAgeMs in the pinned dock without duplicating its test tag. |
+| UX Q-02 | Use the explicit map interaction toggle. |
+| UX Q-03 | Allow collapse of the active live card only if both original disclosures still satisfy assertIsDisplayed. Otherwise keep the card expanded. |
+| UX Q-04 | Use a two-pane landscape presentation with a 180 dp raster floor. |
+| UX Q-05 | Stop Live takes one tap. |
+| UX Q-06 | In the pre-inspector composition reserve a visible, disabled 48 dp slot. Use the single functional OBS entry once integrated, per the ADR. |
+
+## LOC-001 and oracle dispositions
+
+- **Replay.** The proposed diff to AC-508.1 and design §3.3 qualifies the source-agnostic FSM. Synthetic post-connect deadlines and displayed age consume logical playback time. Live keeps 5/30/10/15/180 s connect, first-map, stale, partial-frame and cap behavior. Preserve generation fencing, socket teardown, retention and AC-505.1/505.2. REP's full oracle matrix remains binding, including Connected while paused and the unbounded pre-Connected risk. See [reviewed validation](../../docs/engineering/REP-001/REP001_VALIDATION.md).
+- **Inspector, default.** For the signed D-02 fallback, AC-601.1/TEST-OBS-601 assert the exact first twelve fields through sessionElapsedMs. TEST-OBS-604 still excludes fabricated received-byte totals. AC-602.2/TEST-OBS-605 stay indexed as conditional, outside the selected scope, without a pass result. Omit both fields from the UI/export and prohibit OBS writes to LocalMapModels.kt and LocalMapRepository.kt. Keep all other criteria, privacy oracles and regression assertions. See [detailed design §3.2](../changes/OBS-001/design.md).
+- **Inspector, optional T4 amendment text (unselected).** If both owners separately authorize the 14-field alternative, add to LOC design §4's projection allowlist only `terminalBytesConsumed: Long?` and `terminalFramesDelivered: Long?`, default null. Copy the existing successful HoslamFinishResult.EndOfStream totals only for clean EOF. Clear on generation reset and every other terminal path. Failed finishes and live transport byte counts are unavailable. AC-508.2 caps, closed logger, redaction and zero persistence continue to apply. Activate the original AC-601.1/602.2 and TEST-OBS-601/605 field-set and provenance oracles on that separately approved revision.
+- **Progression.** Task 8 and AC-510.3 permit scoped offline preparation and separately authorized experiments before L05 closure. Preserve AC-510.1 unsupported controls and all AC-510.2 proof obligations. No physical capability activation without approved model-specific evidence, identity and safety. WAN isolation requires separate written authorization. R4 owner restoration is outstanding.
+- **UX.** Accept the [corrected local check mapping](../../docs/engineering/UX-001/UX001_VALIDATION.md). Keep AC-911.2, its frozen tags, delta audit, independent review and actual candidate discovery. The conditional slot interpretation scopes AC-910 and TEST-UX-508 to inspector availability. Keep its unavailable-state inertness oracle and also verify the functional entry with the OBS navigation oracle. Screenshot, TalkBack, HIL and extended assurance keep their actual dispositions.
+
+## Signature record
+
+| Role | Decision | Identity | Date (UTC) | Exact adoption commit | Exceptions / limitations |
+|---|---|---|---|---|---|
+| Product Owner | PENDING | — | — | — | — |
+| Lead Maintainer | PENDING | — | — | — | — |
+
+Once both signatures and the applicable governance/LOC amendments are effective, record them here, set adoption to APPROVED in progress.json and resume the agent-runbook at WB-001. No additional routine per-feature approval is required within the signed scope. The scheduler uses the single feature index for dependencies and continues with independent ready features.

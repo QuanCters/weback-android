@@ -1,0 +1,296 @@
+{
+  "change_id": "OBS-001",
+  "specification_revision": "1.0.0",
+  "base_commit": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
+  "branch": "spec/OBS-001-local-diagnostics",
+  "risk_tier": "T3",
+  "policy_boundary_note": "OBS-001 adds zero policy checks. All oracles execute inside the existing checks android-unit-tests, local-android-unit-tests, pilot-android-unit-tests and spec-hygiene. A dedicated obs-* check would require a separately approved T4 protected-policy transition and is explicitly not authorized here.",
+  "acceptance_criteria": [
+    {
+      "ac_id": "AC-601.1",
+      "requirement_id": "REQ-OBS-601",
+      "implementation_task": "Task OBS001-T2",
+      "verification_check_id": "android-unit-tests",
+      "validation_test_id": "TEST-OBS-601",
+      "status": "PLANNED",
+      "adoption_proposal": "Assert exact 12-field fallback on D-02 approval."
+    },
+    {
+      "ac_id": "AC-601.2",
+      "requirement_id": "REQ-OBS-601",
+      "implementation_task": "Task OBS001-T4",
+      "verification_check_id": "android-unit-tests",
+      "validation_test_id": "TEST-OBS-602",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-601.3",
+      "requirement_id": "REQ-OBS-601",
+      "implementation_task": "Task OBS001-T2",
+      "verification_check_id": "android-unit-tests",
+      "validation_test_id": "TEST-OBS-603",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-602.1",
+      "requirement_id": "REQ-OBS-602",
+      "implementation_task": "Task OBS001-T2",
+      "verification_check_id": "android-unit-tests",
+      "validation_test_id": "TEST-OBS-604",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-602.2",
+      "requirement_id": "REQ-OBS-602",
+      "implementation_task": "Task OBS001-T2",
+      "verification_check_id": "android-unit-tests",
+      "validation_test_id": "TEST-OBS-605",
+      "status": "PLANNED",
+      "adoption_proposal": "Conditional on separate dual approval of the T4 EOF amendment. Outside the proposed 12-field scope."
+    },
+    {
+      "ac_id": "AC-602.3",
+      "requirement_id": "REQ-OBS-602",
+      "implementation_task": "Task OBS001-T2",
+      "verification_check_id": "android-unit-tests",
+      "validation_test_id": "TEST-OBS-606",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-603.1",
+      "requirement_id": "REQ-OBS-603",
+      "implementation_task": "Task OBS001-T3",
+      "verification_check_id": "local-android-unit-tests",
+      "validation_test_id": "TEST-OBS-607",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-603.2",
+      "requirement_id": "REQ-OBS-603",
+      "implementation_task": "Task OBS001-T3",
+      "verification_check_id": "local-android-unit-tests",
+      "validation_test_id": "TEST-OBS-608",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-603.3",
+      "requirement_id": "REQ-OBS-603",
+      "implementation_task": "Task OBS001-T3",
+      "verification_check_id": "local-android-unit-tests",
+      "validation_test_id": "TEST-OBS-609",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-603.4",
+      "requirement_id": "REQ-OBS-603",
+      "implementation_task": "Task OBS001-T3",
+      "verification_check_id": "local-android-unit-tests",
+      "validation_test_id": "TEST-OBS-610",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-603.5",
+      "requirement_id": "REQ-OBS-603",
+      "implementation_task": "Task OBS001-T3",
+      "verification_check_id": "local-android-unit-tests",
+      "validation_test_id": "TEST-OBS-611",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-604.1",
+      "requirement_id": "REQ-OBS-604",
+      "implementation_task": "Task OBS001-T1",
+      "verification_check_id": "local-android-unit-tests",
+      "validation_test_id": "TEST-OBS-612",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-604.2",
+      "requirement_id": "REQ-OBS-604",
+      "implementation_task": "Task OBS001-T1",
+      "verification_check_id": "android-unit-tests",
+      "validation_test_id": "TEST-OBS-613",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-604.3",
+      "requirement_id": "REQ-OBS-604",
+      "implementation_task": "Task OBS001-T7",
+      "verification_check_id": "local-android-unit-tests",
+      "validation_test_id": "TEST-OBS-614",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-605.1",
+      "requirement_id": "REQ-OBS-605",
+      "implementation_task": "Task OBS001-T5",
+      "verification_check_id": "android-unit-tests",
+      "validation_test_id": "TEST-OBS-615",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-605.2",
+      "requirement_id": "REQ-OBS-605",
+      "implementation_task": "Task OBS001-T5",
+      "verification_check_id": "android-unit-tests",
+      "validation_test_id": "TEST-OBS-616",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-605.3",
+      "requirement_id": "REQ-OBS-605",
+      "implementation_task": "Task OBS001-T5",
+      "verification_check_id": "android-unit-tests",
+      "validation_test_id": "TEST-OBS-617",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-606.1",
+      "requirement_id": "REQ-OBS-606",
+      "implementation_task": "Task OBS001-T6",
+      "verification_check_id": "android-unit-tests",
+      "validation_test_id": "TEST-OBS-618",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-606.2",
+      "requirement_id": "REQ-OBS-606",
+      "implementation_task": "Task OBS001-T6",
+      "verification_check_id": "android-unit-tests",
+      "validation_test_id": "TEST-OBS-619",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-606.3",
+      "requirement_id": "REQ-OBS-606",
+      "implementation_task": "Task OBS001-T4",
+      "verification_check_id": "android-unit-tests",
+      "validation_test_id": "TEST-OBS-620",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-607.1",
+      "requirement_id": "REQ-OBS-607",
+      "implementation_task": "Task OBS001-T4",
+      "verification_check_id": "android-unit-tests",
+      "validation_test_id": "TEST-OBS-621",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-607.2",
+      "requirement_id": "REQ-OBS-607",
+      "implementation_task": "Task OBS001-T4",
+      "verification_check_id": "android-unit-tests",
+      "validation_test_id": "TEST-OBS-622",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-607.3",
+      "requirement_id": "REQ-OBS-607",
+      "implementation_task": "Task OBS001-T4",
+      "verification_check_id": "android-unit-tests",
+      "validation_test_id": "TEST-OBS-623",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-607.4",
+      "requirement_id": "REQ-OBS-607",
+      "implementation_task": "Task OBS001-T4",
+      "verification_check_id": "android-unit-tests",
+      "validation_test_id": "TEST-OBS-624",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-608.1",
+      "requirement_id": "REQ-OBS-608",
+      "implementation_task": "Task OBS001-T1",
+      "verification_check_id": "local-android-unit-tests",
+      "validation_test_id": "TEST-OBS-625",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-608.2",
+      "requirement_id": "REQ-OBS-608",
+      "implementation_task": "Task OBS001-T7",
+      "verification_check_id": "spec-hygiene",
+      "validation_test_id": "TEST-OBS-626",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-608.3",
+      "requirement_id": "REQ-OBS-608",
+      "implementation_task": "Task OBS001-T6",
+      "verification_check_id": "local-android-unit-tests",
+      "validation_test_id": "TEST-OBS-627",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-609.1",
+      "requirement_id": "REQ-OBS-609",
+      "implementation_task": "Task OBS001-T4",
+      "verification_check_id": "android-unit-tests",
+      "validation_test_id": "TEST-OBS-628",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-609.2",
+      "requirement_id": "REQ-OBS-609",
+      "implementation_task": "Task OBS001-T4",
+      "verification_check_id": "android-unit-tests",
+      "validation_test_id": "TEST-OBS-629",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-609.3",
+      "requirement_id": "REQ-OBS-609",
+      "implementation_task": "Task OBS001-T5",
+      "verification_check_id": "android-unit-tests",
+      "validation_test_id": "TEST-OBS-630",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-609.4",
+      "requirement_id": "REQ-OBS-609",
+      "implementation_task": "Task OBS001-T4",
+      "verification_check_id": "android-unit-tests",
+      "validation_test_id": "TEST-OBS-631",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-610.1",
+      "requirement_id": "REQ-OBS-610",
+      "implementation_task": "Task OBS001-T6",
+      "verification_check_id": "pilot-android-unit-tests",
+      "validation_test_id": "TEST-OBS-632",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-610.2",
+      "requirement_id": "REQ-OBS-610",
+      "implementation_task": "Task OBS001-T6",
+      "verification_check_id": "pilot-android-unit-tests",
+      "validation_test_id": "TEST-OBS-633",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-610.3",
+      "requirement_id": "REQ-OBS-610",
+      "implementation_task": "Task OBS001-T6",
+      "verification_check_id": "pilot-android-unit-tests",
+      "validation_test_id": "TEST-OBS-634",
+      "status": "PLANNED"
+    },
+    {
+      "ac_id": "AC-603.6",
+      "requirement_id": "REQ-OBS-603",
+      "implementation_task": "Task OBS001-T3",
+      "verification_check_id": "android-unit-tests",
+      "validation_test_id": "TEST-OBS-635",
+      "status": "PLANNED"
+    }
+  ],
+  "verification_bindings": {
+    "oracle_count": 35,
+    "acceptance_criteria_count": 35
+  }
+}
