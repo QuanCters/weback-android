@@ -26,6 +26,7 @@ class DeviceInventoryRepository(
     private val _selectedDevice = MutableStateFlow<DeviceInventoryItem?>(null)
     val selectedDevice: StateFlow<DeviceInventoryItem?> = _selectedDevice.asStateFlow()
 
+    private var refreshGeneration = 0L
     private var boundEpoch: Long = sessionCoordinator.currentEpoch()
 
     init {
@@ -53,7 +54,7 @@ class DeviceInventoryRepository(
             }
 
         val capturedEpoch = authorized.epoch
-        synchronized(lock) {
+        val generation = synchronized(lock) {
             if (sessionCoordinator.currentEpoch() != capturedEpoch) {
                 return _inventoryState.value
             }
@@ -61,18 +62,21 @@ class DeviceInventoryRepository(
             if (_inventoryState.value !is InventoryState.Loaded) {
                 _inventoryState.value = InventoryState.Loading
             }
+            ++refreshGeneration
         }
 
         return when (val fetchResult = inventoryGateway.fetchThings(authorized.session)) {
             is InventoryFetchResult.Success -> synchronized(lock) {
-                if (sessionCoordinator.currentEpoch() != capturedEpoch) {
-                    // Discard stale Account A inventory response after logout or Account B switch
+                if (sessionCoordinator.currentEpoch() != capturedEpoch || generation != refreshGeneration) {
                     return@synchronized _inventoryState.value
                 }
                 val newState = if (fetchResult.items.isEmpty()) {
                     InventoryState.Empty
                 } else {
                     InventoryState.Loaded(fetchResult.items, capturedEpoch)
+                }
+                _selectedDevice.value = _selectedDevice.value?.let { selected ->
+                    fetchResult.items.singleOrNull { it.thingName == selected.thingName }
                 }
                 _inventoryState.value = newState
                 newState
@@ -87,7 +91,7 @@ class DeviceInventoryRepository(
                     )
                 }
                 synchronized(lock) {
-                    if (sessionCoordinator.currentEpoch() != capturedEpoch) {
+                    if (sessionCoordinator.currentEpoch() != capturedEpoch || generation != refreshGeneration) {
                         return@synchronized _inventoryState.value
                     }
                     val errState = InventoryState.Error(fetchResult.error, capturedEpoch)
@@ -106,7 +110,7 @@ class DeviceInventoryRepository(
             if (sessionCoordinator.currentEpoch() != expectedEpoch) return null
             val loaded = _inventoryState.value as? InventoryState.Loaded ?: return null
             if (loaded.epoch != expectedEpoch) return null
-            val found = loaded.items.firstOrNull { it.thingName == thingName } ?: return null
+            val found = loaded.items.singleOrNull { it.thingName == thingName } ?: return null
             _selectedDevice.value = found
             return found
         }
