@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /**
@@ -39,7 +40,15 @@ data class LocalMapUiState(
     val mapAgeMs: Long,
     val canPlayOrResume: Boolean,
     val canPauseReplay: Boolean,
-    val canRestartReplay: Boolean
+    val canRestartReplay: Boolean,
+    val supportsLiveLan: Boolean = false,
+    val targetHostInput: String = "",
+    val targetPort: Int = LocalMapRepository.DEFAULT_LIVE_PORT,
+    val isTargetConfirmed: Boolean = false,
+    val targetValidationError: String? = null,
+    val canConnectLive: Boolean = false,
+    val canStopLive: Boolean = false,
+    val canReconnectLive: Boolean = false
 )
 
 /**
@@ -52,15 +61,47 @@ class MapViewModel(
     coroutineScope: CoroutineScope? = null
 ) : ViewModel() {
 
+    private data class LiveUiInputs(
+        val targetHostInput: String = "",
+        val isTargetConfirmed: Boolean = false,
+        val targetValidationError: String? = null
+    )
+
     private val scope: CoroutineScope = coroutineScope ?: viewModelScope
-    private val _uiState = MutableStateFlow(mapToUiState(repository.state.value))
+    private val liveInputs = MutableStateFlow(LiveUiInputs())
+    private val _uiState = MutableStateFlow(
+        buildUiState(repository.state.value, liveInputs.value, repository.currentTargetPort())
+    )
     val uiState: StateFlow<LocalMapUiState> = _uiState.asStateFlow()
+
+    private var previousConnectionState: LocalMapConnectionState = repository.state.value.connectionState
+    private var previousTerminalReason: LocalMapTerminalReason = repository.state.value.terminalReason
+    private var previousSessionGeneration: Long = repository.state.value.sessionGeneration
 
     init {
         val collectorContext = dispatchers?.main ?: kotlin.coroutines.EmptyCoroutineContext
         scope.launch(collectorContext) {
-            repository.state.collect { repoState ->
-                _uiState.value = mapToUiState(repoState)
+            combine(repository.state, liveInputs) { repoState, inputs ->
+                var effectiveInputs = inputs
+                val transitioned = repoState.connectionState != previousConnectionState ||
+                    repoState.terminalReason != previousTerminalReason ||
+                    repoState.sessionGeneration != previousSessionGeneration
+                if (transitioned &&
+                    (repoState.connectionState == LocalMapConnectionState.DISCONNECTED ||
+                        repoState.connectionState == LocalMapConnectionState.ERROR ||
+                        repoState.connectionState == LocalMapConnectionState.IDLE)
+                ) {
+                    if (inputs.isTargetConfirmed) {
+                        effectiveInputs = inputs.copy(isTargetConfirmed = false)
+                        liveInputs.value = effectiveInputs
+                    }
+                }
+                previousConnectionState = repoState.connectionState
+                previousTerminalReason = repoState.terminalReason
+                previousSessionGeneration = repoState.sessionGeneration
+                buildUiState(repoState, effectiveInputs, repository.currentTargetPort())
+            }.collect { mapped ->
+                _uiState.value = mapped
             }
         }
     }
@@ -78,18 +119,113 @@ class MapViewModel(
     }
 
     fun onStopSession() {
+        liveInputs.value = liveInputs.value.copy(isTargetConfirmed = false)
         repository.stopSession()
+    }
+
+    fun onScreenExit() {
+        liveInputs.value = liveInputs.value.copy(isTargetConfirmed = false)
+        repository.onScreenExit()
     }
 
     fun onRefreshClock() {
         repository.refreshClock()
     }
 
+    fun clearTargetConfirmation() {
+        if (liveInputs.value.isTargetConfirmed) {
+            liveInputs.value = liveInputs.value.copy(isTargetConfirmed = false)
+        }
+    }
+
+    fun onTargetHostChanged(input: String) {
+        val validationError = if (input.isEmpty()) null else repository.validateTargetHost(input)
+        liveInputs.value = LiveUiInputs(
+            targetHostInput = input,
+            isTargetConfirmed = false,
+            targetValidationError = validationError
+        )
+        repository.updateTargetHost(input)
+    }
+
+    fun onToggleTargetConfirmed(confirmed: Boolean) {
+        val current = liveInputs.value
+        val validationError = if (current.targetHostInput.isEmpty()) {
+            repository.validateTargetHost("")
+        } else {
+            repository.validateTargetHost(current.targetHostInput)
+        }
+        liveInputs.value = current.copy(
+            isTargetConfirmed = confirmed,
+            targetValidationError = validationError
+        )
+    }
+
+    fun onStartLiveSession() {
+        val inputs = liveInputs.value
+        val host = inputs.targetHostInput
+        val validationError = repository.validateTargetHost(host)
+        if (!inputs.isTargetConfirmed || validationError != null || host.isEmpty()) {
+            liveInputs.value = inputs.copy(
+                isTargetConfirmed = false,
+                targetValidationError = validationError ?: "EMPTY_INPUT"
+            )
+            return
+        }
+        liveInputs.value = inputs.copy(isTargetConfirmed = false, targetValidationError = null)
+        repository.startLiveSession(targetHost = host)
+    }
+
+    fun onReconnectLiveSession() {
+        onStartLiveSession()
+    }
+
     companion object {
+        private fun buildUiState(
+            repoState: LocalMapRepositoryState,
+            inputs: LiveUiInputs,
+            targetPort: Int
+        ): LocalMapUiState {
+            val base = mapToUiState(repoState)
+            val isLiveSource = repoState.sourceKind == LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY
+            val isActiveLive = isLiveSource && (
+                repoState.connectionState == LocalMapConnectionState.CONNECTING ||
+                    repoState.connectionState == LocalMapConnectionState.WAITING_FOR_MAP ||
+                    repoState.connectionState == LocalMapConnectionState.STREAMING ||
+                    repoState.connectionState == LocalMapConnectionState.STALE
+                )
+            val hasValidConfirmedTarget = repoState.supportsLiveLan &&
+                inputs.targetHostInput.isNotEmpty() &&
+                inputs.targetValidationError == null &&
+                inputs.isTargetConfirmed
+            val isIdleOrReplayFinished = repoState.connectionState == LocalMapConnectionState.IDLE ||
+                (repoState.sourceKind == LocalTelemetrySourceKind.SYNTHETIC_REPLAY && !isActiveLive)
+            val isLiveDisconnectedOrError = isLiveSource &&
+                (repoState.connectionState == LocalMapConnectionState.DISCONNECTED ||
+                    repoState.connectionState == LocalMapConnectionState.ERROR)
+            val canStartReplayInLocalVariant = repoState.supportsLiveLan &&
+                isLiveSource &&
+                !isActiveLive &&
+                repoState.connectionState != LocalMapConnectionState.CONNECTING
+
+            return base.copy(
+                canPlayOrResume = base.canPlayOrResume || canStartReplayInLocalVariant,
+                supportsLiveLan = repoState.supportsLiveLan,
+                targetHostInput = inputs.targetHostInput,
+                targetPort = targetPort,
+                isTargetConfirmed = inputs.isTargetConfirmed,
+                targetValidationError = inputs.targetValidationError,
+                canConnectLive = hasValidConfirmedTarget && isIdleOrReplayFinished,
+                canReconnectLive = hasValidConfirmedTarget && isLiveDisconnectedOrError,
+                canStopLive = repoState.supportsLiveLan && isActiveLive
+            )
+        }
+
         fun mapToUiState(repoState: LocalMapRepositoryState): LocalMapUiState {
             val errorDetailCode = when {
                 repoState.codecErrorCode != LocalCodecErrorCode.NONE -> repoState.codecErrorCode.name
                 repoState.terminalReason != LocalMapTerminalReason.NONE -> repoState.terminalReason.name
+                repoState.streamErrorCode != null -> repoState.streamErrorCode.name
                 else -> "UNKNOWN_ERROR"
             }
 
@@ -179,7 +315,8 @@ class MapViewModel(
                 mapAgeMs = repoState.mapAgeMs,
                 canPlayOrResume = isReplaySource && (!isPlaying || isPaused),
                 canPauseReplay = isReplaySource && isPlaying && !isPaused,
-                canRestartReplay = isReplaySource && repoState.connectionState != LocalMapConnectionState.IDLE
+                canRestartReplay = isReplaySource && repoState.connectionState != LocalMapConnectionState.IDLE,
+                supportsLiveLan = repoState.supportsLiveLan
             )
         }
     }

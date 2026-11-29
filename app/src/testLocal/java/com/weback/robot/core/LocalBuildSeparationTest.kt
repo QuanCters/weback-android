@@ -43,6 +43,10 @@ class LocalBuildSeparationTest {
             app.container is OfflineAppContainer
         )
         assertNull(app.container.pilotCapabilityBridge)
+        assertTrue(
+            "Local variant OfflineAppContainer must wire live LAN capability via VariantAppContainerFactory",
+            app.container.localMapRepository.state.value.supportsLiveLan
+        )
 
         @Suppress("DEPRECATION")
         val pkgInfo = context.packageManager.getPackageInfo(
@@ -116,25 +120,42 @@ class LocalBuildSeparationTest {
             "com.weback.robot.core.PilotBuildSeparationTest",
             "com.weback.robot.app.pilot.Fct004CApprovedOperationScopeTest",
             "com.weback.robot.app.local.LocalAppContainerNonFallbackTest",
-            "com.weback.robot.ui.map.LocalMapActivityNavigationTest",
-            // Deferred L04B live-TCP classes must not exist yet in L04A
-            "com.weback.robot.protocol.local.ReceiveOnlyTcpSource",
-            "com.weback.robot.security.LocalLanTrustPolicy",
-            "com.weback.robot.security.LocalDiagnosticSanitizer"
+            "com.weback.robot.ui.map.LocalMapActivityNavigationTest"
         )
 
-        val presentClasses = mutableListOf<String>()
+        val presentForbidden = mutableListOf<String>()
         for (fqcn in forbiddenClasses) {
             try {
                 Class.forName(fqcn, false, this::class.java.classLoader)
-                presentClasses.add(fqcn)
+                presentForbidden.add(fqcn)
             } catch (_: ClassNotFoundException) {
                 // Expected structural absence
             }
         }
         assertTrue(
-            "Forbidden cloudPilot / testCloudPilot / deferred L04B classes found in local classpath: $presentClasses",
-            presentClasses.isEmpty()
+            "Forbidden cloudPilot / testCloudPilot classes found in local classpath: $presentForbidden",
+            presentForbidden.isEmpty()
+        )
+
+        // Stage L04B positive presence checks for approved live-LAN classes in local variant only
+        val requiredLiveLocalClasses = listOf(
+            "com.weback.robot.protocol.local.ReceiveOnlyTcpSource",
+            "com.weback.robot.protocol.local.ReceiveOnlyTcpSource\$VariantStreamSource",
+            "com.weback.robot.security.LocalLanTrustPolicy",
+            "com.weback.robot.security.LocalLanTrustPolicy\$ValidatedEndpoint",
+            "com.weback.robot.security.LocalDiagnosticSanitizer"
+        )
+        val missingLiveClasses = mutableListOf<String>()
+        for (fqcn in requiredLiveLocalClasses) {
+            try {
+                Class.forName(fqcn, false, this::class.java.classLoader)
+            } catch (_: ClassNotFoundException) {
+                missingLiveClasses.add(fqcn)
+            }
+        }
+        assertTrue(
+            "Required L04B live-local classes missing from local classpath: $missingLiveClasses",
+            missingLiveClasses.isEmpty()
         )
     }
 }
