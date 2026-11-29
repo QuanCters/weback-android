@@ -1,0 +1,1520 @@
+{
+  "schema": "rep001.regression-matrix/1.1",
+  "change_id": "REP-001",
+  "revision": "1.1.0",
+  "canonical_base": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
+  "status": "DRAFT_AWAITING_HUMAN_APPROVAL",
+  "risk_tier": "T2",
+  "execution_in_this_stage": "NONE",
+  "description": "Deterministic fake-clock regression matrix for REP-001. Each row defines an independent oracle, its evaluation trigger, literal boundary expectations, and its adjudicated status on the canonical base.",
+  "classification_vocabulary": {
+    "RED": "Fails on base 68d2aea for the stated behavioral reason; valid RED evidence.",
+    "GREEN_GUARD": "Passes on base; guards against later divergence. NOT RED evidence.",
+    "GREEN_ONLY": "Requires a new API surface that does not exist on base, so it cannot fail behaviorally. NOT RED evidence; may not be counted as RED.",
+    "EXISTING_TEST_REFERENCE": "Already exists in the repository. Must not be authored or edited. Reference only."
+  },
+  "oracle_rules": {
+    "fake_monotonic_clock": "Test-owned mutable MonotonicClock; live elapsed time is fully controlled.",
+    "coroutine_scheduler": "Test-owned StandardTestDispatcher; advanced separately from the fake clock.",
+    "evaluation_trigger_required": true,
+    "literal_expectations_only": true,
+    "production_constants_forbidden": [
+      "LocalMapRepository.STALE_THRESHOLD_MS",
+      "LocalMapRepository.IN_FRAME_TIMEOUT_MS",
+      "LocalMapRepository.FIRST_MAP_TIMEOUT_MS",
+      "LocalMapRepository.SESSION_CAP_MS",
+      "LocalMapRepository.CONNECT_TIMEOUT_MS"
+    ],
+    "production_logic_forbidden_for_expectation": [
+      "ReplayPlaybackClock.elapsedMs",
+      "MapViewModel.mapToUiState"
+    ],
+    "observable_surfaces": [
+      "LocalMapRepositoryState.connectionState",
+      "LocalMapRepositoryState.replayState",
+      "LocalMapRepositoryState.terminalReason",
+      "LocalMapRepositoryState.mapAgeMs",
+      "LocalMapRepositoryState.lastValidMapElapsedMs",
+      "LocalMapRepositoryState.mapCount",
+      "LocalMapRepositoryState.auxCount",
+      "LocalMapRepositoryState.trajectoryCount",
+      "LocalMapRepositoryState.currentSnapshot",
+      "LocalMapRepositoryState.mapViewAccepted",
+      "LocalMapRepositoryState.isLive",
+      "LocalMapRepositoryState.sessionGeneration",
+      "LocalMapRepositoryState.sessionClockElapsedMs (new API; GREEN_ONLY on base)",
+      "UI node local_map_state_label",
+      "UI node local_map_source_badge",
+      "UI node local_map_age_label",
+      "UI node local_map_a11y_summary",
+      "provider/factory invocation counters"
+    ],
+    "naming_note": "Logical replay time is observable ONLY as LocalMapRepositoryState.sessionClockElapsedMs. Byte offset is NOT an observable surface on base or in this design; do not assert it.",
+    "source_double_constraint": "LocalMapRepository hard-casts activeSource to SyntheticReplayTelemetrySource before pause()/resume(). A bare LocalTelemetryStreamSource double cannot be paused by the repository. Tests that need pause behavior must either use the concrete class with an injected fixture provider, or explicitly test that a non-gating source's events are rejected while PAUSED (TEST-REP-036)."
+  },
+  "boundary_reference": {
+    "stale_ms": {
+      "just_below": 9999,
+      "at": 10000,
+      "just_above": 10001,
+      "comparison": "strict_greater_than",
+      "expected_at": "STREAMING",
+      "expected_above": "STALE"
+    },
+    "in_frame_ms": {
+      "just_below": 14999,
+      "at": 15000,
+      "comparison": "greater_or_equal",
+      "expected_at": "IN_FRAME_TIMEOUT"
+    },
+    "first_map_ms": {
+      "just_below": 29999,
+      "at": 30000,
+      "comparison": "greater_or_equal",
+      "expected_at": "FIRST_MAP_TIMEOUT"
+    },
+    "session_cap_ms": {
+      "just_below": 179999,
+      "at": 180000,
+      "comparison": "greater_or_equal",
+      "expected_at": "SESSION_LIMIT_REACHED"
+    },
+    "live_connect_ms": {
+      "just_below": 4999,
+      "at": 5000,
+      "comparison": "greater_or_equal",
+      "expected_at": "CONNECT_TIMEOUT",
+      "applies_to": "LIVE_LAN_READ_ONLY only"
+    },
+    "tie_rule_preserved": "SESSION_CAP wins any tie; otherwise first-considered wins (FIRST_MAP_TIMEOUT then IN_FRAME_TIMEOUT then SESSION_CAP).",
+    "paused_replay": {
+      "rule": "live elapsed advance contributes exactly 0 playback milliseconds",
+      "evaluated_live_values": [
+        9999,
+        10000,
+        10001,
+        15000,
+        30000,
+        180000,
+        180001,
+        600000
+      ],
+      "expected": "no synthetic deadline transition caused solely by live elapsed time"
+    }
+  },
+  "rows": [
+    {
+      "id": "TEST-REP-001",
+      "title": "Playback clock starts at zero and advances only while playing",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-002.1",
+        "REQ-REP-002.2",
+        "REQ-REP-002.3"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "clock": "fake monotonic",
+      "steps": [
+        "start replay and deliver Connected",
+        "advance fake live clock +5000 while playing, refreshClock",
+        "pause",
+        "advance fake live clock +60000 while paused, refreshClock",
+        "resume",
+        "advance fake live clock +1000 while playing, refreshClock"
+      ],
+      "trigger": "refreshClock after each clock change",
+      "expected": {
+        "session_clock_elapsed_after_5000": 5000,
+        "session_clock_elapsed_at_pause": 5000,
+        "session_clock_elapsed_after_paused_60000": 5000,
+        "session_clock_elapsed_after_resume_1000": 6000,
+        "replay_state_sequence": [
+          "PLAYING",
+          "PAUSED",
+          "PLAYING"
+        ]
+      },
+      "expected_base_result": "GREEN_ONLY",
+      "base_failure_reason": "sessionClockElapsedMs does not exist on base; the test cannot compile, so it is not behavioral RED evidence",
+      "notes": "Assert only pre-existing surfaces in the RED phase; keep the elapsed assertions in the GREEN phase."
+    },
+    {
+      "id": "TEST-REP-002",
+      "title": "Pause freezes map age and prevents STALE beyond 10000 ms live time",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-003.2",
+        "REQ-REP-006.4",
+        "AC-REP-001"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "Connected at live 1000; valid map at live 1000",
+        "advance live to 10999 and refreshClock",
+        "advance live to 11000 and refreshClock",
+        "pause",
+        "advance live to 71000 and refreshClock"
+      ],
+      "trigger": "refreshClock",
+      "expected": {
+        "at_9999": {
+          "connection_state": "STREAMING",
+          "map_age_ms": 9999
+        },
+        "at_10000": {
+          "connection_state": "STREAMING",
+          "map_age_ms": 10000
+        },
+        "paused_after_60000": {
+          "connection_state": "STREAMING",
+          "replay_state": "PAUSED",
+          "map_age_ms": 10000
+        }
+      },
+      "expected_base_result": "RED",
+      "base_failure_reason": "monitorStaleness and refreshClock ignore PAUSED; at live 71000 the map age is 70000 and state is STALE"
+    },
+    {
+      "id": "TEST-REP-003",
+      "title": "Resume continues from frozen elapsed without a fresh budget",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-002.4",
+        "REQ-REP-003.4",
+        "AC-REP-002"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "Connected at live 1000",
+        "advance to playback 10000",
+        "pause",
+        "advance live +60000 (total live 71000, below the 181000 cap)",
+        "resume and refreshClock",
+        "advance playback to 10001 and refreshClock"
+      ],
+      "trigger": "resume then refreshClock",
+      "expected": {
+        "at_resume": {
+          "connection_state": "STREAMING",
+          "map_age_ms": 10000
+        },
+        "at_playback_10001": {
+          "connection_state": "STALE",
+          "map_age_ms": 10001
+        }
+      },
+      "expected_base_result": "RED",
+      "base_failure_reason": "the 60000 ms paused duration is counted; map age is 70000 at resume and the state is already STALE"
+    },
+    {
+      "id": "TEST-REP-004",
+      "title": "Repeated pause epochs accumulate exactly",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-002.5"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "Connected at live 1000",
+        "pause at playback 2000 for +10000 live, resume",
+        "pause at playback 5000 for +10000 live, resume",
+        "pause at playback 9000 for +10000 live, resume",
+        "refreshClock without further clock advance (total live 40000, below the cap)"
+      ],
+      "trigger": "refreshClock after final resume",
+      "expected": {
+        "session_clock_elapsed": 9000,
+        "map_age_ms": 9000,
+        "connection_state": "STREAMING",
+        "live_elapsed_total": 40000
+      },
+      "expected_base_result": "RED",
+      "base_failure_reason": "map age tracks live elapsed; at live 40000 the age is 39000 and the state is STALE",
+      "notes": "Total live time is deliberately kept below the session cap so the RED cause is accumulation, not cap termination."
+    },
+    {
+      "id": "TEST-REP-005",
+      "title": "Long pause beyond 180000 ms live time does not trigger session cap",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-003.2",
+        "REQ-REP-003.3",
+        "AC-REP-001"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "Connected at live 1000; map at live 1000",
+        "pause at playback 1000",
+        "advance live and scheduler to 181001",
+        "refreshClock"
+      ],
+      "trigger": "refreshClock and watchdog resumption",
+      "expected": {
+        "connection_state": "STREAMING",
+        "replay_state": "PAUSED",
+        "terminal_reason": "NONE",
+        "map_count": 1
+      },
+      "expected_base_result": "RED",
+      "base_failure_reason": "sessionCapJob and evaluateDueDeadlinesLocked terminate the paused replay as SESSION_LIMIT_REACHED"
+    },
+    {
+      "id": "TEST-REP-006",
+      "title": "Restart resets state, generation, parser, snapshot, and counters",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-002.6",
+        "REQ-REP-005.4",
+        "AC-REP-003"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "reach each starting state: PLAYING, PAUSED, STALE, COMPLETED, FAILED",
+        "record sessionGeneration",
+        "restart",
+        "observe new generation and fresh state"
+      ],
+      "trigger": "restart",
+      "expected": {
+        "session_generation": "strictly greater than previous",
+        "connection_state": "CONNECTING",
+        "replay_state": "PLAYING",
+        "map_count": 0,
+        "aux_count": 0,
+        "trajectory_count": 0,
+        "map_age_ms": 0,
+        "current_snapshot": null,
+        "map_view_accepted": false,
+        "session_clock_elapsed": 0
+      },
+      "expected_base_result": "GREEN_GUARD",
+      "base_failure_reason": "all pre-existing keys already hold on base via startSessionWithActiveSourceLocked; only sessionClockElapsedMs is new",
+      "notes": "Split into a behavioural GREEN guard and a GREEN_ONLY elapsed assertion. Not RED evidence.",
+      "restart_from_stale": "Covered by TEST-REP-040"
+    },
+    {
+      "id": "TEST-REP-007",
+      "title": "Synthetic replay stale boundary 9999/10000/10001 while continuously playing",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-004.1",
+        "AC-REP-004"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "map at playback 0",
+        "advance to 9999 and refreshClock",
+        "advance to 10000 and refreshClock",
+        "advance to 10001 and refreshClock"
+      ],
+      "trigger": "refreshClock",
+      "expected": {
+        "at_9999": "STREAMING",
+        "at_10000": "STREAMING",
+        "at_10001": "STALE"
+      },
+      "expected_base_result": "GREEN_GUARD",
+      "base_failure_reason": "base already uses strict greater-than and, while never paused, live and playback time coincide",
+      "notes": "Guards the exact equality semantics. The paused variant is TEST-REP-007P."
+    },
+    {
+      "id": "TEST-REP-007P",
+      "title": "Synthetic stale boundary is preserved after a long pause",
+      "kind": "new_test",
+      "requirements": [
+        "AC-REP-001",
+        "AC-REP-004"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "map at playback 0",
+        "pause at playback 10000",
+        "advance live +60000",
+        "resume and refreshClock at playback 10000",
+        "advance to 10001 and refreshClock"
+      ],
+      "trigger": "resume then refreshClock",
+      "expected": {
+        "at_playback_10000": "STREAMING",
+        "at_playback_10001": "STALE"
+      },
+      "expected_base_result": "RED",
+      "base_failure_reason": "state is already STALE at resume because paused time was counted"
+    },
+    {
+      "id": "TEST-REP-008",
+      "title": "Synthetic replay first-map boundary 29999/30000 while continuously playing",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-004",
+        "AC-REP-004"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "advance to 29999, deliver valid map",
+        "separate run: advance to 30000, deliver valid map"
+      ],
+      "trigger": "BytesChunk at boundary",
+      "expected": {
+        "at_29999": {
+          "connection_state": "STREAMING",
+          "map_count": 1
+        },
+        "at_30000": {
+          "connection_state": "ERROR",
+          "terminal_reason": "FIRST_MAP_TIMEOUT",
+          "map_count": 0,
+          "replay_state": "FAILED"
+        }
+      },
+      "expected_base_result": "GREEN_GUARD",
+      "base_failure_reason": "base already enforces event-boundary precedence; never paused, so live and playback coincide",
+      "notes": "Paused variant is TEST-REP-008P."
+    },
+    {
+      "id": "TEST-REP-008P",
+      "title": "First-map budget survives a long pause",
+      "kind": "new_test",
+      "requirements": [
+        "AC-REP-001",
+        "AC-REP-002"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "advance to playback 29999 without a map",
+        "pause",
+        "advance live +60000",
+        "resume and deliver valid map at playback 29999"
+      ],
+      "trigger": "resume then BytesChunk",
+      "expected": {
+        "connection_state": "STREAMING",
+        "map_count": 1
+      },
+      "expected_base_result": "RED",
+      "base_failure_reason": "FIRST_MAP_TIMEOUT already fired during the pause"
+    },
+    {
+      "id": "TEST-REP-009",
+      "title": "Synthetic replay incomplete-frame boundary 14999/15000 while continuously playing",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-004",
+        "AC-REP-004"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "first partial byte at playback 0",
+        "advance to 14999, deliver completing bytes",
+        "separate run: advance to 15000 before completing bytes"
+      ],
+      "trigger": "BytesChunk at boundary",
+      "expected": {
+        "at_14999": {
+          "frame_completed": true,
+          "connection_state": "STREAMING"
+        },
+        "at_15000": {
+          "connection_state": "ERROR",
+          "terminal_reason": "IN_FRAME_TIMEOUT",
+          "replay_state": "FAILED"
+        }
+      },
+      "expected_base_result": "GREEN_GUARD",
+      "base_failure_reason": "base already enforces absolute in-frame precedence at event boundaries",
+      "notes": "Paused variant is TEST-REP-011."
+    },
+    {
+      "id": "TEST-REP-010",
+      "title": "Synthetic replay session-cap boundary 179999/180000 while continuously playing",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-003.3",
+        "REQ-REP-004",
+        "AC-REP-004"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "Connected at playback 0; one valid map at playback 0",
+        "advance to 179999, deliver a second valid map",
+        "separate run: advance to 180000, deliver a valid map"
+      ],
+      "trigger": "event-boundary evaluation",
+      "expected": {
+        "at_179999": {
+          "map_count_after": 2,
+          "connection_state": "STREAMING"
+        },
+        "at_180000": {
+          "connection_state": "DISCONNECTED",
+          "terminal_reason": "SESSION_LIMIT_REACHED",
+          "replay_state": "COMPLETED",
+          "current_snapshot": "retained"
+        }
+      },
+      "expected_base_result": "GREEN_GUARD",
+      "base_failure_reason": "base already enforces the inclusive cap with session-cap tie preference"
+    },
+    {
+      "id": "TEST-REP-011",
+      "title": "Pause with a partial frame does not time out; resume preserves the remaining budget",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-003.4",
+        "AC-REP-001",
+        "AC-REP-002"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "first partial byte at playback 14999",
+        "pause",
+        "advance fake clock +60000 AND scheduler +60000 during the pause",
+        "refreshClock",
+        "resume and advance playback to 15000, deliver completing bytes"
+      ],
+      "trigger": "refreshClock during pause, then event at boundary",
+      "expected": {
+        "during_pause": {
+          "connection_state": "STREAMING",
+          "replay_state": "PAUSED"
+        },
+        "at_playback_15000": {
+          "connection_state": "ERROR",
+          "terminal_reason": "IN_FRAME_TIMEOUT"
+        }
+      },
+      "expected_base_result": "RED",
+      "base_failure_reason": "the in-frame watchdog uses the live clock; advancing both clock and scheduler during the pause fires IN_FRAME_TIMEOUT",
+      "notes": "Clock advance alone is insufficient on base because the watchdog recomputes elapsed from the same frozen clock. The row MUST specify both advances."
+    },
+    {
+      "id": "TEST-REP-012",
+      "title": "Pause before the first map does not time out; resume preserves the remaining budget",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-003.4",
+        "AC-REP-001",
+        "AC-REP-002"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "advance to playback 29999 with no map",
+        "pause",
+        "advance fake clock and scheduler +60000",
+        "refreshClock",
+        "resume and deliver the first valid map"
+      ],
+      "trigger": "refreshClock during pause, then map event",
+      "expected": {
+        "during_pause": {
+          "connection_state": "WAITING_FOR_MAP",
+          "replay_state": "PAUSED"
+        },
+        "on_resume_map": {
+          "connection_state": "STREAMING",
+          "map_count": 1
+        }
+      },
+      "expected_base_result": "RED",
+      "base_failure_reason": "refreshClock at live 89999 trips FIRST_MAP_TIMEOUT regardless of scheduler state"
+    },
+    {
+      "id": "TEST-REP-013",
+      "title": "AUX and trajectory never reset freshness or satisfy first map in replay",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-003.5"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "aux at 9999",
+        "aux at 10000",
+        "trajectory at 10000",
+        "advance to 10001 and refreshClock",
+        "separate run: two aux and one trajectory only until 30000"
+      ],
+      "trigger": "refreshClock",
+      "expected": {
+        "counters": {
+          "aux": 2,
+          "trajectory": 1
+        },
+        "at_10001": "STALE",
+        "aux_only_at_30000": {
+          "connection_state": "ERROR",
+          "terminal_reason": "FIRST_MAP_TIMEOUT"
+        }
+      },
+      "expected_base_result": "GREEN_GUARD",
+      "base_failure_reason": "base already never resets freshness on aux/trajectory"
+    },
+    {
+      "id": "TEST-REP-014",
+      "title": "Event-boundary deadline wins over a clock jump without scheduler advance",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-004.3",
+        "REQ-REP-009.4"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "three runs: 15000, 30000, 180000",
+        "advance the fake clock to the boundary without advancing the scheduler",
+        "deliver the competing event"
+      ],
+      "trigger": "stream event",
+      "expected": {
+        "at_15000_completing_bytes": "IN_FRAME_TIMEOUT",
+        "at_30000_first_map": "FIRST_MAP_TIMEOUT",
+        "at_180000_any_event": "SESSION_LIMIT_REACHED"
+      },
+      "expected_base_result": "GREEN_GUARD",
+      "base_failure_reason": "never paused, so live and playback coincide and base already enforces event-boundary precedence"
+    },
+    {
+      "id": "TEST-REP-014P",
+      "title": "Event-boundary deadline still wins after a long pause",
+      "kind": "new_test",
+      "requirements": [
+        "AC-REP-002",
+        "AC-REP-009"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "pause at 14999 with a partial frame",
+        "advance live +60000",
+        "resume",
+        "advance playback to 15000 and deliver completing bytes"
+      ],
+      "trigger": "event-boundary evaluation after resume",
+      "expected": {
+        "terminal_reason": "IN_FRAME_TIMEOUT",
+        "completed_frame_accepted": false
+      },
+      "expected_base_result": "RED",
+      "base_failure_reason": "the frame already timed out during the pause, so the resume assertion never reaches the boundary"
+    },
+    {
+      "id": "TEST-REP-015",
+      "title": "EOF with at least one map yields COMPLETED with retained snapshot",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-008.1"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "deliver EndOfStream at playback 40000"
+      ],
+      "trigger": "EndOfStream",
+      "expected": {
+        "connection_state": "DISCONNECTED",
+        "terminal_reason": "REMOTE_EOF",
+        "replay_state": "COMPLETED",
+        "current_snapshot": "retained",
+        "map_view_accepted": true,
+        "is_live": false
+      },
+      "expected_base_result": "GREEN_GUARD",
+      "base_failure_reason": "existing behavior; must not regress"
+    },
+    {
+      "id": "TEST-REP-016",
+      "title": "Zero-map EOF yields FAILED and rejected map view",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-008.2"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "aux and trajectory only, then EndOfStream at playback 10000"
+      ],
+      "trigger": "EndOfStream",
+      "expected": {
+        "connection_state": "DISCONNECTED",
+        "terminal_reason": "EOF_BEFORE_FIRST_MAP",
+        "replay_state": "FAILED",
+        "current_snapshot": null,
+        "map_view_accepted": false
+      },
+      "expected_base_result": "GREEN_GUARD",
+      "base_failure_reason": "existing behavior; must not regress"
+    },
+    {
+      "id": "TEST-REP-017",
+      "title": "Malformed replay fails closed without partial render",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-008.3",
+        "REQ-REP-008.4"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "bad checksum before any map",
+        "separate run: valid map then bad checksum"
+      ],
+      "trigger": "BytesChunk",
+      "expected": {
+        "before_map": {
+          "connection_state": "ERROR",
+          "replay_state": "FAILED",
+          "codec_error_code": "INVALID_CHECKSUM",
+          "current_snapshot": null,
+          "map_view_accepted": false
+        },
+        "after_map": {
+          "connection_state": "ERROR",
+          "replay_state": "FAILED",
+          "current_snapshot": "retained",
+          "is_live": false
+        }
+      },
+      "expected_base_result": "GREEN_GUARD",
+      "base_failure_reason": "existing behavior; must not regress"
+    },
+    {
+      "id": "TEST-REP-018",
+      "title": "Command idempotence and invalid transitions",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-005.5",
+        "REQ-REP-005.6",
+        "REQ-REP-005.9"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "Play twice while playing",
+        "Pause twice while paused",
+        "Restart while idle",
+        "Stop while playing",
+        "Play from COMPLETED and FAILED"
+      ],
+      "trigger": "public commands",
+      "expected": {
+        "play_while_playing": "no generation change",
+        "pause_while_paused": "no state change",
+        "restart_while_idle": "new generation, map_count 0",
+        "stop_while_playing": "IDLE, USER_STOPPED, snapshot null",
+        "play_from_terminal": "new generation, map_count 0"
+      },
+      "expected_base_result": "RED",
+      "base_failure_reason": "base increments sessionGeneration and resets state on a second Play while PLAYING; generation is a declared observable, so the no-op contract fails behaviorally",
+      "notes": "RED for the generation-invariance assertion only. Pause-twice and stop-while-playing remain GREEN guards in the same row."
+    },
+    {
+      "id": "TEST-REP-046",
+      "title": "Connected is accepted while paused and installs session anchors without consuming playback time",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-005.7a",
+        "REQ-REP-003.3"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "start replay",
+        "pause while CONNECTING before Connected is delivered",
+        "deliver Connected from a non-gating source double",
+        "advance live +60000 while paused",
+        "resume and advance playback to 180000, delivering a valid map at 0 first"
+      ],
+      "trigger": "Connected while paused, then resume and cap boundary",
+      "expected": {
+        "after_connected_while_paused": {
+          "connection_state": "WAITING_FOR_MAP",
+          "replay_state": "PAUSED"
+        },
+        "session_clock_elapsed_consumed_by_connected": 0,
+        "cap_still_armed_at_180000": "SESSION_LIMIT_REACHED"
+      },
+      "expected_base_result": "GREEN_GUARD",
+      "base_failure_reason": "base never rejects Connected, so the guard passes; it protects against an over-broad paused-event rejection",
+      "notes": "Required because SyntheticReplayTelemetrySource emits Connected before its pause gate. A broad rejection rule would silently disarm the cap."
+    },
+    {
+      "id": "TEST-REP-047",
+      "title": "Resume after a long pause still reaches the session cap at the correct remaining budget",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-003.3",
+        "REQ-REP-003.4",
+        "AC-REP-002"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "Connected at playback 0 and a valid map at playback 0",
+        "advance playback to 60000",
+        "pause",
+        "advance live +600000",
+        "resume",
+        "advance playback to 179999, deliver a valid map",
+        "advance playback to 180000 and refreshClock"
+      ],
+      "trigger": "resume then cap boundary",
+      "expected": {
+        "at_179999": {
+          "connection_state": "STREAMING",
+          "terminal_reason": "NONE"
+        },
+        "at_180000": {
+          "connection_state": "DISCONNECTED",
+          "terminal_reason": "SESSION_LIMIT_REACHED",
+          "replay_state": "COMPLETED"
+        }
+      },
+      "expected_base_result": "RED",
+      "base_failure_reason": "the 600000 ms pause exceeds the live cap, so the session is already DISCONNECTED(SESSION_LIMIT_REACHED) before resume"
+    },
+    {
+      "id": "TEST-REP-048",
+      "title": "Resume before the first map preserves the exact remaining first-map budget",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-003.4",
+        "AC-REP-002"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "Connected at playback 0",
+        "advance playback to 29999 with no map",
+        "pause",
+        "advance live +60000",
+        "resume and refreshClock at playback 29999",
+        "advance playback to 30000 without delivering a map"
+      ],
+      "trigger": "refreshClock at the post-resume boundary",
+      "expected": {
+        "at_resume": {
+          "connection_state": "WAITING_FOR_MAP",
+          "terminal_reason": "NONE"
+        },
+        "at_playback_30000": {
+          "connection_state": "ERROR",
+          "terminal_reason": "FIRST_MAP_TIMEOUT"
+        }
+      },
+      "expected_base_result": "RED",
+      "base_failure_reason": "FIRST_MAP_TIMEOUT already fired during the pause",
+      "notes": "Distinct from TEST-REP-012, which delivers the map at 29999 and cannot detect a cleared anchor."
+    },
+    {
+      "id": "TEST-REP-019",
+      "title": "Paused identity survives in the presentation layer for STALE, CONNECTING, and WAITING_FOR_MAP",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-006.1",
+        "REQ-REP-006.2",
+        "REQ-REP-006.3",
+        "AC-REP-005"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "unit-level: MapViewModel.mapToUiState with source SYNTHETIC_REPLAY, replayState PAUSED, and connectionState STALE",
+        "repeat with CONNECTING",
+        "repeat with WAITING_FOR_MAP"
+      ],
+      "trigger": "direct presentation mapping call",
+      "expected": {
+        "label_contains": "PAUSED (SYNTHETIC REPLAY)",
+        "label_is_not_bare": [
+          "STALE",
+          "CONNECTING",
+          "WAITING FOR FIRST MAP"
+        ],
+        "no_positive_live_claim": true
+      },
+      "expected_base_result": "RED",
+      "base_failure_reason": "MapViewModel returns bare STALE (244), CONNECTING (232), or WAITING FOR FIRST MAP (233) regardless of replayState"
+    },
+    {
+      "id": "TEST-REP-020",
+      "title": "Source badge and no positive LIVE claim in every replay state",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-006.1",
+        "REQ-REP-006.3"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "walk IDLE, PLAYING, PAUSED, COMPLETED, FAILED"
+      ],
+      "trigger": "state transitions",
+      "expected": {
+        "source_kind": "SYNTHETIC_REPLAY",
+        "is_live": false,
+        "no_positive_live_substring": true
+      },
+      "expected_base_result": "GREEN_GUARD",
+      "base_failure_reason": "existing guard; must not regress"
+    },
+    {
+      "id": "TEST-REP-021",
+      "title": "Map-age label is frozen during pause",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-006.4"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "map age 5000",
+        "pause",
+        "advance live +60000",
+        "refreshClock",
+        "assert age label"
+      ],
+      "trigger": "Compose recomposition after refreshClock",
+      "expected": {
+        "local_map_age_label": "Map Age: 5000 ms (5s)",
+        "map_age_ms": 5000
+      },
+      "expected_base_result": "RED",
+      "base_failure_reason": "age derives from the live clock and reports 65000 ms while paused"
+    },
+    {
+      "id": "TEST-REP-022",
+      "title": "Rotation while playing preserves playback state",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-007.1",
+        "REQ-REP-007.2"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "playing with a map at playback 5000",
+        "ActivityScenario.recreate with an injected fake clock via the container",
+        "observe state"
+      ],
+      "trigger": "configuration change",
+      "expected": {
+        "replay_state": "PLAYING",
+        "connection_state": "STREAMING",
+        "session_generation": "unchanged",
+        "terminal_reason": "NONE"
+      },
+      "expected_base_result": "GREEN_GUARD",
+      "base_failure_reason": "rotation is already a no-op for synthetic; only sessionClockElapsedMs is new",
+      "notes": "Must use ActivityScenario with a container-injected clock, not a bare repository call, otherwise the test is a no-op duplicate."
+    },
+    {
+      "id": "TEST-REP-023",
+      "title": "Rotation while paused preserves frozen age",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-007.1"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "pause at playback 5000",
+        "recreate",
+        "advance live +60000",
+        "refreshClock"
+      ],
+      "trigger": "configuration change then refreshClock",
+      "expected": {
+        "replay_state": "PAUSED",
+        "map_age_ms": 5000,
+        "terminal_reason": "NONE"
+      },
+      "expected_base_result": "RED",
+      "base_failure_reason": "age and cap follow live time across rotation; age reaches 65000"
+    },
+    {
+      "id": "TEST-REP-024",
+      "title": "Background is an implicit pause with no auto-resume; screen exit is an implicit pause",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-007.3",
+        "REQ-REP-007.4"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "map delivered at playback 1000",
+        "advance to 5000",
+        "onLifecycleBackground",
+        "advance live +60000",
+        "simulate foreground WITHOUT resume",
+        "onScreenExit then re-enter"
+      ],
+      "trigger": "lifecycle callbacks",
+      "expected": {
+        "after_background": {
+          "replay_state": "PAUSED",
+          "map_age_ms": 4000
+        },
+        "after_foreground": {
+          "replay_state": "PAUSED",
+          "no_auto_resume": true
+        },
+        "after_screen_exit": {
+          "replay_state": "PAUSED",
+          "connection_state": "STREAMING",
+          "map_age_ms": 4000,
+          "terminal_reason": "NONE"
+        }
+      },
+      "expected_base_result": "RED",
+      "base_failure_reason": "age follows live time through background and screen exit; reaches 64000 ms instead of freezing at 4000",
+      "notes": "Assert frozen age as well; the age assertion is covered as RED by TEST-REP-002/023."
+    },
+    {
+      "id": "TEST-REP-025",
+      "title": "Live connect boundary 4999/5000 unchanged",
+      "kind": "existing_test_reference",
+      "file": "app/src/testLocal/java/com/weback/robot/app/local/LocalTimeoutAndEofTest.kt",
+      "authoring": "none",
+      "expected_base_result": "EXISTING_TEST_REFERENCE",
+      "base_failure_reason": "must remain byte-identical and passing"
+    },
+    {
+      "id": "TEST-REP-026",
+      "title": "Live first-map boundary 29999/30000 unchanged",
+      "kind": "existing_test_reference",
+      "file": "app/src/testLocal/java/com/weback/robot/app/local/LocalTimeoutAndEofTest.kt",
+      "authoring": "none",
+      "expected_base_result": "EXISTING_TEST_REFERENCE",
+      "base_failure_reason": "must remain byte-identical and passing"
+    },
+    {
+      "id": "TEST-REP-027",
+      "title": "Live stale boundary unchanged",
+      "kind": "existing_test_reference",
+      "file": "app/src/testLocal/java/com/weback/robot/app/local/LocalTimeoutAndEofTest.kt",
+      "authoring": "none",
+      "expected_base_result": "EXISTING_TEST_REFERENCE",
+      "base_failure_reason": "existing assertions are at 10001/11500/12000; an exact 10000 equality guard is added as TEST-REP-027E"
+    },
+    {
+      "id": "TEST-REP-027E",
+      "title": "Live stale exact equality guard at 10000 ms",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-004.1",
+        "REQ-REP-010.1"
+      ],
+      "source_kind": "LIVE_LAN_READ_ONLY",
+      "steps": [
+        "map at live 1000",
+        "advance to age 9999 and refreshClock",
+        "advance to age 10000 and refreshClock"
+      ],
+      "trigger": "refreshClock",
+      "expected": {
+        "at_9999": "STREAMING",
+        "at_10000": "STREAMING"
+      },
+      "expected_base_result": "GREEN_GUARD",
+      "base_failure_reason": "base uses strict greater-than; no existing test asserts the exact equality"
+    },
+    {
+      "id": "TEST-REP-028",
+      "title": "Live in-frame boundary 14999/15000 and trickle unchanged",
+      "kind": "existing_test_reference",
+      "file": "app/src/testLocal/java/com/weback/robot/app/local/LocalTimeoutAndEofTest.kt",
+      "authoring": "none",
+      "expected_base_result": "EXISTING_TEST_REFERENCE",
+      "base_failure_reason": "must remain byte-identical and passing"
+    },
+    {
+      "id": "TEST-REP-029",
+      "title": "Live session cap 179999/180000 unchanged",
+      "kind": "existing_test_reference",
+      "file": "app/src/testLocal/java/com/weback/robot/app/local/LocalTimeoutAndEofTest.kt",
+      "authoring": "none",
+      "expected_base_result": "EXISTING_TEST_REFERENCE",
+      "base_failure_reason": "must remain byte-identical and passing"
+    },
+    {
+      "id": "TEST-REP-030",
+      "title": "Live committed error remains authoritative over session cap",
+      "kind": "existing_test_reference",
+      "file": "app/src/testLocal/java/com/weback/robot/app/local/LocalTimeoutAndEofTest.kt",
+      "authoring": "none",
+      "expected_base_result": "EXISTING_TEST_REFERENCE",
+      "base_failure_reason": "must remain byte-identical and passing"
+    },
+    {
+      "id": "TEST-REP-031",
+      "title": "Live lifecycle teardown and no auto-reconnect unchanged",
+      "kind": "existing_test_reference",
+      "file": "app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt",
+      "authoring": "none",
+      "expected_base_result": "EXISTING_TEST_REFERENCE",
+      "base_failure_reason": "must remain byte-identical and passing; uses real loopback sockets and wall-clock close limits, so flakes here are not attributable to REP-001"
+    },
+    {
+      "id": "TEST-REP-032",
+      "title": "Zero simulator, cloud, or LAN invocation during replay and pause",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-008.5",
+        "AC-REP-007"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "run play/pause/resume/restart/EOF/error",
+        "inspect provider counters"
+      ],
+      "trigger": "all commands",
+      "expected": {
+        "simulator_invocations": 0,
+        "cloud_invocations": 0,
+        "lan_connect_invocations": 0
+      },
+      "expected_base_result": "GREEN_GUARD",
+      "base_failure_reason": "existing behavior; must not regress"
+    },
+    {
+      "id": "TEST-REP-033",
+      "title": "Live source rejects pauseReplay and keeps every live deadline armed",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-010.1",
+        "REQ-REP-010.4",
+        "AC-REP-008"
+      ],
+      "source_kind": "LIVE_LAN_READ_ONLY",
+      "steps": [
+        "start a live session",
+        "call pauseReplay()",
+        "advance to the connect, first-map, in-frame, and cap boundaries in separate runs"
+      ],
+      "trigger": "command plus refreshClock",
+      "expected": {
+        "pause_rejected": true,
+        "replay_state": "IDLE",
+        "connect_timeout_at_5000": "CONNECT_TIMEOUT",
+        "first_map_timeout_at_30000": "FIRST_MAP_TIMEOUT",
+        "in_frame_timeout_at_15000": "IN_FRAME_TIMEOUT",
+        "session_cap_at_180000": "SESSION_LIMIT_REACHED"
+      },
+      "expected_base_result": "GREEN_GUARD",
+      "base_failure_reason": "base already rejects pause for live; guard against a paused-freeze leaking into the live path"
+    },
+    {
+      "id": "TEST-REP-034",
+      "title": "Pause entered from STALE freezes age and preserves paused identity",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-005.1",
+        "REQ-REP-006.2",
+        "REQ-REP-006.4",
+        "AC-REP-005"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "map at playback 0",
+        "advance to 10001 so state is STALE",
+        "pause",
+        "advance live +60000",
+        "refreshClock"
+      ],
+      "trigger": "refreshClock",
+      "expected": {
+        "connection_state": "STALE",
+        "replay_state": "PAUSED",
+        "map_age_ms": 10001,
+        "label_contains": "PAUSED (SYNTHETIC REPLAY)"
+      },
+      "expected_base_result": "RED",
+      "base_failure_reason": "age keeps increasing while paused and the label is bare STALE"
+    },
+    {
+      "id": "TEST-REP-035",
+      "title": "Paused label in CONNECTING and WAITING_FOR_MAP",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-005.1",
+        "REQ-REP-006.2"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "pause while CONNECTING",
+        "separate run: pause while WAITING_FOR_MAP"
+      ],
+      "trigger": "presentation mapping and Compose recomposition",
+      "expected": {
+        "label": "PAUSED (SYNTHETIC REPLAY)",
+        "not_bare": [
+          "CONNECTING",
+          "WAITING FOR FIRST MAP"
+        ]
+      },
+      "expected_base_result": "RED",
+      "base_failure_reason": "MapViewModel ignores replayState in both branches"
+    },
+    {
+      "id": "TEST-REP-036",
+      "title": "Repository rejects stream events while PAUSED",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-005.7",
+        "REQ-REP-009.1"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "pause the replay",
+        "deliver EndOfStream from a non-gating source double",
+        "separate run: deliver StreamFailure",
+        "separate run: deliver BytesChunk"
+      ],
+      "trigger": "stream events while paused",
+      "expected": {
+        "connection_state": "unchanged",
+        "replay_state": "PAUSED",
+        "terminal_reason": "NONE",
+        "map_count": "unchanged"
+      },
+      "expected_base_result": "RED",
+      "base_failure_reason": "handleEndOfStreamLocked and handleStreamFailureLocked check only active connection state and generation, so PAUSED transitions to COMPLETED or ERROR"
+    },
+    {
+      "id": "TEST-REP-037",
+      "title": "Paused synthetic identity is never replaced by a bare state label",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-006.2",
+        "REQ-REP-006.3"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "iterate connection states IDLE, CONNECTING, WAITING_FOR_MAP, STREAMING, STALE, DISCONNECTED, ERROR with replayState PAUSED where reachable"
+      ],
+      "trigger": "presentation mapping",
+      "expected": {
+        "every_label_contains_paused_identity_or_terminal_reason": true,
+        "no_positive_live_claim": true
+      },
+      "expected_base_result": "RED",
+      "base_failure_reason": "only the STREAMING branch consults replayState"
+    },
+    {
+      "id": "TEST-REP-038",
+      "title": "Session cap with no valid map yields replay FAILED",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-003.3",
+        "AC-REP-004"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "Connected at playback 0, aux and trajectory only",
+        "advance to 180000 and refreshClock"
+      ],
+      "trigger": "refreshClock at cap",
+      "expected": {
+        "connection_state": "DISCONNECTED",
+        "terminal_reason": "SESSION_LIMIT_REACHED",
+        "replay_state": "FAILED",
+        "current_snapshot": null,
+        "map_view_accepted": false
+      },
+      "expected_base_result": "GREEN_GUARD",
+      "base_failure_reason": "existing behavior; guards the replay FAILED branch of transitionToSessionCapReachedLocked"
+    },
+    {
+      "id": "TEST-REP-039",
+      "title": "Replay stale recovery on a new valid map",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-003.5",
+        "REQ-REP-006.4"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "advance to 10001 so state is STALE",
+        "deliver a valid map",
+        "refreshClock"
+      ],
+      "trigger": "BytesChunk",
+      "expected": {
+        "connection_state": "STREAMING",
+        "map_age_ms": 0,
+        "map_count": 2
+      },
+      "expected_base_result": "GREEN_GUARD",
+      "base_failure_reason": "base already recovers STALE to STREAMING on a valid map"
+    },
+    {
+      "id": "TEST-REP-040",
+      "title": "Restart from STALE creates a fresh generation",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-005.4"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "advance to 10001 so state is STALE",
+        "restart"
+      ],
+      "trigger": "restart",
+      "expected": {
+        "session_generation": "strictly greater",
+        "connection_state": "CONNECTING",
+        "replay_state": "PLAYING",
+        "map_count": 0,
+        "current_snapshot": null
+      },
+      "expected_base_result": "GREEN_GUARD",
+      "base_failure_reason": "base restart is unconditional and already resets; guards that the STALE pause path does not block restart"
+    },
+    {
+      "id": "TEST-REP-041",
+      "title": "Equal-deadline tie rule preserved at connectedAt + 15000",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-009.2",
+        "REQ-REP-010.2"
+      ],
+      "source_kind": "LIVE_LAN_READ_ONLY",
+      "steps": [
+        "Connected at live 1000",
+        "first partial byte at live 16000 so the in-frame deadline equals connectedAt + 30000",
+        "advance to 31000 without completing the frame"
+      ],
+      "trigger": "refreshClock at the shared deadline",
+      "expected": {
+        "terminal_reason": "FIRST_MAP_TIMEOUT"
+      },
+      "expected_base_result": "GREEN_GUARD",
+      "base_failure_reason": "base considers FIRST_MAP before IN_FRAME and only SESSION_CAP breaks ties; this row proves the order is unchanged"
+    },
+    {
+      "id": "TEST-REP-042",
+      "title": "Synthetic asset failure never becomes CONNECT_TIMEOUT",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-003.1"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "missing fixture",
+        "separate run: digest mismatch",
+        "advance clock past 5000 and 30000"
+      ],
+      "trigger": "openStream failure plus refreshClock",
+      "expected": {
+        "connection_state": "ERROR",
+        "terminal_reason": "ASSET_LOAD_FAILED",
+        "replay_state": "FAILED"
+      },
+      "expected_base_result": "GREEN_GUARD",
+      "base_failure_reason": "base already maps asset failure to ASSET_LOAD_FAILED and installs no synthetic connect timer"
+    },
+    {
+      "id": "TEST-REP-043",
+      "title": "No automatic restart or recovery after a terminal replay state",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-008.5"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "reach COMPLETED via EOF",
+        "reach FAILED via malformed",
+        "advance scheduler substantially"
+      ],
+      "trigger": "scheduler advance",
+      "expected": {
+        "state_unchanged": true,
+        "simulator_invocations": 0,
+        "cloud_invocations": 0
+      },
+      "expected_base_result": "GREEN_GUARD",
+      "base_failure_reason": "base already has no auto-restart; guards against a retry loop introduced by clock gating"
+    },
+    {
+      "id": "TEST-REP-044",
+      "title": "Backwards injected clock never extends or reverses playback time",
+      "kind": "new_test",
+      "requirements": [
+        "REQ-REP-009.7"
+      ],
+      "source_kind": "SYNTHETIC_REPLAY",
+      "steps": [
+        "advance to playback 5000",
+        "set the injected clock backwards by 3000",
+        "refreshClock",
+        "advance forward again"
+      ],
+      "trigger": "refreshClock",
+      "expected": {
+        "session_clock_elapsed": "non-decreasing",
+        "map_age_ms": "non-negative and non-decreasing",
+        "no_extra_budget": true
+      },
+      "expected_base_result": "GREEN_ONLY",
+      "base_failure_reason": "sessionClockElapsedMs is new; the map-age assertion is a GREEN guard on base because base clamps with coerceAtLeast(0)"
+    },
+    {
+      "id": "TEST-REP-045",
+      "title": "Verify-verifier mutation audit of new oracles",
+      "kind": "process_gate",
+      "requirements": [
+        "REQ-REP-011"
+      ],
+      "expected_base_result": "NOT_APPLICABLE",
+      "base_failure_reason": "process step, not a behavioral test; executed only after implementation is authorized",
+      "notes": "See mutations[] below."
+    }
+  ],
+  "mutants": [
+    {
+      "id": "M-REP-01",
+      "defect": "pause does not freeze playback clock",
+      "killers": [
+        "TEST-REP-002",
+        "TEST-REP-004",
+        "TEST-REP-005"
+      ]
+    },
+    {
+      "id": "M-REP-02",
+      "defect": "resume resets the stale budget",
+      "killers": [
+        "TEST-REP-003",
+        "TEST-REP-007P"
+      ]
+    },
+    {
+      "id": "M-REP-03",
+      "defect": "synthetic stale uses greater-or-equal",
+      "killers": [
+        "TEST-REP-007",
+        "TEST-REP-027E"
+      ]
+    },
+    {
+      "id": "M-REP-04",
+      "defect": "synthetic session cap disabled entirely",
+      "killers": [
+        "TEST-REP-010",
+        "TEST-REP-038"
+      ]
+    },
+    {
+      "id": "M-REP-05",
+      "defect": "resume resets the session cap",
+      "killers": [
+        "TEST-REP-047",
+        "TEST-REP-046"
+      ]
+    },
+    {
+      "id": "M-REP-06",
+      "defect": "partial-frame anchor cleared on resume",
+      "killers": [
+        "TEST-REP-011",
+        "TEST-REP-014P"
+      ]
+    },
+    {
+      "id": "M-REP-07",
+      "defect": "first-map anchor cleared on resume",
+      "killers": [
+        "TEST-REP-048",
+        "TEST-REP-012"
+      ]
+    },
+    {
+      "id": "M-REP-08",
+      "defect": "paused freeze applied to the live source",
+      "killers": [
+        "TEST-REP-027E",
+        "TEST-REP-033",
+        "TEST-REP-041"
+      ]
+    },
+    {
+      "id": "M-REP-09",
+      "defect": "positive LIVE label for replay",
+      "killers": [
+        "TEST-REP-019",
+        "TEST-REP-020",
+        "TEST-REP-037"
+      ]
+    },
+    {
+      "id": "M-REP-10",
+      "defect": "stale label precedence over paused identity",
+      "killers": [
+        "TEST-REP-019",
+        "TEST-REP-034",
+        "TEST-REP-037"
+      ]
+    },
+    {
+      "id": "M-REP-11",
+      "defect": "restart does not increment generation",
+      "killers": [
+        "TEST-REP-006",
+        "TEST-REP-040"
+      ]
+    },
+    {
+      "id": "M-REP-12",
+      "defect": "rotation resets playback time",
+      "killers": [
+        "TEST-REP-023"
+      ]
+    },
+    {
+      "id": "M-REP-13",
+      "defect": "background auto-resumes",
+      "killers": [
+        "TEST-REP-024",
+        "TEST-REP-037"
+      ]
+    },
+    {
+      "id": "M-REP-14",
+      "defect": "playback anchor compared to live clock",
+      "killers": [
+        "TEST-REP-002",
+        "TEST-REP-005",
+        "TEST-REP-011",
+        "TEST-REP-012",
+        "TEST-REP-048"
+      ]
+    },
+    {
+      "id": "M-REP-15",
+      "defect": "old-generation callbacks processed after restart",
+      "killers": [
+        "TEST-REP-006",
+        "TEST-REP-040",
+        "TEST-REP-043"
+      ]
+    },
+    {
+      "id": "M-REP-16",
+      "defect": "live deadlines routed through the frozen clock once replayState is PAUSED",
+      "killers": [
+        "TEST-REP-033",
+        "TEST-REP-027E",
+        "TEST-REP-041"
+      ]
+    },
+    {
+      "id": "M-REP-17",
+      "defect": "paused stream events processed instead of rejected",
+      "killers": [
+        "TEST-REP-036"
+      ]
+    },
+    {
+      "id": "M-REP-18",
+      "defect": "staleness loop delay(1) hot loop against a frozen age",
+      "killers": [
+        "TEST-REP-005",
+        "TEST-REP-002"
+      ]
+    }
+  ],
+  "hard_stops": [
+    "any live test failure",
+    "any existing assertion weakened or removed",
+    "any protected policy or verification harness edit",
+    "any APK, ADB, hardware, or network activity",
+    "any merge into main",
+    "any interference with L05-R4",
+    "implementation begun before the LOC-001 normative amendment required by REQ-REP-012"
+  ]
+}
