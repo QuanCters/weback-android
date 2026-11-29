@@ -37,6 +37,8 @@ Lead assigns feature/branch/paths to each agent and records actual session ID. E
 Batch adoption PO/Lead; new verified command/transport/identity/permission/storage contracts or material scope changes; physical experiments/owner credentials; protected policy transition; merge/release. If blocked, continue independent authorized work. Do not self-grant. No robot movement, provisioning, WAN isolation or live account requests from this runbook without separate explicit permission. No automatic production release.
 
 ## Artifacts and resume
+
+Use the [recovery protocol](recovery-protocol.md) for ownership, atomic checkpoints and interrupted operations. progress.json holds the single blocker register and defect list.
 Update `progress.json` after every completed/blocked slice, `bugs/` regression ledger, protocol contracts and concise `checkpoint.md` (current candidate, owners, ready/blocked, next actions, evidence paths). Use one publishing owner for sanitized reports only in `fct-004c-candidate:sessions/<actual conversation ID>/` or an approved evidence repository. Never push private raw evidence. No merge of evidence branch. End only when no independent ready work remains, required human action or execution limit; return exact blockers and checkpoint so a new session can resume without duplicate work.
 
 ## Result vocabulary

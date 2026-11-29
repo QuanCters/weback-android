@@ -5,15 +5,19 @@
   "features": [
     {
       "id": "WB-001",
-      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "implementation": "RECONCILING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "After adoption, reconcile the frozen feature catalog with the source tree."
+      "next_action": "After governance landing, implement and test WB-001-REQ-02..04 using the reconciled feature index. Apply WB-001-VAL-01 to the actual registry.",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED",
+      "inventory_evidence": "feature-index.json: baseline_assessment, legacy_workflows, legacy_activity_groups and inventory_sources"
     },
     {
       "id": "WB-002",
@@ -23,9 +27,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-003",
@@ -35,9 +42,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Apply the signed detailed contract, path allocation and dependencies in the approval register."
+      "next_action": "Apply the signed detailed contract, path allocation and dependencies in the approval register.",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-004",
@@ -47,9 +57,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Apply the signed detailed contract, path allocation and dependencies in the approval register."
+      "next_action": "Apply the signed detailed contract, path allocation and dependencies in the approval register.",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-005",
@@ -59,9 +72,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Apply the signed detailed contract, path allocation and dependencies in the approval register."
+      "next_action": "Apply the signed detailed contract, path allocation and dependencies in the approval register.",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-006",
@@ -71,9 +87,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-007",
@@ -83,9 +102,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-008",
@@ -95,9 +117,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-009",
@@ -107,9 +132,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-010",
@@ -119,9 +147,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-011",
@@ -131,9 +162,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-012",
@@ -143,9 +177,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-013",
@@ -155,9 +192,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-014",
@@ -167,9 +207,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-015",
@@ -179,9 +222,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-016",
@@ -191,9 +237,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-017",
@@ -203,9 +252,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-018",
@@ -215,9 +267,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-019",
@@ -227,9 +282,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-020",
@@ -239,9 +297,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-021",
@@ -251,9 +312,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-022",
@@ -263,9 +327,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-023",
@@ -275,9 +342,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-024",
@@ -287,9 +357,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-025",
@@ -299,9 +372,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-026",
@@ -311,9 +387,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-027",
@@ -323,9 +402,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-028",
@@ -335,9 +417,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-029",
@@ -347,9 +432,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-030",
@@ -359,9 +447,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-031",
@@ -371,9 +462,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-032",
@@ -383,9 +477,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-033",
@@ -395,9 +492,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-034",
@@ -407,9 +507,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-035",
@@ -419,9 +522,12 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "Governance landing pending"
+        "GOV-LAND"
       ],
-      "next_action": "Reconcile existing implementation and applicable evidence"
+      "next_action": "Reconcile existing implementation and applicable evidence",
+      "integration": "NOT_RUN",
+      "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+      "release_readiness": "NOT_AUTHORIZED"
     }
   ],
   "bugs": [
@@ -440,5 +546,11 @@
   ],
   "approval_register": "approval-register.md",
   "approved_package": "96eaf78e0cfc55158fcf3fed30619aa16b924da5",
-  "adoption_effective_when": "Constitution and applicable adoption/LOC amendments landed; record landing SHAs."
+  "adoption_effective_when": "Constitution and applicable adoption/LOC amendments landed; record landing SHAs.",
+  "blocker_register": {
+    "GOV-LAND": "Joint scope/design approval recorded. Constitution PR 24 and subsequent product/LOC PR 25 require separate protected-main landing.",
+    "MODEL-EVIDENCE": "Consult feature-specific U IDs and activation conditions in protocol-evidence.md and the feature index.",
+    "PHYSICAL": "No active hardware, cloud, WAN, firmware or release authorization in this execution."
+  },
+  "status_dimensions": "Approved specifications are identified by approved_package and approval_register; tests and assurance describe this batch, and baseline_assessment records historical reuse separately. Extended obligations use deferred-assurance.md."
 }

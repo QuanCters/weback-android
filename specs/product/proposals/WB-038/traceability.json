@@ -1,0 +1,16 @@
+{
+  "feature_id": "WB-038",
+  "status": "PROPOSED",
+  "requirements": [
+    {
+      "id": "WB-038-REQ-01",
+      "validation_id": "WB-038-VAL-01",
+      "result": "NOT_RUN"
+    },
+    {
+      "id": "WB-038-REQ-02",
+      "validation_id": "WB-038-VAL-02",
+      "result": "NOT_RUN"
+    }
+  ]
+}
