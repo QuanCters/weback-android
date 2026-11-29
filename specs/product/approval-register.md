@@ -43,6 +43,10 @@
 - **Progression.** Task 8 and AC-510.3 permit scoped offline preparation and separately authorized experiments before L05 closure. Preserve AC-510.1 unsupported controls and all AC-510.2 proof obligations. No physical capability activation without approved model-specific evidence, identity and safety. WAN isolation requires separate written authorization. R4 owner restoration is outstanding.
 - **UX.** Accept the [corrected local check mapping](../../docs/engineering/UX-001/UX001_VALIDATION.md). Keep AC-911.2, its frozen tags, delta audit, independent review and actual candidate discovery. The conditional slot interpretation scopes AC-910 and TEST-UX-508 to inspector availability. Keep its unavailable-state inertness oracle and also verify the functional entry with the OBS navigation oracle. Screenshot, TalkBack, HIL and extended assurance keep their actual dispositions.
 
+## Landing record
+
+The constitution amendment became effective on main at `fd40a86f7cb7f226cce8d65f06e44728f5ff7d13` via PR #24 on 2026-11-29. QuanCters authorized a normal squash merge only for verified head ff4fa53e. The required candidate check passed. The landed tree matched the reviewed constitutional tree. Product and LOC adoption still require PR #25 and their separate merge authorization.
+
 ## Signature record
 
 | Role | Decision | Identity | Date (UTC) | Exact adoption commit | Exceptions / limitations |
