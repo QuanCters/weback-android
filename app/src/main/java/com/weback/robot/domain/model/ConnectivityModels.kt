@@ -1,5 +1,8 @@
 package com.weback.robot.domain.model
 
+import com.weback.robot.domain.device.DeviceCapabilityRegistry
+import com.weback.robot.domain.device.ProductOperation
+
 enum class ControlCompatibility {
     MvpSupportedShadowWs,
     UnsupportedPeripheral,
@@ -37,7 +40,11 @@ data class DeviceInventoryItem(
     val brandIcon: String? = null,
     val capability: DeviceCapability,
     val initialState: RobotState? = null
-)
+) {
+    // Per inventory row, so selection and inventory replacement also replace the capability decision.
+    val canObservePilotTelemetry: Boolean = capability.compatibility.isMvpControlSupported &&
+        DeviceCapabilityRegistry.pilot(subType).allows(ProductOperation.OBSERVE_PILOT_TELEMETRY)
+}
 
 sealed interface InventoryState {
     data object Idle : InventoryState

@@ -581,7 +581,7 @@ class PilotSessionController(
         }
         val isSupportedTarget = target != null &&
             target.capability.category == com.weback.robot.domain.model.DeviceCapabilityCategory.LASER_SLAM &&
-            target.capability.compatibility.isMvpControlSupported
+            target.canObservePilotTelemetry
 
         if (!isSupportedTarget) {
             emergencyDisconnectAndWipe(
@@ -644,7 +644,7 @@ class PilotSessionController(
         val loaded = inventoryRepository.inventoryState.value as? InventoryState.Loaded ?: return false
         val candidate = loaded.items.firstOrNull { it.thingName == thingName } ?: return false
 
-        if (!candidate.capability.compatibility.isMvpControlSupported ||
+        if (!candidate.canObservePilotTelemetry ||
             candidate.thingName != ctx.targetDevice.expectedTargetThingName
         ) {
             return false

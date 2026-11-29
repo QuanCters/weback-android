@@ -467,7 +467,7 @@ class OkHttpWebSocketTransport(
             } else {
                 lastActivityElapsedMs = nowMs
                 val selected = activeSelectedDevice ?: return
-                if (!selected.capability.compatibility.isMvpControlSupported) return
+                if (!selected.canObservePilotTelemetry) return
                 val frameThing = parsed.thingName?.takeIf { it.isNotBlank() } ?: return
                 if (frameThing != selected.thingName) return
 
