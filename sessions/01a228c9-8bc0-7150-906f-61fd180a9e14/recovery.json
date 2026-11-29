@@ -1,0 +1,185 @@
+{
+  "WB-003": {
+    "session": "sessions/50f0e8c8-d6f2-4fa9-ab82-f6d291d0723d",
+    "evidence_commit": "54921b28ea3507ce21db1d84dfc5b7a0251579e1",
+    "files": [
+      {
+        "file": "REP001_ALLOWED_PATHS.json",
+        "source_sha256": "499122b06b5e8dac5debad610593e55253a4e8e567a8a9837ce872afd7b959ed",
+        "integrated_sha256": "499122b06b5e8dac5debad610593e55253a4e8e567a8a9837ce872afd7b959ed"
+      },
+      {
+        "file": "REP001_CHECKPOINT.md",
+        "source_sha256": "38db4ffdf94b49330ada512ddb571fbb143a91edfbf320f9cd216d0256f10216",
+        "integrated_sha256": "6da9581c04b1f13750b39a90ec8e4370452fb9b3a31ed93b87cbab8ddb3dd4b6"
+      },
+      {
+        "file": "REP001_CURRENT_BEHAVIOR_AUDIT.md",
+        "source_sha256": "7bebee42aece15b11e9926ab4faa3518872980979bab1f4f60e1e3bf546e9f34",
+        "integrated_sha256": "7bebee42aece15b11e9926ab4faa3518872980979bab1f4f60e1e3bf546e9f34"
+      },
+      {
+        "file": "REP001_DESIGN.md",
+        "source_sha256": "fa1b1ec20555b0978f7f18aa4492eb53df906e602d0f2f054d59cdbfedc13b41",
+        "integrated_sha256": "fa1b1ec20555b0978f7f18aa4492eb53df906e602d0f2f054d59cdbfedc13b41"
+      },
+      {
+        "file": "REP001_INDEPENDENT_SPEC_REVIEW.md",
+        "source_sha256": "99ae570c7c24836217720a086f4b4687b451e8c048343a875d3f88b45e6a0792",
+        "integrated_sha256": "99ae570c7c24836217720a086f4b4687b451e8c048343a875d3f88b45e6a0792"
+      },
+      {
+        "file": "REP001_REGRESSION_MATRIX.json",
+        "source_sha256": "faf3232611e7097a91420156f028596248de6eef4c81dfc60748e268d7481c15",
+        "integrated_sha256": "faf3232611e7097a91420156f028596248de6eef4c81dfc60748e268d7481c15"
+      },
+      {
+        "file": "REP001_REQUIREMENTS.md",
+        "source_sha256": "11e5be6731dbd68502ca47de2ce0865382f6ef0a2006063f5e33b59f0de1980c",
+        "integrated_sha256": "11e5be6731dbd68502ca47de2ce0865382f6ef0a2006063f5e33b59f0de1980c"
+      },
+      {
+        "file": "REP001_TASKS.md",
+        "source_sha256": "238349897b3679ee3017f6e96705248566f77abdb08edddd7bb5f409dcf9e519",
+        "integrated_sha256": "238349897b3679ee3017f6e96705248566f77abdb08edddd7bb5f409dcf9e519"
+      },
+      {
+        "file": "REP001_VALIDATION.md",
+        "source_sha256": "80cde10ddc57c68d9e020f10adb22b8cd735c9e103aba4b3af4d7610a33746e0",
+        "integrated_sha256": "80cde10ddc57c68d9e020f10adb22b8cd735c9e103aba4b3af4d7610a33746e0"
+      }
+    ]
+  },
+  "WB-004": {
+    "session": "sessions/60486363-3948-490c-9552-a72102f4530e/OBS-001",
+    "evidence_commit": "57f93dc7c1de86b5c6693c1a2eb13acc5429c569",
+    "files": [
+      {
+        "file": "OBS001_ALLOWED_PATHS.json",
+        "source_sha256": "63c6b26c04aebb335bd068e8211d3c518aa173727193611a118afe90e9aa4ac2",
+        "integrated_sha256": "63c6b26c04aebb335bd068e8211d3c518aa173727193611a118afe90e9aa4ac2"
+      },
+      {
+        "file": "OBS001_CHECKPOINT.md",
+        "source_sha256": "1124bb3c536f9b1694786a2098fb7f31b0c3fde82268cb35e449ca6ff08465f6",
+        "integrated_sha256": "9fe9602a5e907c8a942556b19bd557135893cfdc2dca0c3d492395d0f9adcee1"
+      },
+      {
+        "file": "OBS001_CURRENT_OBSERVABILITY_AUDIT.md",
+        "source_sha256": "88825231d506d548e2901a7700e1060a24c2ccfb6460de845d5199f7aef92cc4",
+        "integrated_sha256": "88825231d506d548e2901a7700e1060a24c2ccfb6460de845d5199f7aef92cc4"
+      },
+      {
+        "file": "OBS001_INDEPENDENT_SPEC_REVIEW.md",
+        "source_sha256": "4404af683c881800769877c8d5e6338842298341d786c8c926c1b96d6ca86b8b",
+        "integrated_sha256": "4404af683c881800769877c8d5e6338842298341d786c8c926c1b96d6ca86b8b"
+      },
+      {
+        "file": "OBS001_THREAT_MODEL.md",
+        "source_sha256": "70deab4290d652ad55c29a1f0ddf310b07c6f8984640254fc24c7e7be5f9b375",
+        "integrated_sha256": "70deab4290d652ad55c29a1f0ddf310b07c6f8984640254fc24c7e7be5f9b375"
+      },
+      {
+        "file": "OBS001_UI_PROPOSAL.md",
+        "source_sha256": "52df993e940afe92c3c546673bb43a248b99d24f48fe09029f3ff1af0513d348",
+        "integrated_sha256": "19fcc08bbabd7d9126f56b75f29c376cb114550a1b9206006217c7d20f2b5258"
+      },
+      {
+        "file": "OBS001_VALIDATION.md",
+        "source_sha256": "6a6a9b4612386cfd4a2fcd3cca6d706ae211c498d25c1398fd0427fa593c5638",
+        "integrated_sha256": "98add0ee40a9982d6e013fdc52ef22f9ac671c8cac63d4e0a7c7d396d0c742eb"
+      },
+      {
+        "file": "design.md",
+        "source_sha256": "1fc0f440de1671c3ee1779961c55739e4e73bfef46c888383bbf37e2ca79ef8e",
+        "integrated_sha256": "d0175b8318a1d93b2e637c2d83f4d6805aec90144ae4be00f91420478c28ed98"
+      },
+      {
+        "file": "proposal.md",
+        "source_sha256": "c8de222c1983f57fc33b2b74b13b0fe18b2151ce442b88c5f7f40e0ec0a9d151",
+        "integrated_sha256": "c8de222c1983f57fc33b2b74b13b0fe18b2151ce442b88c5f7f40e0ec0a9d151"
+      },
+      {
+        "file": "requirements.md",
+        "source_sha256": "9a4b072a3bc85772e9767c05014d299b82f3b37d7b55651766b0e789232ad4c1",
+        "integrated_sha256": "3b33ee7b88ae1be861346364423bd8227196c32f816e61d8e4faf2492f0314ea"
+      },
+      {
+        "file": "risk-assessment.md",
+        "source_sha256": "e41345451c157f8ba465bfcdfd95f996a80f41442f3ed4e42a241e966aa36c18",
+        "integrated_sha256": "e41345451c157f8ba465bfcdfd95f996a80f41442f3ed4e42a241e966aa36c18"
+      },
+      {
+        "file": "tasks.md",
+        "source_sha256": "ad24ff6073f9d8fa3af1e0b0aafe84bd599118da7ea37ad0d7286419634523c2",
+        "integrated_sha256": "fd6d74916bc0399d763b2b69095721fdd11966d47d6aaa63258254bb316ec98a"
+      },
+      {
+        "file": "traceability.json",
+        "source_sha256": "033fa36c30c2cbf6359a0c5839614c88ee33dfdaaf079ffe6a3d130f8d51b8ab",
+        "integrated_sha256": "c1f06a805eb3c25129b8dc266b9525c691680dc0c9ffd935001c2df6bedc2aa2"
+      },
+      {
+        "file": "validation.md",
+        "source_sha256": "9d608ee05a11fce04aa9316fd3f4c6408115528453e8bd163981876c5a9ba373",
+        "integrated_sha256": "33d3ef5e37ba3174d26e5c46f740310ca514201fc969005056489d0641aea913"
+      }
+    ]
+  },
+  "WB-005": {
+    "session": "sessions/0f178ac3-de55-4b79-a362-05311f369010/fct-004c-candidate",
+    "evidence_commit": null,
+    "files": [
+      {
+        "file": "UX001_ACCESSIBILITY_MATRIX.json",
+        "source_sha256": "42bdaa36e0ff087125839b8f75de6f767d76614ab895628086227ac3b138b83f",
+        "integrated_sha256": "42bdaa36e0ff087125839b8f75de6f767d76614ab895628086227ac3b138b83f"
+      },
+      {
+        "file": "UX001_ALLOWED_PATHS.json",
+        "source_sha256": "fdda7e17501026f45dbd223bdf398bab2d545b0035d896711cd3e3be560c273e",
+        "integrated_sha256": "fdda7e17501026f45dbd223bdf398bab2d545b0035d896711cd3e3be560c273e"
+      },
+      {
+        "file": "UX001_CHECKPOINT.md",
+        "source_sha256": "3af4f670476c3a590e88e5e3f5ae2d555334d9da18797f9f609e616c921a2450",
+        "integrated_sha256": "439915b8c440c455858905c8ed0616397279b0d5abd4c3d39703b75cbc9c03a0"
+      },
+      {
+        "file": "UX001_CURRENT_UI_AUDIT.md",
+        "source_sha256": "63f015d21929c03ba42b8c3981c114660919fd6ec39f870f73322a3bdf092fc8",
+        "integrated_sha256": "63f015d21929c03ba42b8c3981c114660919fd6ec39f870f73322a3bdf092fc8"
+      },
+      {
+        "file": "UX001_DESIGN.md",
+        "source_sha256": "ae7bd914005653d4954f3734e7fb3be74885535de219b62eaab6db7cd727ff96",
+        "integrated_sha256": "ae7bd914005653d4954f3734e7fb3be74885535de219b62eaab6db7cd727ff96"
+      },
+      {
+        "file": "UX001_INDEPENDENT_SPEC_REVIEW.md",
+        "source_sha256": "ebbceee176133e00ec7895dfae60b25ec296fed75e620f7a4504620ac1aa9394",
+        "integrated_sha256": "ebbceee176133e00ec7895dfae60b25ec296fed75e620f7a4504620ac1aa9394"
+      },
+      {
+        "file": "UX001_REQUIREMENTS.md",
+        "source_sha256": "cc5dbe646d56af904eeea8c6759f62e131ec265835972d308f747a724bb51732",
+        "integrated_sha256": "cc5dbe646d56af904eeea8c6759f62e131ec265835972d308f747a724bb51732"
+      },
+      {
+        "file": "UX001_TASKS.md",
+        "source_sha256": "37987016578aa22a9e4f1127af395116ed6b373d467031c96942c11212f56f36",
+        "integrated_sha256": "053d5916c14ef3a3377438d7292ef1b68f5b000e4978c567922a0558f6491351"
+      },
+      {
+        "file": "UX001_VALIDATION.md",
+        "source_sha256": "a661e0ae9ab325cba8a9951752b76025e94dbd34a8799f01334d41a512954c8f",
+        "integrated_sha256": "c8c9b45b8bb73cfdffd79a22639ab94df4325f7d624421638ba9ac0d53ac3979"
+      },
+      {
+        "file": "UX001_WIREFRAMES.md",
+        "source_sha256": "7c4aa5aef30e0f826f688bb2a23d624b3227accac45ed60a95c86e4f73c50e87",
+        "integrated_sha256": "7c4aa5aef30e0f826f688bb2a23d624b3227accac45ed60a95c86e4f73c50e87"
+      }
+    ]
+  }
+}
