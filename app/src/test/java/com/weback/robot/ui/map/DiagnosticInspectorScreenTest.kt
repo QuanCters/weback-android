@@ -1,5 +1,12 @@
 package com.weback.robot.ui.map
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.ClipboardManager
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.text.AnnotatedString
+import com.weback.robot.protocol.local.SyntheticReplayTelemetrySource
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -144,6 +151,61 @@ class DiagnosticInspectorNavigationTest {
             }
         } finally {
             app.replaceContainerForTesting(com.weback.robot.core.VariantAppContainerFactory.create(app))
+        }
+    }
+}
+
+@RunWith(AndroidJUnit4::class)
+class DiagnosticClipboardDeliveryTest {
+    @get:Rule val ui = createAndroidComposeRule<ComponentActivity>()
+
+    @Test fun onlyTheTwoExplicitActionsWriteTheirExactPayloadToTheClipboard() {
+        val writes = mutableListOf<String>()
+        val clipboard = object : ClipboardManager {
+            override fun setText(annotatedString: AnnotatedString) {
+                writes.add(annotatedString.text)
+            }
+            override fun getText(): AnnotatedString? = null
+        }
+        val logger = LocalDiagnosticLogger()
+        val source = SyntheticReplayTelemetrySource(fixtureBytesProvider = { byteArrayOf() })
+        LocalMapRepository(source, diagnosticLogger = logger).use { repo ->
+            for (i in 1..260) logger.log(LocalDiagnosticEvent(LocalDiagnosticCategory.MAP_DECODED,
+                LocalMapConnectionState.STREAMING, generationId = 0, mapCount = i.toLong()))
+            val vm = DiagnosticInspectorViewModel(repo)
+            ui.setContent {
+                CompositionLocalProvider(LocalClipboardManager provides clipboard) {
+                    DiagnosticInspectorScreen(vm) {}
+                }
+            }
+            ui.onNodeWithTag("btn_diagnostic_copy_summary").assertIsDisplayed()
+            ui.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+            ui.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+            ui.onNodeWithText("A copy on the system clipboard can outlive the app and may be readable by other apps.")
+                .assertIsDisplayed()
+            assertTrue(writes.isEmpty())
+            val header = """
+                OBS001-EXPORT-V1
+                source_kind=SYNTHETIC_REPLAY
+                connection_state=IDLE
+                terminal_reason=NONE
+                codec_error_code=NONE
+                stream_error_code=NULL
+                session_generation=0
+                map_count=0
+                aux_count=0
+                traj_count=0
+                last_frame_width=NULL
+                last_frame_height=NULL
+                session_elapsed_ms=0
+                history_begin
+            """.trimIndent()
+            val footer = "history_end\ntruncated=false"
+            ui.onNodeWithTag("btn_diagnostic_copy_summary").performClick()
+            assertEquals(listOf("$header\n$footer"), writes)
+            val rows = (61..260).joinToString("\n") { "cat=MAP_DECODED state=STREAMING gen=0 t=0 map=$it aux=0 traj=0" }
+            ui.onNodeWithTag("btn_diagnostic_export_details").performClick()
+            assertEquals(listOf("$header\n$footer", "$header\n$rows\n$footer"), writes)
         }
     }
 }

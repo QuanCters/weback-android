@@ -57,7 +57,6 @@ fun MapScreen(
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_RESUME -> viewModel.onRefreshClock()
-                Lifecycle.Event.ON_STOP -> viewModel.clearTargetConfirmation()
                 else -> Unit
             }
         }

@@ -3,10 +3,6 @@ package com.weback.robot.security
 import java.io.File
 import java.security.MessageDigest
 import javax.xml.parsers.DocumentBuilderFactory
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -27,18 +23,20 @@ internal object ObsSlice {
 
     fun blob(revision: String, path: String) = git("show", "$revision:$path")
 
-    // After integration, audit the exact reviewed OBS tree. Later features have their own path rules.
-    val reviewedHead: String? by lazy {
-        val tracker = Json.parseToJsonElement(root.resolve("specs/product/progress.json").readText())
-        val row = tracker.jsonObject.getValue("features").jsonArray.single {
-            it.jsonObject.getValue("id").jsonPrimitive.content == "WB-004"
-        }.jsonObject
-        row["scope_audit_head"]?.jsonPrimitive?.content?.also { sha ->
-            require(sha.matches(Regex("[0-9a-f]{40}")))
-            git("merge-base", "--is-ancestor", start, sha)
-            git("merge-base", "--is-ancestor", sha, "HEAD")
-        }
+    // A feature worktree audits itself. After landing, the first-parent integration merge
+    // records the complete feature tip independently of any mutable tracker field.
+    fun landingParent(featureStart: String, tip: String): String? {
+        val firstParent = git("rev-list", "--first-parent", tip).decodeToString().lineSequence().toSet()
+        if (featureStart in firstParent) return null
+        val landing = git("rev-list", "--reverse", "--merges", "--ancestry-path",
+            "$featureStart..$tip").decodeToString().lineSequence().first { it.isNotBlank() && it in firstParent }
+        val parents = git("show", "-s", "--format=%P", landing).decodeToString().trim().split(' ')
+        require(parents.size == 2) { "Expected the OBS integration merge at $landing" }
+        git("merge-base", "--is-ancestor", featureStart, parents[1])
+        return parents[1]
     }
+
+    val reviewedHead: String? by lazy { landingParent(start, "HEAD") }
 
     fun candidate(path: String) = reviewedHead?.let { blob(it, path) } ?: root.resolve(path).readBytes()
 }
@@ -125,6 +123,13 @@ class OBS001BaselineImmutabilityTest {
 
     private fun digest(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+    @Test fun landingUsesTheDeliveredTipEvenWhenEarlierFeatureCommitsAreAncestors() {
+        val replayStart = ObsSlice.git("rev-parse", "e5329b7").decodeToString().trim()
+        val replayTip = ObsSlice.git("rev-parse", "d99de5f").decodeToString().trim()
+        assertEquals(null, ObsSlice.landingParent(replayStart, replayTip))
+        assertEquals(replayTip, ObsSlice.landingParent(replayStart, "defdb66"))
+    }
 
     @Test fun allOriginalPinsMatchTheCanonicalGitObjects() {
         assertEquals(38, pins.size)

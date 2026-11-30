@@ -88,6 +88,14 @@ class LocalMapRepository(
     val diagnosticSink: LocalDiagnosticSink
         get() = diagnosticLogger
 
+    /** Serializes a prepared diagnostic clipboard write with session transitions. */
+    internal fun withDiagnosticGeneration(generation: Long, deliver: () -> Unit): Boolean =
+        synchronized(stateLock) {
+            if (closed || _state.value.sessionGeneration != generation) return@synchronized false
+            deliver()
+            true
+        }
+
     fun validateTargetHost(host: String): String? = liveCapability?.validateTargetHost(host)
 
     fun currentTargetPort(): Int = liveCapability?.currentTargetPort() ?: DEFAULT_LIVE_PORT

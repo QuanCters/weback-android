@@ -70,6 +70,7 @@ internal fun DiagnosticInspectorScreen(
                     Text("Export details")
                 }
             }
+            Text(stringResource(R.string.diagnostic_clipboard_notice), style = MaterialTheme.typography.bodySmall)
             if (rejected) Text(stringResource(R.string.diagnostic_stale_notice),
                 Modifier.testTag("diagnostic_stale_generation_notice"))
             Text(stringResource(R.string.diagnostic_disclosure_text), Modifier.testTag("diagnostic_disclosure"),

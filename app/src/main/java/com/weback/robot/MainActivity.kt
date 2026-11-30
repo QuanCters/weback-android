@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        mapViewModel.clearTargetConfirmation()
         val app = application as? WeBackApplication ?: return
         if (isChangingConfigurations) {
             app.container.localMapRepository.onConfigurationChanged()

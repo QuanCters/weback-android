@@ -32,9 +32,8 @@ class DiagnosticInspectorViewModel(private val repository: LocalMapRepository) :
         if (repository.state.value.sessionGeneration != generation) return DiagnosticExportRejection.STALE_GENERATION
         val entries = if (includeHistory) repository.diagnosticSink.snapshotEntries() else emptyList()
         val text = DiagnosticSummaryFormatter(operatorLabel).format(displayed, entries)
-        if (repository.state.value.sessionGeneration != generation) return DiagnosticExportRejection.STALE_GENERATION
-        writeText(text)
-        return null
+        val delivered = repository.withDiagnosticGeneration(generation) { writeText(text) }
+        return if (delivered) null else DiagnosticExportRejection.STALE_GENERATION
     }
 
     class Factory(private val repository: LocalMapRepository) : ViewModelProvider.Factory {

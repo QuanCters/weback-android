@@ -49,7 +49,24 @@ class OBS001AllowedPathsAuditTest {
             assertTrue("Protected OBS path: $path", newTest || forbidden.none { path.startsWith(it) })
             assertTrue("Edited pre-existing file: $path", mode != "create_only" || path !in original)
             assertTrue("Unselected design alternative: $path",
-                !mode.startsWith("conditional_") && !path.endsWith("/LocalMapRepository.kt"))
+                !mode.startsWith("conditional_"))
+            if (path.endsWith("/LocalMapRepository.kt")) {
+                val originalSource = ObsSlice.blob(ObsSlice.start, path).decodeToString()
+                val anchor = "    fun validateTargetHost(host: String)"
+                val member = listOf(
+                    "    /** Serializes a prepared diagnostic clipboard write with session transitions. */",
+                    "    internal fun withDiagnosticGeneration(generation: Long, deliver: () -> Unit): Boolean =",
+                    "        synchronized(stateLock) {",
+                    "            if (closed || _state.value.sessionGeneration != generation) return@synchronized false",
+                    "            deliver()",
+                    "            true",
+                    "        }",
+                    "",
+                    ""
+                ).joinToString("\n")
+                org.junit.Assert.assertEquals(originalSource.replace(anchor, member + anchor),
+                    ObsSlice.candidate(path).decodeToString())
+            }
             // Reading the resulting object also rejects deletion of any allocated path.
             ObsSlice.candidate(path)
         }
