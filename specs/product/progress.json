@@ -105,11 +105,11 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
+      "candidate_sha": "e5329b7e1e2d6ab2be781064c229025a269b7bff",
       "tests": [],
       "blockers": [],
-      "next_action": "Validate recovered dirty replay candidate at base 16e0faf, finish matrix and independent review.",
-      "integration": "NOT_RUN",
+      "next_action": "Rerun full local/affected debug, all mutants and independent delta review on bounded handoff implementation.",
+      "integration": "ISOLATED_WORKTREE",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "red_evidence": {
@@ -119,7 +119,21 @@
         "remaining": "None",
         "corrected_test_commit": "c45e229aae493ba32841b579e3940b4cbadc980b",
         "corrected_row_result": "1/1 intended failure, STREAMING expected during pause but observed ERROR with IN_FRAME_TIMEOUT. wb003-corrected-011-red.xml"
-      }
+      },
+      "validation": {
+        "debug": 66,
+        "local": 258,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-repaired.log",
+        "scope": "Full local and focused debug; application code e5329b7."
+      },
+      "oracle_decisions": [
+        "4c4b1e0 TEST-REP-011 fixture",
+        "35b583b TEST-REP-038 first-map timeout"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-review.md"
     },
     {
       "id": "WB-004",
@@ -720,39 +734,69 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
+      "candidate_sha": "590dd84e94b3fec40f2092f64f67a191265c20db",
       "tests": [],
       "blockers": [],
-      "next_action": "Validate recovered uncommitted candidate and obtain independent review before local integration.",
+      "next_action": "Integrate reviewed subset locally and run combined host oracles.",
       "integration": "ISOLATED_WORKTREE",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "validation": {
+        "debug": 85,
+        "local": 39,
+        "pilot": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-validation.log"
+      },
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-review.md"
     },
     {
       "id": "WB-017",
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
+      "candidate_sha": "590dd84e94b3fec40f2092f64f67a191265c20db",
       "tests": [],
       "blockers": [],
-      "next_action": "Validate recovered uncommitted candidate and obtain independent review before local integration.",
+      "next_action": "Integrate reviewed subset locally and run combined host oracles.",
       "integration": "ISOLATED_WORKTREE",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "validation": {
+        "debug": 85,
+        "local": 39,
+        "pilot": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-validation.log"
+      },
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-review.md"
     },
     {
       "id": "WB-018",
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
+      "candidate_sha": "590dd84e94b3fec40f2092f64f67a191265c20db",
       "tests": [],
       "blockers": [],
-      "next_action": "Validate recovered uncommitted candidate and obtain independent review before local integration.",
+      "next_action": "Integrate reviewed subset locally and run combined host oracles.",
       "integration": "ISOLATED_WORKTREE",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "validation": {
+        "debug": 85,
+        "local": 39,
+        "pilot": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-validation.log"
+      },
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-review.md"
     },
     {
       "id": "WB-019",
@@ -1125,13 +1169,22 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
+      "candidate_sha": "bf1524c63221111a155c98a6a92a70cfe7bdcd3a",
       "tests": [],
       "blockers": [],
-      "next_action": "Validate recovered uncommitted candidate and obtain independent review before local integration.",
+      "next_action": "Integrate reviewed subset locally and run combined host oracles.",
       "integration": "ISOLATED_WORKTREE",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "validation": {
+        "debug": 6,
+        "pilot": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/maintenance-validation.log"
+      },
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/maintenance-review.md"
     },
     {
       "id": "WB-030",
@@ -1684,6 +1737,35 @@
       "regression": "SimulatorScheduleTest.staleToggleCannotOverwriteCompetingTimingOrRevision",
       "red": "wb027-stale-toggle-red.log: expected 2 requests, observed 3.",
       "green": "wb027-stale-toggle-green.log: 13/13 focused tests. Android and independent delta review pending."
+    },
+    {
+      "id": "WB-003-DEF-TIMESTAMP",
+      "feature": "WB-003",
+      "description": "Recovered candidate published playback offset in lastValidMapElapsedMs.",
+      "root_cause": "Public observation and playback freshness shared the same timestamp.",
+      "regression": "LocalMapTruthfulnessUiTest.syntheticReplaySourceAndFreshnessStayTruthfulAcrossPausedStaleEofErrorAndClockJump",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-full-before/TEST-com.weback.robot.ui.map.LocalMapTruthfulnessUiTest.xml",
+      "fix": "e5329b7",
+      "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-repaired.log",
+      "status": "GREEN_AWAITING_REVIEW"
+    },
+    {
+      "id": "WB-003-DEF-CURSOR",
+      "feature": "WB-003",
+      "requirement": "REQ-REP-005",
+      "regression": "ReplayClockRepositoryTest.concreteReplayResumesWithQueuedMapAndEof",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/review-races-red.xml",
+      "root_cause": "Concrete producer advanced past an undelivered event before the paused repository collector rejected it.",
+      "status": "FIX_IN_VERIFICATION"
+    },
+    {
+      "id": "WB-003-DEF-LOAD",
+      "feature": "WB-003",
+      "requirement": "REQ-REP-005",
+      "regression": "ReplayClockRepositoryTest.concreteReplayResumesWithTypedLoadFailure",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/review-races-red.xml",
+      "root_cause": "Concrete producer advanced past an undelivered event before the paused repository collector rejected it.",
+      "status": "FIX_IN_VERIFICATION"
     }
   ],
   "approval_register": "approval-register.md",
