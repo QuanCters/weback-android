@@ -18,6 +18,8 @@ import com.weback.robot.protocol.auth.RefreshGrantStrategy
 import com.weback.robot.security.DiagnosticEvent
 import com.weback.robot.security.DiagnosticLogger
 import com.weback.robot.security.NoOpDiagnosticLogger
+import com.weback.robot.security.PilotActiveCallRegistry
+import com.weback.robot.security.SessionHttpCalls
 import com.weback.robot.security.TokenClearResult
 import com.weback.robot.security.TokenLoadResult
 import com.weback.robot.security.TokenSaveResult
@@ -68,6 +70,9 @@ class SessionCoordinator(
     private var inFlightSignInDeferred: CompletableDeferred<AuthResult>? = null
     private var inFlightRefreshDeferred: CompletableDeferred<AuthResult>? = null
 
+    private val httpCalls = PilotActiveCallRegistry()
+    internal fun callsForEpoch(epoch: Long) = SessionHttpCalls(httpCalls, epoch)
+
     private val epochListeners = mutableListOf<(Long) -> Unit>()
     private val invalidationListeners = mutableListOf<(Long, AuthFailureReason) -> Unit>()
 
@@ -86,6 +91,7 @@ class SessionCoordinator(
     }
 
     private fun notifyEpochListeners(newEpoch: Long, snapshotListeners: List<(Long) -> Unit>) {
+        httpCalls.revokeAndCancelAll(newEpoch - 1)
         snapshotListeners.forEach { runCatching { it(newEpoch) } }
     }
 
@@ -150,7 +156,7 @@ class SessionCoordinator(
             }
 
             val gatewayResult = try {
-                authGateway.signIn(credentials)
+                withContext(callsForEpoch(attemptEpoch)) { authGateway.signIn(credentials) }
             } finally {
                 credentials.wipeSecret()
             }
@@ -621,7 +627,7 @@ class SessionCoordinator(
         }
 
         return try {
-            val refreshed = refreshStrategy.refresh(sessionToRefresh)
+            val refreshed = withContext(callsForEpoch(capturedEpoch)) { refreshStrategy.refresh(sessionToRefresh) }
             val settled = when (refreshed) {
                 is AuthResult.Failure -> {
                     invalidateForEpoch(capturedEpoch, refreshed.reason)

@@ -16,6 +16,7 @@ import com.weback.robot.security.NoOpDiagnosticLogger
 import com.weback.robot.security.OkHttpSecurityGuard
 import com.weback.robot.security.PasswordDigestStrategy
 import com.weback.robot.security.Utf8TlsDefault
+import com.weback.robot.security.useSessionResponse
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -138,7 +139,7 @@ class OkHttpAuthGateway(
                     .post(requestJson.toRequestBody("application/json; charset=utf-8".toMediaType()))
                     .build()
 
-                client.newCall(request).execute().use { response ->
+                client.newCall(request).useSessionResponse { response ->
                     val latency = (authClock.elapsedRealtimeMs() - startedMs).coerceAtLeast(0L)
                     logger.log(
                         DiagnosticEvent(
