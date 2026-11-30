@@ -56,6 +56,13 @@ class PilotDeviceInformationTest {
         compose.onNodeWithText("Mop: Unavailable").performScrollTo().assertIsDisplayed()
         compose.onAllNodes(hasAnyAncestor(isDialog()) and hasClickAction()).assertCountEquals(1)
 
+        compose.runOnIdle {
+            mode.value = PilotModeState.InventoryVerified("test", 30_000, reported.copy(thingNameRedacted = "SAME_MODEL"))
+        }
+        compose.onAllNodes(isDialog()).assertCountEquals(0)
+        openDetails()
+        compose.onNodeWithText("Model: Rapido R8S").assertIsDisplayed()
+
         // A matching nickname and brand prefix do not establish a retail model.
         compose.runOnIdle {
             mode.value = PilotModeState.InventoryVerified("test", 30_000, reported.copy(
