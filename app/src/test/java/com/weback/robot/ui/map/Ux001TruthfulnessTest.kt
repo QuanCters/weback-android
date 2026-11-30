@@ -141,6 +141,8 @@ class Ux001TruthfulnessTest {
         assertEquals(listOf("\"STREAMING (LIVE)\""), labels("// \"STALE\"\nText(\"STREAMING (LIVE)\")"))
         val nested = """Text("${'$'}{if (active) "LIVE" else ""}")"""
         assertEquals(listOf("\"LIVE\""), labels(nested))
+        val adjacent = """Text("${'$'}prefix${'$'}{if (active) "LIVE" else ""}")"""
+        assertEquals(listOf("\"LIVE\""), labels(adjacent))
         for (literal in listOf("Status:\\nLIVE", "ST\\u0041LE")) {
             val quoted = "\"" + literal + "\""
             assertEquals(listOf(quoted), labels("Text(" + quoted + ")"))
