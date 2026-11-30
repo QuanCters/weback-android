@@ -366,7 +366,7 @@
       "candidate_sha": "eae82748e6b38ed5aa18b4b48a580d6273857115",
       "tests": [],
       "blockers": [],
-      "next_action": "Reconcile signed UX task acceptance with integrated geometry and accessibility cases; record human TalkBack and screenshot assurance separately.",
+      "next_action": "Close signed Stop-after-pan, zero sends, label truthfulness, landscape geometry and traversal, and structural safety assertions.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -680,7 +680,8 @@
           "terminal_disposition": "LOCALLY_VERIFIED",
           "terminal_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-eae8274-review.md",
           "terminal_integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-96a7a5e.json"
-        }
+        },
+        "acceptance_audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-96a7a5e-task-acceptance.md"
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-eae8274-review.md",
@@ -826,7 +827,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Reproduce missing startup inspection before implementing the owner-approved shared storage barrier.",
+      "next_action": "Verify the shared startup inspection across a fresh process and independently review the candidate.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -880,7 +881,15 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-03245c2-fresh-release-manifest.txt"
           ]
         },
-        "criterion_audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-8ddb370-disposition-review.md"
+        "criterion_audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-8ddb370-disposition-review.md",
+        "startup_inspection": {
+          "candidate": "ac8bb3eb687fedce4fa0db10d452aa129edc430e",
+          "host_matrices": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-startup-ac8bb3e-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-startup-ac8bb3e-Pilot.json"
+          ],
+          "fresh_process": "NOT_RUN"
+        }
       },
       "integrated_validation": {
         "revision": "af08b4a9952ec6da4b461bbc20bc1122124ed8cc",
@@ -1092,7 +1101,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Obtain independent review of 91e7a0f before local integration.",
+      "next_action": "Preserve exact zero independently of exponent after numeric syntax validation and rerun both variant matrices.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -1200,6 +1209,12 @@
               "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-exact-91e7a0f-Pilot.json"
             },
             "disposition": "TARGETED_GREEN_REVIEW_PENDING"
+          },
+          "extreme_zero": {
+            "hold": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-91e7a0f-review.md",
+            "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-zero-d2d9115-red-failed-xml",
+            "regression": "onlyExactBatteryIntegersAreReported",
+            "red_candidate": "d2d91150ff331cf66e90a690e911fed0edea5158"
           }
         }
       },
@@ -1864,7 +1879,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Run the three signed suction scenarios against the debug panel and a counting simulator writer.",
+      "next_action": "Obtain independent review of the targeted suction criteria at 8c6ab9d.",
       "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -1876,7 +1891,13 @@
         "errors": 0,
         "skipped": 0,
         "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-validation.log",
-        "criteria_96a7a5e": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb016-018-96a7a5e-criteria.md"
+        "criteria_96a7a5e": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb016-018-96a7a5e-criteria.md",
+        "suction_criteria": {
+          "candidate": "8c6ab9d308888863a713b21a631d9fd0292187ab",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb016-suction-8c6ab9d.json"
+          ]
+        }
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-defdb66-verification.json",
@@ -3278,6 +3299,15 @@
       "status": "RED_CONFIRMED",
       "retained_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-retained-433cd04-red-failed-xml",
       "retained_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-c60182a-review.md"
+    },
+    {
+      "id": "WB-010-DEF-EXTREME-ZERO",
+      "feature": "WB-010",
+      "requirement": "WB-010-VAL-01",
+      "root_cause": "Decimal construction rejects an out-of-range exponent before recognizing a zero significand.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-zero-d2d9115-red-failed-xml",
+      "regression": "OkHttpDeviceInventoryGatewayTest.onlyExactBatteryIntegersAreReported",
+      "status": "RED_CONFIRMED"
     }
   ],
   "approval_register": "approval-register.md",
