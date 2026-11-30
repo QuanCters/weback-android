@@ -827,7 +827,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Verify the shared startup inspection across a fresh process and independently review the candidate.",
+      "next_action": "Repair admission and cancellation during shared startup inspection, cover Activity dependency construction, and verify actual host process restart.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -889,6 +889,12 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-startup-ac8bb3e-Pilot.json"
           ],
           "fresh_process": "NOT_RUN"
+        },
+        "review_ac8bb3e": {
+          "revision": "ac8bb3eb687fedce4fa0db10d452aa129edc430e",
+          "result": "HOLD",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-ac8bb3e-review.md",
+          "sha256": "2fc4cda26a08b7e000e46c7f83d373438905a2ed2fcca0429d8e49b37ec85dba"
         }
       },
       "integrated_validation": {
@@ -1101,7 +1107,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Reconcile independent review of 0ac87b6 for local integration.",
+      "next_action": "Validate numeric syntax across the response before projecting fields and reject invalid UTF-8. Preserve the 2 MiB body limit, valid quoted text and independent rows.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -1222,6 +1228,12 @@
             ],
             "disposition": "GREEN_PENDING_REVIEW"
           }
+        },
+        "review_0ac87b6": {
+          "revision": "0ac87b6bd534c7e69b012ec7e642026fe39a5991",
+          "result": "HOLD",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-0ac87b6-review.md",
+          "sha256": "85dcecb3f8f3d2f5fb78e1407ed41ee43b028891d2871065c023aad1b4cfe299"
         }
       },
       "integration_sha": "3a0a71b0e04d6db28f58e64bd9178638ee4f4d82"
@@ -1885,7 +1897,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Obtain independent review of the targeted suction criteria at 8c6ab9d.",
+      "next_action": "Integrate reviewed simulator criteria and run the full offline batch. Retain the physical suction evidence gate.",
       "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -1903,6 +1915,12 @@
           "reports": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb016-suction-8c6ab9d.json"
           ]
+        },
+        "review_8c6ab9d": {
+          "revision": "8c6ab9d308888863a713b21a631d9fd0292187ab",
+          "result": "CLEAR",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb016-8c6ab9d-review.md",
+          "sha256": "bcec8ca952794bdd5c2bb07f08377547fefcdebfac707b48209517c91ee5562d"
         }
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-review.md",
