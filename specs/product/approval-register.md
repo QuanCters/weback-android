@@ -61,3 +61,5 @@ On 2026-11-30 QuanCters, acting as PO and Lead, approved a fixture-only correcti
 The owner explicitly confirmed both roles and the approving identity in session `01a228c9-8bc0-7150-906f-61fd180a9e14`. D-02 selects twelve fields. The two EOF totals and cross-process persistence are deferred. Formal L05 remains INCONCLUSIVE. Existing safety, privacy, protocol evidence and verification integrity requirements apply. Physical experiments, firmware modifications, WAN isolation, protected-policy changes, protected-branch merge and public release require separate authorization. No further exceptions.
 
 The scheduler starts at WB-001 under the signed batch. No additional routine per-feature approval is required within the signed scope. The scheduler uses the single feature index for dependencies and continues with independent ready features.
+
+On 2026-11-30 QuanCters, as PO and Lead, approved correcting TEST-REP-038. With both anchors at Connected and no valid map, refresh at 180000 ms yields ERROR / FIRST_MAP_TIMEOUT and replay FAILED. The no-map session-cap branch is unreachable under these anchors. The mapped cap scenarios still require SESSION_LIMIT_REACHED.

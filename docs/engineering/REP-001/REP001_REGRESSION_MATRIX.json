@@ -1187,7 +1187,7 @@
     },
     {
       "id": "TEST-REP-038",
-      "title": "Session cap with no valid map yields replay FAILED",
+      "title": "Earlier first-map timeout wins when no valid map arrives",
       "kind": "new_test",
       "requirements": [
         "REQ-REP-003.3",
@@ -1200,14 +1200,14 @@
       ],
       "trigger": "refreshClock at cap",
       "expected": {
-        "connection_state": "DISCONNECTED",
-        "terminal_reason": "SESSION_LIMIT_REACHED",
+        "connection_state": "ERROR",
+        "terminal_reason": "FIRST_MAP_TIMEOUT",
         "replay_state": "FAILED",
         "current_snapshot": null,
         "map_view_accepted": false
       },
       "expected_base_result": "GREEN_GUARD",
-      "base_failure_reason": "existing behavior; guards the replay FAILED branch of transitionToSessionCapReachedLocked"
+      "base_failure_reason": "Both anchors start at Connected. With no valid map, the 30000 ms first-map deadline precedes the 180000 ms cap. The no-map cap branch is unreachable under these anchors."
     },
     {
       "id": "TEST-REP-039",
@@ -1386,7 +1386,7 @@
       "defect": "synthetic session cap disabled entirely",
       "killers": [
         "TEST-REP-010",
-        "TEST-REP-038"
+        "TEST-REP-047"
       ]
     },
     {
