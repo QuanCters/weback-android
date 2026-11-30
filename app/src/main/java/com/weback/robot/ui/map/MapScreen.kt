@@ -188,7 +188,12 @@ fun MapScreen(
             }
             val map: @Composable () -> Unit = {
                 CompositionLocalProvider(LocalControlColumnLimit provides mapColumns) {
-                    MapRegion(uiState.currentSnapshot, mapHeight)
+                    val retainedFrame = uiState.currentSnapshot != null && when (uiState.connectionState) {
+                        LocalMapConnectionState.STALE, LocalMapConnectionState.DISCONNECTED,
+                        LocalMapConnectionState.ERROR -> true
+                        else -> false
+                    }
+                    MapRegion(uiState.currentSnapshot, mapHeight, retainedFrame)
                 }
             }
             val details: @Composable () -> Unit = {
@@ -317,7 +322,7 @@ private fun ObsReservedSlot() {
 }
 
 @Composable
-private fun MapRegion(snapshot: RasterSnapshot?, mapHeight: Dp) {
+private fun MapRegion(snapshot: RasterSnapshot?, mapHeight: Dp, retainedFrame: Boolean) {
     // Keep an explicit gesture selection across rotation, but start in page mode after process death.
     val interactionSaver = remember {
         val processStart = android.os.Process.getStartElapsedRealtime()
@@ -342,6 +347,7 @@ private fun MapRegion(snapshot: RasterSnapshot?, mapHeight: Dp) {
             MapCanvas(
                 snapshot = snapshot,
                 mapHeight = mapHeight,
+                retainedFrame = retainedFrame,
                 interactionActive = interactionActive,
                 onToggleInteraction = { interactionActive = !interactionActive }
             )
