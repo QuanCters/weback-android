@@ -105,3 +105,5 @@ On 2026-11-30 QuanCters approved one process-owned startup inspection for the en
 On 2026-11-30 QuanCters approved applying the existing pilot JSON limits to WB-010 inventory responses. Reject duplicate object keys and nesting beyond 32 levels. Test both limits, including a valid response at the limit. Malformed inventory follows the existing AC-466.2 termination and cleanup path.
 
 On 2026-11-30 QuanCters approved process-local credential write ownership for WB-007. A delayed cleanup must preserve a newer owner’s saved record. An unresolved clear blocks dispatch until cleanup succeeds. The latest account submission wins. Cover these cases with offline regressions and preserve the signed encrypted format and authorization gate.
+
+On 2026-11-30 QuanCters approved counting empty arrays and empty objects in the 32-level container limit for inventory HTTP responses and pilot HTTP request envelopes. Other parser consumers retain their existing contracts.

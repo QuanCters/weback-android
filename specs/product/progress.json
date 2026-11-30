@@ -995,6 +995,13 @@
           "result": "HOLD",
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-64729d7-review.md",
           "sha256": "173f1df3490e4ed6f127881ce025fb680a4062908a071a8435c1bfedf60418a9"
+        },
+        "startup_process_64729d7": {
+          "candidate": "64729d7c775c73518c483083eca81535cb1d3235",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-process-probe/data/run-a2NZxGTJ/reader.tsv",
+          "writer": 530417,
+          "reader": 530814,
+          "scope": "Two Robolectric JVMs using the normal Pilot application and a synthetic host key. Android hardware assurance pending."
         }
       },
       "integrated_validation": {
@@ -2061,9 +2068,9 @@
     {
       "id": "WB-017",
       "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "590dd84e94b3fec40f2092f64f67a191265c20db",
+      "candidate_sha": "9008e9af8ff5cf18a3c055bccd1edb21168fdcbe",
       "tests": [
         {
           "requirement": "WB-017-REQ-01",
@@ -2104,7 +2111,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Validate signed simulator criteria against independently specified literal writes and UI constraints.",
+      "next_action": "Record model-specific tank levels and verified readback before real water control.",
       "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2121,18 +2128,28 @@
           "candidate": "9008e9af8ff5cf18a3c055bccd1edb21168fdcbe",
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb017-admission-9008e9a.json",
           "disposition": "REVIEW_PENDING"
+        },
+        "integrated_simulator_criteria": {
+          "candidate": "9008e9af8ff5cf18a3c055bccd1edb21168fdcbe",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb017-9008e9a-wb018-9ffc229-review.md",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb017-admission-9008e9a.json"
+          ],
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
+          "catalog": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1-catalog.log"
         }
       },
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-review.md",
-      "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-defdb66-verification.json",
-      "host_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/combined-host-review.md"
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb017-9008e9a-wb018-9ffc229-review.md",
+      "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
+      "host_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/combined-host-review.md",
+      "integration_sha": "6e707a17670f0f0f927319128be6a20989d9ead2"
     },
     {
       "id": "WB-018",
       "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "590dd84e94b3fec40f2092f64f67a191265c20db",
+      "candidate_sha": "9ffc229c199af68032f57c0d40dac167cf8909b4",
       "tests": [
         {
           "requirement": "WB-018-REQ-01",
@@ -2175,7 +2192,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Validate signed simulator criteria against independently specified literal writes and UI constraints.",
+      "next_action": "Define and verify per-model mode identifiers and preconditions. Physical movement and readback require their own authorization.",
       "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2192,11 +2209,21 @@
           "candidate": "9ffc229c199af68032f57c0d40dac167cf8909b4",
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-9ffc229.json",
           "disposition": "REVIEW_PENDING"
+        },
+        "integrated_simulator_criteria": {
+          "candidate": "9ffc229c199af68032f57c0d40dac167cf8909b4",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb017-9008e9a-wb018-9ffc229-review.md",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-9ffc229.json"
+          ],
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
+          "catalog": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1-catalog.log"
         }
       },
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-review.md",
-      "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-defdb66-verification.json",
-      "host_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/combined-host-review.md"
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb017-9008e9a-wb018-9ffc229-review.md",
+      "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
+      "host_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/combined-host-review.md",
+      "integration_sha": "6e707a17670f0f0f927319128be6a20989d9ead2"
     },
     {
       "id": "WB-019",
@@ -3526,6 +3553,6 @@
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
   "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
-  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-1e02bb1.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
   "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }
