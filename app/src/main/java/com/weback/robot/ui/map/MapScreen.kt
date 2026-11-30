@@ -255,7 +255,7 @@ fun MapScreen(
                 }
                 val controlPane: @Composable () -> Unit = {
                     Column {
-                        MapScrollColumn(Modifier.weight(1f)) { details() }
+                        MapScrollColumn(Modifier.weight(1f), verticalPadding = if (wideDock) 0.dp else 12.dp) { details() }
                         if (hasReservation) ObsReservedSlot()
                     }
                 }
