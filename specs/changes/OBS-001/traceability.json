@@ -14,7 +14,7 @@
       "validation_test_id": "TEST-OBS-601",
       "status": "VERIFIED",
       "adoption_proposal": "Assert exact 12-field fallback on D-02 approval.",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.app.local.diagnostics.DiagnosticSummaryContractTest.projectionContainsExactlyTheTwelveSignedFields"
       ]
@@ -26,7 +26,7 @@
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-602",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.app.local.diagnostics.DiagnosticInspectorReadOnlyScanTest.rejectsSessionAndSinkMutations"
       ]
@@ -38,7 +38,7 @@
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-603",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.app.local.diagnostics.DiagnosticSummaryContractTest.immutableProjectionUsesOneObservationAndItsSessionClock"
       ]
@@ -50,7 +50,7 @@
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-604",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.app.local.diagnostics.DiagnosticInspectorNoInventedMetricsTest.cannotInventReceivedBytesOrAbsoluteTime"
       ]
@@ -72,7 +72,7 @@
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-606",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.app.local.diagnostics.DiagnosticInspectorNoInventedMetricsTest.cannotInventReceivedBytesOrAbsoluteTime"
       ]
@@ -84,7 +84,7 @@
       "verification_check_id": "local-android-unit-tests",
       "validation_test_id": "TEST-OBS-607",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.app.local.diagnostics.DiagnosticSummaryPrivacyReflectionTest.eachStoredFieldIsAFinalScalarOrAnApprovedEnum"
       ]
@@ -96,7 +96,7 @@
       "verification_check_id": "local-android-unit-tests",
       "validation_test_id": "TEST-OBS-608",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.app.local.diagnostics.DiagnosticInspectorSensitiveDataExclusionTest.everyStateAndTerminalRejectsSessionInputProbesInUiAndExport"
       ],
@@ -114,7 +114,7 @@
       "verification_check_id": "local-android-unit-tests",
       "validation_test_id": "TEST-OBS-609",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.app.local.diagnostics.DiagnosticInspectorNoRasterAccessTest.onlyTheApprovedDimensionGettersWereAddedToRepositoryState",
         "com.weback.robot.app.local.diagnostics.DiagnosticInspectorNoRasterAccessTest.screenProjectionAndExportCannotAccessPixels"
@@ -127,7 +127,7 @@
       "verification_check_id": "local-android-unit-tests",
       "validation_test_id": "TEST-OBS-610",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.app.local.diagnostics.DiagnosticInspectorNoIdentifiersTest.independentRepositoriesStartAtGenerationZero",
         "com.weback.robot.app.local.diagnostics.DiagnosticInspectorNoIdentifiersTest.rejectsCorrelatingIdentifiers"
@@ -140,7 +140,7 @@
       "verification_check_id": "local-android-unit-tests",
       "validation_test_id": "TEST-OBS-611",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.app.local.LocalDiagnosticLoggerTest.diagnosticEventStructurallyExcludesStringsThrowablesAndByteArrays",
         "com.weback.robot.app.local.LocalDiagnosticLoggerTest.loggerEnforcesBoundedRingBufferAndMaxLineLength",
@@ -157,7 +157,7 @@
       "verification_check_id": "local-android-unit-tests",
       "validation_test_id": "TEST-OBS-612",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.security.OBS001BaselineImmutabilityTest.localTransportAndTrustPolicyStayFrozen"
       ]
@@ -169,7 +169,7 @@
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-613",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.security.OBS001BaselineImmutabilityTest.codecDomainAndReplaySourceStayFrozen"
       ]
@@ -181,7 +181,7 @@
       "verification_check_id": "local-android-unit-tests",
       "validation_test_id": "TEST-OBS-614",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.app.local.LocalBackpressureBoundsTest.boundedRingBufferAndGenerationBitmapCachingAcrossRepeatedReconnectCycles",
         "com.weback.robot.app.local.LocalBackpressureBoundsTest.streamsBurstIncludingMaxCap1024x1024FramesWithSlowCollectorZeroMainThreadIoAndBoundedState",
@@ -290,7 +290,7 @@
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-615",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.ui.map.DiagnosticGenerationIsolationTest.generationIsCopiedFromTheSameObservationAsEveryCounter"
       ]
@@ -302,7 +302,7 @@
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-616",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.ui.map.DiagnosticGenerationIsolationTest.previousGenerationCannotBeCopiedAndItsFailureIsOnlyHistorical",
         "com.weback.robot.ui.map.DiagnosticGenerationIsolationTest.synchronousDeliveryFinishesUnderTheGenerationItClaims"
@@ -315,7 +315,7 @@
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-617",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.app.local.diagnostics.DiagnosticMemoryBoundsTest.oldCallbackAfterRolloverCannotAppendHistoryOrChangeExport",
         "com.weback.robot.ui.map.DiagnosticGenerationIsolationTest.previousGenerationCannotBeCopiedAndItsFailureIsOnlyHistorical"
@@ -328,7 +328,7 @@
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-618",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.app.local.diagnostics.DiagnosticExportFormatTest.newestBoundedWholeHistoryLinesSurviveAndInvalidEntriesAreExcluded",
         "com.weback.robot.app.local.diagnostics.DiagnosticMemoryBoundsTest.oldCallbackAfterRolloverCannotAppendHistoryOrChangeExport",
@@ -342,7 +342,7 @@
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-619",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.app.local.diagnostics.DiagnosticMemoryBoundsTest.repeatedRefreshAndCopyLeaveOnlyTheBoundedSessionHistory"
       ]
@@ -354,10 +354,17 @@
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-620",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "2fd7c57d1619e84dcc59f1fe9c83650afbb46edb",
       "junit_identities": [
         "com.weback.robot.app.local.diagnostics.DiagnosticNoPersistenceScanTest.inspectorCannotPersistOrScheduleWork"
-      ]
+      ],
+      "supplemental_evidence": {
+        "sha": "2fd7c57d1619e84dcc59f1fe9c83650afbb46edb",
+        "variant": "debug",
+        "junit_identity": "com.weback.robot.app.local.diagnostics.DiagnosticNoPersistenceScanTest.inspectorCannotPersistOrScheduleWork",
+        "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-store-2fd7c57-Debug-xml",
+        "verifier_check": "6b5ee6c accepted an injected store serialization in the scan fixture. The same compiled JUnit test at 2fd7c57 rejected it."
+      }
     },
     {
       "ac_id": "AC-607.1",
@@ -366,7 +373,7 @@
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-621",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.app.local.diagnostics.DiagnosticExportContractTest.formatterTakesOnlyAProjectionAndHistoryAndReturnsText"
       ]
@@ -378,7 +385,7 @@
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-622",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.app.local.diagnostics.DiagnosticExportContractTest.copyingCannotBeScheduledByCompositionOrLifecycle",
         "com.weback.robot.ui.map.DiagnosticClipboardDeliveryTest.onlyTheTwoExplicitActionsWriteTheirExactPayloadToTheClipboard"
@@ -391,7 +398,7 @@
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-623",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.app.local.diagnostics.DiagnosticNoNetworkInitiationTest.inspectorCannotInitiateNetworkTraffic"
       ]
@@ -403,7 +410,7 @@
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-624",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.app.local.diagnostics.DiagnosticNoNetworkInitiationTest.inspectorHasNoAutomaticReportingPath"
       ]
@@ -415,7 +422,7 @@
       "verification_check_id": "local-android-unit-tests",
       "validation_test_id": "TEST-OBS-625",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.security.OBS001BaselineImmutabilityTest.manifestsAndSecurityResourcesKeepTheirOriginalPermissionSurface"
       ]
@@ -427,12 +434,12 @@
       "verification_check_id": "spec-hygiene",
       "validation_test_id": "TEST-OBS-626",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.security.OBS001AllowedPathsAuditTest.everyChangeIsAllocatedToTheInspectorSlice",
         "com.weback.robot.security.OBS001BaselineImmutabilityTest.landingUsesTheDeliveredTipEvenWhenEarlierFeatureCommitsAreAncestors"
       ],
-      "disposition": "The initial 26 application/test changes passed the registered path audit. Repeat the audit on the documentation tip and its integration merge parent."
+      "disposition": "The 28-path documentation candidate passed its full local path audit at 6b5ee6c. The reviewed merge parent supplies the post-landing boundary."
     },
     {
       "ac_id": "AC-608.3",
@@ -441,7 +448,7 @@
       "verification_check_id": "local-android-unit-tests",
       "validation_test_id": "TEST-OBS-627",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.core.LocalBuildSeparationTest.settingsAbsentOnNormalLocalLaunchAndRecreation",
         "com.weback.robot.core.LocalBuildSeparationTest.testCloudPilotClassesAndCloudTestSuitesAbsentFromLocalClasspath",
@@ -457,9 +464,10 @@
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-628",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
-        "com.weback.robot.app.local.diagnostics.DiagnosticExportFormatTest.completeDeterministicExportHasOnlyTheSignedMetrics"
+        "com.weback.robot.app.local.diagnostics.DiagnosticExportFormatTest.completeDeterministicExportHasOnlyTheSignedMetrics",
+        "com.weback.robot.app.local.diagnostics.DiagnosticExportFormatTest.scalarFieldsAndHistoryEnvelopeFollowTheirRespectiveGrammars"
       ],
       "supplemental_evidence": {
         "sha": "59a64884db51fe9bc854c37ad0358d3be65b1c59",
@@ -476,7 +484,7 @@
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-629",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.app.local.diagnostics.DiagnosticExportFormatTest.newestBoundedWholeHistoryLinesSurviveAndInvalidEntriesAreExcluded"
       ]
@@ -488,7 +496,7 @@
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-630",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.app.local.diagnostics.DiagnosticExportFormatTest.completeDeterministicExportHasOnlyTheSignedMetrics",
         "com.weback.robot.app.local.diagnostics.DiagnosticInspectorNoIdentifiersTest.rejectsCorrelatingIdentifiers"
@@ -501,7 +509,7 @@
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-631",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.app.local.diagnostics.DiagnosticExportFormatTest.optionalLabelCannotChangeLineStructureOrPublishAnAddress"
       ]
@@ -513,7 +521,7 @@
       "verification_check_id": "pilot-android-unit-tests",
       "validation_test_id": "TEST-OBS-632",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.ui.map.DiagnosticInspectorScreenTest.pinnedActionsAndDisclosuresStayReachableInBothTerminalStates"
       ]
@@ -525,7 +533,7 @@
       "verification_check_id": "pilot-android-unit-tests",
       "validation_test_id": "TEST-OBS-633",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.ui.map.DiagnosticInspectorNavigationTest.backgroundOnInspectorRevokesIdleConsentAndNavigationPreservesAnActiveSession",
         "com.weback.robot.ui.map.DiagnosticInspectorNavigationTest.mapEntrySurvivesRecreationAndBackReturnsToTheSameSession",
@@ -539,7 +547,7 @@
       "verification_check_id": "pilot-android-unit-tests",
       "validation_test_id": "TEST-OBS-634",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.ui.map.DiagnosticInspectorScreenTest.pinnedActionsAndDisclosuresStayReachableInBothTerminalStates"
       ],
@@ -557,7 +565,7 @@
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-635",
       "status": "VERIFIED",
-      "tested_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "junit_identities": [
         "com.weback.robot.app.local.diagnostics.DiagnosticSummaryPrivacyReflectionTest.eachStoredFieldIsAFinalScalarOrAnApprovedEnum",
         "com.weback.robot.security.OBS001BaselineImmutabilityTest.codecDomainAndReplaySourceStayFrozen",

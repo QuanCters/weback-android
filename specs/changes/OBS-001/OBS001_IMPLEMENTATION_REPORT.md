@@ -32,6 +32,10 @@ Independent review of `0fdd2ce` cleared the six original findings and identified
 
 The traceability register gives the full JUnit identities for each oracle. The final clean candidate report is keyed by its Git revision under the session’s `obs-candidate-runs` directory. The four-variant integration evidence belongs to the integration revision.
 
+The full 28-path documentation candidate `6b5ee6c` passed all 15 checks, including the local path audit. Fresh JUnit XML recorded 447 debug, 329 local and 428 pilot passes with zero skips. Independent review cleared the privacy and export corrections and identified a missing persistence token in TEST-OBS-620.
+
+At `2fd7c57`, `DiagnosticNoPersistenceScanTest.inspectorCannotPersistOrScheduleWork` passed on the complete inspector source. With an additional synthetic source passing `Json.encodeToString(summary)` into a store, the compiled JUnit test at `6b5ee6c` returned success and the strengthened test returned the expected assertion failure naming the token. Both logs and the clean Debug XML are retained in the evidence session.
+
 ## Shared files
 
 | File | Feature change |
@@ -56,7 +60,7 @@ All 38 original hashes matched the canonical Git objects at `68d2aea811b554a3a9d
 
 ## Changed paths
 
-The table identifies the 26 application and test files at `59a6488`. The two documentation paths below it complete the approved 28-file scope.
+The table identifies the 26 application and test files at `2fd7c57`. The two documentation paths below it complete the approved 28-file scope.
 
 | Path | SHA-256 at tested revision |
 |---|---|
@@ -78,7 +82,7 @@ The table identifies the 26 application and test files at `59a6488`. The two doc
 | `app/src/test/java/com/weback/robot/app/local/diagnostics/DiagnosticInspectorSensitiveDataExclusionTest.kt` | `3fceb6741873ef29dbaf6a501d25755e034f46b78b84c8383a659e8233def29e` |
 | `app/src/test/java/com/weback/robot/app/local/diagnostics/DiagnosticMemoryBoundsTest.kt` | `cc6cceb698641882f62cf30b0c340bcc34e6e6e39f29cc2ec25e02c69934ea47` |
 | `app/src/test/java/com/weback/robot/app/local/diagnostics/DiagnosticNoNetworkInitiationTest.kt` | `053945ec689684e975c70ebc9f920b74c7d45bc46675d14f22d9fd8539be80f0` |
-| `app/src/test/java/com/weback/robot/app/local/diagnostics/DiagnosticNoPersistenceScanTest.kt` | `2a8ac3b33476fd2df7baa5bef6d8cbeac9bebe30cbf5411a3362dc36a644f78c` |
+| `app/src/test/java/com/weback/robot/app/local/diagnostics/DiagnosticNoPersistenceScanTest.kt` | `fffd54a698304f7cac0d0b27c7c5ffd30ef66cfe706837cad645899d7ac1c282` |
 | `app/src/test/java/com/weback/robot/app/local/diagnostics/DiagnosticSummaryContractTest.kt` | `098448ff8b00b6ff99c99804c8de222e166490dc12df4ed8c7f15b2167c4598d` |
 | `app/src/test/java/com/weback/robot/app/local/diagnostics/DiagnosticSummaryPrivacyReflectionTest.kt` | `d7135fb4d4c6fda088730b00b0dca5cab43b6d09cf9d5c6584e4261437135b2c` |
 | `app/src/test/java/com/weback/robot/app/local/diagnostics/DiagnosticSummaryTerminalCoverageTest.kt` | `9cf773b665d9904ae42c70ad0fd91930f821e93076479eba593b9a4da7d7394b` |
