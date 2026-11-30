@@ -2821,7 +2821,7 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [],
-      "next_action": "Reproduce loss of direct Stop at the Diagnostics host while a local observation is active. Preserve read-only inspector and existing map consent.",
+      "next_action": "Reproduce missing direct Stop on active Diagnostics. Confirm opening and returning preserve the source and leaving for the dashboard tears it down.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
