@@ -78,7 +78,7 @@ class PilotFreshChallengeTest {
                 val mode by controller.pilotModeState.collectAsState()
                 val reason by controller.lastAbortReason.collectAsState()
                 PilotReadinessSheet(
-                    state = PilotSheetUiState(modeState = mode, authorizationId = gate.currentContext?.authorizationId,
+                    state = PilotSheetUiState(modeState = mode, authorizationId = gate.currentContext?.authorizationId.orEmpty(),
                         modeLabel = "Mock fixture $revision", approvedAuthOrigin = origin, pinnedApiOrigin = null,
                         pinnedWssOrigin = null, remainingObservationMs = 60_000L, connectionState = ConnectionState.Disconnected(),
                         inventoryState = InventoryState.Idle, selectedDevice = null, lastAbortReason = reason,
@@ -155,6 +155,11 @@ class PilotFreshChallengeTest {
         input("region", "+1")
         input("account", "owner@fixture.invalid")
         val submit = ui.onNodeWithTag("btn_pilot_submit_login").performScrollTo()
+        submit.performTouchInput { click() }
+        ui.runOnIdle {
+            assertEquals("Incomplete input must not reach the submit callback", 1, submissions)
+            assertEquals("Incomplete input must not reach the gateway", 1, calls)
+        }
         submit.assertIsNotEnabled()
         input("password", "second-fixture")
         submit.assertIsEnabled()
