@@ -26,17 +26,12 @@ import java.util.concurrent.TimeUnit
 import kotlin.coroutines.coroutineContext
 import com.weback.robot.security.useSessionResponse
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.KSerializer
-import kotlinx.serialization.builtins.nullable
-import kotlinx.serialization.builtins.serializer
-import kotlinx.serialization.encoding.Decoder
-import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonDecoder
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.MediaType.Companion.toMediaType
@@ -89,8 +84,7 @@ class OkHttpDeviceInventoryGateway(
         data class ThingStatusDto(
             val connected: Boolean? = null,
             @SerialName("working_status") val workingStatus: String? = null,
-            @SerialName("battery_level")
-            @Serializable(with = BatteryLevelSerializer::class) val batteryLevel: Int? = null,
+            @SerialName("battery_level") val batteryLevel: JsonElement? = null,
             @SerialName("error_info") val errorInfo: Int? = null
         )
     }
@@ -192,7 +186,9 @@ class OkHttpDeviceInventoryGateway(
     }
 
     private fun parseBody(rawBody: String, receivedAtElapsedMs: Long): InventoryFetchResult {
-        if (hasRawStringControl(rawBody)) return InventoryFetchResult.Failure(ConnectivityError.MalformedPayload)
+        if (!StrictJsonKeyUniquenessValidator.hasUniqueObjectKeys(rawBody)) {
+            return InventoryFetchResult.Failure(ConnectivityError.MalformedPayload)
+        }
         val parsed = try {
             json.decodeFromString<InventoryResponseEnvelope>(rawBody)
         } catch (_: Throwable) {
@@ -210,7 +206,7 @@ class OkHttpDeviceInventoryGateway(
             val subType = dto.subType.orEmpty()
             val nickname = dto.thingNickname?.takeIf { it.isNotBlank() } ?: thingName
             val capability = DeviceCapabilityClassifier.classify(subType)
-            val battery = dto.thingStatus?.batteryLevel
+            val battery = decodeBattery(dto.thingStatus?.batteryLevel)
             val observation = dto.thingStatus?.let { status ->
                 InventoryObservation(
                     batteryPercentage = battery?.takeIf { it in 0..100 },
@@ -243,23 +239,17 @@ class OkHttpDeviceInventoryGateway(
         return InventoryFetchResult.Success(items, receivedAtElapsedMs)
     }
 
-    // Decode each occurrence before a later member can overwrite the DTO property.
-    private object BatteryLevelSerializer : KSerializer<Int?> {
-        private val integer = Int.serializer().nullable
-        override val descriptor = integer.descriptor
+    companion object {
+        private const val MAX_RESPONSE_BYTES = 2_097_152
 
-        override fun serialize(encoder: Encoder, value: Int?) = integer.serialize(encoder, value)
-
-        override fun deserialize(decoder: Decoder): Int? {
-            val element = (decoder as JsonDecoder).decodeJsonElement()
-            if (element == JsonNull) return null
+        private fun decodeBattery(element: JsonElement?): Int? {
+            if (element == null || element == JsonNull) return null
             val token = element as? JsonPrimitive ?: throw SerializationException("Malformed inventory battery field")
             if (token.isString) return null
             val number = token.content
-            if (number.firstOrNull() !in '0'..'9' && !number.startsWith('-') ||
-                !StrictJsonKeyUniquenessValidator.hasUniqueObjectKeys(number)
-            ) throw SerializationException("Malformed inventory battery number")
-
+            if (number.first() !in '0'..'9' && !number.startsWith('-')) {
+                throw SerializationException("Malformed inventory battery number")
+            }
             number.toIntOrNull()?.let { return it }
             // A validated zero significand stays zero even when the exponent cannot fit in BigDecimal.
             val significand = number.asSequence().takeWhile { it != 'e' && it != 'E' }
@@ -272,26 +262,6 @@ class OkHttpDeviceInventoryGateway(
                 // The exponent of a syntactically valid number may exceed BigDecimal's scale range.
                 null
             }
-        }
-    }
-
-    companion object {
-        private const val MAX_RESPONSE_BYTES = 2_097_152
-
-        // The JSON decoder unescapes strings before exposing JsonPrimitive. Check raw controls
-        // while escapes and structural whitespace are still distinguishable.
-        private fun hasRawStringControl(body: String): Boolean {
-            var inString = false
-            var escaped = false
-            for (c in body) {
-                if (inString && c < ' ') return true
-                when {
-                    escaped -> escaped = false
-                    inString && c == '\\' -> escaped = true
-                    c == '"' -> inString = !inString
-                }
-            }
-            return false
         }
 
         internal fun observedMode(rawStatus: String?): RobotMode? = when (rawStatus?.trim()?.lowercase()) {
