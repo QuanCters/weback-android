@@ -209,6 +209,35 @@ class ReplayClockRepositoryTest {
         verifyPausedConcreteDelivery(loadFails = true)
     }
 
+    @Test fun concreteReplayRetainsAlreadyDispatchedEofThroughPause() {
+        val producer = TestCoroutineScheduler()
+        val consumer = TestCoroutineScheduler()
+        var reads = 0
+        val frame = HoslamTestFixtures.buildMapFrameBytes(1, 1, byteArrayOf(13))
+        val source = SyntheticReplayTelemetrySource(
+            fixtureBytesProvider = { reads++; frame }, expectedSha256Hex = null,
+            ioDispatcher = StandardTestDispatcher(producer), stepDelayMs = 0
+        )
+        LocalMapRepository(source, TestDispatcherProvider(StandardTestDispatcher(consumer)), MonotonicClock { 0L }).use { repo ->
+            repo.startSession()
+            consumer.runCurrent()
+            producer.runCurrent()
+            consumer.runCurrent()
+            assertEquals(1L, repo.state.value.mapCount)
+            producer.runCurrent()
+            repo.pauseReplay()
+            consumer.runCurrent()
+            assertEquals(SyntheticReplayPlaybackState.PAUSED, repo.state.value.replayState)
+            assertEquals(LocalMapTerminalReason.NONE, repo.state.value.terminalReason)
+            repo.playOrResumeReplay()
+            consumer.runCurrent()
+            assertEquals(SyntheticReplayPlaybackState.COMPLETED, repo.state.value.replayState)
+            assertEquals(LocalMapTerminalReason.REMOTE_EOF, repo.state.value.terminalReason)
+            assertEquals(1L, repo.state.value.mapCount)
+            assertEquals(1, reads)
+        }
+    }
+
     private fun verifyPausedConcreteDelivery(loadFails: Boolean) {
         val producer = TestCoroutineScheduler()
         val consumer = TestCoroutineScheduler()
