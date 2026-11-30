@@ -2,6 +2,8 @@ package com.weback.robot.ui.map
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,6 +13,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -20,6 +23,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.weback.robot.app.local.LocalMapConnectionState
 import com.weback.robot.app.local.LocalMapRepositoryState
 import com.weback.robot.domain.map.RasterSnapshot
+import com.weback.robot.protocol.local.LocalTelemetrySourceKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -31,6 +35,51 @@ import org.robolectric.annotation.Config
 @RunWith(AndroidJUnit4::class)
 class Ux001LayoutTest {
     @get:Rule val ui = createComposeRule()
+
+    @Test @Config(qualifiers = "w411dp-h780dp-port-mdpi")
+    fun tenSafetyControlsKeepTheirFullLabelsOnOneLineAcrossWidthsAndScales() {
+        val labels = mapOf(
+            "btn_live_stop" to "Stop Live", "btn_live_connect" to "Connect Live",
+            "btn_live_reconnect" to "Reconnect", "btn_replay_play" to "Play Replay",
+            "btn_replay_pause" to "Pause Replay", "btn_replay_restart" to "Restart Replay",
+            "btn_map_zoom_in" to "Zoom +", "btn_map_zoom_out" to "Zoom -",
+            "btn_map_pan_right" to "Pan +", "btn_map_reset_view" to "Reset View"
+        )
+        val state = MapViewModel.mapToUiState(LocalMapRepositoryState(
+            sourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY
+        )).copy(supportsLiveLan = true)
+        var width by mutableStateOf(320)
+        var scale by mutableStateOf(2f)
+        ui.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, scale)) {
+                Box(Modifier.requiredSize(width.dp, 780.dp)) {
+                    MapScreen(state, {}, {}, {}, {})
+                }
+            }
+        }
+        for (testWidth in listOf(320, 360, 411)) {
+            for (testScale in listOf(2f, 1.3f, 1f)) {
+                ui.runOnIdle { width = testWidth; scale = testScale }
+                for ((tag, label) in labels) {
+                    ui.onNodeWithTag(tag).assertTextEquals(label)
+                    val actual = height(tag)
+                    assertTrue("$tag measured ${actual}dp at ${testWidth}dp x $testScale", actual in 48f..56f)
+                }
+            }
+        }
+    }
+
+    @Test @Config(qualifiers = "w320dp-h640dp-port-mdpi")
+    fun twoLineControlExceedsTheSingleLineHeightBound() {
+        ui.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, 2f)) {
+                Button(onClick = {}, modifier = Modifier.testTag("two_line_control")) {
+                    Text("First line\nSecond line")
+                }
+            }
+        }
+        assertTrue(height("two_line_control") > 56f)
+    }
 
     private fun height(tag: String): Float {
         val bounds = ui.onNodeWithTag(tag).getUnclippedBoundsInRoot()
