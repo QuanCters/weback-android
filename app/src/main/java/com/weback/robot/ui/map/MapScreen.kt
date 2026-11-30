@@ -48,6 +48,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.HorizontalAlignmentLine
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -66,6 +68,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
+import kotlin.math.roundToInt
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
@@ -246,17 +250,24 @@ fun MapScreen(
             }
             val body = Modifier.fillMaxSize().padding(innerPadding)
             if (twoPane) {
-                Column(body) {
-                    if (wideDock) dock()
-                    Row(Modifier.weight(1f)) {
-                        Column(Modifier.weight(1.6f)) {
-                            if (!wideDock) dock()
-                            MapScrollColumn(Modifier.weight(1f), verticalPadding = 0.dp) { map() }
+                val mapPane: @Composable () -> Unit = {
+                    MapScrollColumn(Modifier.fillMaxSize(), verticalPadding = 0.dp) { map() }
+                }
+                val controlPane: @Composable () -> Unit = {
+                    Column {
+                        MapScrollColumn(Modifier.weight(1f)) { details() }
+                        if (hasReservation) ObsReservedSlot()
+                    }
+                }
+                if (wideDock) {
+                    EnlargedLandscapePanes(body, dock, mapPane, controlPane)
+                } else {
+                    Row(body) {
+                        Column(Modifier.fillMaxWidth(mapPaneFraction)) {
+                            dock()
+                            mapPane()
                         }
-                        Column(Modifier.weight(1f)) {
-                            MapScrollColumn(Modifier.weight(1f)) { details() }
-                            if (hasReservation) ObsReservedSlot()
-                        }
+                        controlPane()
                     }
                 }
             } else {
@@ -315,6 +326,39 @@ private fun CompactPortraitMapBar(title: @Composable () -> Unit, actions: @Compo
                     }
                 }
             }
+        }
+    }
+}
+
+private const val mapPaneFraction = 1.6f / 2.6f
+private val mapHeaderBottom = HorizontalAlignmentLine(::maxOf)
+private val controlHeaderBottom = HorizontalAlignmentLine(::maxOf)
+
+private fun Modifier.reportHeaderBottom(line: HorizontalAlignmentLine) = layout { measurable, constraints ->
+    val header = measurable.measure(constraints)
+    layout(header.width, header.height, mapOf(line to header.height)) { header.placeRelative(0, 0) }
+}
+
+@Composable
+private fun EnlargedLandscapePanes(
+    modifier: Modifier,
+    dock: @Composable () -> Unit,
+    map: @Composable () -> Unit,
+    controls: @Composable () -> Unit
+) {
+    Layout(content = { dock(); map(); controls() }, modifier = modifier) { children, constraints ->
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val headers = children[0].measure(constraints.copy(minHeight = 0))
+        val mapTop = headers[mapHeaderBottom]
+        val controlTop = headers[controlHeaderBottom]
+        val mapWidth = (width * mapPaneFraction).roundToInt()
+        val mapPane = children[1].measure(Constraints.fixed(mapWidth, height - mapTop))
+        val controlPane = children[2].measure(Constraints.fixed(width - mapWidth, height - controlTop))
+        layout(width, height) {
+            headers.placeRelative(0, 0)
+            mapPane.placeRelative(0, mapTop)
+            controlPane.placeRelative(mapWidth, controlTop)
         }
     }
 }
@@ -400,21 +444,24 @@ private fun SourceStateDock(
             )
         }
         Column(
-            Modifier.fillMaxWidth().heightIn(min = minimumHeight).padding(horizontal = if (wideDock) 2.dp else 8.dp),
+            Modifier.fillMaxWidth().heightIn(min = minimumHeight).padding(horizontal = if (wideDock) 0.dp else 8.dp),
             verticalArrangement = Arrangement.Center
         ) {
             if (wideDock) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(2f)) {
-                        badge(Modifier.fillMaxWidth())
-                        state(Modifier.fillMaxWidth())
-                    }
-                    Column(Modifier.width(stopTextWidth + stopPadding * 2 + 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        age(Modifier.fillMaxWidth())
+                Row(Modifier.fillMaxWidth()) {
+                    Row(
+                        Modifier.fillMaxWidth(mapPaneFraction).reportHeaderBottom(mapHeaderBottom)
+                            .heightIn(min = minimumHeight).padding(horizontal = 2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        state(Modifier.weight(1f))
                         if (showStop) stop(Modifier)
                     }
-                    Column(Modifier.weight(3.1f)) {
+                    Column(Modifier.weight(1f).reportHeaderBottom(controlHeaderBottom)
+                        .padding(horizontal = 2.dp)) {
+                        badge(Modifier.fillMaxWidth())
+                        age(Modifier.fillMaxWidth())
                         warning()
                         isolation(Modifier.fillMaxWidth())
                     }
