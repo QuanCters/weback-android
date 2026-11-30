@@ -208,6 +208,44 @@ class Ux001LayoutTest {
     fun landscapeWindowsPlaceTheRasterAndControlsInIndependentPanes() =
         checkWindows(listOf(780 to 360, 640 to 320))
 
+    @Test @Config(qualifiers = "w780dp-h360dp-land-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun landscapeInitiallyDisplaysTheFullRasterFloor() {
+        renderLandscape(780, 360, 1f)
+        ui.onNodeWithTag("local_map_state_label").assertIsDisplayed()
+        ui.onNodeWithTag("btn_live_stop").assertIsDisplayed().assertIsEnabled()
+        val visible = ui.onNodeWithTag("map_canvas").fetchSemanticsNode().boundsInRoot
+        assertTrue("Visible raster height ${visible.height}px at mdpi", visible.height >= 180f)
+    }
+
+    @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun compactLandscapeRestartLabelFitsAtDoubleScale() {
+        renderLandscape(640, 320, 2f)
+        val restart = ui.onNodeWithTag("btn_replay_restart").assertTextEquals("Restart Replay")
+        val results = mutableListOf<TextLayoutResult>()
+        restart.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+        val label = results.single()
+        assertEquals("Restart Replay line count", 1, label.lineCount)
+        assertTrue("Restart Replay overflows its text box", !label.hasVisualOverflow)
+    }
+
+    private fun renderLandscape(width: Int, height: Int, scale: Float) {
+        val state = MapViewModel.mapToUiState(LocalMapRepositoryState(
+            connectionState = LocalMapConnectionState.STREAMING,
+            sourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY,
+            supportsLiveLan = true,
+            currentSnapshot = RasterSnapshot(2, 2, byteArrayOf(0, 1, 2, 3))
+        )).copy(canStopLive = true)
+        ui.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, scale)) {
+                Box(Modifier.requiredSize(width.dp, height.dp)) {
+                    MapScreen(state, {}, {}, {}, {})
+                }
+            }
+        }
+    }
+
     private fun checkWindows(sizes: List<Pair<Int, Int>>) {
         val raster = RasterSnapshot(2, 2, byteArrayOf(0, 1, 2, 3))
         val model = MapViewModel.mapToUiState(LocalMapRepositoryState(
