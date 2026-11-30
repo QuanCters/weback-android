@@ -841,7 +841,8 @@
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-54264b6-review.md",
           "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-binding-54264b6-Debug.json",
           "next_candidate": "fef3562b41c47a873a4ac22212e95b98dc036961"
-        }
+        },
+        "dispatch_red_fef3562": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-dispatch-fef3562-red.log"
       },
       "integration_sha": "7cd694c69b32eb6e2dc063d168edeb074ea2b37c"
     },
@@ -1049,6 +1050,18 @@
           "result": "HOLD",
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-e7ff1e9-review.md",
           "candidate": "e7ff1e99b242ab8040529ae7a0fd706d1af552dc"
+        },
+        "wb007-failure-reasons-5fd243e-Debug": {
+          "sha": "5fd243ed26879a32d6c3ed755036242af26e3091",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-failure-reasons-5fd243e-Debug.json",
+          "passed": 41,
+          "variant": "Debug"
+        },
+        "wb007-failure-reasons-5fd243e-Pilot": {
+          "sha": "5fd243ed26879a32d6c3ed755036242af26e3091",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-failure-reasons-5fd243e-Pilot.json",
+          "passed": 41,
+          "variant": "Pilot"
         }
       },
       "integrated_validation": {
@@ -2319,7 +2332,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Define and verify per-model mode identifiers and preconditions. Physical movement and readback require their own authorization.",
+      "next_action": "Reproduce premature mode settlement. Cover delayed eligibility, zero-write rejections and the automatic-only UI. Rerun protected timing cases and obtain exact-candidate review.",
       "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2350,7 +2363,12 @@
           "revision": "964ddfa2d55df75ac63066814edf930609b50761",
           "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-profiles-964ddfa-Debug.json",
           "passed": 35,
-          "review": "PENDING"
+          "review": "HOLD"
+        },
+        "review_964ddfa": {
+          "result": "HOLD",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-964ddfa-review.md",
+          "candidate": "964ddfa2d55df75ac63066814edf930609b50761"
         }
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb017-9008e9a-wb018-9ffc229-review.md",
@@ -2408,6 +2426,18 @@
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-22a21a0-review.md",
           "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-calibration-repair-22a21a0-Debug.json",
           "next_candidate": "1a77ccabf00b494b25cd7724ba9251c66ccbd6f0"
+        },
+        "wb019-calibration-6981d23-Debug": {
+          "sha": "6981d231ec9b225c49ccf3d8b7987de5ab587ef4",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-calibration-6981d23-Debug.json",
+          "passed": 16,
+          "variant": "Debug"
+        },
+        "wb019-world-landmark-6981d23-Debug": {
+          "sha": "6981d231ec9b225c49ccf3d8b7987de5ab587ef4",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-world-landmark-6981d23-Debug.json",
+          "passed": 18,
+          "variant": "Debug"
         }
       },
       "review": "Independent review confirmed all six literal ARGB values and production bitmap helper."
@@ -2472,6 +2502,12 @@
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-8b959b1-review.md",
           "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-trajectory-8b959b1-Debug.json",
           "next_candidate": "b39fa250718575f4a37c5f7b4d18b97fd884e8ca"
+        },
+        "wb020-combined-3919383-Debug": {
+          "sha": "391938349f72cf8a402e87ea3f03b7a8c819a164",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-combined-3919383-Debug.json",
+          "passed": 19,
+          "variant": "Debug"
         }
       },
       "integrated_validation": {
@@ -2523,7 +2559,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Verify typed synthetic pose freshness, axes and withholding rules.",
+      "next_action": "Repair fractional marker bounds, probe actual pixels and independently exercise zero-width geometry before making simulator drawing reachable.",
       "integration": "LOCAL_INTEGRATION_af08b4a_DEBUG_LOCAL_PILOT_PASS",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2548,6 +2584,11 @@
           "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-pose-9e959b7-Debug.json",
           "passed": 15,
           "review": "PENDING"
+        },
+        "review_9e959b7": {
+          "result": "HOLD",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-9e959b7-review.md",
+          "candidate": "9e959b78dedd71c16936895698c5feda1b1df018"
         }
       },
       "integrated_validation": {
@@ -3948,6 +3989,15 @@
       "regression": "SyntheticCalibrationTest.shiftedPixelCannotReuseATrainingWorldLandmarkWithinTolerance",
       "test_commit": "1a77ccabf00b494b25cd7724ba9251c66ccbd6f0",
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-22a21a0-review.md",
+      "status": "REVIEW_FINDING"
+    },
+    {
+      "id": "WB-018-DEF-UNWRITTEN-MODE",
+      "feature": "WB-018",
+      "requirement": "WB-018-VAL-03",
+      "candidate": "964ddfa2d55df75ac63066814edf930609b50761",
+      "root_cause": "A matching report releases the shared reservation before its delayed fixture write.",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-964ddfa-review.md",
       "status": "REVIEW_FINDING"
     }
   ],
