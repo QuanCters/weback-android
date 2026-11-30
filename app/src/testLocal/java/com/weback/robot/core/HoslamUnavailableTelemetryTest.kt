@@ -121,6 +121,18 @@ class HoslamUnavailableTelemetryTest {
             Regex("""\d+\s*%|Synthetic Error #\d+|(?:fault|error) code\s*[:=]?\s*\d+""",
                 RegexOption.IGNORE_CASE).containsMatchIn(text)
 
+    @Test fun projectionOracleRejectsLabeledAndStandaloneRobotModes() {
+        val modes = listOf("CHARGING", "PAUSED", "RETURNING_DOCK", "DORMANT", "IDLE", "DOCK", "CLEAN", "FAULT")
+        for (mode in modes) {
+            assertTrue("Labeled $mode", assertsRobotReading("Mode: $mode"))
+            assertTrue("Spoken $mode", assertsRobotReading("Robot mode, $mode"))
+            assertTrue("Split $mode", listOf("Mode", mode).any(::assertsRobotReading))
+        }
+        for (mapLabel in listOf("Mode: Replay", "Live", "No active session", "Stop Live")) {
+            assertFalse(mapLabel, assertsRobotReading(mapLabel))
+        }
+    }
+
     @Test fun projectionOracleRejectsSplitDashboardRows() {
         for (row in listOf("Simulator Fault Code", "Synthetic Error #7", "81%", "FAULT", "Docked and charging")) {
             assertTrue(row, assertsRobotReading(row))
