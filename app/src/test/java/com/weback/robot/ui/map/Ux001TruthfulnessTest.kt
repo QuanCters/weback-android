@@ -219,9 +219,9 @@ class Ux001TruthfulnessTest {
                         scanCode(inTemplate = true)
                         decoded.append(' ')
                     }
-                    source[offset] == '$' && source.getOrNull(offset + 1)?.isJavaIdentifierStart() == true -> {
+                    source[offset] == '$' && source.getOrNull(offset + 1)?.let { it == '_' || it.isLetter() } == true -> {
                         offset += 2
-                        while (source.getOrNull(offset)?.isJavaIdentifierPart() == true) offset++
+                        while (offset < source.length && (source[offset] == '_' || source[offset].isLetterOrDigit())) offset++
                         decoded.append(' ')
                     }
                     delimiter.length == 1 && source[offset] == '\\' -> {
