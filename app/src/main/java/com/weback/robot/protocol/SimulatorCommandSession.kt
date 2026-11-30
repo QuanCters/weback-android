@@ -1,5 +1,7 @@
-package com.weback.robot.domain.control
+package com.weback.robot.protocol
 
+import com.weback.robot.domain.control.RobotStateMachine
+import com.weback.robot.domain.control.TransitionDecision
 import com.weback.robot.domain.model.CommandExecutionState
 import com.weback.robot.domain.model.CommandRejectionReason
 import com.weback.robot.domain.model.CommandResult

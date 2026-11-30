@@ -4,7 +4,6 @@ import com.weback.robot.core.DefaultDispatcherProvider
 import com.weback.robot.core.DispatcherProvider
 import com.weback.robot.core.MonotonicClock
 import com.weback.robot.core.SystemMonotonicClock
-import com.weback.robot.domain.control.SimulatorCommandSession
 import com.weback.robot.domain.control.RobotStateMachine
 import com.weback.robot.domain.control.TransitionDecision
 import com.weback.robot.domain.model.CommandRejectionReason

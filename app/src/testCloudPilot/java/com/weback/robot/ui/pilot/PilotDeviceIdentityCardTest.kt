@@ -66,6 +66,8 @@ class PilotDeviceIdentityCardTest {
                 "Authorized Target Robot (Read-Only Inventory, Zero WS)",
                 "Fixture [TARGET]",
                 "subType=xs-x8-eu- | admin=true | MvpSupportedShadowWs",
+                "Historical cloud inventory snapshot · Device update time unknown",
+                "Read age unavailable",
                 snapshotLine,
                 unavailable
             )

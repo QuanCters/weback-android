@@ -1,6 +1,5 @@
 package com.weback.robot.protocol
 
-import com.weback.robot.domain.control.SimulatorCommandSession
 import com.weback.robot.domain.model.CommandResult
 import com.weback.robot.domain.model.RobotCommand
 import com.weback.robot.domain.model.RobotState
