@@ -229,19 +229,20 @@ class MapViewModel(
                 else -> "UNKNOWN_ERROR"
             }
 
+            val pausedReplay = repoState.sourceKind == LocalTelemetrySourceKind.SYNTHETIC_REPLAY &&
+                repoState.replayState == SyntheticReplayPlaybackState.PAUSED
+            val pausedLabel = "PAUSED (SYNTHETIC REPLAY)"
             val connectionStateLabel = when (repoState.connectionState) {
                 LocalMapConnectionState.IDLE -> "IDLE"
-                LocalMapConnectionState.CONNECTING -> "CONNECTING"
-                LocalMapConnectionState.WAITING_FOR_MAP -> "WAITING FOR FIRST MAP"
+                LocalMapConnectionState.CONNECTING -> if (pausedReplay) pausedLabel else "CONNECTING"
+                LocalMapConnectionState.WAITING_FOR_MAP -> if (pausedReplay) pausedLabel else "WAITING FOR FIRST MAP"
                 LocalMapConnectionState.STREAMING -> when {
-                    repoState.sourceKind == LocalTelemetrySourceKind.SYNTHETIC_REPLAY &&
-                        repoState.replayState == SyntheticReplayPlaybackState.PAUSED ->
-                        "PAUSED (SYNTHETIC REPLAY)"
+                    pausedReplay -> pausedLabel
                     repoState.sourceKind == LocalTelemetrySourceKind.SYNTHETIC_REPLAY ->
                         "PLAYING (SYNTHETIC REPLAY — NOT LIVE)"
                     else -> "STREAMING (LIVE)"
                 }
-                LocalMapConnectionState.STALE -> "STALE"
+                LocalMapConnectionState.STALE -> if (pausedReplay) pausedLabel else "STALE"
                 LocalMapConnectionState.DISCONNECTED -> when {
                     repoState.terminalReason == LocalMapTerminalReason.SESSION_LIMIT_REACHED &&
                         repoState.currentSnapshot != null -> "DISCONNECTED / STALE (180s session limit)"
