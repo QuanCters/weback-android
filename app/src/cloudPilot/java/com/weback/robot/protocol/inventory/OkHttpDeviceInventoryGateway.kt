@@ -14,6 +14,7 @@ import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.domain.model.SessionCredentials
 import com.weback.robot.domain.pilot.PilotAdmissionTicket
+import com.weback.robot.protocol.pilot.StrictJsonKeyUniquenessValidator
 import com.weback.robot.protocol.pilot.PilotAdmissionContextElement
 import com.weback.robot.security.DiagnosticEvent
 import com.weback.robot.security.DiagnosticLogger
@@ -27,14 +28,19 @@ import com.weback.robot.security.useSessionResponse
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 import java.net.SocketTimeoutException
+import java.nio.charset.CharacterCodingException
 
 class OkHttpDeviceInventoryGateway(
     private val trustPolicy: EndpointTrustPolicy,
@@ -78,7 +84,7 @@ class OkHttpDeviceInventoryGateway(
         data class ThingStatusDto(
             val connected: Boolean? = null,
             @SerialName("working_status") val workingStatus: String? = null,
-            @SerialName("battery_level") val batteryLevel: Int? = null,
+            @SerialName("battery_level") val batteryLevel: JsonElement? = null,
             @SerialName("error_info") val errorInfo: Int? = null
         )
     }
@@ -172,11 +178,17 @@ class OkHttpDeviceInventoryGateway(
         if (bytes.size > MAX_RESPONSE_BYTES) {
             throw IllegalArgumentException("Inventory response exceeds bounded limit")
         }
-        return bytes.toString(Charsets.UTF_8)
+        return try {
+            bytes.decodeToString(throwOnInvalidSequence = true)
+        } catch (e: CharacterCodingException) {
+            throw SerializationException("Malformed inventory UTF-8", e)
+        }
     }
 
     private fun parseBody(rawBody: String, receivedAtElapsedMs: Long): InventoryFetchResult {
-        if (rawBody.isBlank()) return InventoryFetchResult.Failure(ConnectivityError.MalformedPayload)
+        if (!StrictJsonKeyUniquenessValidator.hasUniqueObjectKeys(rawBody, countEmptyContainers = true)) {
+            return InventoryFetchResult.Failure(ConnectivityError.MalformedPayload)
+        }
         val parsed = try {
             json.decodeFromString<InventoryResponseEnvelope>(rawBody)
         } catch (_: Throwable) {
@@ -194,9 +206,10 @@ class OkHttpDeviceInventoryGateway(
             val subType = dto.subType.orEmpty()
             val nickname = dto.thingNickname?.takeIf { it.isNotBlank() } ?: thingName
             val capability = DeviceCapabilityClassifier.classify(subType)
+            val battery = decodeBattery(dto.thingStatus?.batteryLevel)
             val observation = dto.thingStatus?.let { status ->
                 InventoryObservation(
-                    batteryPercentage = status.batteryLevel?.takeIf { it in 0..100 },
+                    batteryPercentage = battery?.takeIf { it in 0..100 },
                     mode = observedMode(status.workingStatus),
                     errorCode = status.errorInfo
                 )
@@ -204,7 +217,7 @@ class OkHttpDeviceInventoryGateway(
             val initialState = dto.thingStatus?.let { status ->
                 RobotState(
                     name = nickname,
-                    batteryPercentage = (status.batteryLevel ?: 100).coerceIn(0, 100),
+                    batteryPercentage = (battery ?: 100).coerceIn(0, 100),
                     mode = observation?.mode ?: RobotMode.IDLE,
                     isDustbinClean = true,
                     errorCode = status.errorInfo ?: 0
@@ -228,6 +241,28 @@ class OkHttpDeviceInventoryGateway(
 
     companion object {
         private const val MAX_RESPONSE_BYTES = 2_097_152
+
+        private fun decodeBattery(element: JsonElement?): Int? {
+            if (element == null || element == JsonNull) return null
+            val token = element as? JsonPrimitive ?: throw SerializationException("Malformed inventory battery field")
+            if (token.isString) return null
+            val number = token.content
+            if (number.first() !in '0'..'9' && !number.startsWith('-')) {
+                throw SerializationException("Malformed inventory battery number")
+            }
+            number.toIntOrNull()?.let { return it }
+            // A validated zero significand stays zero even when the exponent cannot fit in BigDecimal.
+            val significand = number.asSequence().takeWhile { it != 'e' && it != 'E' }
+            if (significand.none { it in '1'..'9' }) return 0
+            return try {
+                java.math.BigDecimal(number).intValueExact()
+            } catch (_: ArithmeticException) {
+                null
+            } catch (_: NumberFormatException) {
+                // The exponent of a syntactically valid number may exceed BigDecimal's scale range.
+                null
+            }
+        }
 
         internal fun observedMode(rawStatus: String?): RobotMode? = when (rawStatus?.trim()?.lowercase()) {
             "autoclean", "clean", "cleaning", "spotclean", "edgeclean", "mopping" -> RobotMode.CLEAN

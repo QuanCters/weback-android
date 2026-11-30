@@ -62,9 +62,36 @@ class SimulatorScheduleTest {
     }
 
     @Test fun unsupportedActionCannotBeReviewed() {
-        val s = SimulatorSchedules(friday, capabilities = emptySet())
+        var requests = 0
+        val s = SimulatorSchedules(friday, capabilities = emptySet(), reply = {
+            requests++
+            FixtureReply.READBACK
+        })
         assertNull(s.review(Action.CREATE, timing = weekly))
         assertTrue(s.state.value.rows.isEmpty())
+        assertEquals(0, requests)
+    }
+
+    @Test fun confirmingReactivationTwiceSendsOneRequestForTheExistingRow() {
+        var requests = 0
+        val schedules = SimulatorSchedules(friday, reply = {
+            requests++
+            FixtureReply.READBACK
+        })
+        schedules.confirm(requireNotNull(schedules.review(Action.CREATE, timing = weekly)))
+        schedules.confirm(requireNotNull(schedules.review(Action.TOGGLE, schedules.state.value.rows.single())))
+        val disabled = schedules.state.value.rows.single()
+        assertFalse(disabled.enabled)
+        assertEquals(2, requests)
+        val enable = requireNotNull(schedules.review(Action.TOGGLE, disabled))
+        assertEquals(2, requests)
+        schedules.confirm(enable)
+        schedules.confirm(enable)
+        assertEquals(3, requests)
+        val enabled = schedules.state.value.rows.single()
+        assertEquals(disabled.id, enabled.id)
+        assertEquals(weekly, enabled.timing)
+        assertTrue(enabled.enabled)
     }
 
     @Test fun delayedReadbackConflictAndDeleteFailure() {
