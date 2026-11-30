@@ -1,0 +1,60 @@
+package com.weback.robot.map.fixture
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class SyntheticCalibrationTest {
+    private val scope = SyntheticMapScope("sample laser", "fixture v1", "map A", 4, 3, RasterPoint(0.0, 0.0), 7)
+    private val anchors = listOf(
+        Landmark(RasterPoint(0.0, 0.0), CentimetrePoint(10.0, 20.0)),
+        Landmark(RasterPoint(2.0, 0.0), CentimetrePoint(14.0, 20.0)),
+        Landmark(RasterPoint(0.0, 2.0), CentimetrePoint(10.0, 16.0))
+    )
+    private val heldOut = Landmark(RasterPoint(3.0, 1.0), CentimetrePoint(16.0, 18.0))
+
+    @Test fun onlyAnIndependentLandmarkWithinToleranceQualifiesTheFit() {
+        val calibration = requireNotNull(SyntheticCalibration.fit(scope, anchors, heldOut, 0.25))
+        assertEquals(CentimetrePoint(16.0, 18.0), calibration.project(scope, RasterPoint(3.0, 1.0)))
+        assertEquals(CentimetrePoint(12.0, 16.0), calibration.project(scope, RasterPoint(1.0, 2.0)))
+        assertNotNull(SyntheticCalibration.fit(scope, anchors, heldOut.copy(world = CentimetrePoint(16.25, 18.0)), 0.25))
+        assertNull(SyntheticCalibration.fit(scope, anchors, heldOut.copy(world = CentimetrePoint(16.5, 18.0)), 0.25))
+        assertNull(SyntheticCalibration.fit(scope, anchors, anchors.first(), 0.25))
+    }
+
+    @Test fun degenerateAndNonfiniteModelsProduceNoCalibration() {
+        val collinearPixels = anchors.dropLast(1) + anchors.last().copy(pixel = RasterPoint(1.0, 0.0))
+        val collinearWorld = anchors.dropLast(1) + anchors.last().copy(world = CentimetrePoint(12.0, 20.0))
+        assertNull(SyntheticCalibration.fit(scope, collinearPixels, heldOut, 0.25))
+        assertNull(SyntheticCalibration.fit(scope, collinearWorld, heldOut, 0.25))
+        assertNull(SyntheticCalibration.fit(scope, anchors, heldOut.copy(world = CentimetrePoint(Double.NaN, 18.0)), 0.25))
+        assertNull(SyntheticCalibration.fit(scope, anchors, heldOut, Double.POSITIVE_INFINITY))
+    }
+
+    @Test fun scopeChangesAndOutOfBoundsPixelsWithholdProjection() {
+        val calibration = requireNotNull(SyntheticCalibration.fit(scope, anchors, heldOut, 0.25))
+        val changedScopes = listOf(
+            scope.copy(model = "sample other"), scope.copy(firmware = "fixture v2"),
+            scope.copy(mapId = "map B"), scope.copy(width = 5), scope.copy(height = 4),
+            scope.copy(origin = RasterPoint(0.0, 1.0)), scope.copy(generation = 8)
+        )
+        for (changed in changedScopes) assertNull(calibration.project(changed, heldOut.pixel))
+        assertNull(calibration.project(scope, RasterPoint(-1.0, 0.0)))
+        assertNull(calibration.project(scope, RasterPoint(4.0, 1.0)))
+        assertNull(calibration.project(scope, RasterPoint(Double.NaN, 0.0)))
+        assertEquals(heldOut.world, calibration.project(scope, heldOut.pixel))
+    }
+
+    @Test fun onlyIndependentlyLabelledUnsignedByteValuesAreClassified() {
+        val classifier = SyntheticOccupancy(mapOf(
+            16 to OccupancyLabel.FREE, 200 to OccupancyLabel.OBSTACLE, 128 to OccupancyLabel.UNKNOWN
+        ))
+        val pixels = byteArrayOf(16, 200.toByte(), 128.toByte(), 15, 17, 199.toByte(), 201.toByte())
+        assertEquals(listOf(
+            OccupancyLabel.FREE, OccupancyLabel.OBSTACLE, OccupancyLabel.UNKNOWN,
+            OccupancyLabel.UNKNOWN, OccupancyLabel.UNKNOWN, OccupancyLabel.UNKNOWN, OccupancyLabel.UNKNOWN
+        ), pixels.map(classifier::label))
+        assertEquals(byteArrayOf(16, -56, -128, 15, 17, -57, -55).toList(), pixels.toList())
+    }
+}
