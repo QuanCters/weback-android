@@ -25,6 +25,9 @@ import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsEqualTo
@@ -118,6 +121,19 @@ class Ux001AccessibilityTest {
                     size.width >= 48 && size.height >= 48)
             }
         }
+    }
+
+    @Test fun consentCheckboxExposesOneLabelAndItsCheckedState() {
+        var checked by mutableStateOf(false)
+        ui.setContent {
+            MapScreen(liveState.copy(isTargetConfirmed = checked), {}, {}, {}, {},
+                onToggleTargetConfirmed = { checked = it })
+        }
+        val label = "Confirm manual RFC1918 read-only observation on port 9999"
+        val checkbox = ui.onNodeWithTag("checkbox_live_confirm")
+        checkbox.assertTextEquals(label).assertIsOff().performClick()
+        checkbox.assertTextEquals(label).assertIsOn()
+        ui.onAllNodes(hasText(label)).assertCountEquals(1)
     }
 
     @Test fun allFourControlSectionTitlesAreHeadings() {

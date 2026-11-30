@@ -324,6 +324,58 @@ class Ux001LayoutTest {
         }
     }
 
+    @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun compactLandscapeDisplaysRasterAndSecurityFactsInBothInspectorConfigurations() {
+        var diagnostics by mutableStateOf(false)
+        val state = MapViewModel.mapToUiState(LocalMapRepositoryState(
+            connectionState = LocalMapConnectionState.STREAMING, supportsLiveLan = true,
+            sourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY,
+            currentSnapshot = RasterSnapshot(2, 2, byteArrayOf(0, 1, 2, 3))
+        )).copy(canStopLive = true)
+        ui.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, 1f)) {
+                Box(Modifier.requiredSize(640.dp, 320.dp)) {
+                    MapScreen(state, {}, {}, {}, {}, onOpenDiagnostics = if (diagnostics) ({}) else null)
+                }
+            }
+        }
+        for (available in listOf(false, true)) {
+            ui.runOnIdle { diagnostics = available }
+            ui.onNodeWithTag("btn_live_stop").assertIsDisplayed().assertIsEnabled()
+            for (fact in listOf("⚠ unauthenticated • unencrypted • receive-only", "App-level controls only")) {
+                val node = ui.onNode(hasText(fact) and hasAnyAncestor(hasTestTag("source_state_dock"))).assertIsDisplayed()
+                val layout = mutableListOf<TextLayoutResult>()
+                node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layout) }
+                assertTrue("Clipped $fact with diagnostics=$available", !layout.single().hasVisualOverflow)
+            }
+            val visible = ui.onNodeWithTag("map_canvas").fetchSemanticsNode().boundsInRoot.height
+            assertTrue("Visible raster at 640×320, diagnostics=$available: ${visible}px", visible >= 180f)
+        }
+    }
+
+    @Test @Config(qualifiers = "w320dp-h640dp-port-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun enlargedCompactInspectorActionsKeepTheirVisibleNames() {
+        val model = MapViewModel.mapToUiState(LocalMapRepositoryState())
+        ui.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, 2f)) {
+                Box(Modifier.requiredSize(320.dp, 640.dp)) {
+                    MapScreen(model, {}, {}, {}, {}, onOpenDiagnostics = {})
+                }
+            }
+        }
+        for ((tag, label) in listOf("btn_back_to_simulator" to "Back to Simulator",
+            "btn_open_diagnostic_inspector" to "Diagnostics")) {
+            val node = ui.onNodeWithTag(tag).assertIsDisplayed().assertTextEquals(label)
+            val layouts = mutableListOf<TextLayoutResult>()
+            node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            val layout = layouts.single()
+            assertTrue("$label: ${layout.lineCount} lines, ${layout.size}, intrinsic ${layout.multiParagraph.maxIntrinsicWidth}",
+                layout.lineCount == 1 && !layout.hasVisualOverflow)
+        }
+    }
+
     private fun renderLandscape(width: Int, height: Int, scale: Float) {
         val state = MapViewModel.mapToUiState(LocalMapRepositoryState(
             connectionState = LocalMapConnectionState.STREAMING,
