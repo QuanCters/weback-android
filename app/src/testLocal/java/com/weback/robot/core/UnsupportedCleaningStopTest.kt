@@ -1,6 +1,7 @@
 package com.weback.robot.core
 
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -23,12 +24,16 @@ import com.weback.robot.protocol.RobotTransport
 import com.weback.robot.protocol.local.LocalTelemetryEvent
 import com.weback.robot.protocol.local.LocalTelemetrySourceKind
 import com.weback.robot.protocol.local.LocalTelemetryStreamSource
+import com.weback.robot.testutils.TestDispatcherProvider
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -65,12 +70,19 @@ class UnsupportedCleaningStopTest {
             }
             override fun close() = Unit
         }
-        val container = OfflineAppContainer(context = app, robotTransportOverride = robot, localStreamSourceOverride = source)
+        val scheduler = TestCoroutineScheduler()
+        val container = OfflineAppContainer(
+            context = app,
+            dispatcherProvider = TestDispatcherProvider(StandardTestDispatcher(scheduler)),
+            robotTransportOverride = robot,
+            localStreamSourceOverride = source
+        )
         app.replaceContainerForTesting(container)
         try {
             ActivityScenario.launch(MainActivity::class.java).use {
-                ui.onNodeWithTag("btn_clean").performScrollTo().performClick()
-                ui.waitUntil(5_000) { robot.robotState.value.mode == RobotMode.CLEAN }
+                ui.onNodeWithTag("btn_clean").performScrollTo().assertIsEnabled().performClick()
+                ui.runOnIdle { scheduler.runCurrent() }
+                assertEquals(RobotMode.CLEAN, robot.robotState.value.mode)
                 ui.onNodeWithTag("robot_mode_text").performScrollTo().assertTextEquals("CLEAN")
                 ui.onNodeWithTag("btn_stop_cleaning").performScrollTo().assertIsNotEnabled()
                     .performTouchInput { click() }
@@ -81,9 +93,11 @@ class UnsupportedCleaningStopTest {
                 ui.onNodeWithTag("input_live_target_ip").performScrollTo().performTextInput("10.0.0.42")
                 ui.onNodeWithTag("checkbox_live_confirm").performScrollTo().performClick()
                 ui.onNodeWithTag("btn_live_connect").performScrollTo().performClick()
-                ui.waitUntil(5_000) { observing.get() }
+                ui.runOnIdle { scheduler.runCurrent() }
+                assertTrue("Map stream was collected", observing.get())
                 ui.onNodeWithTag("btn_live_stop").performScrollTo().performClick()
-                ui.waitUntil(5_000) { stopped.get() }
+                ui.runOnIdle { scheduler.runCurrent() }
+                assertTrue("Map stream finished", stopped.get())
                 assertEquals(LocalMapTerminalReason.USER_STOPPED, container.localMapRepository.state.value.terminalReason)
 
                 ui.onNodeWithTag("btn_back_to_simulator").performScrollTo().performClick()
