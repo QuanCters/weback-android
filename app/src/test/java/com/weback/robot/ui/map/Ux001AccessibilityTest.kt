@@ -1,5 +1,10 @@
 package com.weback.robot.ui.map
 
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.content.Context
+import android.os.Bundle
+import android.view.View
+import android.view.accessibility.AccessibilityManager
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
@@ -8,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -34,6 +40,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.weback.robot.app.local.LocalMapConnectionState
 import com.weback.robot.app.local.LocalMapRepository
@@ -53,6 +60,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -95,6 +103,50 @@ class Ux001AccessibilityTest {
         for (fact in listOf(liveState.sourceBadgeLabel, "STREAMING (LIVE)", liveState.acceptanceStatusLabel,
             "2x3", "417 ms", "Maps: 7", "Aux: 2", "Trajectory (opaque counts only): 3")) {
             assertTrue("Missing spoken fact: $fact", spoken.contains(fact))
+        }
+    }
+
+    @Test fun platformFocusOrderWithDiagnostics() = assertPlatformFocusOrder(inspectorAvailable = true)
+
+    @Test fun platformFocusOrderWithReservation() = assertPlatformFocusOrder(inspectorAvailable = false)
+
+    private fun assertPlatformFocusOrder(inspectorAvailable: Boolean) {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val manager = context.getSystemService(AccessibilityManager::class.java)
+        shadowOf(manager).apply {
+            setEnabledAccessibilityServiceList(listOf(AccessibilityServiceInfo()))
+            setEnabled(true)
+            setTouchExplorationEnabled(true)
+        }
+        lateinit var host: View
+        ui.setContent {
+            host = LocalView.current
+            MapScreen(liveState, {}, {}, {}, {}, onOpenDiagnostics = if (inspectorAvailable) ({}) else null)
+        }
+        val tags = listOf("btn_back_to_simulator", "local_map_state_label", "btn_live_stop", "local_map_source_badge")
+        val firstFour = tags.map { ui.onNodeWithTag(it).assertIsDisplayed().fetchSemanticsNode().id }
+        val inspector = ui.onNodeWithTag(if (inspectorAvailable) "btn_open_diagnostic_inspector" else "obs_diag_reserved_slot")
+            .assertIsDisplayed().fetchSemanticsNode().id
+        ui.runOnIdle {
+            val provider = requireNotNull(host.accessibilityNodeProvider)
+            // Compose exports these links from the same maps it uses for platform traversalBefore/After.
+            fun adjacent(id: Int, key: String): Int {
+                val node = requireNotNull(provider.createAccessibilityNodeInfo(id))
+                provider.addExtraDataToAccessibilityNodeInfo(id, node, key, Bundle())
+                return node.extras.getInt(key, -1)
+            }
+            val before = "android.view.accessibility.extra.EXTRA_DATA_TEST_TRAVERSALBEFORE_VAL"
+            val after = "android.view.accessibility.extra.EXTRA_DATA_TEST_TRAVERSALAFTER_VAL"
+            assertEquals("Back must be first", -1, adjacent(firstFour.first(), after))
+            val order = mutableSetOf<Int>()
+            var current = firstFour.first()
+            while (current != -1) {
+                assertTrue("Accessibility traversal cycle at $current", order.add(current))
+                current = adjacent(current, before)
+            }
+            assertEquals("Back, state, Stop and source must be consecutive", firstFour, order.take(4))
+            assertTrue("Inspector must be reachable", inspector in order)
+            if (!inspectorAvailable) assertEquals("Disabled inspector must be last", inspector, order.last())
         }
     }
 
