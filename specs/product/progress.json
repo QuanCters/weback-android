@@ -108,15 +108,17 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [],
-      "next_action": "Run corrected TEST-REP-011 on the historical baseline, retain its behavioral RED and continue the signed replay task order.",
+      "next_action": "Implement signed clock tasks on isolated replay branch using all twenty baseline regressions.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "red_evidence": {
         "base": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
         "test_commit": "ee0c77ce8dab13ff8667495cbaa1345dad48b40d",
-        "executed_behavioral_red": 19,
-        "remaining": "TEST-REP-011 corrected, baseline execution pending."
+        "executed_behavioral_red": 20,
+        "remaining": "None",
+        "corrected_test_commit": "c45e229aae493ba32841b579e3940b4cbadc980b",
+        "corrected_row_result": "1/1 intended failure, STREAMING expected during pause but observed ERROR with IN_FRAME_TIMEOUT. wb003-corrected-011-red.xml"
       }
     },
     {
@@ -1109,16 +1111,51 @@
     },
     {
       "id": "WB-030",
-      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
-      "tests": [],
+      "candidate_sha": "4014b6d875bbe1d44db4e75c27d9ff636a1e7b54",
+      "tests": [
+        {
+          "requirement": "WB-030-REQ-01",
+          "validation_id": "WB-030-VAL-01",
+          "case": "PilotDeviceInformationTest.deviceInformationFollowsVerifiedSelectionAndWithdrawsOnExit",
+          "oracle": "Exact inventory model, explicitly unknown board and firmware, withdraw on target change and exit.",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Read-only software"
+        },
+        {
+          "requirement": "WB-030-REQ-02",
+          "validation_id": "WB-030-VAL-02",
+          "case": "MainActivityMockPilotFlowTest.testCompleteWiredOfflineMockPilotWorkflowAndReturnToSimulator",
+          "oracle": "Selected fixture exposes its source and unavailable model without device setting sends. Live verified-selection test confirms absence of writable settings.",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Read-only UI subset"
+        }
+      ],
       "blockers": [],
-      "next_action": "Reconcile existing implementation and applicable evidence",
-      "integration": "NOT_RUN",
+      "next_action": "Check integrated host along with history and simulator controls. Device-setting mutation and firmware/board identifiers lack verified device semantics.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "integration_sha": "18021cef27690cf680e174f271f1b11d2c043605",
+      "review": "Independent review cleared read-only UI delta.",
+      "validation": {
+        "debug": 4,
+        "pilot": 4,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "log": "wb030-device-info.log"
+      }
     },
     {
       "id": "WB-031",
@@ -1248,7 +1285,7 @@
       "cause": "Repository deadlines use live time and the ViewModel masks pause outside STREAMING.",
       "evidence": "REP001_CURRENT_BEHAVIOR_AUDIT.md",
       "regression_oracle": "REP001_REGRESSION_MATRIX.json",
-      "red": "19 designated behavioral REDs at ee0c77ce on baseline 68d2aea8. TEST-REP-011 correction approved at 4c4b1e0, behavioral result pending.",
+      "red": "20 behavioral baseline failures. ee0c77ce (19), c45e229 (corrected TEST-REP-011). wb003-corrected-011-red.xml.",
       "green": "NOT_RUN"
     },
     {
@@ -1601,6 +1638,17 @@
       "red": "wb-027/sessions/01a22a7f-97a7-7fb1-99aa-a358cf88b1be/close-red.log",
       "green": "Cached fixture checks passed, production transport Gradle check pending.",
       "other_requirement": "WB-027-REQ-03"
+    },
+    {
+      "id": "WB-027-DEF-03",
+      "feature": "WB-027",
+      "requirement": "WB-027-REQ-03",
+      "status": "FIX_IN_VERIFICATION",
+      "symptom": "A stale toggle overwrote competing timing and revision after divergent edit readback.",
+      "root_cause": "Admission checked the displayed row alone and ignored the differing fixture row.",
+      "regression": "SimulatorScheduleTest.staleToggleCannotOverwriteCompetingTimingOrRevision",
+      "red": "wb027-stale-toggle-red.log: expected 2 requests, observed 3.",
+      "green": "wb027-stale-toggle-green.log: 13/13 focused tests. Android and independent delta review pending."
     }
   ],
   "approval_register": "approval-register.md",
@@ -1608,7 +1656,7 @@
   "blocker_register": {
     "MODEL-EVIDENCE": "Consult feature-specific U IDs and activation conditions in protocol-evidence.md and the feature index.",
     "PHYSICAL": "No active hardware, cloud, WAN, firmware or release authorization in this execution.",
-    "REP-011-ORACLE": "RESOLVED by QuanCters as PO and Lead. Fixture correction and approval recorded at 4c4b1e0994b924a1e8b7b72b38c30436af9edcff. Behavioral baseline run pending.",
+    "REP-011-ORACLE": "RESOLVED by PO and Lead at 4c4b1e0. Corrected fixture produced the required behavioral RED at c45e229.",
     "U03-U06-CALIBRATION": "No externally labelled metric landmarks, units, orientation or occupancy labels for the observed R8S LAN raster. Require held-out evidence before physical interpretation.",
     "U04-TRAJECTORY": "Opaque eight-byte slots have no confirmed coordinate encoding or order. Require time-aligned observations from distinct runs.",
     "REPLAY-PAUSE-TEST-TIMING": "LocalReplayViewerTest synthetic asset replay uses an 80 ms wall-clock step. At 3a99703 the test observed terminal DISCONNECTED / STALE before Pause. Evidence: wb020-neighbor-intermittent.xml. Preserve assertions and investigate deterministic scheduling with the replay owner. Open after the later green integrated run."
