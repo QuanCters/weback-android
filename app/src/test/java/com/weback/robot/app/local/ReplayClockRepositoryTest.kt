@@ -140,6 +140,23 @@ class ReplayClockRepositoryTest {
         assertEquals(LocalMapConnectionState.STREAMING, it.state.connectionState)
     }
 
+    @Test fun rep011_partialFrameBudgetFreezesDuringPause() = ReplayClockFixture().use {
+        it.mapped()
+        it.bytes(it.frame.copyOfRange(0, 1))
+        it.advance(14999)
+        it.repo.pauseReplay()
+        it.advance(60000, schedulerToo = true)
+        it.repo.refreshClock()
+        assertEquals("terminal reason during pause: ${it.state.terminalReason}",
+            LocalMapConnectionState.STREAMING, it.state.connectionState)
+        assertEquals(SyntheticReplayPlaybackState.PAUSED, it.state.replayState)
+        it.repo.playOrResumeReplay()
+        it.advance(1)
+        it.bytes(it.frame.copyOfRange(1, it.frame.size))
+        assertEquals(LocalMapConnectionState.ERROR, it.state.connectionState)
+        assertEquals(LocalMapTerminalReason.IN_FRAME_TIMEOUT, it.state.terminalReason)
+    }
+
     @Test fun rep012_firstMapWatchdogWaitsThroughPause() = ReplayClockFixture().use {
         it.connected()
         it.advance(29999)
