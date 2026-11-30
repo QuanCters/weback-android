@@ -352,9 +352,9 @@ class PilotSessionController(
         val activeCtx = requireNotNull(ctx)
         val ticket = requireNotNull(loginTicket)
         _isOperationInFlight.value = true
-        val authResult = try {
+        val completion = try {
             withContext(PilotAdmissionContextElement(ticket)) {
-                sessionCoordinator.signIn(credentials)
+                sessionCoordinator.signInWithEpoch(credentials)
             }
         } finally {
             credentials.wipeSecret()
@@ -365,7 +365,8 @@ class PilotSessionController(
             }
         }
 
-        // Generation-fenced late callback check (`FIX-405`): NEVER sign out a newer pilot run
+        val authResult = completion.result
+        // An identical credential record can belong to a later sign-in.
         val stillCurrent = synchronized(stateLock) {
             capturedEpoch == pilotEpoch &&
                 capturedGeneration == gate.currentGeneration() &&
@@ -373,10 +374,7 @@ class PilotSessionController(
         }
         if (!stillCurrent) {
             if (authResult is AuthResult.Success) {
-                val activeCoord = sessionCoordinator.sessionState.value as? SessionState.Authenticated
-                if (activeCoord != null && activeCoord.session == authResult.session) {
-                    sessionCoordinator.signOutIfEpoch(activeCoord.epoch)
-                }
+                sessionCoordinator.signOutIfEpoch(checkNotNull(completion.attemptEpoch))
             }
             return AuthResult.Failure(AuthFailureReason.TokenExpiredOrRevoked, "Pilot revoked during login")
         }
