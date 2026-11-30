@@ -1,5 +1,6 @@
 package com.weback.robot.ui.pilot
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -19,6 +20,7 @@ import com.weback.robot.domain.pilot.ObservedOriginSummary
 import com.weback.robot.domain.pilot.PilotAbortReason
 import com.weback.robot.domain.pilot.PilotEmergencyDisconnectResult
 import com.weback.robot.domain.pilot.PilotModeState
+import com.weback.robot.domain.pilot.TargetInventorySummary
 import com.weback.robot.domain.pilot.ReadOnlyTelemetrySnapshot
 import com.weback.robot.ui.theme.WeBackTheme
 import org.junit.Assert.assertTrue
@@ -31,6 +33,34 @@ class PilotDeviceIdentityCardTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
+
+    @Test
+    fun strictInventoryRendersEachObservedFieldIndependently() {
+        val snapshot = mutableStateOf(
+            TargetInventorySummary("TARGET", "Fixture", "xs-x8-eu-", true,
+                ControlCompatibility.MvpSupportedShadowWs, mode = RobotMode.CHARGING)
+        )
+        composeTestRule.setContent {
+            PilotReadinessSheet(
+                state = PilotSheetUiState(
+                    modeState = PilotModeState.InventoryVerified("fixture", 1000L, snapshot.value),
+                    authorizationId = "fixture", modeLabel = "Loopback", approvedAuthOrigin = "",
+                    pinnedApiOrigin = null, pinnedWssOrigin = null, remainingObservationMs = 1000L,
+                    connectionState = ConnectionState.Disconnected(), inventoryState = InventoryState.Idle,
+                    selectedDevice = null, lastAbortReason = null, lastDisconnectResult = null,
+                    isLiveWorkflowActive = true
+                ),
+                onSubmitCredentials = {}, onCancelCredentialEntry = {}, onRefreshInventory = {},
+                onSelectDevice = {}, onEmergencyDisconnect = {}, onDismissSheet = {}
+            )
+        }
+        val summary = composeTestRule.onNodeWithTag("target_inventory_summary").performScrollTo()
+        summary.assertTextContains("Battery=Unavailable | Mode=CHARGING | Error=Unavailable", substring = true)
+        composeTestRule.runOnIdle {
+            snapshot.value = snapshot.value.copy(batteryPercentage = 0, mode = null, errorCode = 0)
+        }
+        summary.assertTextContains("Battery=0% | Mode=Unavailable | Error=0", substring = true)
+    }
 
     @Test
     fun testDisplaysAuthSummaryEndpointReviewInventoryStatusTimerAndEmergencyDisconnect() {

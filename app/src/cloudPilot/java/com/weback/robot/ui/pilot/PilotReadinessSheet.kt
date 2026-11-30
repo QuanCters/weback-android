@@ -705,12 +705,13 @@ fun PilotReadinessSheet(
                         "subType=${targetSummary.normalizedSubType} | admin=${targetSummary.isAdmin} | ${targetSummary.compatibility.name}",
                         style = MaterialTheme.typography.bodySmall
                     )
-                    if (targetSummary.batteryPercentage != null && targetSummary.mode != null) {
-                        Text(
-                            "Snapshot: Battery=${targetSummary.batteryPercentage}% | Mode=${targetSummary.mode.name} | Error=${targetSummary.errorCode ?: 0}",
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
+                    val battery = targetSummary.batteryPercentage?.let { "$it%" } ?: "Unavailable"
+                    val mode = targetSummary.mode?.name ?: "Unavailable"
+                    val error = targetSummary.errorCode?.toString() ?: "Unavailable"
+                    Text(
+                        "Snapshot: Battery=$battery | Mode=$mode | Error=$error",
+                        style = MaterialTheme.typography.bodySmall
+                    )
                 }
             }
         }

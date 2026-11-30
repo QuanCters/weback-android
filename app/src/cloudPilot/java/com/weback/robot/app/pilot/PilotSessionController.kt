@@ -603,9 +603,9 @@ class PilotSessionController(
             normalizedSubType = validTarget.capability.normalizedSubType,
             isAdmin = validTarget.isAdmin,
             compatibility = validTarget.capability.compatibility,
-            batteryPercentage = validTarget.initialState?.batteryPercentage,
-            mode = validTarget.initialState?.mode,
-            errorCode = validTarget.initialState?.errorCode
+            batteryPercentage = validTarget.observation?.batteryPercentage,
+            mode = validTarget.observation?.mode,
+            errorCode = validTarget.observation?.errorCode
         )
         synchronized(stateLock) {
             if (capturedEpoch == pilotEpoch &&
