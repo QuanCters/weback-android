@@ -842,7 +842,20 @@
           "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-binding-54264b6-Debug.json",
           "next_candidate": "fef3562b41c47a873a4ac22212e95b98dc036961"
         },
-        "dispatch_red_fef3562": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-dispatch-fef3562-red.log"
+        "dispatch_red_fef3562": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-dispatch-fef3562-red.log",
+        "candidate_779bcf7": {
+          "revision": "779bcf736e58aac9ee368c1040364ead34c039f8",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-dispatch-779bcf7-Debug.json"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-779bcf7-review.md"
+        },
+        "review_779bcf7": {
+          "revision": "779bcf736e58aac9ee368c1040364ead34c039f8",
+          "result": "CLEAR_SCOPED_LOCAL_LANDING",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-779bcf7-review.md",
+          "sha256": "a3f9b84efc656ee74f9cc0001d36cfcd8fa5c04810790e3c7b88abaacc1a9d14"
+        }
       },
       "integration_sha": "7cd694c69b32eb6e2dc063d168edeb074ea2b37c"
     },
@@ -2369,6 +2382,16 @@
           "result": "HOLD",
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-964ddfa-review.md",
           "candidate": "964ddfa2d55df75ac63066814edf930609b50761"
+        },
+        "candidate_86dfc2d": {
+          "revision": "86dfc2d74d15ab9eb9384b7b38b433435453f803",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-write-86dfc2d-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-write-86dfc2d-Local.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-write-86dfc2d-Pilot.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-write-86dfc2d-Release.json"
+          ],
+          "review": "PENDING"
         }
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb017-9008e9a-wb018-9ffc229-review.md",
@@ -2438,6 +2461,12 @@
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-world-landmark-6981d23-Debug.json",
           "passed": 18,
           "variant": "Debug"
+        },
+        "review_6981d23": {
+          "revision": "6981d231ec9b225c49ccf3d8b7987de5ab587ef4",
+          "result": "CLEAR_SCOPED_LOCAL_LANDING",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-6981d23-wb020-3919383-review.md",
+          "sha256": "7faeb4468aee926a0e5080765ed52c75f858f80ed7d3630904d761d5c0fc5796"
         }
       },
       "review": "Independent review confirmed all six literal ARGB values and production bitmap helper."
@@ -2508,6 +2537,12 @@
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-combined-3919383-Debug.json",
           "passed": 19,
           "variant": "Debug"
+        },
+        "review_3919383": {
+          "revision": "391938349f72cf8a402e87ea3f03b7a8c819a164",
+          "result": "CLEAR_SCOPED_LOCAL_LANDING",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-6981d23-wb020-3919383-review.md",
+          "sha256": "7faeb4468aee926a0e5080765ed52c75f858f80ed7d3630904d761d5c0fc5796"
         }
       },
       "integrated_validation": {
@@ -2589,6 +2624,13 @@
           "result": "HOLD",
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-9e959b7-review.md",
           "candidate": "9e959b78dedd71c16936895698c5feda1b1df018"
+        },
+        "candidate_f533859": {
+          "revision": "f5338590ee5e105430fea3cef3349ea674f7306b",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-marker-f533859-Debug.json"
+          ],
+          "review": "PENDING"
         }
       },
       "integrated_validation": {
@@ -2788,13 +2830,13 @@
     },
     {
       "id": "WB-025",
-      "implementation": "RECONCILING",
+      "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
       "blockers": [],
-      "next_action": "Implement the separately scoped synthetic fixture and negative controls from the criterion audit. Target protocol and physical authorization remain outstanding.",
+      "next_action": "Use WB-019 calibrated synthetic centimetres and revision-bound map scope. On the Debug simulator dashboard expose a local point/rectangle draft and preview, undo, cancel and explicit confirmation. Share WB-012 reservation; check transform, target and revision at dispatch, reject mismatched reports and never resend on timeout. No physical transport.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -3186,6 +3228,18 @@
           "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-navigation-9e55f00-Debug.json",
           "pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-navigation-9e55f00-Pilot.json",
           "review": "PENDING"
+        },
+        "candidate_8431a81": {
+          "revision": "8431a8111447ea48771d59d83592662d96a5dc97",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-dismiss-8431a81-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-dismiss-8431a81-Pilot.json"
+          ],
+          "review": "PENDING"
+        },
+        "review_9e55f00": {
+          "result": "HOLD",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-9e55f00-review.md"
         }
       },
       "integration_sha": "239b42649a367f085ce76a591b98ce6ef1ac04cf",
@@ -3951,8 +4005,10 @@
       "root_cause": "Writer construction or pending publication can revoke a fixture binding before send.",
       "regression": "SimulatorDeviceCommandSessionTest.disconnectDuringConstructionPreventsSend",
       "test_commit": "fef3562b41c47a873a4ac22212e95b98dc036961",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-54264b6-review.md",
-      "status": "REVIEW_FINDING"
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-779bcf7-review.md",
+      "status": "REVIEWED_PENDING_INTEGRATION",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-dispatch-fef3562-red-failed-xml",
+      "fix": "779bcf736e58aac9ee368c1040364ead34c039f8"
     },
     {
       "id": "WB-007-DEF-WAITER-FAILURE",
@@ -3998,7 +4054,24 @@
       "candidate": "964ddfa2d55df75ac63066814edf930609b50761",
       "root_cause": "A matching report releases the shared reservation before its delayed fixture write.",
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-964ddfa-review.md",
-      "status": "REVIEW_FINDING"
+      "status": "GREEN_PENDING_REVIEW",
+      "regression": "SimulatorModeProfileTest.matchingReportNeedsTheCurrentRequestsWriteEvenWhenRepeatingTheSameKey",
+      "test_commit": "738c83c1b516ef43aebcec7336c415e97bf3978e",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-premature-738c83c-red-failed-xml",
+      "fix": "86dfc2d74d15ab9eb9384b7b38b433435453f803"
+    },
+    {
+      "id": "WB-021-DEF-MARKER-BOUNDS",
+      "feature": "WB-021",
+      "requirement": "WB-021-VAL-03",
+      "candidate": "9e959b78dedd71c16936895698c5feda1b1df018",
+      "root_cause": "Projection admits centers beyond the final half cell and marker paint crosses the fitted raster boundary.",
+      "regression": "SyntheticPoseTest.fractionalCenterMustFallInsideBothRenderedAxes and drawsTheCenterAndClockwiseHeadingInsideTheFittedRaster",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-9e959b7-review.md",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-marker-0d0d838-red-failed-xml",
+      "test_commit": "0d0d8383877ecd540b8c1174b70c982a36aa832a",
+      "fix": "bb661fc866ca0638182c09bf2d451899282e61b5",
+      "status": "GREEN_PENDING_REVIEW"
     }
   ],
   "approval_register": "approval-register.md",
