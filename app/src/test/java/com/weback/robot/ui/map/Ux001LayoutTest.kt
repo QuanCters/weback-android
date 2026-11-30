@@ -31,12 +31,14 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(AndroidJUnit4::class)
 class Ux001LayoutTest {
     @get:Rule val ui = createComposeRule()
 
     @Test @Config(qualifiers = "w411dp-h780dp-port-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun tenSafetyControlsKeepTheirFullLabelsOnOneLineAcrossWidthsAndScales() {
         val labels = mapOf(
             "btn_live_stop" to "Stop Live", "btn_live_connect" to "Connect Live",
@@ -70,6 +72,7 @@ class Ux001LayoutTest {
     }
 
     @Test @Config(qualifiers = "w320dp-h640dp-port-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun twoLineControlExceedsTheSingleLineHeightBound() {
         ui.setContent {
             CompositionLocalProvider(LocalDensity provides Density(1f, 2f)) {
