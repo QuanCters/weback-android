@@ -102,14 +102,65 @@
     },
     {
       "id": "WB-003",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
-      "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "e5329b7e1e2d6ab2be781064c229025a269b7bff",
-      "tests": [],
+      "implementation": "IMPLEMENTED",
+      "assurance": "BASIC_PASS",
+      "activation": "SIMULATOR_ONLY",
+      "candidate_sha": "d99de5fc25a37d6e463ff3da90d906a755845d25",
+      "tests": [
+        {
+          "requirement": "WB-003-REQ-01",
+          "validation_id": "WB-003-VAL-01",
+          "case": "ReplayClockRepositoryTest.concreteReplayResumesWithQueuedMapAndEof",
+          "oracle": "One fixture read, zero paused maps, one delivered map and clean EOF after resume.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Synthetic replay and live non-regression"
+        },
+        {
+          "requirement": "WB-003-REQ-02",
+          "validation_id": "WB-003-VAL-02",
+          "case": "ReplayClockRepositoryTest.rep006_rep040_restartResetsEveryActiveAndTerminalState",
+          "oracle": "Restart resets old counters and invalidates the old generation.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Synthetic replay and live non-regression"
+        },
+        {
+          "requirement": "WB-003-REQ-03",
+          "validation_id": "WB-003-VAL-03",
+          "case": "ReplayClockBoundaryTest.rep033_liveRejectsPauseWithEveryDeadlineArmed",
+          "oracle": "Live deadlines remain enforced.",
+          "variants": [
+            "local"
+          ],
+          "result": "PASS",
+          "scope": "Synthetic replay and live non-regression"
+        },
+        {
+          "requirement": "WB-003-REQ-04",
+          "validation_id": "WB-003-VAL-04",
+          "case": "ReplayClockRecreationTest.rep023_recreateWhilePaused",
+          "oracle": "Activity recreation preserves paused age and source identity.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Synthetic replay and live non-regression"
+        }
+      ],
       "blockers": [],
-      "next_action": "Rerun full local/affected debug, all mutants and independent delta review on bounded handoff implementation.",
-      "integration": "ISOLATED_WORKTREE",
+      "next_action": "Retain replay regressions in integrated verification and test host repair. No physical or release sign-off.",
+      "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "red_evidence": {
@@ -121,32 +172,60 @@
         "corrected_row_result": "1/1 intended failure, STREAMING expected during pause but observed ERROR with IN_FRAME_TIMEOUT. wb003-corrected-011-red.xml"
       },
       "validation": {
-        "debug": 66,
-        "local": 258,
-        "failures": 0,
-        "errors": 0,
-        "skipped": 0,
-        "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-repaired.log",
-        "scope": "Full local and focused debug; application code e5329b7."
+        "full_local": 263,
+        "trace_coverage": {
+          "app/src/main/java/com/weback/robot/app/local/LocalMapModels.kt": {
+            "hit": 109,
+            "executable": 116
+          },
+          "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt": {
+            "hit": 718,
+            "executable": 765
+          },
+          "app/src/main/java/com/weback/robot/app/local/ReplayPlaybackClock.kt": {
+            "hit": 13,
+            "executable": 13
+          },
+          "app/src/main/java/com/weback/robot/ui/map/MapViewModel.kt": {
+            "hit": 219,
+            "executable": 231
+          }
+        },
+        "matrix_rows": 52,
+        "mutants_killed": 18,
+        "focused_debug_repair": 70,
+        "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-defdb66-verification.json"
       },
       "oracle_decisions": [
         "4c4b1e0 TEST-REP-011 fixture",
         "35b583b TEST-REP-038 first-map timeout"
       ],
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-review.md"
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-delta-review.md",
+      "matrix_and_coverage": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-assurance.json"
     },
     {
       "id": "WB-004",
-      "implementation": "RECONCILING",
+      "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
+      "candidate_sha": "68375da0ecce4073cf47f45597fa9ac74662dc8a",
       "tests": [],
       "blockers": [],
-      "next_action": "Apply the signed detailed contract, path allocation and dependencies in the approval register.",
+      "next_action": "Complete emitter generation fencing, privacy checks, clipboard UI and independent review.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "feature_start": "8cbb918fb574cdd4d776bacde550892a97abb4c0",
+      "validation": {
+        "original_pins": 38,
+        "baseline_tests": 7,
+        "projection_and_existing_local": 21,
+        "logs": [
+          "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-t1.log",
+          "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-t2.log",
+          "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-format.log"
+        ]
+      }
     },
     {
       "id": "WB-005",
@@ -735,10 +814,50 @@
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "590dd84e94b3fec40f2092f64f67a191265c20db",
-      "tests": [],
+      "tests": [
+        {
+          "requirement": "WB-016-REQ-01",
+          "validation_id": "WB-016-VAL-01",
+          "case": "SimulatorSettingSessionTest.closedUnknownOrInvalidNeverSendOrApply",
+          "oracle": "Invalid suction key and absent current status yield no accepted request.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Offline fixture or read-only presentation"
+        },
+        {
+          "requirement": "WB-016-REQ-02",
+          "validation_id": "WB-016-VAL-02",
+          "case": "SimulatorSettingsPanelTest.suctionDraftIsUnconfirmedAndCloseDisablesControl",
+          "oracle": "A draft has no confirmed value and closure disables submission.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Offline fixture or read-only presentation"
+        },
+        {
+          "requirement": "WB-016-REQ-03",
+          "validation_id": "WB-016-VAL-03",
+          "case": "SimulatorSettingsPanelTest.disposedSourceCannotApplyPreviouslySelectedValue",
+          "oracle": "Removing the selected source invalidates its prior draft.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Offline fixture or read-only presentation"
+        }
+      ],
       "blockers": [],
-      "next_action": "Integrate reviewed subset locally and run combined host oracles.",
-      "integration": "ISOLATED_WORKTREE",
+      "next_action": "Keep the verified fixture or read-only scope. Real model contracts and activation require separate evidence.",
+      "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
@@ -750,7 +869,9 @@
         "skipped": 0,
         "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-validation.log"
       },
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-review.md"
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-review.md",
+      "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-defdb66-verification.json",
+      "host_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/combined-host-review.md"
     },
     {
       "id": "WB-017",
@@ -758,10 +879,48 @@
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "590dd84e94b3fec40f2092f64f67a191265c20db",
-      "tests": [],
+      "tests": [
+        {
+          "requirement": "WB-017-REQ-01",
+          "validation_id": "WB-017-VAL-01",
+          "case": "SimulatorSettingsPanelTest.onlyKnownTankWithCapabilityOffersFixtureLevels",
+          "oracle": "Tank presence and fixture capability gate the level controls.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Offline fixture or read-only presentation"
+        },
+        {
+          "requirement": "WB-017-REQ-02",
+          "validation_id": "WB-017-VAL-02",
+          "case": "SimulatorSettingSessionTest.waterReadbackRequiresMatchingLifetimeIdSettingAndValue",
+          "oracle": "Water key zero is rejected. The non-contiguous fixture values require correlated readback.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Offline fixture or read-only presentation"
+        },
+        {
+          "requirement": "WB-017-REQ-03",
+          "validation_id": "WB-017-VAL-03",
+          "case": "SimulatorSettingsRecreationTest.changingHistoryTargetPreservesSettingsAndScheduleOwnership",
+          "oracle": "One water write survives target change and recreation; original request readback reports High.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Offline fixture or read-only presentation"
+        }
+      ],
       "blockers": [],
-      "next_action": "Integrate reviewed subset locally and run combined host oracles.",
-      "integration": "ISOLATED_WORKTREE",
+      "next_action": "Keep the verified fixture or read-only scope. Real model contracts and activation require separate evidence.",
+      "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
@@ -773,7 +932,9 @@
         "skipped": 0,
         "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-validation.log"
       },
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-review.md"
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-review.md",
+      "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-defdb66-verification.json",
+      "host_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/combined-host-review.md"
     },
     {
       "id": "WB-018",
@@ -781,10 +942,50 @@
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "590dd84e94b3fec40f2092f64f67a191265c20db",
-      "tests": [],
+      "tests": [
+        {
+          "requirement": "WB-018-REQ-01",
+          "validation_id": "WB-018-VAL-01",
+          "case": "SimulatorSettingSessionTest.duplicateModeLabelsPreserveIndependentFixtureKeys",
+          "oracle": "Duplicate labels retain separate fixture keys.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Offline fixture or read-only presentation"
+        },
+        {
+          "requirement": "WB-018-REQ-02",
+          "validation_id": "WB-018-VAL-02",
+          "case": "SimulatorSettingsPanelTest.selectingModeLeavesSimulatorDockedAndSessionIdle",
+          "oracle": "Draft selection does not start movement.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Offline fixture or read-only presentation"
+        },
+        {
+          "requirement": "WB-018-REQ-03",
+          "validation_id": "WB-018-VAL-03",
+          "case": "SimulatorSettingsPanelTest.explicitApplyWaitsForCorrelatedReportAndNeverStartsMotion",
+          "oracle": "Apply waits for a matching report.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Offline fixture or read-only presentation"
+        }
+      ],
       "blockers": [],
-      "next_action": "Integrate reviewed subset locally and run combined host oracles.",
-      "integration": "ISOLATED_WORKTREE",
+      "next_action": "Keep the verified fixture or read-only scope. Real model contracts and activation require separate evidence.",
+      "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
@@ -796,7 +997,9 @@
         "skipped": 0,
         "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-validation.log"
       },
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-review.md"
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-review.md",
+      "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-defdb66-verification.json",
+      "host_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/combined-host-review.md"
     },
     {
       "id": "WB-019",
@@ -1051,16 +1254,23 @@
     },
     {
       "id": "WB-023",
-      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
+      "candidate_sha": "efadec3fd703c7e1bb8f2528a10880913b533b6a",
       "tests": [],
-      "blockers": [],
-      "next_action": "Reconcile existing implementation and applicable evidence",
-      "integration": "NOT_RUN",
+      "blockers": [
+        "SNAPSHOT-STORAGE-AND-MAP-IDS"
+      ],
+      "next_action": "Integrate the reviewed default retention oracle. Saved-map workflows and device-backed operations await storage policy and verified IDs/revisions.",
+      "integration": "ISOLATED_WORKTREE",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb023-review.md",
+      "validation": {
+        "local": 4,
+        "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb023-retention-reviewed.log"
+      }
     },
     {
       "id": "WB-024",
@@ -1170,10 +1380,35 @@
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "bf1524c63221111a155c98a6a92a70cfe7bdcd3a",
-      "tests": [],
+      "tests": [
+        {
+          "requirement": "WB-029-REQ-01",
+          "validation_id": "WB-029-VAL-01",
+          "case": "FilterRemainingPercentTest.rejectsInvalidOrUnspecifiedReadings",
+          "oracle": "Invalid range or unknown unit yields unavailable.",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Offline fixture or read-only presentation"
+        },
+        {
+          "requirement": "WB-029-REQ-03",
+          "validation_id": "WB-029-VAL-03",
+          "case": "PilotDeviceInformationTest.deviceInformationFollowsVerifiedSelectionAndWithdrawsOnExit",
+          "oracle": "Unknown model gives generic guidance; a same-model target change dismisses details.",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Offline fixture or read-only presentation"
+        }
+      ],
       "blockers": [],
-      "next_action": "Integrate reviewed subset locally and run combined host oracles.",
-      "integration": "ISOLATED_WORKTREE",
+      "next_action": "Keep the verified fixture or read-only scope. Real model contracts and activation require separate evidence.",
+      "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
@@ -1184,7 +1419,9 @@
         "skipped": 0,
         "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/maintenance-validation.log"
       },
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/maintenance-review.md"
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/maintenance-review.md",
+      "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-defdb66-verification.json",
+      "host_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/combined-host-review.md"
     },
     {
       "id": "WB-030",
@@ -1756,7 +1993,10 @@
       "regression": "ReplayClockRepositoryTest.concreteReplayResumesWithQueuedMapAndEof",
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/review-races-red.xml",
       "root_cause": "Concrete producer advanced past an undelivered event before the paused repository collector rejected it.",
-      "status": "FIX_IN_VERIFICATION"
+      "status": "FIXED_REGRESSION_PROTECTED",
+      "fix_sha": "253de73",
+      "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-handoff-green.log",
+      "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0"
     },
     {
       "id": "WB-003-DEF-LOAD",
@@ -1765,7 +2005,10 @@
       "regression": "ReplayClockRepositoryTest.concreteReplayResumesWithTypedLoadFailure",
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/review-races-red.xml",
       "root_cause": "Concrete producer advanced past an undelivered event before the paused repository collector rejected it.",
-      "status": "FIX_IN_VERIFICATION"
+      "status": "FIXED_REGRESSION_PROTECTED",
+      "fix_sha": "253de73",
+      "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-handoff-green.log",
+      "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0"
     }
   ],
   "approval_register": "approval-register.md",
@@ -1776,7 +2019,8 @@
     "REP-011-ORACLE": "RESOLVED by PO and Lead at 4c4b1e0. Corrected fixture produced the required behavioral RED at c45e229.",
     "U03-U06-CALIBRATION": "No externally labelled metric landmarks, units, orientation or occupancy labels for the observed R8S LAN raster. Require held-out evidence before physical interpretation.",
     "U04-TRAJECTORY": "Opaque eight-byte slots have no confirmed coordinate encoding or order. Require time-aligned observations from distinct runs.",
-    "REPLAY-PAUSE-TEST-TIMING": "LocalReplayViewerTest synthetic asset replay uses an 80 ms wall-clock step. At 3a99703 the test observed terminal DISCONNECTED / STALE before Pause. Evidence: wb020-neighbor-intermittent.xml. Preserve assertions and investigate deterministic scheduling with the replay owner. Open after the later green integrated run."
+    "REPLAY-PAUSE-TEST-TIMING": "LocalReplayViewerTest synthetic asset replay uses an 80 ms wall-clock step. At 3a99703 the test observed terminal DISCONNECTED / STALE before Pause. Evidence: wb020-neighbor-intermittent.xml. Preserve assertions and investigate deterministic scheduling with the replay owner. Open after the later green integrated run.",
+    "SNAPSHOT-STORAGE-AND-MAP-IDS": "No opt-in household-map storage policy or device map revision/mutation contract. Memory-only viewing remains the approved subset."
   },
   "status_dimensions": "Approved specifications are identified by approved_package and approval_register; tests and assurance describe this batch, and baseline_assessment records historical reuse separately. Extended obligations use deferred-assurance.md.",
   "landings": {
