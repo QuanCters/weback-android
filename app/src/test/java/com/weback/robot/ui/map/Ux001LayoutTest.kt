@@ -379,21 +379,23 @@ class Ux001LayoutTest {
             assertTrue("Stop target $stop", stop.width >= 48f && stop.height >= 48f)
             val facts = listOf("LOCAL READ-ONLY", "STREAMING (LIVE)", "age 0 ms", "Stop Live",
                 "⚠ unauthenticated • unencrypted • receive-only", "App-level controls only")
+            val problems = mutableListOf<String>()
             val sizes = facts.map { label ->
-                val node = ui.onNode(hasText(label) and hasAnyAncestor(hasTestTag("source_state_dock")))
-                    .assertIsDisplayed()
+                val node = ui.onNode(hasText(label) and hasAnyAncestor(hasTestTag("source_state_dock")),
+                    useUnmergedTree = true).assertIsDisplayed()
                 val result = mutableListOf<TextLayoutResult>()
                 node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(result) }
                 val text = result.single()
-                assertTrue("Clipped $label", !text.hasVisualOverflow)
                 val bounds = node.fetchSemanticsNode().boundsInRoot
-                assertTrue("$label outside dock $dock at $bounds", dock.contains(bounds.center) &&
-                    bounds.left >= dock.left && bounds.right <= dock.right &&
-                    bounds.top >= dock.top && bounds.bottom <= dock.bottom)
-                "$label ${text.size} intrinsic ${text.multiParagraph.maxIntrinsicWidth}"
+                if (text.hasVisualOverflow || bounds.width < text.size.width || bounds.height < text.size.height ||
+                    bounds.left < dock.left || bounds.right > dock.right ||
+                    bounds.top < dock.top || bounds.bottom > dock.bottom) {
+                    problems += label
+                }
+                "$label ${text.size} intrinsic ${text.multiParagraph.maxIntrinsicWidth} at $bounds"
             }
-            assertTrue("Raster $raster with diagnostics=$available, dock $dock, labels $sizes",
-                raster.height >= 180f)
+            assertTrue("Raster $raster with diagnostics=$available, dock $dock, clipped $problems, labels $sizes",
+                problems.isEmpty() && raster.height >= 180f)
         }
     }
 

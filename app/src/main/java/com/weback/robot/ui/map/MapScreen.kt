@@ -394,7 +394,8 @@ private fun SourceStateDock(
         val warning: @Composable () -> Unit = {
             Text(
                 stringResource(if (showStop) R.string.local_live_dock_warning_short else R.string.local_replay_dock_info),
-                modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, lineHeight = 14.sp
+                modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall,
+                lineHeight = if (wideDock) 12.sp else 14.sp
             )
         }
         Column(
@@ -402,17 +403,20 @@ private fun SourceStateDock(
             verticalArrangement = Arrangement.Center
         ) {
             if (wideDock) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    badge(Modifier)
-                    state(Modifier)
-                    if (showStop) {
-                        isolation(Modifier.weight(1f))
-                        stop(Modifier)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(2f)) {
+                        badge(Modifier.fillMaxWidth())
+                        state(Modifier.fillMaxWidth())
                     }
-                }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) { warning() }
-                    age(Modifier)
+                    Column(Modifier.width(stopTextWidth + 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        age(Modifier.fillMaxWidth())
+                        if (showStop) stop(Modifier)
+                    }
+                    Column(Modifier.weight(2.9f)) {
+                        warning()
+                        isolation(Modifier.fillMaxWidth())
+                    }
                 }
             } else if (showStop && !stackStop && fontScale < 1.3f) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
