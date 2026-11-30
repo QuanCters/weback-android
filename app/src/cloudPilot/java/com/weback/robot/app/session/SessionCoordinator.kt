@@ -202,7 +202,7 @@ class SessionCoordinator(
         if (joinExisting != null) {
             val result = joinExisting.await()
             return synchronized(commitLock) {
-                if (activeEpoch == attemptEpoch) result
+                if (result is AuthResult.Failure || activeEpoch == attemptEpoch) result
                 else AuthResult.Failure(AuthFailureReason.TokenExpiredOrRevoked, "Session changed before sign-in completed")
             }
         }
