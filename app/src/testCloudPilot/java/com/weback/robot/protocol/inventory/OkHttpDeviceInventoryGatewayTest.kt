@@ -270,6 +270,26 @@ class OkHttpDeviceInventoryGatewayTest {
         }
     }
 
+    @Test fun emptyContainersCountTowardInventoryNestingLimit() = runTest {
+        withInventoryServer { server, fetch ->
+            val rejected = mutableListOf<String>()
+            for (empty in listOf("[]", "{}")) {
+                for (level in listOf(32, 33)) {
+                    // Root and empty extension each contribute one container.
+                    val wrappers = level - 2
+                    val extension = "[".repeat(wrappers) + empty + "]".repeat(wrappers)
+                    server.enqueue(MockResponse().setBody(
+                        """{"code":1,"data":{"thing_list":[]},"extension":$extension}"""
+                    ))
+                    val result = fetch()
+                    if (level == 32) assertEquals(emptyList<Any>(), (result as InventoryFetchResult.Success).items)
+                    else if (result != InventoryFetchResult.Failure(ConnectivityError.MalformedPayload)) rejected += empty
+                }
+            }
+            assertEquals("Unexpectedly admitted at level 33", emptyList<String>(), rejected)
+        }
+    }
+
     private suspend fun withBatteryInventory(
         check: suspend (suspend (String) -> InventoryFetchResult, MockWebServer) -> Unit
     ) {

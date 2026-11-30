@@ -605,7 +605,13 @@ class Fct004CInventoryValidationTest {
     }
 
     @Test fun malformedTargetStatusTerminatesInventoryAndClearsAuthorization() = runTest {
-        for (status in listOf("""{"battery_level":"n/a" "battery_level":7}""", """{"error_info":00}""")) {
+        // Envelope, data, list, target and status occupy the first five levels.
+        val wrappers = 27
+        val tooDeep = listOf("[]", "{}").map { empty ->
+            val extension = "[".repeat(wrappers) + empty + "]".repeat(wrappers)
+            """{"extension":$extension}"""
+        }
+        for (status in listOf("""{"battery_level":"n/a" "battery_level":7}""", """{"error_info":00}""") + tooDeep) {
             val server = MockWebServer()
             server.start(InetAddress.getByName("127.0.0.1"), 0)
             val now = 5000L
