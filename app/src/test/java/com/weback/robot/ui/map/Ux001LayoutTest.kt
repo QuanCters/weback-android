@@ -1,0 +1,87 @@
+package com.weback.robot.ui.map
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.weback.robot.app.local.LocalMapConnectionState
+import com.weback.robot.app.local.LocalMapRepositoryState
+import com.weback.robot.domain.map.RasterSnapshot
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+@RunWith(AndroidJUnit4::class)
+class Ux001LayoutTest {
+    @get:Rule val ui = createComposeRule()
+
+    private fun height(tag: String) = ui.onNodeWithTag(tag).getUnclippedBoundsInRoot().height.value
+
+    private fun assertFloor(measured: Float, floor: Int) {
+        assertTrue("Raster measured ${measured}dp, floor ${floor}dp", measured >= floor)
+    }
+
+    private fun measureLayout(width: Int, windowHeight: Int, floor: Int) {
+        var raster by mutableStateOf<RasterSnapshot?>(RasterSnapshot(2, 2, byteArrayOf(0, 1, 2, 3)))
+        ui.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, 1f)) {
+                Box(Modifier.requiredSize(width.dp, windowHeight.dp)) {
+                    val state = LocalMapRepositoryState(
+                        connectionState = LocalMapConnectionState.STREAMING,
+                        currentSnapshot = raster
+                    )
+                    MapScreen(MapViewModel.mapToUiState(state), {}, {}, {}, {})
+                }
+            }
+        }
+        val canvasHeight = height("map_canvas")
+        assertFloor(canvasHeight, floor)
+        if (width == 360 && windowHeight == 780) {
+            // The signed mdpi reference reserves 64 dp each for the top bar and dock, and 48 for OBS.
+            assertTrue("Raster measured ${canvasHeight}dp at 360x780", canvasHeight >= 604 * 0.45f)
+            assertTrue(canvasHeight >= 780 * 0.30f)
+        }
+        val order = ui.onAllNodes(hasTestTag("map_canvas") or hasTestTag("unsupported_firmware_row"),
+            useUnmergedTree = true).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag] }
+        assertEquals(listOf("map_canvas", "unsupported_firmware_row"), order)
+        ui.runOnIdle { raster = null }
+        assertEquals(canvasHeight, height("map_empty_placeholder"), 0f)
+    }
+
+    @Test @Config(qualifiers = "w360dp-h780dp-port-mdpi")
+    fun portraitRasterOccupiesTheSignedShareOfTheViewport() = measureLayout(360, 780, 240)
+
+    @Test @Config(qualifiers = "w320dp-h640dp-port-mdpi")
+    fun compactRasterAndEmptyStateKeepThePortraitFloor() = measureLayout(320, 640, 240)
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-mdpi")
+    fun landscapeRasterAndEmptyStateKeepTheLandscapeFloor() = measureLayout(780, 360, 180)
+
+    @Test fun floorOracleRejectsAnUndersizedMeasuredNode() {
+        ui.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, 1f)) {
+                Box(Modifier.requiredSize(120.dp, 239.dp).testTag("undersized_raster"))
+            }
+        }
+        val actual = height("undersized_raster")
+        assertEquals(239f, actual, 0f)
+        assertThrows(AssertionError::class.java) { assertFloor(actual, 240) }
+    }
+}

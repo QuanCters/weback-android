@@ -1,0 +1,105 @@
+package com.weback.robot.ui.map
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.weback.robot.app.local.LocalMapConnectionState
+import com.weback.robot.app.local.LocalMapRepositoryState
+import com.weback.robot.domain.map.RasterSnapshot
+import com.weback.robot.protocol.local.LocalTelemetrySourceKind
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class Ux001CompatibilityTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val permanent = setOf(
+        "local_map_state_label", "local_map_source_badge", "local_map_a11y_summary", "local_map_age_label",
+        "local_map_counters_label", "local_map_acceptance_status", "map_viewport_label", "btn_map_zoom_in",
+        "btn_map_pan_right", "btn_map_reset_view", "btn_replay_play", "btn_replay_pause", "btn_replay_restart",
+        "unsupported_telemetry_row", "unsupported_overlay_row", "unsupported_rooms_row", "unsupported_firmware_row",
+        "btn_local_unsupported_clean", "btn_local_unsupported_pause", "btn_local_unsupported_resume",
+        "btn_local_unsupported_dock", "btn_local_unsupported_locate", "btn_back_to_simulator"
+    )
+    private val liveOnly = setOf(
+        "btn_live_connect", "btn_live_reconnect", "btn_live_stop", "input_live_target_ip", "checkbox_live_confirm",
+        "local_live_security_warning", "local_live_isolation_disclosure"
+    )
+
+    @Test fun frozenTagsRemainUniqueAcrossConnectionAndRasterStates() {
+        val raster = RasterSnapshot(2, 2, byteArrayOf(0, 1, 2, 3))
+        var state by mutableStateOf(MapViewModel.mapToUiState(LocalMapRepositoryState()))
+        compose.setContent { MapScreen(state, {}, {}, {}, {}) }
+        assertEquals(32, (permanent + liveOnly + setOf("map_canvas", "map_empty_placeholder")).size)
+        for (live in listOf(false, true)) {
+            for (connection in LocalMapConnectionState.entries) {
+                val rasterOptions = when (connection) {
+                    LocalMapConnectionState.STREAMING, LocalMapConnectionState.STALE -> listOf(raster)
+                    LocalMapConnectionState.DISCONNECTED, LocalMapConnectionState.ERROR -> listOf(null, raster)
+                    else -> listOf(null)
+                }
+                for (snapshot in rasterOptions) {
+                    compose.runOnIdle {
+                        val source = if (live) LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY else LocalTelemetrySourceKind.SYNTHETIC_REPLAY
+                        state = MapViewModel.mapToUiState(LocalMapRepositoryState(sourceKind = source,
+                            connectionState = connection, currentSnapshot = snapshot)).copy(supportsLiveLan = live)
+                    }
+                    for (tag in permanent) compose.onAllNodesWithTag(tag, useUnmergedTree = true).assertCountEquals(1)
+                    for (tag in liveOnly) compose.onAllNodesWithTag(tag, useUnmergedTree = true).assertCountEquals(if (live) 1 else 0)
+                    compose.onAllNodesWithTag("map_canvas").assertCountEquals(if (snapshot == null) 0 else 1)
+                    compose.onAllNodesWithTag("map_empty_placeholder").assertCountEquals(if (snapshot == null) 1 else 0)
+                }
+            }
+        }
+    }
+
+    @Test fun canonicalScrollSitesAndUnassertedTagsMatchTheReviewedInventory() {
+        val canonical = "68d2aea811b554a3a9dff4f9b02fe88394fd4c80"
+        fun source(path: String): String {
+            val process = ProcessBuilder("git", "show", "$canonical:$path").redirectErrorStream(true).start()
+            val output = process.inputStream.bufferedReader().use { it.readText() }
+            check(process.waitFor() == 0) { "Missing canonical path $path" }
+            return output
+        }
+        val declaredTag = Regex("""testTag\("([^"]+)"\)""")
+        val declared = listOf("MapScreen", "MapCanvas").flatMap { file ->
+            declaredTag.findAll(source("app/src/main/java/com/weback/robot/ui/map/$file.kt"))
+                .map { it.groupValues[1] }.toList()
+        }.toSet()
+        val frozen = permanent + liveOnly + setOf("map_canvas", "map_empty_placeholder")
+        assertEquals(setOf("local_map_status_card", "local_replay_controls", "local_live_controls_card",
+            "local_unsupported_capabilities_card", "local_live_target_error", "btn_map_zoom_out"), declared - frozen)
+        assertEquals(frozen, declared.intersect(frozen))
+
+        val sites = listOf("testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt",
+            "test/java/com/weback/robot/ui/map/LocalReplayViewerTest.kt",
+            "testCloudPilot/java/com/weback/robot/ui/map/LocalMapActivityNavigationTest.kt",
+            "test/java/com/weback/robot/ui/map/OfflineLocalMapActivityNavigationTest.kt",
+            "test/java/com/weback/robot/ui/map/LocalMapTruthfulnessUiTest.kt")
+        val sameLine = Regex("""onNodeWithTag\("([^"]+)"[^\n)]*\)\.performScrollTo\(\)""")
+        val counts = sites.flatMap { file ->
+            sameLine.findAll(source("app/src/$file")).map { it.groupValues[1] }.filter { it in frozen }.toList()
+        }.groupingBy { it }.eachCount()
+        assertEquals(mapOf("btn_replay_play" to 15, "btn_live_connect" to 9, "checkbox_live_confirm" to 9,
+            "map_canvas" to 6, "btn_live_reconnect" to 6, "input_live_target_ip" to 3,
+            "map_empty_placeholder" to 2, "btn_replay_pause" to 1, "btn_map_zoom_in" to 1,
+            "btn_map_pan_right" to 1, "btn_map_reset_view" to 1, "btn_replay_restart" to 1,
+            "local_live_security_warning" to 1, "local_live_isolation_disclosure" to 1, "btn_live_stop" to 1), counts)
+    }
+
+    @Test fun mapWithoutAnInspectorHasOneDisabledReservation() {
+        val state = MapViewModel.mapToUiState(LocalMapRepositoryState())
+        compose.setContent { MapScreen(state, {}, {}, {}, {}) }
+        compose.onAllNodesWithTag("obs_diag_reserved_slot").assertCountEquals(1)
+        compose.onNodeWithTag("obs_diag_reserved_slot").assertIsNotEnabled()
+    }
+}
