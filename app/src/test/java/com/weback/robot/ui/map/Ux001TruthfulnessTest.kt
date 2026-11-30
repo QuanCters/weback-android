@@ -147,11 +147,25 @@ class Ux001TruthfulnessTest {
             val quoted = "\"" + literal + "\""
             assertEquals(listOf(quoted), labels("Text(" + quoted + ")"))
         }
+        for (file in presentationFiles()) {
+            assertEquals(file.name, emptyList<String>(), labels(file.readText()))
+        }
+    }
+
+    @Test fun inspectionScreenIsIncludedInThePresentationScan() {
+        assertTrue("Inspector displays connection state", presentationFiles().any { it.name == "DiagnosticInspectorScreen.kt" })
+    }
+
+    @Test fun quotedIdentifiersDoNotConcealStateLiterals() {
+        val identifier = "`operator's label`"
+        val source = "val $identifier = \"LIVE\"\nText($identifier)"
+        assertEquals(listOf("\"LIVE\""), StateLiteralScanner(source).scan())
+    }
+
+    private fun presentationFiles(): List<File> {
         val path = "src/main/java/com/weback/robot/ui/map"
         val folder = listOf(File(path), File("app/$path")).first { it.isDirectory }
-        for (file in listOf("MapScreen.kt", "MapCanvas.kt")) {
-            assertEquals(file, emptyList<String>(), labels(folder.resolve(file).readText()))
-        }
+        return listOf("MapScreen.kt", "MapCanvas.kt").map(folder::resolve)
     }
 
     /** Scan string fragments as text, switching back to Kotlin code inside template expressions. */
