@@ -32,7 +32,10 @@ import org.robolectric.annotation.Config
 class Ux001LayoutTest {
     @get:Rule val ui = createComposeRule()
 
-    private fun height(tag: String) = ui.onNodeWithTag(tag).getUnclippedBoundsInRoot().height.value
+    private fun height(tag: String): Float {
+        val bounds = ui.onNodeWithTag(tag).getUnclippedBoundsInRoot()
+        return (bounds.bottom - bounds.top).value
+    }
 
     private fun assertFloor(measured: Float, floor: Int) {
         assertTrue("Raster measured ${measured}dp, floor ${floor}dp", measured >= floor)
