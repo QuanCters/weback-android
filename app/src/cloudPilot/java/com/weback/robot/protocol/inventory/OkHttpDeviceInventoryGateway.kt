@@ -27,8 +27,15 @@ import com.weback.robot.security.useSessionResponse
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.builtins.nullable
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.JsonTransformingSerializer
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -78,7 +85,8 @@ class OkHttpDeviceInventoryGateway(
         data class ThingStatusDto(
             val connected: Boolean? = null,
             @SerialName("working_status") val workingStatus: String? = null,
-            @SerialName("battery_level") val batteryLevel: Int? = null,
+            @SerialName("battery_level") @Serializable(with = InventoryBatterySerializer::class)
+            val batteryLevel: Int? = null,
             @SerialName("error_info") val errorInfo: Int? = null
         )
     }
@@ -239,5 +247,19 @@ class OkHttpDeviceInventoryGateway(
             "fault", "error" -> RobotMode.FAULT
             else -> null
         }
+    }
+}
+
+private object InventoryBatterySerializer : JsonTransformingSerializer<Int?>(Int.serializer().nullable) {
+    private val integer = Regex("-?(?:0|[1-9][0-9]*)")
+
+    override fun transformDeserialize(element: JsonElement): JsonElement {
+        if (element == JsonNull) return JsonNull
+        val literal = element as? JsonPrimitive
+        if (literal == null || !integer.matches(literal.content) || literal.content.toIntOrNull() == null) {
+            throw SerializationException("Malformed inventory battery field")
+        }
+        // A quoted numeral carries no battery measurement. Keep the other reported fields.
+        return if (literal.isString) JsonNull else literal
     }
 }
