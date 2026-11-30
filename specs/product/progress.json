@@ -909,7 +909,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Reproduce newer rejected submission, same-account waiters, first restore and container lifetime. Then verify late result and dispatch fencing against the signed ownership and cleanup contracts.",
+      "next_action": "Exercise HTTP-call admission after a cross-owner clear failure and carry the issuing epoch into stale pilot cleanup after the selection-sheet path is released.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",

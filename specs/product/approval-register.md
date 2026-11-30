@@ -109,3 +109,7 @@ On 2026-11-30 QuanCters approved process-local credential write ownership for WB
 On 2026-11-30 QuanCters approved counting empty arrays and empty objects in the 32-level container limit for inventory HTTP responses and pilot HTTP request envelopes. Other parser consumers retain their existing contracts.
 
 QuanCters approved diagnosis of the interrupted WB-010 Pilot timeout at 7240359, an unchanged clean-checkout rerun of expiredTargetAuthorizationCannotDispatchMovement, and the affected matrix.
+
+QuanCters approved scoping the joined WB-007 epoch fence to successful authentication and preserving the existing failure outcome. Rerun the unchanged protected SessionLogoutHttpTest.replacingAccountRetiresOldCallEvenWithNoEpochListeners.
+
+QuanCters approved carrying the issuing session epoch into PilotSessionController cleanup and checking shared storage health at login HTTP-call admission in SessionHttpCalls. Cover both with offline regressions.
