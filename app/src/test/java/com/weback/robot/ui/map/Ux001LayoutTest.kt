@@ -218,6 +218,39 @@ class Ux001LayoutTest {
         assertTrue("Visible raster height ${visible.height}px at mdpi", visible.height >= 180f)
     }
 
+    @Test @Config(qualifiers = "w780dp-h360dp-land-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun enlargedLandscapeKeepsTheVisibleRasterFloor() {
+        renderLandscape(780, 360, 2f)
+        ui.onNodeWithTag("btn_live_stop").assertIsDisplayed().assertIsEnabled()
+        ui.onNodeWithTag("local_map_state_label").assertIsDisplayed()
+        val visible = ui.onNodeWithTag("map_canvas").fetchSemanticsNode().boundsInRoot
+        assertTrue("Visible raster at double scale: ${visible.height}px", visible.height >= 180f)
+    }
+
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun oddSparePixelDoesNotWrapTheControlLabel() {
+        var width by mutableStateOf(240)
+        ui.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, 2f)) {
+                Box(Modifier.requiredSize(width.dp, 100.dp)) {
+                    FitRow(listOf(MapControl("Restart Replay", "sample") {}))
+                }
+            }
+        }
+        fun layout(): TextLayoutResult {
+            val results = mutableListOf<TextLayoutResult>()
+            ui.onNodeWithTag("sample").performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+            return results.single()
+        }
+        val original = layout()
+        assertEquals(1, original.lineCount)
+        val textWidth = kotlin.math.ceil(original.multiParagraph.maxIntrinsicWidth).toInt()
+        ui.runOnIdle { width = textWidth + 11 }
+        assertEquals("Single line within ${textWidth + 11}px", 1, layout().lineCount)
+        assertTrue(!layout().hasVisualOverflow)
+    }
+
     @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun compactLandscapeRestartLabelFitsAtDoubleScale() {
