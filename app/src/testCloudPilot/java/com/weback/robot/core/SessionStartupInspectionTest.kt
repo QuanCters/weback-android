@@ -26,6 +26,8 @@ import com.weback.robot.domain.model.AuthCredentials
 import com.weback.robot.domain.model.AuthFailureReason
 import com.weback.robot.domain.model.AuthResult
 import com.weback.robot.domain.model.PersistedSessionRecord
+import com.weback.robot.domain.model.SessionCredentials
+import com.weback.robot.domain.model.LogoutResult
 import com.weback.robot.domain.model.SessionState
 import com.weback.robot.domain.pilot.PilotModeState
 import com.weback.robot.protocol.auth.AuthGateway
@@ -34,6 +36,9 @@ import com.weback.robot.security.TokenLoadResult
 import com.weback.robot.security.TokenSaveResult
 import com.weback.robot.security.TokenStore
 import com.weback.robot.testutils.TestDispatcherProvider
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineStart
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -171,6 +176,111 @@ class SessionStartupInspectionTest {
         assertEquals(AuthFailureReason.ChallengeRequired, (retry as AuthResult.Failure).reason)
         assertEquals(1, sends)
         assertEquals(2, store.clears)
+    }
+
+    private class PausedCaller : CoroutineDispatcher() {
+        private val queue = ArrayDeque<Runnable>()
+        override fun dispatch(context: CoroutineContext, block: Runnable) { queue.addLast(block) }
+        fun resume() {
+            while (queue.isNotEmpty()) queue.removeFirst().run()
+        }
+    }
+
+    private fun credentials(name: String) = AuthCredentials("+1", name, charArrayOf('x'))
+
+    private fun signingOwner(store: TokenStore, sent: MutableList<String>, beforeReply: suspend () -> Unit = {}) =
+        SessionCoordinator(object : AuthGateway {
+            override suspend fun signIn(credentials: AuthCredentials): AuthResult {
+                sent += credentials.account
+                beforeReply()
+                return AuthResult.Success(SessionCredentials(
+                    credentials.account, "https://api.invalid", "wss://events.invalid", "fixture", 3600L, 0L
+                ))
+            }
+        }, store, BootSessionTimeProvider { BootTimeSnapshot("fixture", 0L, 1000L) })
+
+    @Test fun olderWaitingAccountCannotDisplaceNewerCommittedSubmission() = runTest {
+        val disk = RecordingStore()
+        val shared = SessionStartupInspection(disk, backgroundScope, StandardTestDispatcher(testScheduler))
+        val sent = mutableListOf<String>()
+        val owner = signingOwner(shared, sent)
+        val held = PausedCaller()
+        val first = async(held, start = CoroutineStart.UNDISPATCHED) { owner.signIn(credentials("first")) }
+        disk.start.complete(TokenLoadResult.Empty)
+        testScheduler.runCurrent()
+        assertTrue(owner.signIn(credentials("second")) is AuthResult.Success)
+        held.resume()
+        assertTrue(first.await() is AuthResult.Failure)
+        assertEquals(listOf("second"), sent)
+        assertEquals("second", disk.record?.jwtToken)
+    }
+
+    @Test fun delayedLogoutPreservesOtherCoordinatorsNewRecord() = runTest {
+        val disk = RecordingStore()
+        val shared = SessionStartupInspection(disk, backgroundScope, StandardTestDispatcher(testScheduler))
+        val ordinary = signingOwner(shared, mutableListOf())
+        val restricted = signingOwner(shared, mutableListOf())
+        val held = PausedCaller()
+        val logout = async(held, start = CoroutineStart.UNDISPATCHED) { ordinary.signOut() }
+        disk.start.complete(TokenLoadResult.Empty)
+        testScheduler.runCurrent()
+        assertTrue(restricted.signIn(credentials("new")) is AuthResult.Success)
+        held.resume()
+        assertEquals(LogoutResult.DurableSuccess, logout.await())
+        assertEquals("new", disk.record?.jwtToken)
+        assertEquals(0, disk.clears)
+    }
+
+    @Test fun failedClearBlocksOtherOwnerUntilFreshCleanupSucceeds() = runTest {
+        val disk = RecordingStore()
+        val shared = SessionStartupInspection(disk, backgroundScope, StandardTestDispatcher(testScheduler))
+        val ordinary = signingOwner(shared, mutableListOf())
+        val sent = mutableListOf<String>()
+        val restricted = signingOwner(shared, sent)
+        disk.start.complete(TokenLoadResult.Empty)
+        testScheduler.runCurrent()
+        disk.clearFails = true
+        assertTrue(ordinary.signOut() is LogoutResult.IncompleteStorageClear)
+        assertEquals(AuthFailureReason.StorageFailure,
+            (restricted.signIn(credentials("blocked")) as AuthResult.Failure).reason)
+        assertTrue(sent.isEmpty())
+        disk.clearFails = false
+        assertTrue(restricted.signIn(credentials("recovered")) is AuthResult.Success)
+        assertEquals(listOf("recovered"), sent)
+        assertEquals("recovered", disk.record?.jwtToken)
+    }
+
+    @Test fun delayedAuthenticationCannotOverwriteANewerOwnersCommit() = runTest {
+        val disk = RecordingStore()
+        val shared = SessionStartupInspection(disk, backgroundScope, StandardTestDispatcher(testScheduler))
+        val reply = CompletableDeferred<Unit>()
+        val ordinary = signingOwner(shared, mutableListOf()) { reply.await() }
+        val restricted = signingOwner(shared, mutableListOf())
+        disk.start.complete(TokenLoadResult.Empty)
+        testScheduler.runCurrent()
+        val old = async(start = CoroutineStart.UNDISPATCHED) { ordinary.signIn(credentials("old")) }
+        assertTrue(restricted.signIn(credentials("new")) is AuthResult.Success)
+        reply.complete(Unit)
+        assertTrue(old.await() is AuthResult.Failure)
+        assertEquals("new", disk.record?.jwtToken)
+    }
+
+    private class RecordingStore : TokenStore {
+        val start = CompletableDeferred<TokenLoadResult>()
+        var record: PersistedSessionRecord? = null
+        var clears = 0
+        var clearFails = false
+        override suspend fun load() = start.await()
+        override suspend fun save(record: PersistedSessionRecord): TokenSaveResult {
+            this.record = record
+            return TokenSaveResult.Success
+        }
+        override suspend fun clear(): TokenClearResult {
+            clears++
+            if (clearFails) return TokenClearResult.Failure("fixture")
+            record = null
+            return TokenClearResult.Success
+        }
     }
 
     private class HeldStore : TokenStore {
