@@ -371,8 +371,49 @@ class Ux001LayoutTest {
             val layouts = mutableListOf<TextLayoutResult>()
             node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
             val layout = layouts.single()
-            assertTrue("$label: ${layout.lineCount} lines, ${layout.size}, intrinsic ${layout.multiParagraph.maxIntrinsicWidth}",
+            assertTrue("$label: ${layout.lineCount} lines, ${layout.size}, paragraph ${layout.multiParagraph.width}×${layout.multiParagraph.height}, constraints ${layout.layoutInput.constraints}",
                 layout.lineCount == 1 && !layout.hasVisualOverflow)
+        }
+    }
+
+    @Test @Config(qualifiers = "w411dp-h780dp-port-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun compactBarFitsItsTitleAndTargetsInBothInspectorConfigurations() {
+        var available by mutableStateOf(false)
+        var width by mutableStateOf(411)
+        var scale by mutableStateOf(1f)
+        val state = MapViewModel.mapToUiState(LocalMapRepositoryState())
+        ui.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, scale)) {
+                Box(Modifier.requiredSize(width.dp, 780.dp).testTag("map_window")) {
+                    MapScreen(state, {}, {}, {}, {}, onOpenDiagnostics = if (available) ({}) else null)
+                }
+            }
+        }
+        val window = ui.onNodeWithTag("map_window").getUnclippedBoundsInRoot()
+        val dock = ui.onNodeWithTag("source_state_dock")
+        assertEquals("Labels fit in the standard portrait bar", 64.dp, dock.getUnclippedBoundsInRoot().top - window.top)
+        ui.runOnIdle { width = 320; scale = 2f }
+        for (enabled in listOf(false, true)) {
+            ui.runOnIdle { available = enabled }
+            val title = ui.onNodeWithText("Local Read-Only Map Viewer").assertIsDisplayed()
+            val titleLayout = mutableListOf<TextLayoutResult>()
+            title.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(titleLayout) }
+            assertTrue("Full map title with diagnostics=$enabled", !titleLayout.single().hasVisualOverflow)
+            val actions = if (enabled) listOf("btn_open_diagnostic_inspector", "btn_back_to_simulator")
+                else listOf("btn_back_to_simulator")
+            val boxes = actions.map { tag ->
+                val button = ui.onNodeWithTag(tag).assertIsDisplayed().assertIsEnabled()
+                val bounds = button.getUnclippedBoundsInRoot()
+                assertTrue("$tag target: $bounds", bounds.width >= 48.dp && bounds.height >= 48.dp)
+                assertTrue("$tag below app bar", bounds.bottom <= dock.getUnclippedBoundsInRoot().top)
+                bounds
+            }
+            if (enabled) {
+                val (diagnostics, back) = boxes
+                assertTrue("Diagnostics before Back", diagnostics.bottom <= back.top ||
+                    (diagnostics.top == back.top && diagnostics.right <= back.left))
+            }
         }
     }
 
