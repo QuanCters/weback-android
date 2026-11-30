@@ -1,5 +1,9 @@
 package com.weback.robot.ui.pilot
 
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertTextEquals
@@ -64,6 +68,10 @@ class MainActivityMockPilotFlowTest {
         activityRule.onNodeWithText("Device information").performScrollTo().performClick()
         activityRule.onNodeWithText("Source: offline pilot fixture").assertIsDisplayed()
         activityRule.onNodeWithText("Model: Unknown").assertIsDisplayed()
+        activityRule.onNodeWithText("Filter remaining: 64% (offline fixture)").performScrollTo().assertIsDisplayed()
+        activityRule.onNodeWithText("Brush: Unavailable").performScrollTo().assertIsDisplayed()
+        activityRule.onNodeWithText("Mop: Unavailable").performScrollTo().assertIsDisplayed()
+        activityRule.onAllNodes(hasAnyAncestor(isDialog()) and hasClickAction()).assertCountEquals(1)
         activityRule.onNodeWithText("Done").performClick()
 
         activityRule.onNodeWithText("Synthetic cloud fixture").performScrollTo().assertIsDisplayed()

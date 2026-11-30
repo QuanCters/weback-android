@@ -393,6 +393,13 @@ class Fct004CLiveWorkflowActivityTest {
                 }
                 assertEquals(3, server.requestCount)
 
+                composeRule.onNodeWithText("Device information").performScrollTo().performClick()
+                composeRule.onNodeWithText("Source: read-only cloud inventory").assertIsDisplayed()
+                composeRule.onNodeWithText("Filter: Unavailable").performScrollTo().assertIsDisplayed()
+                composeRule.onNodeWithText("Done").performClick()
+                composeRule.waitForIdle()
+                assertEquals("Reading consumables must not send a request", 3, server.requestCount)
+
                 // 10 & 11. Emergency Disconnect & Wipe -> returns to OFFLINE_DEFAULT & preserves simulator
                 composeRule.onNodeWithTag("btn_pilot_emergency_disconnect").performScrollTo().performClick()
                 composeRule.waitUntil(5_000L) {

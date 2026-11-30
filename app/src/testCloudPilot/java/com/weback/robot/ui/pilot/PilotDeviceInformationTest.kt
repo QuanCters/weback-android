@@ -1,6 +1,10 @@
 package com.weback.robot.ui.pilot
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -47,6 +51,10 @@ class PilotDeviceInformationTest {
         compose.onNodeWithText("Installed firmware: Unknown").assertIsDisplayed()
         compose.onNodeWithText("Hardware board: Unknown").assertIsDisplayed()
         compose.onNodeWithText("Device settings unavailable").assertIsDisplayed()
+        compose.onNodeWithText("Filter: Unavailable").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Brush: Unavailable").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Mop: Unavailable").performScrollTo().assertIsDisplayed()
+        compose.onAllNodes(hasAnyAncestor(isDialog()) and hasClickAction()).assertCountEquals(1)
 
         // A matching nickname and brand prefix do not establish a retail model.
         compose.runOnIdle {
@@ -57,6 +65,9 @@ class PilotDeviceInformationTest {
         compose.onNodeWithText("Model: Rapido R8S").assertDoesNotExist()
         openDetails()
         compose.onNodeWithText("Model: Unknown").assertIsDisplayed()
+        compose.onNodeWithText("Filter: Unavailable").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("warranty", substring = true, ignoreCase = true).assertDoesNotExist()
+        compose.onNodeWithText("service required", substring = true, ignoreCase = true).assertDoesNotExist()
         compose.runOnIdle { mode.value = PilotModeState.OfflineDefault }
         compose.onNodeWithText("Model: Unknown").assertDoesNotExist()
         compose.onNodeWithText("Device information").assertDoesNotExist()
