@@ -869,10 +869,10 @@
     },
     {
       "id": "WB-013",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
-      "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "e08056c9fa8a2e3d5d83a50a13a3624112b2600c",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
+      "activation": "SIMULATOR_ONLY",
+      "candidate_sha": "ce52d6e893b9fb45dc9452f103169efcf178228d",
       "tests": [
         {
           "requirement": "WB-013-REQ-01",
@@ -1009,10 +1009,25 @@
           "result": "PASS",
           "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
           "scope": "Offline fixture"
+        },
+        {
+          "requirement": "WB-013-REQ-04",
+          "validation_id": "WB-013-VAL-04",
+          "case": "com.weback.robot.ui.screens.DashboardCommandOutcomeScreenTest.cleaningControlsSendOneCorrelatedCommandPerTapThroughResume",
+          "scope": "Offline simulator",
+          "oracle": "Each enabled dashboard button sends exactly its numbered Clean, Pause or Resume. The previous mode stays displayed until the corresponding fake acknowledgment.",
+          "result": "PASS",
+          "tested_sha": "525cf65d30bce1c57256dca79d9646dee5928de2",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ]
         }
       ],
       "blockers": [],
-      "next_action": "Complete the Compose-to-simulator Resume path. The current full-stack UI case reaches PAUSED and enables Resume, while the fake lifecycle case dispatches Resume through the ViewModel. Hardware validation remains NOT_RUN.",
+      "next_action": "Physical cleaning and Stop semantics await model-specific evidence, trusted binding, a known safe stop method and separate owner authorization.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -1028,10 +1043,19 @@
           "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
           "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-1132e70.json",
           "apks": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-1132e70-apks.sha256"
+        },
+        "simulator_final": {
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb013-ce52d6e-review.md",
+          "candidate": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb013-ce52d6e.json",
+          "prior_stop_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb013-e08056c-local-review.md",
+          "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-525cf65.json",
+          "apks": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-525cf65-apks.sha256",
+          "hardware": "NOT_RUN",
+          "tested_sha": "525cf65d30bce1c57256dca79d9646dee5928de2"
         }
       },
-      "integration_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb013-e08056c-local-review.md",
+      "integration_sha": "525cf65d30bce1c57256dca79d9646dee5928de2",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb013-ce52d6e-review.md",
       "integrated_validation": {
         "revision": "6979d3bac3d994002f6040169c37480493548469",
         "log": "integrated-6979d3b-full.log",
