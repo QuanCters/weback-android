@@ -261,6 +261,9 @@ class OkHttpDeviceInventoryGateway(
             ) throw SerializationException("Malformed inventory battery number")
 
             number.toIntOrNull()?.let { return it }
+            // A validated zero significand stays zero even when the exponent cannot fit in BigDecimal.
+            val significand = number.asSequence().takeWhile { it != 'e' && it != 'E' }
+            if (significand.none { it in '1'..'9' }) return 0
             return try {
                 java.math.BigDecimal(number).intValueExact()
             } catch (_: ArithmeticException) {
