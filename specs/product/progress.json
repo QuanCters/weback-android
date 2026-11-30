@@ -363,7 +363,7 @@
       "candidate_sha": "44aa70a1c21df5e0518376cbddd1d53fb9565330",
       "tests": [],
       "blockers": [],
-      "next_action": "Resolve enlarged landscape, pinned isolation disclosure, pixel rounding and conformance audit before re-review.",
+      "next_action": "Repair the dock, rerun the four original height cases and the disclosure and raster cases, then complete conformance checks and independent review.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -477,6 +477,17 @@
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-55c9ba1-review.md",
           "landscape_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-enlarged-2a44d63-failed-xml",
           "local": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-conformance-55c9ba1-Local.json"
+        },
+        "dock_height_repair": {
+          "candidate": "a4e6041f8b8b40357471be7f37cbd82da154cb48",
+          "counts": {
+            "tests": 28,
+            "failures": 5,
+            "errors": 0,
+            "skipped": 0
+          },
+          "results": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-security-layout-a4e6041-failed-xml",
+          "approval": "QuanCters approved redistributing the WB-005 dock content within the signed 64, 96, 128 and 184 dp portrait heights. Both disclosures must remain visible. Rerun all four original Ux001LayoutTest referenceDock cases unchanged."
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"

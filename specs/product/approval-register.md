@@ -89,3 +89,5 @@ On 2026-11-30 QuanCters resolved WB-005 traversal as Back, connection state, Sto
 On 2026-11-30 QuanCters approved the WB-010 repair after the protected first-selection regression at `230d44d`. A listener opened before selection may bind once to its first same-epoch selection. It must reject stale deliveries after reselection. Rerun the original ReviewRegressionTest assertion intact.
 
 On 2026-11-30 QuanCters approved an additional visible “App-level controls only” summary in the WB-005 live dock alongside the exact signed warning. Verify both across the signed windows and font sizes. At enlarged landscape sizes the dock may span the two scroll panes and the existing raster title may move below the raster to keep the full raster floor and safety controls visible.
+
+On 2026-11-30 QuanCters approved redistributing the WB-005 dock content within the signed 64, 96, 128 and 184 dp portrait heights. Both disclosures must remain visible. Rerun all four original Ux001LayoutTest referenceDock cases unchanged.
