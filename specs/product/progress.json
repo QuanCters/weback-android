@@ -1053,7 +1053,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "84eac44f012b18c5ecd94f91df6ae7f354410cc3",
+      "candidate_sha": "faf45f493cdacf117693c79716a22bc03bd8d164",
       "tests": [
         {
           "requirement": "WB-011-REQ-01",
@@ -1068,11 +1068,11 @@
         }
       ],
       "blockers": [],
-      "next_action": "Obtain verified metric units and cleaning-session semantics before reporting totals.",
-      "integration": "LOCAL_INTEGRATION_dd6188b_DEBUG_LOCAL_PILOT_PASS",
+      "next_action": "VAL-02 read-only viewer verified. Retain the separate unit/source and cleaning-session requirements.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "Exact-content fixture review and integrated assertion delta independently cleared.",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-faf45f4-review.md",
       "validation": {
         "targetedDebug": {
           "tests": 7,
@@ -1082,8 +1082,8 @@
         },
         "tested_revision": "84eac44f012b18c5ecd94f91df6ae7f354410cc3",
         "uncalibrated_viewer": {
-          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-28d3bf7-wb012-c508b94-review.md",
-          "disposition": "REVIEW_HOLD",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-faf45f4-review.md",
+          "disposition": "LOCALLY_VERIFIED",
           "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-semantics-1bedd5a-red-failed-xml",
           "candidate": "faf45f493cdacf117693c79716a22bc03bd8d164",
           "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-semantics-75c0abd-preserved.json",
@@ -1093,9 +1093,11 @@
           "localized_green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-localized-7ff6221.json",
           "visible_hold": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-7ff6221-review.md",
           "red_visible": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-visible-e77a393-red-failed-xml",
-          "green_visible": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-visible-faf45f4.json"
+          "green_visible": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-visible-faf45f4.json",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0e4df82.json"
         }
-      }
+      },
+      "integration_sha": "0e4df822285b737e084c5c10f724e51ac9e039f4"
     },
     {
       "id": "WB-012",
@@ -2363,7 +2365,7 @@
       "implementation": "IMPLEMENTED",
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "adb4af9f326f1ddedce904d3f5cefbcb873913cb",
+      "candidate_sha": "89574140698ecc08fc261d03310a859bfbc68230",
       "tests": [
         {
           "requirement": "WB-032-REQ-01",
@@ -2386,11 +2388,11 @@
       "blockers": [
         "PHYSICAL"
       ],
-      "next_action": "Wait for separate device-scoped HIL-06 authorization; retain WAN_INDEPENDENCE_UNVERIFIED. Protected batch merge remains separate.",
-      "integration": "LOCAL_BATCH_63dffd0",
+      "next_action": "Keep the signed HIL-06 operator gate for device-specific WAN isolation.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "Independent delta review confirmed cloud disclosure, consent, source selection and manual scope separation.",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb032-8957414-review.md",
       "validation": {
         "targeted_local": 7,
         "skipped": 0,
@@ -2404,9 +2406,12 @@
           "prior_hold": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb032-11036c1-review.md",
           "baseline": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb032-faed83c-baseline-class-audit.json",
           "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb032-e54631d-review-red.log",
-          "disposition": "RECOMMENDED_FOR_LOCAL_INTEGRATION"
+          "disposition": "LOCALLY_VERIFIED",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0e4df82.json",
+          "integrated_catalog": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0e4df82-catalog.log"
         }
-      }
+      },
+      "integration_sha": "0e4df822285b737e084c5c10f724e51ac9e039f4"
     },
     {
       "id": "WB-033",
@@ -3099,6 +3104,6 @@
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
   "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
-  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-b0797aa.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0e4df82.json",
   "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }
