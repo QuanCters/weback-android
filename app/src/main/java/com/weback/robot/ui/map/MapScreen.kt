@@ -164,7 +164,9 @@ fun MapScreen(
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val twoPane = maxWidth >= 600.dp && maxWidth > maxHeight
             val fontScale = LocalDensity.current.fontScale
+            val wideDock = twoPane && fontScale >= 1.3f
             val dockHeight = when {
+                wideDock -> 64.dp
                 fontScale >= 2f -> 184.dp
                 fontScale >= 1.5f -> 128.dp
                 fontScale >= 1.3f -> 96.dp
@@ -192,7 +194,8 @@ fun MapScreen(
                     showStop = uiState.supportsLiveLan,
                     stopEnabled = uiState.canStopLive,
                     onStop = onStopLiveSession,
-                    minimumHeight = dockHeight
+                    minimumHeight = dockHeight,
+                    wideDock = wideDock
                 )
             }
             val map: @Composable () -> Unit = {
@@ -202,7 +205,7 @@ fun MapScreen(
                         LocalMapConnectionState.ERROR -> true
                         else -> false
                     }
-                    MapRegion(uiState.currentSnapshot, mapHeight, retainedFrame, twoPane)
+                    MapRegion(uiState.currentSnapshot, mapHeight, retainedFrame, twoPane, titleBelow = wideDock)
                 }
             }
             val details: @Composable () -> Unit = {
@@ -221,14 +224,17 @@ fun MapScreen(
             }
             val body = Modifier.fillMaxSize().padding(innerPadding)
             if (twoPane) {
-                Row(body) {
-                    Column(Modifier.weight(1.6f)) {
-                        dock()
-                        MapScrollColumn(Modifier.weight(1f), verticalPadding = 0.dp) { map() }
-                    }
-                    Column(Modifier.weight(1f)) {
-                        MapScrollColumn(Modifier.weight(1f)) { details() }
-                        if (hasReservation) ObsReservedSlot()
+                Column(body) {
+                    if (wideDock) dock()
+                    Row(Modifier.weight(1f)) {
+                        Column(Modifier.weight(1.6f)) {
+                            if (!wideDock) dock()
+                            MapScrollColumn(Modifier.weight(1f), verticalPadding = 0.dp) { map() }
+                        }
+                        Column(Modifier.weight(1f)) {
+                            MapScrollColumn(Modifier.weight(1f)) { details() }
+                            if (hasReservation) ObsReservedSlot()
+                        }
                     }
                 }
             } else {
@@ -270,7 +276,8 @@ private fun SourceStateDock(
     showStop: Boolean,
     stopEnabled: Boolean,
     onStop: () -> Unit,
-    minimumHeight: Dp
+    minimumHeight: Dp,
+    wideDock: Boolean
 ) {
     val fontScale = LocalDensity.current.fontScale
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("source_state_dock")) {
@@ -309,6 +316,10 @@ private fun SourceStateDock(
                     style = MaterialTheme.typography.labelSmall)
             }
         }
+        val isolation: @Composable () -> Unit = {
+            if (showStop) Text(stringResource(R.string.local_live_dock_isolation),
+                style = MaterialTheme.typography.labelSmall, lineHeight = 12.sp)
+        }
         val warning: @Composable () -> Unit = {
             Text(
                 stringResource(if (showStop) R.string.local_live_dock_warning_short else R.string.local_replay_dock_info),
@@ -319,7 +330,20 @@ private fun SourceStateDock(
             Modifier.fillMaxWidth().heightIn(min = minimumHeight).padding(horizontal = 8.dp),
             verticalArrangement = Arrangement.Center
         ) {
-            if (showStop && !stackStop && fontScale < 1.3f) {
+            if (wideDock) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    badge(Modifier.weight(1f))
+                    state(Modifier.weight(1f))
+                    age()
+                    if (showStop) stop(Modifier)
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) { warning() }
+                    isolation()
+                }
+            } else if (showStop && !stackStop && fontScale < 1.3f) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -327,6 +351,7 @@ private fun SourceStateDock(
                             state(Modifier.weight(1f))
                         }
                         warning()
+                        isolation()
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         age()
@@ -339,8 +364,9 @@ private fun SourceStateDock(
                         badge(Modifier.fillMaxWidth())
                         state(Modifier.fillMaxWidth())
                     }
-                    Column(horizontalAlignment = Alignment.End) {
+                    Column(Modifier.widthIn(max = maxWidth / 3), horizontalAlignment = Alignment.End) {
                         age()
+                        isolation()
                         if (showStop && !stackStop) stop(Modifier)
                     }
                 }
@@ -371,7 +397,7 @@ private fun ObsReservedSlot() {
 }
 
 @Composable
-private fun MapRegion(snapshot: RasterSnapshot?, mapHeight: Dp, retainedFrame: Boolean, twoPane: Boolean) {
+private fun MapRegion(snapshot: RasterSnapshot?, mapHeight: Dp, retainedFrame: Boolean, twoPane: Boolean, titleBelow: Boolean) {
     // Keep an explicit gesture selection across rotation, but start in page mode after process death.
     val interactionSaver = remember {
         val processStart = android.os.Process.getStartElapsedRealtime()
@@ -389,10 +415,10 @@ private fun MapRegion(snapshot: RasterSnapshot?, mapHeight: Dp, retainedFrame: B
             modifier = Modifier.padding(horizontal = 12.dp, vertical = if (twoPane) 0.dp else 12.dp),
             verticalArrangement = Arrangement.spacedBy(if (twoPane) 0.dp else 8.dp)
         ) {
-            Text(
-                text = stringResource(id = R.string.local_map_canvas_title),
-                style = MaterialTheme.typography.titleMedium
-            )
+            val title: @Composable () -> Unit = {
+                Text(stringResource(R.string.local_map_canvas_title), style = MaterialTheme.typography.titleMedium)
+            }
+            if (!titleBelow) title()
             MapCanvas(
                 snapshot = snapshot,
                 mapHeight = mapHeight,
@@ -400,6 +426,7 @@ private fun MapRegion(snapshot: RasterSnapshot?, mapHeight: Dp, retainedFrame: B
                 interactionActive = interactionActive,
                 onToggleInteraction = { interactionActive = !interactionActive }
             )
+            if (titleBelow) title()
         }
     }
 }

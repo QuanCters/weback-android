@@ -73,6 +73,7 @@
     <string name="action_live_connect">Connect Live</string>
     <string name="action_live_reconnect">Reconnect</string>
     <string name="local_map_dock_age">age %1$d ms</string>
+    <string name="local_live_dock_isolation">App-level controls only</string>
     <string name="local_live_dock_warning_short">⚠ unauthenticated • unencrypted • receive-only</string>
     <string name="local_replay_dock_info">ⓘ No network socket is open during replay</string>
     <string name="map_retained_frame_notice">STALE — last received frame retained</string>
