@@ -281,10 +281,12 @@ private fun SourceStateDock(
                 Text(stopLabel, Modifier.width(stopTextWidth + 1.dp), style = stopStyle, softWrap = false)
             }
         }
-        val labels: @Composable () -> Unit = {
-            Text(sourceLabel, Modifier.fillMaxWidth().testTag("local_map_source_badge"),
+        val badge: @Composable (Modifier) -> Unit = { modifier ->
+            Text(sourceLabel, modifier.testTag("local_map_source_badge"),
                 style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-            Text(stateLabel, Modifier.fillMaxWidth().testTag("local_map_state_label"),
+        }
+        val state: @Composable (Modifier) -> Unit = { modifier ->
+            Text(stateLabel, modifier.testTag("local_map_state_label"),
                 style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         }
         val age: @Composable () -> Unit = {
@@ -305,14 +307,24 @@ private fun SourceStateDock(
         ) {
             if (showStop && !stackStop && fontScale < 1.3f) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) { labels() }
-                    age()
-                    stop(Modifier)
+                    Column(Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            badge(Modifier.weight(1f))
+                            state(Modifier.weight(1f))
+                        }
+                        warning()
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        age()
+                        stop(Modifier)
+                    }
                 }
-                warning()
             } else {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) { labels() }
+                    Column(Modifier.weight(1f)) {
+                        badge(Modifier.fillMaxWidth())
+                        state(Modifier.fillMaxWidth())
+                    }
                     Column(horizontalAlignment = Alignment.End) {
                         age()
                         if (showStop && !stackStop) stop(Modifier)
