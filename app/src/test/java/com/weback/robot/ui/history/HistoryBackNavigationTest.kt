@@ -15,6 +15,18 @@ import org.junit.runner.RunWith
 class HistoryBackNavigationTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
+    @Test fun backFromRemovalReviewPreservesTheRunDetail() {
+        ui.onNodeWithText("View sample history").performScrollTo().performClick()
+        ui.onNodeWithText("Run A · 2026-01-01T10:00:00Z").performScrollTo().performClick()
+        ui.onNodeWithText("Remove sample run").performScrollTo().performClick()
+        ui.onNodeWithText("Remove sample run A?").assertIsDisplayed()
+
+        ui.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        ui.onNodeWithText("Remove sample run A?").assertDoesNotExist()
+        ui.onNodeWithText("Back to runs").performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText("Run A").performScrollTo().assertIsDisplayed()
+    }
+
     @Test fun backFromRunReturnsToListThenDeviceHistory() {
         val row = "Run A · 2026-01-01T10:00:00Z"
         ui.onNodeWithText("View sample history").performScrollTo().performClick()
