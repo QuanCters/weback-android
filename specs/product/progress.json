@@ -869,7 +869,13 @@
         "terminal_close": {
           "prior_hold": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb009-a86de03-review.md",
           "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb009-nostatus-89d9b4b-red-failed-xml",
-          "candidate": "e94c5109a43ced5ebe5408eb9e689f305166bd7b"
+          "candidate": "e94c5109a43ced5ebe5408eb9e689f305166bd7b",
+          "green": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb009-close-e94c510-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb009-close-e94c510-Pilot.json"
+          ],
+          "debug": 27,
+          "pilot": 27
         }
       }
     },
@@ -1049,16 +1055,19 @@
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-28d3bf7-wb012-c508b94-review.md",
           "disposition": "REVIEW_HOLD",
           "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-semantics-1bedd5a-red-failed-xml",
-          "candidate": "75c0abd9466e1a10a5c30d0188ff38be5917c960",
+          "candidate": "7ff6221c4cab0c8c026173dc1911d8c47b311eef",
           "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-semantics-75c0abd-preserved.json",
-          "next_action": "Independent exact-candidate re-review."
+          "next_action": "Collect exact-candidate re-review.",
+          "second_hold": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-75c0abd-review.md",
+          "localized_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-localized-af9dc9a-red-failed-xml",
+          "localized_green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-localized-7ff6221.json"
         }
       }
     },
     {
       "id": "WB-012",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "c508b94a0cc7bee6bc708753617c3e90fa30dc5f",
       "tests": [
@@ -1110,7 +1119,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Reconcile all four dispatch criteria against adc9300 and the independent criterion audit.",
+      "next_action": "Retain the four offline regressions. Physical dispatch requires model-specific command evidence, trusted binding and separate authorization.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -1150,6 +1159,17 @@
           "disposition": "LOCALLY_VERIFIED",
           "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb012-correlation-c508b94.json",
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-adc9300.json"
+        },
+        "criterion_audit_adc9300": {
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb012-adc9300-criteria.md",
+          "scope": "Signed offline WB-012-VAL-01 through VAL-04",
+          "sha": "adc93002d010e8a6457ba5664745a4e2fe1bac4e",
+          "criteria": {
+            "WB-012-VAL-01": "PASS in Debug/Pilot for five rejected admissions. Local HOSLAM zero-outbound control passed.",
+            "WB-012-VAL-02": "PASS in all four variants for admission, timeout, late acknowledgement and both correlation mismatches.",
+            "WB-012-VAL-03": "PASS in all four variants for accepted cancellation, one send and late matching acknowledgement.",
+            "WB-012-VAL-04": "PASS in Debug/Pilot for unauthorized movement rejection and in-process fake transport."
+          }
         }
       },
       "integrated_validation": {
@@ -2341,7 +2361,14 @@
       "validation": {
         "targeted_local": 7,
         "skipped": 0,
-        "failures": 0
+        "failures": 0,
+        "target_transport_matrix": {
+          "candidate": "11036c1935b6a9f9942d89804c564bb52f108dac",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb032-11036c1-catalog.log",
+          "catalog_checks": 6,
+          "review": "PENDING",
+          "physical_wan_assurance": "WAN_INDEPENDENCE_UNVERIFIED"
+        }
       }
     },
     {
