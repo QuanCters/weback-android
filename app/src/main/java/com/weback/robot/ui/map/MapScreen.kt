@@ -262,7 +262,7 @@ private fun SourceStateDock(
     val fontScale = LocalDensity.current.fontScale
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("source_state_dock")) {
         val compact = maxWidth <= 320.dp
-        val stackStop = compact || fontScale >= 1.3f
+        val stackStop = compact || fontScale >= 2f
         val stop: @Composable (Modifier) -> Unit = { modifier ->
             OutlinedButton(
                 onClick = onStop,
@@ -273,31 +273,50 @@ private fun SourceStateDock(
                 Text(stringResource(R.string.action_live_stop), maxLines = 1)
             }
         }
-        Column(
-            Modifier.fillMaxWidth().heightIn(min = minimumHeight).padding(horizontal = 12.dp),
-            verticalArrangement = Arrangement.Center
-        ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(sourceLabel, Modifier.testTag("local_map_source_badge"),
-                        style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                    Text(stateLabel, Modifier.testTag("local_map_state_label"),
-                        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                }
-                if (ageMs != null) {
-                    Text(stringResource(R.string.local_map_dock_age, ageMs),
-                        style = MaterialTheme.typography.labelSmall)
-                }
-                if (showStop && !stackStop) stop(Modifier)
+        val labels: @Composable () -> Unit = {
+            Text(sourceLabel, Modifier.testTag("local_map_source_badge"),
+                style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            Text(stateLabel, Modifier.testTag("local_map_state_label"),
+                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        }
+        val age: @Composable () -> Unit = {
+            if (ageMs != null) {
+                Text(stringResource(R.string.local_map_dock_age, ageMs),
+                    style = MaterialTheme.typography.labelSmall)
             }
-            if (showStop && stackStop) {
-                val fullWidth = fontScale >= 2f || compact
-                stop(if (fullWidth) Modifier.fillMaxWidth() else Modifier.align(Alignment.End))
-            }
+        }
+        val warning: @Composable () -> Unit = {
             Text(
                 stringResource(if (showStop) R.string.local_live_dock_warning_short else R.string.local_replay_dock_info),
                 style = MaterialTheme.typography.bodySmall
             )
+        }
+        Column(
+            Modifier.fillMaxWidth().heightIn(min = minimumHeight).padding(horizontal = 12.dp),
+            verticalArrangement = Arrangement.Center
+        ) {
+            if (showStop && !stackStop && fontScale < 1.3f) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) { labels() }
+                            age()
+                        }
+                        warning()
+                    }
+                    stop(Modifier)
+                }
+            } else {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) { labels() }
+                    Column(horizontalAlignment = Alignment.End) {
+                        age()
+                        if (showStop && !stackStop) stop(Modifier)
+                    }
+                }
+                if (showStop && stackStop) stop(Modifier.fillMaxWidth())
+                warning()
+            }
         }
     }
 }
