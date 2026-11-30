@@ -26,6 +26,22 @@ class MainActivityMockPilotFlowTest {
     @get:Rule
     val activityRule = createAndroidComposeRule<MainActivity>()
 
+    @Test fun observingPackagedFixtureDisplaysItsReportedFieldsAndSource() {
+        fun click(tag: String) = activityRule.onNodeWithTag(tag).performScrollTo().performClick()
+        click("btn_open_pilot_readiness")
+        click("btn_start_mock_pilot")
+        for ((tag, value) in listOf("pilot_input_region" to "+1",
+            "pilot_input_account" to "mock-pilot@offline.invalid", "pilot_input_password" to "MockSecret1!")) {
+            activityRule.onNodeWithTag(tag).performScrollTo().performTextInput(value)
+        }
+        click("btn_pilot_submit_login")
+        click("btn_pilot_refresh_inventory")
+        click("btn_observe_offline_laser_01")
+        activityRule.onNodeWithTag("pilot_selected_status").performScrollTo()
+            .assertTextContains("Source: offline telemetry fixture")
+            .assertTextContains("Battery: 100% | Mode: DOCK | Error: 0")
+    }
+
     @Test
     fun testCompleteWiredOfflineMockPilotWorkflowAndReturnToSimulator() {
         // 1. Launch on FCT-002 default offline simulator

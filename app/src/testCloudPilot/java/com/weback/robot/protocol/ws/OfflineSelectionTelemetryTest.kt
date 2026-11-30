@@ -18,6 +18,17 @@ class OfflineSelectionTelemetryTest {
     private val second = first.copy(thingName = "fixture-B", nickname = "B",
         initialState = RobotState(name = "B", batteryPercentage = 82))
 
+    @Test fun snapshotDefaultsCannotBecomeReceivedFixtureFields() {
+        OfflineFixtureRealtimeTransport().use { transport ->
+            transport.selectDevice(first, 7)
+            transport.connect(session, 7)
+            assertTrue(transport.bindTelemetry(first.thingName, 7)(RobotState(batteryPercentage = 18)))
+            assertEquals(18, transport.robotState.value.batteryPercentage)
+            assertEquals(null, transport.pilotObservation.value?.mode)
+            assertEquals(null, transport.pilotObservation.value?.error)
+        }
+    }
+
     @Test fun delayedReadingCannotOverwriteAReopenedDeviceSelection() {
         OfflineFixtureRealtimeTransport().use { transport ->
             transport.selectDevice(first, 7)
