@@ -414,16 +414,33 @@ class Ux001LayoutTest {
                 }
             }
         }
-        val sizes = mutableMapOf<String, Float>()
-        for (terminal in listOf(LocalMapTerminalReason.BACKGROUNDED, LocalMapTerminalReason.CONFIG_CHANGE_RECONNECT_REQUIRED)) {
+        val reasons = mapOf(
+            LocalMapTerminalReason.BACKGROUNDED to "DISCONNECTED (Backgrounded — Manual Reconnect Required)",
+            LocalMapTerminalReason.CONFIG_CHANGE_RECONNECT_REQUIRED to
+                "DISCONNECTED (Configuration Changed — Manual Reconnect Required)"
+        )
+        for ((terminal, label) in reasons) {
             for (available in listOf(false, true)) {
                 ui.runOnIdle { reason = terminal; inspector = available }
-                ui.onNodeWithTag("btn_live_stop").assertIsDisplayed().assertIsNotEnabled()
-                sizes["$terminal inspector=$available"] = ui.onNodeWithTag("map_empty_placeholder")
-                    .assertIsDisplayed().fetchSemanticsNode().boundsInRoot.height
+                val stop = ui.onNodeWithTag("btn_live_stop").assertIsDisplayed().assertIsNotEnabled()
+                    .fetchSemanticsNode().boundsInRoot
+                assertTrue("Clipped Stop for $terminal", stop.width >= 48f && stop.height >= 48f)
+                val state = ui.onNodeWithTag("local_map_state_label").assertIsDisplayed().assertTextEquals(label)
+                val layouts = mutableListOf<TextLayoutResult>()
+                state.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+                val text = layouts.single()
+                val stateBounds = state.fetchSemanticsNode().boundsInRoot
+                assertTrue("Clipped $label", !text.hasVisualOverflow && stateBounds.height >= text.size.height &&
+                    stateBounds.width >= text.size.width)
+                val empty = ui.onNodeWithTag("map_empty_placeholder").assertIsDisplayed().assert(hasAnyAncestor(hasScrollAction()))
+                val size = empty.getUnclippedBoundsInRoot()
+                assertEquals(180.dp, size.bottom - size.top)
+                val visible = empty.fetchSemanticsNode().boundsInRoot
+                assertTrue("Empty map starts above its header", visible.top >= maxOf(stop.bottom, stateBounds.bottom))
+                assertEquals("Empty map uses available viewport", minOf(180f, 320f - visible.top), visible.height, 0f)
+                assertTrue("Empty map visible for $terminal", visible.height > 0f)
             }
         }
-        assertTrue("Visible empty map heights: $sizes", sizes.values.all { it >= 180f })
     }
 
     @Test @Config(qualifiers = "w360dp-h780dp-port-mdpi")
@@ -443,6 +460,7 @@ class Ux001LayoutTest {
         val dock = ui.onNodeWithTag("source_state_dock").fetchSemanticsNode().boundsInRoot
         val facts = listOf("LOCAL READ-ONLY", "DISCONNECTED / STALE (180s session limit)", "age 2000 ms",
             "Stop Live", "⚠ unauthenticated • unencrypted • receive-only", "App-level controls only")
+        val heights = mutableListOf<Float>()
         for (label in facts) {
             val node = ui.onNode(hasText(label) and hasAnyAncestor(hasTestTag("source_state_dock")),
                 useUnmergedTree = true).assertIsDisplayed()
@@ -450,9 +468,19 @@ class Ux001LayoutTest {
             node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
             assertTrue("$label overflows its text layout", !layouts.single().hasVisualOverflow)
             val bounds = node.fetchSemanticsNode().boundsInRoot
-            assertTrue("$label extends outside the dock", bounds.top >= dock.top && bounds.bottom <= dock.bottom)
+            assertTrue("$label extends outside the dock", bounds.top >= dock.top && bounds.bottom <= dock.bottom &&
+                bounds.left >= dock.left && bounds.right <= dock.right &&
+                bounds.height >= layouts.single().size.height && bounds.width >= layouts.single().size.width)
+            heights += bounds.height
         }
-        assertEquals("Retained-frame dock height", 184f, dock.height, 0f)
+        val stop = ui.onNodeWithTag("btn_live_stop").assertIsNotEnabled().fetchSemanticsNode().boundsInRoot
+        assertTrue("Stop target $stop", stop.height >= 48f && stop.width >= 48f)
+        val (source, stateLabel, age, _, warning) = heights
+        val isolation = heights.last()
+        val needed = maxOf(source + stateLabel, age + isolation) + stop.height + warning
+        assertEquals("Dock grows only for the measured rows", maxOf(184f, needed), dock.height, 0f)
+        val raster = ui.onNodeWithTag("map_canvas").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        assertTrue("Visible retained portrait raster $raster", raster.height >= 240f)
     }
 
     private fun checkCompactLandscapeFrame(
