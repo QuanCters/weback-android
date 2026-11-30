@@ -1075,6 +1075,15 @@
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-failure-reasons-5fd243e-Pilot.json",
           "passed": 41,
           "variant": "Pilot"
+        },
+        "join_e253113": {
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-join-0afef9a-red-failed-xml",
+          "green": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-join-e253113-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-join-e253113-Pilot.json"
+          ],
+          "process": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-process-probe/data/run-bktH2Pz1/reader.tsv",
+          "review": "PENDING"
         }
       },
       "integrated_validation": {
@@ -2543,6 +2552,25 @@
           "result": "CLEAR_SCOPED_LOCAL_LANDING",
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-6981d23-wb020-3919383-review.md",
           "sha256": "7faeb4468aee926a0e5080765ed52c75f858f80ed7d3630904d761d5c0fc5796"
+        },
+        "protected_parser_efe2952": {
+          "owner": "01a22abb-3560-7e62-8681-b56df366be64",
+          "worktree": ".worktrees/wb-020-decimal-parser",
+          "branch": "fix/wb-020-decimal-parser",
+          "base": "efe2952",
+          "paths": [
+            "app/src/debug/java/com/weback/robot/map/fixture/SyntheticTrajectory.kt",
+            "app/src/testDebug/java/com/weback/robot/map/fixture/SyntheticTrajectoryTest.kt"
+          ],
+          "authority": "QuanCters approved explicit parsing of the same signed numeric grammar and the unchanged protected regression rerun.",
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-efe2952-Local-failed-xml/TEST-com.weback.robot.ui.map.Ux001CompatibilityTest.xml",
+          "task": "Preserve ASCII decimal grammar for bounded fixture points; run Debug trajectory, unchanged Local policy regression, independent review and full integrated suite.",
+          "candidate": "3864929",
+          "test_commit": "fd3bfa2",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-parser-3864929-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-parser-3864929-Local.json"
+          ]
         }
       },
       "integrated_validation": {
@@ -2631,6 +2659,11 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-marker-f533859-Debug.json"
           ],
           "review": "PENDING"
+        },
+        "review_f533859": {
+          "revision": "f5338590ee5e105430fea3cef3349ea674f7306b",
+          "result": "CLEAR_SCOPED_LOCAL_LANDING",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-f533859-review.md"
         }
       },
       "integrated_validation": {
@@ -2841,7 +2874,13 @@
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
-        "criteria_beac112": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-026-beac112-criteria.md"
+        "criteria_beac112": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-026-beac112-criteria.md",
+        "dashboard_entry": {
+          "candidate": "684a3d7",
+          "domain_cases_passed": 3,
+          "missing_entry": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-entry-684a3d7-red-failed-xml",
+          "ui_candidate": "77214d8"
+        }
       }
     },
     {
@@ -4072,6 +4111,22 @@
       "test_commit": "0d0d8383877ecd540b8c1174b70c982a36aa832a",
       "fix": "bb661fc866ca0638182c09bf2d451899282e61b5",
       "status": "GREEN_PENDING_REVIEW"
+    },
+    {
+      "id": "WB020-FIXTURE-DECIMAL-GRAMMAR",
+      "feature": "WB-020",
+      "requirement": "WB-020-REQ-02 / UX private-LAN policy regression",
+      "root_cause": "Debug numeric literals and regex construction in the trajectory fixture match the protected production-source scanner.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-efe2952-Local-failed-xml/TEST-com.weback.robot.ui.map.Ux001CompatibilityTest.xml",
+      "fix": "3864929",
+      "candidate": "3864929",
+      "test_commit": "fd3bfa2",
+      "regression": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-parser-3864929-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-parser-3864929-Local.json"
+      ],
+      "status": "CANDIDATE_GREEN",
+      "review": "PENDING"
     }
   ],
   "approval_register": "approval-register.md",
