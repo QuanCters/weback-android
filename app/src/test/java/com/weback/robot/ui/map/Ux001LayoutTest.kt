@@ -250,6 +250,10 @@ class Ux001LayoutTest {
         ui.runOnIdle { width = textWidth + 11 }
         assertEquals("Single line within ${textWidth + 11}px", 1, layout().lineCount)
         assertTrue(!layout().hasVisualOverflow)
+        val textBounds = ui.onNodeWithText("Restart Replay", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertTrue("The odd padding consumed a label pixel: $textBounds for $textWidth px",
+            textBounds.right - textBounds.left >= textWidth.dp)
+
     }
 
     @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")

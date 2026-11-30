@@ -121,9 +121,20 @@ class Ux001CompatibilityTest {
 
     @Test fun viewerDeltaContainsOnlyApprovedPathsAndStrongerStopInteractions() {
         val base = "4ce01135b365fc10005f5070609a823eb4a6f172"
-        // Continue auditing this isolated feature after unrelated features land on integration.
-        val candidate = System.getenv("WB005_AUDIT_HEAD") ?: if (git("branch", "--show-current") ==
-            "feat/wb-005-map-layout") "HEAD" else "b47588cedc9b5aa5d5d0144d1f886f691f2a7106"
+        // On integration the introducing merge's incoming parent is the reviewed feature.
+        // An isolated feature checkout reaches the original single-parent addition instead.
+        val auditPath = "app/src/test/java/com/weback/robot/ui/map/Ux001CompatibilityTest.kt"
+        val parents = git("log", "-1", "--first-parent", "--diff-filter=A", "--format=%P", "HEAD",
+            "--", ":(top,literal)$auditPath").split(' ')
+        val candidate = when (parents.size) {
+            1 -> git("rev-parse", "HEAD")
+            2 -> parents.last()
+            else -> error("Ambiguous viewer introduction: $parents")
+        }
+        System.getenv("WB005_AUDIT_HEAD")?.let {
+            assertEquals("The supplied revision must match the checkout's incoming feature",
+                candidate, git("rev-parse", "--verify", "$it^{commit}"))
+        }
         val range = "$base..$candidate"
         val approved = org.json.JSONObject(git("show", "$base:docs/engineering/UX-001/UX001_ALLOWED_PATHS.json"))
             .getJSONArray("modify")
@@ -147,6 +158,27 @@ class Ux001CompatibilityTest {
                 expected += "+import androidx.compose.ui.test.assertIsEnabled"
             }
             assertEquals(path, expected.sorted(), added.sorted())
+        }
+    }
+
+    @Test fun ellipsisIsConfinedToApprovedMapLabels() {
+        val sourcePaths = git("ls-tree", "-r", "--name-only", "--full-tree", "HEAD").lines()
+            .filter { it.startsWith("app/src/") && !it.substringAfter("app/src/").startsWith("test") &&
+                "/ui/map/" in it && it.endsWith(".kt") }
+        check(sourcePaths.any { it.endsWith("/MapScreen.kt") })
+        val ellipsis = Regex("""\bEllipsis\b""")
+        for (path in sourcePaths) {
+            val source = git("show", "HEAD:$path")
+            // Strip only the complete, identified Text invocations that have an approved exception.
+            val allowedText = Regex("""Text\(\s*stringResource\(R\.string\.map_inspector_planned\),\s*maxLines = 1,\s*overflow = TextOverflow\.Ellipsis\s*\)""")
+            val checked = if (path.endsWith("/MapScreen.kt")) {
+                val start = source.indexOf("private fun ObsReservedSlot()")
+                check(start >= 0)
+                val end = source.indexOf("\n}", start) + 2
+                source.replaceRange(start, end, source.substring(start, end).replace(allowedText, ""))
+            } else source
+            assertEquals("Unexpected ellipsis in $path", emptyList<String>(),
+                checked.lines().filter { ellipsis.containsMatchIn(it) })
         }
     }
 

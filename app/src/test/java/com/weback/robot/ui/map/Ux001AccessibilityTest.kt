@@ -98,6 +98,28 @@ class Ux001AccessibilityTest {
         assertThrows(AssertionError::class.java) { assertSingleLiveRegion() }
     }
 
+    @Test @Config(qualifiers = "w360dp-h780dp-port-mdpi")
+    fun everyMapControlHasBothMinimumTouchDimensions() {
+        var diagnostics by mutableStateOf(false)
+        ui.setContent {
+            MapScreen(liveState, {}, {}, {}, {}, onOpenDiagnostics = if (diagnostics) ({}) else null)
+        }
+        for (enabled in listOf(false, true)) {
+            ui.runOnIdle { diagnostics = enabled }
+            val nodes = ui.onAllNodes(hasClickAction() or
+                SemanticsMatcher.keyIsDefined(SemanticsActions.SetText)).fetchSemanticsNodes()
+            val entry = if (enabled) "btn_open_diagnostic_inspector" else "obs_diag_reserved_slot"
+            val tags = nodes.map { it.config.getOrElse(SemanticsProperties.TestTag) { "" } }
+            assertTrue("Missing map interaction surface: $tags",
+                tags.containsAll(listOf(entry, "btn_live_stop", "checkbox_live_confirm", "input_live_target_ip")))
+            for (node in nodes) {
+                val size = node.size
+                assertTrue("Touch surface ${node.config} measures $size at mdpi",
+                    size.width >= 48 && size.height >= 48)
+            }
+        }
+    }
+
     @Test fun allFourControlSectionTitlesAreHeadings() {
         ui.setContent { MapScreen(liveState, {}, {}, {}, {}) }
         val headings = ui.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading), useUnmergedTree = true)
