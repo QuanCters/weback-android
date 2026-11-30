@@ -360,13 +360,67 @@
     },
     {
       "id": "WB-005",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "eae82748e6b38ed5aa18b4b48a580d6273857115",
-      "tests": [],
+      "candidate_sha": "12d3f8e21d9dae7cd88b7b2db835ddcd29019047",
+      "tests": [
+        {
+          "requirement": "WB-005-REQ-01",
+          "validation_id": "WB-005-VAL-01",
+          "case": "Ux001LayoutTest.stopWorksAfterPanningInEnlargedLandscape",
+          "oracle": "One tap on enabled pinned Stop after map pan.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "scope": "Automated offline acceptance; additional signed cases in the independent review."
+        },
+        {
+          "requirement": "WB-005-REQ-02",
+          "validation_id": "WB-005-VAL-02",
+          "case": "LocalLifecycleTeardownTest.activityNavigationSystemBackRotationAndBackgroundRequireExplicitConsentAndZeroAutoConnect",
+          "oracle": "Invalid or edited target and unchecked consent block Connect, including after teardown.",
+          "variants": [
+            "local"
+          ],
+          "result": "PASS",
+          "scope": "Automated offline acceptance; additional signed cases in the independent review."
+        },
+        {
+          "requirement": "WB-005-REQ-03",
+          "validation_id": "WB-005-VAL-03",
+          "case": "Ux001GestureCommandTest.viewingAndMovingTheFixtureRasterSendsNoRobotCommands",
+          "oracle": "Viewing and gestures issue zero robot commands.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "scope": "Automated offline acceptance; additional signed cases in the independent review."
+        },
+        {
+          "requirement": "WB-005-REQ-04",
+          "validation_id": "WB-005-VAL-04",
+          "case": "Ux001TruthfulnessTest.nonLiveStatesMakeNoPositiveLiveClaimInVisibleOrSpokenText",
+          "oracle": "Only streaming over live LAN claims LIVE across the seven states and both sources.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "scope": "Automated offline acceptance; additional signed cases in the independent review."
+        }
+      ],
       "blockers": [],
-      "next_action": "Measure both disclosures at 780 by 360 dp and 1.3x/1.5x. Run exact Local safety, consent and teardown detectors.",
+      "next_action": "Human screenshot and TalkBack review and authorized physical HIL remain pending.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -694,11 +748,26 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-disclosures-12d3f8e-Pilot.json"
           ],
           "disposition": "REVIEW_PENDING"
+        },
+        "automated_acceptance": {
+          "candidate": "12d3f8e21d9dae7cd88b7b2db835ddcd29019047",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-12d3f8e-review.md",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-disclosures-12d3f8e-Local.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-disclosures-12d3f8e-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-disclosures-12d3f8e-Pilot.json"
+          ],
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-1e02bb1.json",
+          "catalog": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-1e02bb1-catalog.log",
+          "screenshot_review": "NOT_RUN",
+          "real_talkback": "NOT_RUN",
+          "physical_HIL": "NOT_RUN"
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-eae8274-review.md",
-      "integration_sha": "96a7a5e9c883119b92724f20f0903a703e2770a3"
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-12d3f8e-review.md",
+      "integration_sha": "1e02bb1935ef5c83c3abc7ed630cb4c944857a9a",
+      "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-1e02bb1.json"
     },
     {
       "id": "WB-006",
@@ -840,7 +909,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Repair admission and cancellation during shared startup inspection, cover Activity dependency construction, and verify actual host process restart.",
+      "next_action": "Exercise newest submission, cross-owner clear and cleanup recovery before changing shared write ownership.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -920,6 +989,12 @@
           ],
           "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-admission-64729d7-Debug.json",
           "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-admission-64729d7-Pilot.json"
+        },
+        "review_64729d7": {
+          "revision": "64729d7c775c73518c483083eca81535cb1d3235",
+          "result": "HOLD",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-64729d7-review.md",
+          "sha256": "173f1df3490e4ed6f127881ce025fb680a4062908a071a8435c1bfedf60418a9"
         }
       },
       "integrated_validation": {
@@ -1132,7 +1207,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Reject invalid envelope syntax and enforce the approved pilot duplicate-key and depth limits. Verify target summary suppression and cleanup for malformed inventory.",
+      "next_action": "Verify empty containers at levels 32 and 33 and correct the inventory depth boundary.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -1280,6 +1355,12 @@
           "revision": "63526ac6a8d0224a7d21f896e8229564bdb7b25a",
           "result": "HOLD",
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-63526ac-review.md"
+        },
+        "review_4591fc5": {
+          "revision": "4591fc55d7548be7f0c682b4009363efe2dd2235",
+          "result": "HOLD",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-4591fc5-review.md",
+          "sha256": "c7336532f8902a1c6b29e06266b24f77f5d350c5fa0bce2693311a65e952e8f7"
         }
       },
       "integration_sha": "3a0a71b0e04d6db28f58e64bd9178638ee4f4d82"
@@ -3445,6 +3526,6 @@
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
   "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
-  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-924f9f7.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-1e02bb1.json",
   "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }

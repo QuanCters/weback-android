@@ -103,3 +103,5 @@ On 2026-11-30 QuanCters approved measured portrait dock growth only as needed fo
 On 2026-11-30 QuanCters approved one process-owned startup inspection for the encrypted session store shared by the ordinary and restricted pilot coordinators. Both must observe the result before sign-in. Verify restart and concurrent entry with offline fixtures. Startup remains OFFLINE_DEFAULT with zero cloud provider or transport calls.
 
 On 2026-11-30 QuanCters approved applying the existing pilot JSON limits to WB-010 inventory responses. Reject duplicate object keys and nesting beyond 32 levels. Test both limits, including a valid response at the limit. Malformed inventory follows the existing AC-466.2 termination and cleanup path.
+
+On 2026-11-30 QuanCters approved process-local credential write ownership for WB-007. A delayed cleanup must preserve a newer owner’s saved record. An unresolved clear blocks dispatch until cleanup succeeds. The latest account submission wins. Cover these cases with offline regressions and preserve the signed encrypted format and authorization gate.
