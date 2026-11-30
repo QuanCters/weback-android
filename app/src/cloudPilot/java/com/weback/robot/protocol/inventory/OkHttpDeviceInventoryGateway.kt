@@ -181,7 +181,7 @@ class OkHttpDeviceInventoryGateway(
     }
 
     private fun parseBody(rawBody: String, receivedAtElapsedMs: Long): InventoryFetchResult {
-        if (rawBody.isBlank()) return InventoryFetchResult.Failure(ConnectivityError.MalformedPayload)
+        if (hasRawStringControl(rawBody)) return InventoryFetchResult.Failure(ConnectivityError.MalformedPayload)
         val parsed = try {
             json.decodeFromString<InventoryResponseEnvelope>(rawBody)
         } catch (_: Throwable) {
@@ -235,15 +235,40 @@ class OkHttpDeviceInventoryGateway(
     companion object {
         private const val MAX_RESPONSE_BYTES = 2_097_152
 
+        // The JSON decoder unescapes strings before exposing JsonPrimitive. Check raw controls
+        // while escapes and structural whitespace are still distinguishable.
+        private fun hasRawStringControl(body: String): Boolean {
+            var inString = false
+            var escaped = false
+            for (c in body) {
+                if (inString && c < ' ') return true
+                when {
+                    escaped -> escaped = false
+                    inString && c == '\\' -> escaped = true
+                    c == '"' -> inString = !inString
+                }
+            }
+            return false
+        }
+
         private fun decodeBattery(element: JsonElement?): Int? {
             if (element == null || element == JsonNull) return null
             val token = element as? JsonPrimitive ?: throw SerializationException("Malformed inventory battery field")
             if (token.isString) return null
-            // The original Int decoder accepts exponent notation, but also non-JSON leading zeros.
-            if (!StrictJsonKeyUniquenessValidator.hasUniqueObjectKeys(token.content)) {
-                throw SerializationException("Malformed inventory battery number")
+            val number = token.content
+            if (number.firstOrNull() !in '0'..'9' && !number.startsWith('-') ||
+                !StrictJsonKeyUniquenessValidator.hasUniqueObjectKeys(number)
+            ) throw SerializationException("Malformed inventory battery number")
+
+            number.toIntOrNull()?.let { return it }
+            return try {
+                java.math.BigDecimal(number).intValueExact()
+            } catch (_: ArithmeticException) {
+                null
+            } catch (_: NumberFormatException) {
+                // The exponent of a syntactically valid number may exceed BigDecimal's scale range.
+                null
             }
-            return Json.decodeFromString<Int>(token.content)
         }
 
         internal fun observedMode(rawStatus: String?): RobotMode? = when (rawStatus?.trim()?.lowercase()) {
