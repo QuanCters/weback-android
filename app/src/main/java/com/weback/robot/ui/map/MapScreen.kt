@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,6 +47,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -136,37 +138,43 @@ fun MapScreen(
         topBar = {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val landscape = maxWidth >= 600.dp && maxWidth > maxHeight
-                val barSize = if (landscape) Modifier.height(56.dp) else Modifier
-                TopAppBar(
-                    modifier = barSize.semantics { isTraversalGroup = false },
-                    title = {
-                        Text(
-                            text = stringResource(id = R.string.local_map_viewer_title),
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                    },
-                    actions = {
-                        if (onOpenDiagnostics != null) {
-                            OutlinedButton(onClick = onOpenDiagnostics,
-                                modifier = Modifier.testTag("btn_open_diagnostic_inspector")) {
-                                Text("Diagnostics")
-                            }
-                        }
-                        OutlinedButton(
-                            onClick = onNavigateBack,
-                            modifier = Modifier
-                                .padding(end = 8.dp)
-                                .testTag("btn_back_to_simulator")
-                                .semantics { traversalIndex = -4f }
-                        ) {
-                            Text(text = stringResource(id = R.string.action_back_to_simulator))
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                val title: @Composable () -> Unit = {
+                    Text(
+                        text = stringResource(id = R.string.local_map_viewer_title),
+                        style = MaterialTheme.typography.titleLarge
                     )
-                )
+                }
+                val actions: @Composable () -> Unit = {
+                    if (onOpenDiagnostics != null) {
+                        OutlinedButton(onClick = onOpenDiagnostics,
+                            modifier = Modifier.testTag("btn_open_diagnostic_inspector")) {
+                            Text("Diagnostics")
+                        }
+                    }
+                    OutlinedButton(
+                        onClick = onNavigateBack,
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .testTag("btn_back_to_simulator")
+                            .semantics { traversalIndex = -4f }
+                    ) {
+                        Text(text = stringResource(id = R.string.action_back_to_simulator))
+                    }
+                }
+                if (maxWidth < 600.dp && maxWidth <= maxHeight) {
+                    CompactPortraitMapBar(title, actions)
+                } else {
+                    val barSize = if (landscape) Modifier.height(56.dp) else Modifier
+                    TopAppBar(
+                        modifier = barSize.semantics { isTraversalGroup = false },
+                        title = title,
+                        actions = { actions() },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    )
+                }
             }
         },
         modifier = modifier.fillMaxSize()
@@ -189,7 +197,7 @@ fun MapScreen(
                 (maxHeight - 56.dp - dockHeight - 56.dp).coerceAtLeast(180.dp)
             } else {
                 val reserved = if (hasReservation) 48.dp else 0.dp
-                val scrollableHeight = maxHeight - 64.dp - dockHeight - reserved
+                val scrollableHeight = maxHeight - innerPadding.calculateTopPadding() - dockHeight - reserved
                 (scrollableHeight * 0.45f).coerceAtLeast(240.dp)
             }
             val mapColumns = when {
@@ -256,6 +264,52 @@ fun MapScreen(
                         details()
                     }
                     if (hasReservation) ObsReservedSlot()
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CompactPortraitMapBar(title: @Composable () -> Unit, actions: @Composable () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+    ) {
+        Layout(
+            content = { title(); actions() },
+            modifier = Modifier.fillMaxWidth().windowInsetsPadding(TopAppBarDefaults.windowInsets)
+                .semantics { isTraversalGroup = false }
+        ) { children, constraints ->
+            val loose = constraints.copy(minWidth = 0, minHeight = 0)
+            val width = constraints.maxWidth
+            val minHeight = 64.dp.roundToPx()
+            val inset = 16.dp.roundToPx()
+            val buttons = children.drop(1).map { it.measure(loose) }
+            val buttonsWidth = buttons.sumOf { it.width }
+            val titleSpace = width - buttonsWidth - inset
+            val titleChild = children.first()
+            val sharedRow = titleSpace > 0 && titleChild.maxIntrinsicHeight(titleSpace) <= minHeight
+            val titleWidth = if (sharedRow) titleSpace else (width - inset * 2).coerceAtLeast(0)
+            val heading = titleChild.measure(loose.copy(maxWidth = titleWidth))
+            val stackButtons = buttonsWidth > width
+            val buttonsHeight = if (stackButtons) buttons.sumOf { it.height } else buttons.maxOf { it.height }
+            val contentHeight = if (sharedRow) maxOf(heading.height, buttonsHeight) else heading.height + buttonsHeight
+            val height = maxOf(minHeight, contentHeight).coerceAtMost(constraints.maxHeight)
+            layout(width, height) {
+                heading.placeRelative(inset, if (sharedRow) (height - heading.height) / 2 else 0)
+                var x = width - buttonsWidth
+                var y = if (sharedRow) 0 else heading.height
+                for (button in buttons) {
+                    if (stackButtons) {
+                        button.placeRelative(width - button.width, y)
+                        y += button.height
+                    } else {
+                        val rowHeight = if (sharedRow) height else buttonsHeight
+                        button.placeRelative(x, y + (rowHeight - button.height) / 2)
+                        x += button.width
+                    }
                 }
             }
         }
