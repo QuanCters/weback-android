@@ -363,7 +363,7 @@
       "candidate_sha": "739fdf70a01b5597215524e5947906fdf2e29fc1",
       "tests": [],
       "blockers": [],
-      "next_action": "Owner decision pending on compact portrait app-bar growth. Re-review the exact feature SHA after the visible action labels pass.",
+      "next_action": "Implement the approved measured compact portrait app bar on 739fdf7 and rerun both inspector configurations, protected layout and navigation cases before exact-candidate review.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -549,7 +549,8 @@
               "skipped": 0,
               "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-matrix-739fdf7-Pilot-failed-xml"
             }
-          }
+          },
+          "owner_decision": "On 2026-11-30 QuanCters approved measured growth of the compact portrait WB-005 top app bar when its labels require additional space. Preserve the full map title, Diagnostics immediately before Back when available, and at least 48 dp for both action targets."
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
@@ -685,7 +686,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Audit remaining WB-007 requirement dispositions against the signed rows. Reviewed ordinary logout passes integrated regressions.",
+      "next_action": "Resolve process-recreation validation and startup restoration described in the criterion audit.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -738,7 +739,8 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-03245c2-fresh-pilot-apk.log",
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-03245c2-fresh-release-manifest.txt"
           ]
-        }
+        },
+        "criterion_audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-8ddb370-disposition-review.md"
       },
       "integrated_validation": {
         "revision": "af08b4a9952ec6da4b461bbc20bc1122124ed8cc",
@@ -775,7 +777,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "7f46e28bb5d6d84e08029467943b2687d43b19ed",
+      "candidate_sha": "0cb78d646e37ba6a6831cdc966d1cff352236855",
       "tests": [
         {
           "requirement": "WB-008-REQ-01",
@@ -789,12 +791,12 @@
         }
       ],
       "blockers": [],
-      "next_action": "Continue unsupported management and delayed-selection validation.",
+      "next_action": "Continue delayed-selection validation.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "integration_sha": "8ddb370334c1788efdbd60ef5f6638dd06e9af69",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-7f46e28-wb012-683cdc4-review.md",
+      "integration_sha": "3a0a71b0e04d6db28f58e64bd9178638ee4f4d82",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-0cb78d6-review.md",
       "validation": {
         "reviewed_batch_8ddb370": {
           "candidate": "7f46e28",
@@ -811,9 +813,14 @@
           "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-management-6bfc806-Debug.json",
           "pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-management-6bfc806-Pilot.json",
           "scope": "Read-only UI actions on admin and unknown rows; separate any real account mutations. Independent review pending.",
-          "disposition": "REVIEW_HOLD",
-          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-09a6ad1-wb008-6bfc806-review.md",
-          "next_action": "Verify the observation-capable mock before and after selection, including its selected snapshot."
+          "disposition": "LOCALLY_VERIFIED",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-0cb78d6-review.md",
+          "next_action": "Verify the observation-capable mock before and after selection, including its selected snapshot.",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-observing-0cb78d6-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-observing-0cb78d6-Pilot.json"
+          ],
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3a0a71b.json"
         }
       }
     },
@@ -857,7 +864,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "d0e79432421c3516236c711a9af848da0ad680a5",
+      "candidate_sha": "ea9929c6f38319b349483a56be8c9abce40ba701",
       "tests": [
         {
           "requirement": "WB-010-REQ-01",
@@ -909,11 +916,11 @@
         }
       ],
       "blockers": [],
-      "next_action": "Reconcile HOSLAM-only unavailability and remaining catalog acceptance against this verified telemetry delivery.",
+      "next_action": "Reconcile the remaining WB-010 acceptance criteria.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-receipt-d0e7943-review.md",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-ea9929c-review.md",
       "validation": {
         "targetedDebug": {
           "tests": 38,
@@ -980,12 +987,16 @@
           "review_hold": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-hoslam-588595f-review.md",
           "local": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-hoslam-09a6ad1.json",
           "scope": "After each MAP/AUX/TRAJECTORY, map readings stay unavailable and simulator dashboard values retain their own provenance. Independent review pending.",
-          "disposition": "REVIEW_HOLD",
-          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-09a6ad1-wb008-6bfc806-review.md",
-          "next_action": "Protect labeled and split robot modes in map text and spoken descriptions after each frame."
+          "disposition": "LOCALLY_VERIFIED",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-ea9929c-review.md",
+          "next_action": "Protect labeled and split robot modes in map text and spoken descriptions after each frame.",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-mode-ea9929c.json"
+          ],
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3a0a71b.json"
         }
       },
-      "integration_sha": "8ddb370334c1788efdbd60ef5f6638dd06e9af69"
+      "integration_sha": "3a0a71b0e04d6db28f58e64bd9178638ee4f4d82"
     },
     {
       "id": "WB-011",
@@ -1019,7 +1030,12 @@
           "errors": 0,
           "skipped": 0
         },
-        "tested_revision": "84eac44f012b18c5ecd94f91df6ae7f354410cc3"
+        "tested_revision": "84eac44f012b18c5ecd94f91df6ae7f354410cc3",
+        "uncalibrated_viewer": {
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-28d3bf7-wb012-c508b94-review.md",
+          "disposition": "REVIEW_HOLD",
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-semantics-1bedd5a-red-failed-xml"
+        }
       }
     },
     {
@@ -1110,6 +1126,12 @@
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8ddb370.json",
           "verified_utc": "2026-11-30T10:59:07.914264+00:00",
           "elapsed_branch_pass_to_integration_seconds": 592
+        },
+        "owned_correlation": {
+          "candidate": "c508b94a0cc7bee6bc708753617c3e90fa30dc5f",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-28d3bf7-wb012-c508b94-review.md",
+          "disposition": "RECOMMENDED_FOR_LOCAL_INTEGRATION",
+          "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb012-correlation-c508b94.json"
         }
       },
       "integrated_validation": {
@@ -2995,6 +3017,6 @@
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
   "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
-  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8ddb370.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3a0a71b.json",
   "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }

@@ -91,3 +91,5 @@ On 2026-11-30 QuanCters approved the WB-010 repair after the protected first-sel
 On 2026-11-30 QuanCters approved an additional visible “App-level controls only” summary in the WB-005 live dock alongside the exact signed warning. Verify both across the signed windows and font sizes. At enlarged landscape sizes the dock may span the two scroll panes and the existing raster title may move below the raster to keep the full raster floor and safety controls visible.
 
 On 2026-11-30 QuanCters approved redistributing the WB-005 dock content within the signed 64, 96, 128 and 184 dp portrait heights. Both disclosures must remain visible. Rerun all four original Ux001LayoutTest referenceDock cases unchanged.
+
+On 2026-11-30 QuanCters approved measured growth of the compact portrait WB-005 top app bar when its labels require additional space. Preserve the full map title, Diagnostics immediately before Back when available, and at least 48 dp for both action targets.
