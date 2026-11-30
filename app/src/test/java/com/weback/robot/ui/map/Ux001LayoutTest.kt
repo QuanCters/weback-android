@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -130,8 +131,15 @@ class Ux001LayoutTest {
         }
     }
 
-    @Test @Config(qualifiers = "w780dp-h914dp-land-mdpi")
-    fun fiveWindowsKeepMapControlsAndObservationStateReachable() {
+    @Test @Config(qualifiers = "w411dp-h914dp-port-mdpi")
+    fun portraitWindowsKeepMapControlsAndObservationStateReachable() =
+        checkWindows(listOf(320 to 640, 360 to 780, 411 to 914))
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-mdpi")
+    fun landscapeWindowsPlaceTheRasterAndControlsInIndependentPanes() =
+        checkWindows(listOf(780 to 360, 640 to 320))
+
+    private fun checkWindows(sizes: List<Pair<Int, Int>>) {
         val raster = RasterSnapshot(2, 2, byteArrayOf(0, 1, 2, 3))
         val model = MapViewModel.mapToUiState(LocalMapRepositoryState(
             connectionState = LocalMapConnectionState.STREAMING,
@@ -147,11 +155,11 @@ class Ux001LayoutTest {
                 }
             }
         }
-        for ((w, h) in listOf(320 to 640, 360 to 780, 411 to 914, 780 to 360, 640 to 320)) {
+        for ((w, h) in sizes) {
             ui.runOnIdle { width = w; windowHeight = h }
             val landscape = w >= 600 && w > h
             ui.onAllNodes(hasScrollAction() and
-                androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+                SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
                 .assertCountEquals(if (landscape) 2 else 1)
             val canvas = ui.onNodeWithTag("map_canvas").assertIsDisplayed().getUnclippedBoundsInRoot()
             val stop = ui.onNodeWithTag("btn_live_stop").assertIsDisplayed().assertIsEnabled().getUnclippedBoundsInRoot()
