@@ -81,3 +81,5 @@ On 2026-11-30 QuanCters approved three bounded WB-005 resolutions.
 - In STALE, DISCONNECTED and ERROR with a retained frame, show the exact resource text “STALE — last received frame retained” in the sibling indicator. The ViewModel continues to supply the separate connection-state label.
 - In MapSnapshotRetentionTest.kt at line 73 and UnsupportedCleaningStopTest.kt at line 101, replace only the pinned Stop scroll step with displayed and enabled assertions before the click. These are additional protected adaptations to the original lifecycle-test approval.
 - The disabled inspector reservation may ellipsize its one-line label under width pressure. Expose the complete exact label in accessibility semantics and preserve the 48 dp slot. Safety labels keep their existing visibility requirements.
+
+On 2026-11-30 QuanCters approved nullable validated fields for WB-010 read-only pilot presentation. Missing fields are unknown. A reading is stale when its monotonic receipt age is strictly above 30,000 ms. This decision applies to presentation and retains the simulator and physical authorization contracts.
