@@ -360,10 +360,10 @@
       "implementation": "RECONCILING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "90a94cb9851d0edf862f5f79bc7b39231a2fe14f",
+      "candidate_sha": "34b1dab9c529630679d24591ac95143ba9909011",
       "tests": [],
       "blockers": [],
-      "next_action": "Collect T2 geometry RED at 90a94cb, resolve layout under signed UX tasks. Preserve all 32 frozen tags and both inspector compositions.",
+      "next_action": "Verify T5 gesture separation. T4 requires a scope decision on two additional scroll interactions.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -385,6 +385,17 @@
           "passed": 2,
           "failed": 1,
           "expected_missing_slot": true
+        },
+        "t2_geometry": {
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t2-980bf09-red-xml",
+          "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t2-3a2a6e9.json"
+        },
+        "t3_control_sizing": {
+          "legacy": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t3-2b1dda3-legacy-xml",
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t3-d6287e4-native-red-xml",
+          "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t3-34b1dab.json",
+          "worker": 36340,
+          "exit_code": 0
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
@@ -630,7 +641,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "e0009b2639ab6a6d2578d8c563464df3f8d43fa2",
+      "candidate_sha": "fccf462f16b20a9938cdac024be2326e08780dd4",
       "tests": [
         {
           "requirement": "WB-010-REQ-01",
@@ -664,14 +675,29 @@
           ],
           "result": "PASS",
           "scope": "Offline tested slice"
+        },
+        {
+          "requirement": "WB-010-REQ-04",
+          "validation_id": "WB-010-VAL-04",
+          "case": "com.weback.robot.ui.screens.OfflineFaultRecoveryTest.unknownFaultAndRecoveryAreReportedWithoutSendingACommand",
+          "oracle": "The dashboard displays unknown fault 7139, then PAUSED after recovery. Zero command sends.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "scope": "Offline fixture"
         }
       ],
       "blockers": [],
-      "next_action": "Validate remaining telemetry sources and unknown faults.",
-      "integration": "LOCAL_INTEGRATION_dd6188b_DEBUG_LOCAL_PILOT_PASS",
+      "next_action": "Resolve nullable partial pilot observations and the proposed stale cutoff with PO/Lead. Cover the remaining source and age cases.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "Receipt ownership, revocation and atomic cleanup delta reviews cleared.",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-fccf462-review.md",
       "validation": {
         "targetedDebug": {
           "tests": 38,
@@ -679,8 +705,15 @@
           "errors": 0,
           "skipped": 0
         },
-        "tested_revision": "e0009b2639ab6a6d2578d8c563464df3f8d43fa2"
-      }
+        "tested_revision": "e0009b2639ab6a6d2578d8c563464df3f8d43fa2",
+        "integrated_boundary_scenarios": {
+          "candidate": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-fccf462-impacted.json",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-1132e70.json",
+          "apks": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-1132e70-apks.sha256"
+        }
+      },
+      "integration_sha": "74bcd5dd6208f203f7729da139e92d57f504d4fb"
     },
     {
       "id": "WB-011",
@@ -722,7 +755,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "dd6188b5533d31b0698716659894c721e8454fa4",
+      "candidate_sha": "3fa361ca753748abdd7304ed3f1e3272218deedc",
       "tests": [
         {
           "requirement": "WB-012-REQ-02",
@@ -756,14 +789,27 @@
           ],
           "result": "PASS",
           "scope": "Offline tested slice"
+        },
+        {
+          "requirement": "WB-012-REQ-04",
+          "validation_id": "WB-012-VAL-04",
+          "case": "com.weback.robot.app.pilot.Fct004CInventoryValidationTest.movementWithoutPilotAuthorizationIsRejectedWithoutAnyOutboundRequest",
+          "oracle": "Inactive pilot rejects movement, with zero HTTP requests and zero command transport calls.",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "scope": "Offline fixture"
         }
       ],
       "blockers": [],
-      "next_action": "Resolve remaining real dispatch contracts before activation.",
-      "integration": "LOCAL_INTEGRATION_dd6188b_DEBUG_LOCAL_PILOT_PASS",
+      "next_action": "Cover pre-dispatch identity, capability, binding and read-only channel rejections with separate zero-send oracles.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "Command ownership, projection and domain-purity delta reviews cleared.",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb012-3fa361c-review.md",
       "validation": {
         "targetedDebug": {
           "tests": 48,
@@ -771,7 +817,13 @@
           "errors": 0,
           "skipped": 0
         },
-        "tested_revision": "dd6188b5533d31b0698716659894c721e8454fa4"
+        "tested_revision": "dd6188b5533d31b0698716659894c721e8454fa4",
+        "integrated_boundary_scenarios": {
+          "candidate": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb012-3fa361c.json",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-1132e70.json",
+          "apks": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-1132e70-apks.sha256"
+        }
       },
       "integrated_validation": {
         "revision": "dd6188b5533d31b0698716659894c721e8454fa4",
@@ -812,14 +864,15 @@
         "local_unit_duration_seconds": 66.46,
         "policy_changed": false,
         "evidence": "wb-012-purity/artifacts/verification/wb012-dd6188b/report.json"
-      }
+      },
+      "integration_sha": "ebfdcdc3ea114ce2a0928c8618ef73fd57e110a4"
     },
     {
       "id": "WB-013",
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "67629159a18de2f754b95cf783bcfb2112b4f688",
+      "candidate_sha": "e08056c9fa8a2e3d5d83a50a13a3624112b2600c",
       "tests": [
         {
           "requirement": "WB-013-REQ-01",
@@ -842,10 +895,124 @@
           ],
           "result": "PASS",
           "scope": "Offline software"
+        },
+        {
+          "requirement": "WB-013-REQ-01",
+          "validation_id": "WB-013-VAL-01",
+          "case": "com.weback.robot.ui.DashboardCommandOutcomeTest.startAndResumeRequireCurrentEligibleTelemetry",
+          "oracle": "Withdrawn, low-battery and fault reports reject Start and Resume with zero sends.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "scope": "Offline fixture"
+        },
+        {
+          "requirement": "WB-013-REQ-02",
+          "validation_id": "WB-013-VAL-02",
+          "case": "com.weback.robot.domain.RobotCommandTest.testCanonicalWireStatusTokens",
+          "oracle": "Four documented commands have their exact independently specified wire tokens.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "scope": "Offline fixture"
+        },
+        {
+          "requirement": "WB-013-REQ-02",
+          "validation_id": "WB-013-VAL-02",
+          "case": "com.weback.robot.core.UnsupportedCleaningStopTest.stoppingTheMapObserverLeavesTheCleaningCommandAndReportedModeIntact",
+          "oracle": "Stopping observation closes the collector with USER_STOPPED and leaves CLEAN telemetry and the one-command history intact.",
+          "variants": [
+            "local"
+          ],
+          "result": "PASS",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "scope": "Offline fixture"
+        },
+        {
+          "requirement": "WB-013-REQ-03",
+          "validation_id": "WB-013-VAL-03",
+          "case": "com.weback.robot.ui.DashboardCommandOutcomeTest.cleaningLifecycleWaitsForEachCorrelatedReply",
+          "oracle": "Start, Pause and Resume each retain the previous mode until their numbered acknowledgment.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "scope": "Offline fixture"
+        },
+        {
+          "requirement": "WB-013-REQ-03",
+          "validation_id": "WB-013-VAL-03",
+          "case": "com.weback.robot.ui.screens.DashboardCommandOutcomeScreenTest.cleanClickShowsAcceptanceThenUncertaintyAtDeadline",
+          "oracle": "The dashboard distinguishes transport acceptance from an uncertain outcome on timeout.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "scope": "Offline fixture"
+        },
+        {
+          "requirement": "WB-013-REQ-03",
+          "validation_id": "WB-013-VAL-03",
+          "case": "com.weback.robot.ui.DashboardCommandOutcomeTest.cancellationAfterAcceptancePreservesTelemetryAndNeverDispatchesAgain",
+          "oracle": "Late acknowledgment after cancellation leaves the uncertain outcome and the original telemetry unchanged.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "scope": "Offline fixture"
+        },
+        {
+          "requirement": "WB-013-REQ-04",
+          "validation_id": "WB-013-VAL-04",
+          "case": "com.weback.robot.core.UnsupportedCleaningStopTest.stoppingTheMapObserverLeavesTheCleaningCommandAndReportedModeIntact",
+          "oracle": "A physical tap on disabled Stop Cleaning in the activity produces no second command on the in-memory transport.",
+          "variants": [
+            "local"
+          ],
+          "result": "PASS",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "scope": "Offline fixture"
+        },
+        {
+          "requirement": "WB-013-REQ-04",
+          "validation_id": "WB-013-VAL-04",
+          "case": "com.weback.robot.ui.screens.DashboardScreenControlTest.testEndToEndViewModelAndSimulatorInteractionViaComposeClicks",
+          "oracle": "Dashboard Start and Pause clicks exercise the simulator and render CLEAN and PAUSED. Resume is enabled.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "scope": "Offline fixture"
         }
       ],
       "blockers": [],
-      "next_action": "Verify shared admission with subsequent simulator setting changes. Device-backed command transport remains unapproved.",
+      "next_action": "Complete the Compose-to-simulator Resume path. The current full-stack UI case reaches PAUSED and enables Resume, while the fake lifecycle case dispatches Resume through the ViewModel. Hardware validation remains NOT_RUN.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -855,10 +1022,16 @@
         "errors": 0,
         "failures": 0,
         "skipped": 0,
-        "scope": "Simulator close-handoff and control neighbors"
+        "scope": "Simulator close-handoff and control neighbors",
+        "integrated_boundary_scenarios": {
+          "candidate": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb013-e08056c.json",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-1132e70.json",
+          "apks": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-1132e70-apks.sha256"
+        }
       },
-      "integration_sha": "6979d3bac3d994002f6040169c37480493548469",
-      "review": "Independent wb013-atomic-review-result.md cleared the close-ordering delta at 6762915.",
+      "integration_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb013-e08056c-local-review.md",
       "integrated_validation": {
         "revision": "6979d3bac3d994002f6040169c37480493548469",
         "log": "integrated-6979d3b-full.log",
