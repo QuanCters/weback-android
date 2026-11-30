@@ -80,7 +80,11 @@ class SessionCoordinator(
 
     private val storageOwner = Any()
     private var activeWriteSubmission = 0L
-    private data class Submission(val account: String, val order: Long, var callers: Int = 0)
+    private class Submission(val account: String, val order: Long) {
+        var callers = 0
+        var epoch: Long? = null
+        var result: CompletableDeferred<AuthResult>? = null
+    }
     private var pendingSubmission: Submission? = null
 
     private suspend fun clearStorage() = startup?.clearFor(storageOwner) ?: tokenStore.clear()
@@ -132,7 +136,7 @@ class SessionCoordinator(
         val accountKey = "${credentials.regionCallingCode.trim()}|${credentials.account.trim()}"
         val (invalidationAtEntry, submission) = synchronized(commitLock) {
             val current = startup?.let { store ->
-                val request = pendingSubmission?.takeIf { it.account == accountKey }
+                val request = pendingSubmission?.takeIf { it.account == accountKey && it.result?.isCompleted != true }
                     ?: Submission(accountKey, store.nextSubmission()).also { pendingSubmission = it }
                 request.callers++
                 request
@@ -169,8 +173,11 @@ class SessionCoordinator(
             if (lastInvalidationEpoch != invalidationAtEntry || pendingSubmission !== submission) {
                 return AuthResult.Failure(AuthFailureReason.TokenExpiredOrRevoked, "Session changed during admission")
             }
+            val sharedResult = submission?.result
             val existing = inFlightSignInDeferred
-            if (existing != null && !existing.isCompleted && inFlightSignInKey == accountKey) {
+            if (sharedResult != null) {
+                SignInAdmission(sharedResult, checkNotNull(submission.epoch), null, emptyList(), null)
+            } else if (submission == null && existing != null && !existing.isCompleted && inFlightSignInKey == accountKey) {
                 SignInAdmission(existing, inFlightSignInEpoch, null, emptyList(), null)
             } else {
                 val hasActiveOrPrior = activeEpoch > 1L || _sessionState.value !is SessionState.SignedOut
@@ -180,6 +187,10 @@ class SessionCoordinator(
                 _sessionState.value = SessionState.Authenticating
                 inFlightRefreshDeferred = null
                 val deferred = CompletableDeferred<AuthResult>()
+                submission?.let {
+                    it.epoch = newEpoch
+                    it.result = deferred
+                }
                 inFlightSignInKey = accountKey
                 inFlightSignInEpoch = newEpoch
                 inFlightSignInDeferred = deferred
@@ -188,7 +199,13 @@ class SessionCoordinator(
         }
 
         // Notify listeners strictly OUTSIDE commitLock to avoid AB-BA deadlocks
-        if (joinExisting != null) return joinExisting.await()
+        if (joinExisting != null) {
+            val result = joinExisting.await()
+            return synchronized(commitLock) {
+                if (activeEpoch == attemptEpoch) result
+                else AuthResult.Failure(AuthFailureReason.TokenExpiredOrRevoked, "Session changed before sign-in completed")
+            }
+        }
         notifyEpochListeners(attemptEpoch, listenersToNotify)
         if (previousEpochToInvalidate != null) {
             val invListeners = synchronized(commitLock) { invalidationListeners.toList() }
@@ -439,29 +456,35 @@ class SessionCoordinator(
             val callerActive = currentCoroutineContext().isActive
 
             val (outcome, finalEpoch, epochListenersSnap) = synchronized(commitLock) {
-                when {
-                    activeEpoch == capturedEpoch && callerActive && postEval != LifetimeEvaluation.EXPIRED_OR_INVALID -> {
-                        val targetEpoch = if (advanceEpochOnCommit) ++activeEpoch else capturedEpoch
-                        committedStorageEpoch = targetEpoch
-                        requiresPriorStorageClearBeforeActivation = true
-                        _sessionState.value = stateMachine.toAuthenticated(session, targetEpoch)
-                        Triple(
-                            CommitOutcome.COMMITTED,
-                            targetEpoch,
-                            if (advanceEpochOnCommit) epochListeners.toList() else emptyList()
-                        )
+                fun publish(): Triple<CommitOutcome, Long, List<(Long) -> Unit>> {
+                    return when {
+                        activeEpoch == capturedEpoch && callerActive && postEval != LifetimeEvaluation.EXPIRED_OR_INVALID -> {
+                            val targetEpoch = if (advanceEpochOnCommit) ++activeEpoch else capturedEpoch
+                            committedStorageEpoch = targetEpoch
+                            requiresPriorStorageClearBeforeActivation = true
+                            _sessionState.value = stateMachine.toAuthenticated(session, targetEpoch)
+                            Triple(
+                                CommitOutcome.COMMITTED,
+                                targetEpoch,
+                                if (advanceEpochOnCommit) epochListeners.toList() else emptyList()
+                            )
+                        }
+                        activeEpoch == capturedEpoch && postEval == LifetimeEvaluation.EXPIRED_OR_INVALID -> {
+                            _sessionState.value = stateMachine.toReauthenticationRequired(
+                                epoch = capturedEpoch,
+                                reason = AuthFailureReason.TokenExpiredOrRevoked
+                            )
+                            requiresPriorStorageClearBeforeActivation = true
+                            Triple(CommitOutcome.EXPIRED_AFTER_SAVE, capturedEpoch, emptyList())
+                        }
+                        else -> Triple(CommitOutcome.SUPERSEDED_OR_CANCELLED, capturedEpoch, emptyList())
                     }
-                    activeEpoch == capturedEpoch && postEval == LifetimeEvaluation.EXPIRED_OR_INVALID -> {
-                        _sessionState.value = stateMachine.toReauthenticationRequired(
-                            epoch = capturedEpoch,
-                            reason = AuthFailureReason.TokenExpiredOrRevoked
-                        )
-                        requiresPriorStorageClearBeforeActivation = true
-                        Triple(CommitOutcome.EXPIRED_AFTER_SAVE, capturedEpoch, emptyList())
-                    }
-                    else -> {
-                        Triple(CommitOutcome.SUPERSEDED_OR_CANCELLED, capturedEpoch, emptyList())
-                    }
+                }
+
+                if (startup == null) publish()
+                else startup.withCurrentSubmission(submission, ::publish) ?: run {
+                    if (activeEpoch == capturedEpoch) _sessionState.value = SessionState.SignedOut
+                    Triple(CommitOutcome.SUPERSEDED_OR_CANCELLED, capturedEpoch, emptyList())
                 }
             }
 
@@ -516,6 +539,7 @@ class SessionCoordinator(
                 val prev = activeEpoch
                 val newEpoch = ++activeEpoch
                 lastInvalidationEpoch = newEpoch
+                pendingSubmission = null
                 _sessionState.value = SessionState.SignedOut
                 inFlightSignInDeferred = null
                 inFlightSignInKey = null
@@ -579,6 +603,10 @@ class SessionCoordinator(
      * logged-out credentials on restart, `FIX-302`).
      */
     suspend fun restoreSession(): SessionState {
+        if (startupObservation != null) {
+            startupObservation.await()
+            return sessionState.value
+        }
         return persistenceMutex.withLock {
             val (restoreEpoch, epochListenersSnap) = synchronized(commitLock) {
                 val e = ++activeEpoch
@@ -752,6 +780,7 @@ class SessionCoordinator(
             } else {
                 val advanced = ++activeEpoch
                 lastInvalidationEpoch = advanced
+                pendingSubmission = null
                 _sessionState.value = stateMachine.toReauthenticationRequired(advanced, reason)
                 inFlightSignInDeferred = null
                 inFlightSignInKey = null

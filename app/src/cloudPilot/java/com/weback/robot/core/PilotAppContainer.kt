@@ -318,9 +318,12 @@ class DefaultPilotContainer(
         CoroutineScope(SupervisorJob() + dispatcherProvider.default)
     }
 
-    private val processTokenStore = if (context != null) {
-        SessionStartupInspection(tokenStore, pilotScope, dispatcherProvider.io)
-    } else tokenStore
+    private val processInspectionScope = context?.let {
+        CoroutineScope(SupervisorJob() + dispatcherProvider.default)
+    }
+    private val processTokenStore = processInspectionScope?.let {
+        SessionStartupInspection(tokenStore, it, dispatcherProvider.io)
+    } ?: tokenStore
 
     private val pilotHttpClient by lazy {
         PilotClientFactory.buildPilotOkHttpClient(
@@ -714,6 +717,7 @@ class DefaultPilotContainer(
         if (mockController.isInitialized()) mockController.value.close()
         liveController.value?.close()
         pilotScope.cancel()
+        processInspectionScope?.cancel()
         if (localMapRepositoryDelegate.isInitialized()) {
             localMapRepositoryDelegate.value.close()
         }

@@ -6,7 +6,6 @@ import com.weback.robot.security.TokenClearResult
 import com.weback.robot.security.TokenLoadResult
 import com.weback.robot.security.TokenSaveResult
 import com.weback.robot.security.TokenStore
-import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -24,8 +23,8 @@ internal class SessionStartupInspection(
     private val io: CoroutineDispatcher
 ) : TokenStore {
     private val writes = Mutex()
-    private val submissions = AtomicLong()
-    private var lastSavedSubmission = 0L
+    private val submissionLock = Any()
+    private var latestSubmission = 0L
     private var recordOwner: Any? = null
     private var needsCleanup = false
     private val inspected = scope.async(io) {
@@ -57,7 +56,12 @@ internal class SessionStartupInspection(
         !needsCleanup || withContext(io) { clearStore() } is TokenClearResult.Success
     }
 
-    fun nextSubmission() = submissions.incrementAndGet()
+    fun nextSubmission() = synchronized(submissionLock) { ++latestSubmission }
+
+    fun <T> withCurrentSubmission(submission: Long, action: () -> T): T? =
+        synchronized(submissionLock) {
+            if (submission == latestSubmission) action() else null
+        }
 
     // The TokenStore interface uses its own identity. Each coordinator supplies a private identity.
     override suspend fun load() = loadFor(this)
@@ -75,11 +79,10 @@ internal class SessionStartupInspection(
         inspected.await()
         return writes.withLock {
             if (needsCleanup) return@withLock TokenSaveResult.Failure("SESSION_STORAGE_UNRESOLVED")
-            if (submission < lastSavedSubmission) return@withLock TokenSaveResult.Failure("SESSION_SUPERSEDED")
+            if (withCurrentSubmission(submission) { true } != true) return@withLock TokenSaveResult.Failure("SESSION_SUPERSEDED")
             val result = store.save(record)
             if (result is TokenSaveResult.Success) {
                 recordOwner = owner
-                lastSavedSubmission = submission
             }
             result
         }
