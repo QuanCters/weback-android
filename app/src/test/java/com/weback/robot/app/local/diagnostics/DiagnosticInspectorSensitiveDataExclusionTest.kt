@@ -83,7 +83,7 @@ class DiagnosticInspectorSensitiveDataExclusionTest {
             fun advance(ms: Long) { elapsed += ms; repo.refreshClock() }
 
             val pixels = probes.joinToString("|").encodeToByteArray()
-            val map = LocalTelemetryEvent.BytesChunk(HoslamTestFixtures.buildMapFrameBytes(pixels.size, 1, pixels))
+            val map = LocalTelemetryEvent.BytesChunk(HoslamTestFixtures.buildMapFrameBytes(pixels.size.toLong(), 1, pixels))
             checkSurfaces()
             start(); checkSurfaces()
             event(LocalTelemetryEvent.Connected()); checkSurfaces()
