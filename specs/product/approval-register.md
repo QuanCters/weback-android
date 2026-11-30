@@ -83,3 +83,5 @@ On 2026-11-30 QuanCters approved three bounded WB-005 resolutions.
 - The disabled inspector reservation may ellipsize its one-line label under width pressure. Expose the complete exact label in accessibility semantics and preserve the 48 dp slot. Safety labels keep their existing visibility requirements.
 
 On 2026-11-30 QuanCters approved nullable validated fields for WB-010 read-only pilot presentation. Missing fields are unknown. A reading is stale when its monotonic receipt age is strictly above 30,000 ms. This decision applies to presentation and retains the simulator and physical authorization contracts.
+
+On 2026-11-30 QuanCters resolved WB-005 traversal as Back, connection state, Stop Live, then source badge. The disabled inspector is last. Disconnected and error spoken summaries may use a neutral prefix and must retain every ViewModel fact. Rerun the two original protected truthfulness assertions.

@@ -360,10 +360,10 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "d3a7aea6b032d9562affc425f55e6ca8d92989c8",
+      "candidate_sha": "60a0a0f3eddfa0b3342e955fabf675e80f706565",
       "tests": [],
       "blockers": [],
-      "next_action": "Verify all four native font scales. Finish semantics, both inspector compositions, frozen tag and adaptation audit, independent review.",
+      "next_action": "Repair terminal spoken copy and verify platform traversal in both inspector compositions. Audit frozen tags and protected test adaptations, then independently review.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -445,12 +445,18 @@
         },
         "t10_dock_fonts": {
           "first_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t10-041e892-red-xml",
-          "partial": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t10-cbef0e1-mixed-xml"
+          "partial": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t10-cbef0e1-mixed-xml",
+          "native_reference_scales": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-dock-37ff2c7.json"
         },
         "owner_resolutions": {
           "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-owner-a892bed-red-xml",
           "local": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-owner-d3a7aea.json",
           "candidate": "d3a7aea6b032d9562affc425f55e6ca8d92989c8"
+        },
+        "t9_semantics": {
+          "candidate": "60a0a0f3eddfa0b3342e955fabf675e80f706565",
+          "mixed": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-semantics-60a0a0f-mixed-xml",
+          "owner_resolution": "QuanCters approved Back, state, Stop, source in that order and disabled inspector last. Approved neutral terminal wording and rerun of original tests at lines 148 and 300. Implement with platform traversal evidence."
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
@@ -786,7 +792,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Verify inventory freshness in Debug, complete independent review. Finish separate pilot observation source, receipt age, partial updates and selection fencing.",
+      "next_action": "Reproduce and repair the four per-field observation findings at 39e990e. Independent re-review required.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -808,10 +814,21 @@
         "inventory_cutoff": {
           "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-41157d2-red-xml",
           "candidate": "879430f788438c09fc702308b65a12b1f9fb58a3",
-          "pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-inventory-879430f-Pilot.json"
+          "pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-inventory-879430f-Pilot.json",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-b53ab33-recovered.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-e515f53-review.md",
+          "emergency_disconnect_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-retained-df58c09-xml",
+          "targeted": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-retained-e515f53-Pilot.json",
+          "apks": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-b53ab33-recovered-apks.sha256"
+        },
+        "field_observations": {
+          "candidate": "39e990eacc4feb2e2f4f936a50af8b24b7d06588",
+          "pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-fields-39e990e-Pilot.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-fields-39e990e-review.md",
+          "disposition": "REPAIR_REQUIRED"
         }
       },
-      "integration_sha": "74bcd5dd6208f203f7729da139e92d57f504d4fb"
+      "integration_sha": "b53ab338a26169f87dfc2da9de70a47dacc414e4"
     },
     {
       "id": "WB-011",
@@ -2706,7 +2723,8 @@
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-41157d2-red-xml",
       "fix": "879430f788438c09fc702308b65a12b1f9fb58a3",
       "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-inventory-879430f-Pilot.json",
-      "status": "CANDIDATE_PILOT_PASS"
+      "status": "FIXED_REVIEWED_LOCAL",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-b53ab33-recovered.json"
     },
     {
       "id": "WB-007-DEF-FIX405-FIXTURE",
@@ -2738,6 +2756,6 @@
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
   "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
-  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-03245c2-fresh.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-b53ab33-recovered.json",
   "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }
