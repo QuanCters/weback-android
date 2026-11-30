@@ -5,11 +5,13 @@ import com.weback.robot.core.BootSessionTimeProvider
 import com.weback.robot.core.BootTimeSnapshot
 import com.weback.robot.domain.model.AuthCredentials
 import com.weback.robot.domain.model.AuthResult
+import com.weback.robot.domain.model.InventoryState
 import com.weback.robot.domain.model.LogoutResult
 import com.weback.robot.domain.model.PersistedSessionRecord
 import com.weback.robot.domain.model.SessionState
 import com.weback.robot.protocol.auth.OkHttpAuthGateway
 import com.weback.robot.protocol.auth.RegionEndpointRouter
+import com.weback.robot.protocol.inventory.OkHttpDeviceInventoryGateway
 import com.weback.robot.security.OkHttpSecurityGuard
 import com.weback.robot.security.TestLoopbackTrustPolicy
 import com.weback.robot.security.TokenClearResult
@@ -35,6 +37,7 @@ import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -148,6 +151,60 @@ class SessionLogoutHttpTest {
             }
         } finally {
             release.countDown()
+            server.shutdown()
+        }
+    }
+
+    @Test fun logoutDuringInventoryBodyClearsLoadedSelectionAndCancelsTheRead() = runBlocking {
+        val server = MockWebServer()
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
+        val held = AtomicReference<Call>()
+        try {
+            val base = "http://127.0.0.1:${server.port}"
+            val ws = "ws://127.0.0.1:${server.port}"
+            val clock = AuthMonotonicClock { 1_000L }
+            val trust = TestLoopbackTrustPolicy(setOf(UriValidator.NormalizedOrigin("http", "127.0.0.1", server.port),
+                UriValidator.NormalizedOrigin("ws", "127.0.0.1", server.port)))
+            server.enqueue(MockResponse().setBody("""{"code":1,"data":{"api_url":"$base/api","wss_url":"$ws/ws","region_name":"us","jwt_token":"fixture","expired_time":3600}}"""))
+            val first = """{"code":1,"data":{"thing_list":[{"thing_name":"first","sub_type":"xs-x8-eu"}]}}"""
+            server.enqueue(MockResponse().setBody(first))
+            server.enqueue(MockResponse().setBody(first.replace("first", "late")).throttleBody(1, 200, TimeUnit.MILLISECONDS))
+            val auth = OkHttpAuthGateway(RegionEndpointRouter(globalOverrideUrl = "$base/prod/oauth"), trust, authClock = clock)
+            val store = RecordingStore()
+            val session = SessionCoordinator(auth, store,
+                BootSessionTimeProvider { BootTimeSnapshot("fixture", 1_000L, 10_000L) })
+            val inventoryCalls = AtomicInteger()
+            val reading = CountDownLatch(1)
+            val client = OkHttpSecurityGuard.buildHardenedClient(trust).newBuilder().eventListenerFactory {
+                val refresh = inventoryCalls.incrementAndGet()
+                object : EventListener() {
+                    override fun responseBodyStart(call: Call) {
+                        if (refresh == 2) {
+                            held.set(call)
+                            reading.countDown()
+                        }
+                    }
+                }
+            }.build()
+            val inventory = DeviceInventoryRepository(session, OkHttpDeviceInventoryGateway(trust, clock, client = client))
+            assertTrue(session.signIn(AuthCredentials("+1", "fixture@example.invalid", "fixture".toCharArray())) is AuthResult.Success)
+            assertTrue(inventory.refreshInventory() is InventoryState.Loaded)
+            assertEquals("first", inventory.selectDevice("first", session.currentEpoch())?.thingName)
+            val pending = async(Dispatchers.IO) { inventory.refreshInventory() }
+            assertTrue("Second inventory response began delivering bytes", reading.await(5, TimeUnit.SECONDS))
+            val call = requireNotNull(held.get())
+            assertFalse(call.isCanceled())
+            assertEquals(LogoutResult.DurableSuccess, session.signOut())
+            assertTrue("Logout must cancel an open inventory body", call.isCanceled())
+            assertEquals(InventoryState.Idle, inventory.inventoryState.value)
+            assertNull(inventory.selectedDevice.value)
+            assertEquals(InventoryState.Idle, pending.await())
+            assertEquals(InventoryState.Idle, inventory.inventoryState.value)
+            assertNull(inventory.selectedDevice.value)
+            assertEquals(SessionState.SignedOut, session.sessionState.value)
+            assertEquals(3, server.requestCount)
+        } finally {
+            held.get()?.cancel()
             server.shutdown()
         }
     }

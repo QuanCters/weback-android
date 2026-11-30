@@ -8,6 +8,7 @@ import com.weback.robot.core.BootTimeSnapshot
 import com.weback.robot.domain.model.AuthCredentials
 import com.weback.robot.domain.model.AuthResult
 import com.weback.robot.domain.model.ConnectionState
+import com.weback.robot.domain.model.LogoutResult
 import com.weback.robot.domain.model.PersistedSessionRecord
 import com.weback.robot.domain.model.SessionState
 import com.weback.robot.domain.pilot.AdmissionResult
@@ -46,9 +47,13 @@ import com.weback.robot.security.TokenSaveResult
 import com.weback.robot.security.TokenStore
 import com.weback.robot.security.UriValidator
 import com.weback.robot.testutils.TestDispatcherProvider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
+import okhttp3.Call
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -66,6 +71,7 @@ import java.io.IOException
 import java.net.InetAddress
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class Fct004BPreInternetSecurityTest {
@@ -113,6 +119,63 @@ class Fct004BPreInternetSecurityTest {
         observationDeadlineElapsedMs = nowMs + budgets.observationWindowMs,
         externalApproval = PilotExternalApproval("PO", "Lead", "REF-$authId")
     )
+
+    @Test fun ordinaryLogoutCancelsAdmittedRestrictedLoginWhilePilotGateStaysActive() = runBlocking {
+        val server = MockWebServer()
+        val received = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        server.dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
+            override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest): MockResponse {
+                received.countDown()
+                release.await(10, TimeUnit.SECONDS)
+                return MockResponse().setResponseCode(401)
+            }
+        }
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
+        try {
+            val origin = "http://127.0.0.1:${server.port}"
+            val now = 10_000L
+            val clock = AuthMonotonicClock { now }
+            val ctx = buildContext("WB007-RESTRICTED-LOGOUT", origin, server.port, nowMs = now)
+            val gate = PilotAuthorizationGate(setOf(origin), clock = PilotClock { now })
+            assertTrue(gate.activate(ctx, runtimeIdentity, now) is GateActivationResult.Activated)
+            val trust = AuthorizedPilotEndpointTrustPolicy(ctx.endpointConfig, setOf(origin),
+                allowLoopbackForHermeticTests = true)
+            val observed = AtomicReference<Call>()
+            val client = PilotClientFactory.buildPilotOkHttpClient(trust, activeCallRegistry = PilotActiveCallRegistry(),
+                admissionGate = gate, authClock = clock).newBuilder().addNetworkInterceptor { chain ->
+                observed.set(chain.call())
+                chain.proceed(chain.request())
+            }.build()
+            val auth = PilotCapabilityRestrictedAuthGateway(RegionEndpointRouter(globalOverrideUrl = "$origin/prod/oauth"),
+                trust, clock, baseClient = client, admissionGate = gate)
+            val store = object : TokenStore {
+                override suspend fun clear() = TokenClearResult.Success
+                override suspend fun load() = TokenLoadResult.Empty
+                override suspend fun save(record: PersistedSessionRecord): TokenSaveResult = error("Unexpected save")
+            }
+            val session = SessionCoordinator(auth, store, BootSessionTimeProvider { BootTimeSnapshot("fixture", now, 10_000L) })
+            val login = async(Dispatchers.IO) {
+                session.signIn(AuthCredentials("+1", "pilot-a@example.invalid", "fixture".toCharArray()))
+            }
+            try {
+                assertTrue("Admitted request reached loopback", received.await(5, TimeUnit.SECONDS))
+                val call = requireNotNull(observed.get())
+                assertFalse(call.isCanceled())
+                assertEquals(LogoutResult.DurableSuccess, session.signOut())
+                assertTrue("Ordinary logout must cancel the restricted login", call.isCanceled())
+                assertTrue(gate.isAuthorized)
+                assertEquals(SessionState.SignedOut, session.sessionState.value)
+            } finally {
+                release.countDown()
+            }
+            assertTrue(login.await() is AuthResult.Failure)
+            assertEquals(1, server.requestCount)
+        } finally {
+            release.countDown()
+            server.shutdown()
+        }
+    }
 
     @Test
     fun pilotGenerationOwnsAdmittedHttpCallUntilTheResponseBodyCloses() {
