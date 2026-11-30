@@ -161,5 +161,43 @@ class OkHttpDeviceInventoryGatewayTest {
         }
     }
 
+    @Test
+    fun inventoryBatteryKeepsItsNumericTypeAndRejectsMalformedNumbers() = runTest {
+        val server = MockWebServer()
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
+        try {
+            val port = server.port
+            val origin = UriValidator.NormalizedOrigin("http", "127.0.0.1", port)
+            val gateway = OkHttpDeviceInventoryGateway(
+                trustPolicy = TestLoopbackTrustPolicy(setOf(origin)),
+                authClock = AuthMonotonicClock { 1_000L }
+            )
+            val session = SessionCredentials("fixture", "http://127.0.0.1:$port/api",
+                "ws://127.0.0.1:$port/ws", "fixture", 3600L, 0L)
+            suspend fun fetch(rawBattery: String): InventoryFetchResult {
+                val status = """{"battery_level":$rawBattery,"working_status":"Pause","error_info":71}"""
+                val row = """{"thing_name":"fixture-a","sub_type":"xs-x8-eu","thing_status":$status}"""
+                server.enqueue(MockResponse().setBody("""{"code":1,"data":{"thing_list":[$row]}}"""))
+                return gateway.fetchThings(session)
+            }
+
+            for ((literal, expected) in listOf("0" to 0, "\"0\"" to null, "100" to 100, "\"100\"" to null)) {
+                val inventory = fetch(literal) as InventoryFetchResult.Success
+                val item = inventory.items.single()
+                assertEquals("fixture-a", item.thingName)
+                val observation = requireNotNull(item.observation)
+                assertEquals("Battery from $literal", expected, observation.batteryPercentage)
+                assertEquals(RobotMode.PAUSED, observation.mode)
+                assertEquals(71, observation.errorCode)
+            }
+            for (malformed in listOf("00", "01", "+0")) {
+                assertEquals(InventoryFetchResult.Failure(ConnectivityError.MalformedPayload), fetch(malformed))
+            }
+            assertEquals(7, server.requestCount)
+        } finally {
+            server.shutdown()
+        }
+    }
+
     private fun assertFalse(condition: Boolean) = org.junit.Assert.assertFalse(condition)
 }
