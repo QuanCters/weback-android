@@ -576,7 +576,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Collect full integrated debug/local/pilot tests and APK results. Physical command authorization remains outstanding.",
+      "next_action": "Verify shared admission with subsequent simulator setting changes. Device-backed command transport remains unapproved.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -589,7 +589,22 @@
         "scope": "Simulator close-handoff and control neighbors"
       },
       "integration_sha": "6979d3bac3d994002f6040169c37480493548469",
-      "review": "Independent wb013-atomic-review-result.md cleared the close-ordering delta at 6762915."
+      "review": "Independent wb013-atomic-review-result.md cleared the close-ordering delta at 6762915.",
+      "integrated_validation": {
+        "revision": "6979d3bac3d994002f6040169c37480493548469",
+        "log": "integrated-6979d3b-full.log",
+        "apk_sha256": {
+          "debug": "accfe118b0a5c17a6ab44393c1b4cd35ee18dce9f08c51ee87c7d27d7ef6ef77",
+          "local": "32423347107e7fbf2b52a2cf626a8e36829f2ca0b73f1afb43d5d2d99433b0f1",
+          "pilot": "3cb5a6df2e258c921f90292ffd14ad32774b55666cd09f4e8ccdf7909ef6c891"
+        },
+        "debug": 320,
+        "local": 220,
+        "pilot": 320,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "WB-014",
@@ -655,7 +670,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Collect full integrated debug/local/pilot tests and APK results. Physical command authorization remains outstanding.",
+      "next_action": "Verify shared admission with subsequent simulator setting changes. Device-backed command transport remains unapproved.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -668,7 +683,22 @@
         "scope": "Simulator close-handoff and control neighbors"
       },
       "integration_sha": "6979d3bac3d994002f6040169c37480493548469",
-      "review": "Independent wb013-atomic-review-result.md cleared the close-ordering delta at 6762915."
+      "review": "Independent wb013-atomic-review-result.md cleared the close-ordering delta at 6762915.",
+      "integrated_validation": {
+        "revision": "6979d3bac3d994002f6040169c37480493548469",
+        "log": "integrated-6979d3b-full.log",
+        "apk_sha256": {
+          "debug": "accfe118b0a5c17a6ab44393c1b4cd35ee18dce9f08c51ee87c7d27d7ef6ef77",
+          "local": "32423347107e7fbf2b52a2cf626a8e36829f2ca0b73f1afb43d5d2d99433b0f1",
+          "pilot": "3cb5a6df2e258c921f90292ffd14ad32774b55666cd09f4e8ccdf7909ef6c891"
+        },
+        "debug": 320,
+        "local": 220,
+        "pilot": 320,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "WB-015",
@@ -933,7 +963,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Retain live permission and physical geometry obligations. Verify subsequent integrated candidate.",
+      "next_action": "Retain separate cloud permission and R8S geometry obligations.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -956,6 +986,21 @@
         "errors": 0,
         "skipped": 0,
         "log": "integrated-a3900ad-targeted.log"
+      },
+      "integrated_validation": {
+        "revision": "6979d3bac3d994002f6040169c37480493548469",
+        "log": "integrated-6979d3b-full.log",
+        "apk_sha256": {
+          "debug": "accfe118b0a5c17a6ab44393c1b4cd35ee18dce9f08c51ee87c7d27d7ef6ef77",
+          "local": "32423347107e7fbf2b52a2cf626a8e36829f2ca0b73f1afb43d5d2d99433b0f1",
+          "pilot": "3cb5a6df2e258c921f90292ffd14ad32774b55666cd09f4e8ccdf7909ef6c891"
+        },
+        "debug": 320,
+        "local": 220,
+        "pilot": 320,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
       }
     },
     {
@@ -1494,7 +1539,8 @@
       "fix_sha": "67629159a18de2f754b95cf783bcfb2112b4f688",
       "status": "FIXED_REVIEWED_LOCALLY_INTEGRATED",
       "review": "wb013-atomic-review-result.md",
-      "green": "68 targeted debug tests passed at 6762915; combined full verification pending."
+      "green": "wb013-atomic-send-green.log: 68 debug; integrated-6979d3b-full.log: 320 debug, 220 local, 320 pilot, zero nonpassing tests.",
+      "integrated_validation": "6979d3bac3d994002f6040169c37480493548469"
     },
     {
       "id": "WB-022-DEF-01",
@@ -1507,7 +1553,8 @@
       "fix_sha": "380fdba1b0b717df22f85a91800e82fb6f3d6a53",
       "status": "FIXED_REVIEWED_LOCALLY_INTEGRATED",
       "integration_sha": "a3900ad3a0a59d33b6e2021ed35eb8130ab444c4",
-      "green_integration": "integrated-a3900ad-targeted.log: 21 debug and 21 pilot, zero failure/error/skip."
+      "green_integration": "integrated-a3900ad-targeted.log: 21 debug and 21 pilot, zero failure/error/skip.",
+      "integrated_validation": "6979d3bac3d994002f6040169c37480493548469"
     },
     {
       "id": "WB-022-DEF-02",
@@ -1520,7 +1567,8 @@
       "fix_sha": "62b9c3adc0a7d3b2e802df63322e4ebf08e37e8e",
       "status": "FIXED_REVIEWED_LOCALLY_INTEGRATED",
       "integration_sha": "a3900ad3a0a59d33b6e2021ed35eb8130ab444c4",
-      "green_integration": "integrated-a3900ad-targeted.log: 21 debug and 21 pilot, zero failure/error/skip."
+      "green_integration": "integrated-a3900ad-targeted.log: 21 debug and 21 pilot, zero failure/error/skip.",
+      "integrated_validation": "6979d3bac3d994002f6040169c37480493548469"
     },
     {
       "id": "WB-028-DEF-01",
@@ -1536,7 +1584,7 @@
     {
       "id": "WB-027-DEF-01",
       "feature": "WB-027",
-      "requirement": "WB-027-REQ-02",
+      "requirement": "WB-027-REQ-01",
       "status": "FIX_IN_VERIFICATION",
       "symptom": "Ambiguous weekly time can pass during the fall-back overlap.",
       "root_cause": "Rollover compared local clock time even when a second physical occurrence remained.",
@@ -1546,12 +1594,13 @@
     {
       "id": "WB-027-DEF-02",
       "feature": "WB-027",
-      "requirement": "WB-027-REQ-03",
+      "requirement": "WB-027-REQ-02",
       "status": "FIX_IN_VERIFICATION",
       "symptom": "Closed simulator still admits a retained schedule confirmation.",
       "root_cause": "Editor and in-memory schedule model outlived simulator authority.",
       "red": "wb-027/sessions/01a22a7f-97a7-7fb1-99aa-a358cf88b1be/close-red.log",
-      "green": "Cached fixture checks passed, production transport Gradle check pending."
+      "green": "Cached fixture checks passed, production transport Gradle check pending.",
+      "other_requirement": "WB-027-REQ-03"
     }
   ],
   "approval_register": "approval-register.md",
