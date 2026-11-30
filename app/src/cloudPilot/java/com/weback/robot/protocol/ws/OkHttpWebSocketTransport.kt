@@ -10,6 +10,9 @@ import com.weback.robot.domain.model.AuthFailureReason
 import com.weback.robot.domain.model.ConnectionState
 import com.weback.robot.domain.model.ConnectivityError
 import com.weback.robot.domain.model.DeviceInventoryItem
+import com.weback.robot.domain.pilot.PilotFieldObservation
+import com.weback.robot.domain.pilot.ReceivedPilotField
+import com.weback.robot.domain.pilot.PilotTelemetrySource
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.domain.model.SessionCredentials
 import com.weback.robot.domain.pilot.PilotAdmissionTicket
@@ -71,6 +74,9 @@ class OkHttpWebSocketTransport(
     private val _robotState = MutableStateFlow(RobotState())
     override val robotState: StateFlow<RobotState> = _robotState.asStateFlow()
 
+    private val _pilotObservation = MutableStateFlow<PilotFieldObservation?>(null)
+    internal val pilotObservation = _pilotObservation.asStateFlow()
+
     private var activeEpoch: Long = 0L
     private var activeGeneration: Long = 0L
     private var selectionGeneration: Long = 0L
@@ -116,6 +122,7 @@ class OkHttpWebSocketTransport(
             if (activeEpoch == 0L || epoch > activeEpoch) {
                 activeEpoch = epoch
             }
+            _pilotObservation.value = null
             selectionGeneration++
             activeSelectedDevice = item
             _robotState.value = item?.initialState ?: RobotState()
@@ -158,6 +165,7 @@ class OkHttpWebSocketTransport(
             val prev = activeSocket
             activeSocket = null
             activeEpoch = epoch
+            _pilotObservation.value = null
             val newGen = ++activeGeneration
             activeSession = session
             reconnectAttempt = 0
@@ -252,6 +260,7 @@ class OkHttpWebSocketTransport(
             activeEpoch++
             activeGeneration++
             activeSession = null
+            _pilotObservation.value = null
             activeSelectedDevice = null
             _robotState.value = RobotState()
             cancelJobsLocked()
@@ -275,6 +284,7 @@ class OkHttpWebSocketTransport(
             activeEpoch++
             activeGeneration++
             activeSession = null
+            _pilotObservation.value = null
             activeSelectedDevice = null
             _robotState.value = RobotState()
             cancelJobsLocked()
@@ -297,6 +307,7 @@ class OkHttpWebSocketTransport(
             activeEpoch++
             activeGeneration++
             activeSession = null
+            _pilotObservation.value = null
             activeSelectedDevice = null
             cancelJobsLocked()
             val s = activeSocket
@@ -322,6 +333,7 @@ class OkHttpWebSocketTransport(
         generation: Long,
         admissionTicket: PilotAdmissionTicket? = null
     ) {
+        val listenerSelection = synchronized(commitLock) { selectionGeneration }
         val requestBuilder = Request.Builder()
             .url(session.wssUrl)
             .addHeader("token", session.jwtToken)
@@ -372,7 +384,7 @@ class OkHttpWebSocketTransport(
             }
 
             override fun onMessage(webSocket: WebSocket, text: String) {
-                handleInboundMessage(epoch, generation, text)
+                handleInboundMessage(epoch, generation, text, listenerSelection)
             }
 
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
@@ -461,7 +473,10 @@ class OkHttpWebSocketTransport(
         }
     }
 
-    private fun handleInboundMessage(frameEpoch: Long, frameGeneration: Long, rawText: String) {
+    private fun handleInboundMessage(
+        frameEpoch: Long, frameGeneration: Long, rawText: String,
+        receivedSelection: Long = synchronized(commitLock) { selectionGeneration }
+    ) {
         val nowMs = authClock.elapsedRealtimeMs()
         if (rawText.length > MAX_STATUS_BYTES || rawText.utf8Size() > MAX_STATUS_BYTES) return
         if (!StrictJsonKeyUniquenessValidator.hasUniqueObjectKeys(rawText)) return
@@ -483,11 +498,23 @@ class OkHttpWebSocketTransport(
 
                 val prev = _robotState.value
                 val status = (parsed.workingStatus as? JsonPrimitive)?.takeIf { it.isString }?.content
+                val battery = parsed.batteryLevel.reportedInt()?.takeIf { it in 0..100 }
+                val mode = OkHttpDeviceInventoryGateway.observedMode(status)
+                val error = parsed.errorInfo.reportedInt()
+                if (receivedSelection == selectionGeneration && (battery != null || mode != null || error != null)) {
+                    val last = _pilotObservation.value
+                        ?: PilotFieldObservation(frameThing, frameEpoch, PilotTelemetrySource.WEBSOCKET)
+                    _pilotObservation.value = last.copy(
+                        battery = battery?.let { ReceivedPilotField(it, nowMs) } ?: last.battery,
+                        mode = mode?.let { ReceivedPilotField(it, nowMs) } ?: last.mode,
+                        error = error?.let { ReceivedPilotField(it, nowMs) } ?: last.error
+                    )
+                }
                 _robotState.value = prev.copy(
                     name = selected.nickname,
-                    batteryPercentage = parsed.batteryLevel.reportedInt()?.takeIf { it in 0..100 } ?: prev.batteryPercentage,
-                    mode = OkHttpDeviceInventoryGateway.observedMode(status) ?: prev.mode,
-                    errorCode = parsed.errorInfo.reportedInt() ?: prev.errorCode
+                    batteryPercentage = battery ?: prev.batteryPercentage,
+                    mode = mode ?: prev.mode,
+                    errorCode = error ?: prev.errorCode
                 )
             }
         }

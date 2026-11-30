@@ -200,22 +200,14 @@ class PilotSessionController(
             }
         }
         scope.launch(dispatchers.default) {
-            pilotTelemetryTransport.robotState.collect { robotState ->
+            pilotTelemetryTransport.pilotObservation.collect {
                 synchronized(stateLock) {
                     val currentMode = _pilotModeState.value
                     val ctx = gate.currentContext
                     val selected = inventoryRepository.selectedDevice.value
-                    if (currentMode is PilotModeState.Observing && ctx != null && selected != null) {
-                        val snapshot = ReadOnlyTelemetrySnapshot(
-                            thingNameRedacted = ctx.targetDevice.redactedTag,
-                            nickname = if (selected.nickname == selected.thingName) ctx.targetDevice.redactedTag else selected.nickname,
-                            normalizedSubType = selected.capability.normalizedSubType,
-                            isAdmin = selected.isAdmin,
-                            compatibility = selected.capability.compatibility,
-                            batteryPercentage = robotState.batteryPercentage,
-                            mode = robotState.mode,
-                            errorCode = robotState.errorCode
-                        )
+                    if (currentMode is PilotModeState.Observing && ctx != null && selected != null &&
+                        selected.thingName == ctx.targetDevice.expectedTargetThingName) {
+                        val snapshot = observedSnapshot(selected, ctx.targetDevice.redactedTag, sessionCoordinator.currentEpoch())
                         val remaining = (ctx.observationDeadlineElapsedMs - authClock.elapsedRealtimeMs()).coerceAtLeast(0L)
                         _remainingObservationMs.value = remaining
                         _pilotModeState.value = currentMode.copy(
@@ -547,6 +539,8 @@ class PilotSessionController(
         return refresh
     }
 
+    internal fun observationNowMs(): Long = authClock.elapsedRealtimeMs()
+
     internal fun inventoryReadAgeMs(summary: TargetInventorySummary): Long? =
         summary.readAgeMs(authClock.elapsedRealtimeMs())
 
@@ -646,6 +640,26 @@ class PilotSessionController(
         return if (published) summary else null
     }
 
+    private fun observedSnapshot(selected: DeviceInventoryItem, redactedTag: String, epoch: Long): ReadOnlyTelemetrySnapshot {
+        val fields = pilotTelemetryTransport.pilotObservation.value?.takeIf {
+            it.epoch == epoch && it.thingName == selected.thingName
+        }
+        return ReadOnlyTelemetrySnapshot(
+            thingNameRedacted = redactedTag,
+            nickname = if (selected.nickname == selected.thingName) redactedTag else selected.nickname,
+            normalizedSubType = selected.capability.normalizedSubType,
+            isAdmin = selected.isAdmin,
+            compatibility = selected.capability.compatibility,
+            batteryPercentage = fields?.battery?.value,
+            mode = fields?.mode?.value,
+            errorCode = fields?.error?.value,
+            source = fields?.source,
+            batteryReceiptMs = fields?.battery?.receivedAtElapsedMs,
+            modeReceiptMs = fields?.mode?.receivedAtElapsedMs,
+            errorReceiptMs = fields?.error?.receivedAtElapsedMs
+        )
+    }
+
     fun selectAndObserveDevice(thingName: String): Boolean {
         val capturedGeneration = gate.currentGeneration()
         val check = gate.authorizeOperation(PilotOperation.WS_TELEMETRY_OBSERVE, authClock.elapsedRealtimeMs())
@@ -725,22 +739,11 @@ class PilotSessionController(
                 capturedGeneration == gate.currentGeneration() &&
                 gate.isAuthorized
             ) {
-                val rState = pilotTelemetryTransport.robotState.value
                 val remaining = (ctx.observationDeadlineElapsedMs - authClock.elapsedRealtimeMs()).coerceAtLeast(0L)
-                val displayNickname = if (selected.nickname == selected.thingName) ctx.targetDevice.redactedTag else selected.nickname
                 _pilotModeState.value = PilotModeState.Observing(
                     authorizationId = ctx.authorizationId,
                     remainingWindowMs = remaining,
-                    selectedSnapshot = ReadOnlyTelemetrySnapshot(
-                        thingNameRedacted = ctx.targetDevice.redactedTag,
-                        nickname = displayNickname,
-                        normalizedSubType = selected.capability.normalizedSubType,
-                        isAdmin = selected.isAdmin,
-                        compatibility = selected.capability.compatibility,
-                        batteryPercentage = rState.batteryPercentage,
-                        mode = rState.mode,
-                        errorCode = rState.errorCode
-                    )
+                    selectedSnapshot = observedSnapshot(selected, ctx.targetDevice.redactedTag, sessionAuth.epoch)
                 )
                 true
             } else {

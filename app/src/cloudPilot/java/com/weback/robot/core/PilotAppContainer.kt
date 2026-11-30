@@ -209,7 +209,7 @@ class DefaultPilotContainer(
         get() = resolveDependency(AppContainerDependency.INVENTORY_GATEWAY, inventoryGatewayDelegate)
 
     private val realtimeTransportDelegate = lazy {
-        realtimeTransportOverride ?: realtimeTransportProvider?.invoke() ?: OfflineFixtureRealtimeTransport()
+        realtimeTransportOverride ?: realtimeTransportProvider?.invoke() ?: OfflineFixtureRealtimeTransport(authClock)
     }
 
     override val realtimeTransport: RealtimeSessionTransport
@@ -469,7 +469,7 @@ class DefaultPilotContainer(
     }
 
     private val offlineMockFixtureTransport: OfflineFixtureRealtimeTransport by lazy {
-        OfflineFixtureRealtimeTransport()
+        OfflineFixtureRealtimeTransport(authClock)
     }
 
     private val offlineMockSessionCoordinator: SessionCoordinator by lazy {
@@ -911,6 +911,7 @@ internal class PilotCapabilityBridgeImpl(
                                 hasUnresolvedLiveSession = hasUnresolvedLiveSession,
                                 liveLifecycleNotice = liveLifecycleNotice,
                                 targetInventorySummary = targetSummary,
+                                observationNowMs = if (pilotMode is PilotModeState.Observing) activeController.observationNowMs() else null,
                                 inventoryReadAgeMs = inventoryAge
                             ),
                             passwordBuffer = passwordBuffer,

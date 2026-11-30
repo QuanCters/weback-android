@@ -60,6 +60,7 @@ import com.weback.robot.domain.pilot.FilterRemainingPercent
 import com.weback.robot.domain.pilot.ObservedOriginSummary
 import com.weback.robot.domain.pilot.PilotAbortReason
 import com.weback.robot.domain.pilot.PilotEmergencyDisconnectResult
+import com.weback.robot.domain.pilot.PilotTelemetrySource
 import com.weback.robot.domain.pilot.PilotModeState
 import com.weback.robot.domain.pilot.TargetInventorySummary
 import com.weback.robot.protocol.ws.SyntheticCloudLaserGrid
@@ -135,8 +136,16 @@ data class PilotSheetUiState(
     val targetInventorySummary: TargetInventorySummary? = null,
     val inventoryReadAgeMs: Long? = null,
     val mockLaserGrid: SyntheticCloudLaserGrid? = null,
-    val mockFilterRemaining: FilterRemainingPercent? = null
+    val mockFilterRemaining: FilterRemainingPercent? = null,
+    val observationNowMs: Long? = null
 )
+
+private fun fieldAge(label: String, receipt: Long?, now: Long?): String {
+    if (receipt == null || now == null || receipt < 0 || now < receipt) return "$label receipt age unknown"
+    val age = now - receipt
+    val stale = if (age > PILOT_READING_STALE_AFTER_MS) " (stale)" else ""
+    return "$label receipt age: $age ms$stale"
+}
 
 @Composable
 fun PilotReadinessSheet(
@@ -831,7 +840,17 @@ fun PilotReadinessSheet(
                 val snapshot = (state.modeState as? PilotModeState.Observing)?.selectedSnapshot
                 if (snapshot != null) {
                     Text("Robot: ${snapshot.nickname} (${snapshot.thingNameRedacted})")
-                    Text("Battery: ${snapshot.batteryPercentage}% | Mode: ${snapshot.mode.name} | Error: ${snapshot.errorCode}")
+                    val battery = snapshot.batteryPercentage?.let { "$it%" } ?: "Unknown"
+                    Text("Battery: $battery | Mode: ${snapshot.mode?.name ?: "Unknown"} | Error: ${snapshot.errorCode ?: "Unknown"}")
+                    snapshot.source?.let { source ->
+                        Text(when (source) {
+                            PilotTelemetrySource.WEBSOCKET -> "Source: read-only WebSocket"
+                            PilotTelemetrySource.OFFLINE_FIXTURE -> "Source: offline telemetry fixture"
+                        })
+                        if (snapshot.batteryPercentage != null) Text(fieldAge("Battery", snapshot.batteryReceiptMs, state.observationNowMs))
+                        if (snapshot.mode != null) Text(fieldAge("Mode", snapshot.modeReceiptMs, state.observationNowMs))
+                        if (snapshot.errorCode != null) Text(fieldAge("Error", snapshot.errorReceiptMs, state.observationNowMs))
+                    }
                 } else {
                     Text("No active read-only telemetry observation")
                 }

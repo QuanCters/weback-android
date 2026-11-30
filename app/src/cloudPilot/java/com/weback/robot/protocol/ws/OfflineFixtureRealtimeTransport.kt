@@ -1,8 +1,12 @@
 package com.weback.robot.protocol.ws
 
+import com.weback.robot.core.AuthMonotonicClock
 import com.weback.robot.domain.model.ConnectionState
 import com.weback.robot.domain.model.ConnectivityError
 import com.weback.robot.domain.model.DeviceInventoryItem
+import com.weback.robot.domain.pilot.PilotFieldObservation
+import com.weback.robot.domain.pilot.ReceivedPilotField
+import com.weback.robot.domain.pilot.PilotTelemetrySource
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.domain.model.SessionCredentials
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,7 +17,9 @@ import kotlinx.coroutines.flow.asStateFlow
  * Deterministic in-process fixture WebSocket transport used by offline mode (`DefaultAppContainer`)
  * without live sockets or network permissions.
  */
-class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
+class OfflineFixtureRealtimeTransport(
+    private val clock: AuthMonotonicClock = AuthMonotonicClock { System.nanoTime() / 1_000_000L }
+) : RealtimeSessionTransport {
 
     private val lock = Any()
     private val _connectionState = MutableStateFlow<ConnectionState>(ConnectionState.Disconnected())
@@ -21,6 +27,9 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
 
     private val _robotState = MutableStateFlow(RobotState())
     override val robotState: StateFlow<RobotState> = _robotState.asStateFlow()
+
+    private val _pilotObservation = MutableStateFlow<PilotFieldObservation?>(null)
+    internal val pilotObservation = _pilotObservation.asStateFlow()
 
     private val _fixtureMap = MutableStateFlow<OfflineCloudMapFixture?>(null)
     internal val fixtureMap = _fixtureMap.asStateFlow()
@@ -48,6 +57,7 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
             if (closed || epoch < activeEpoch) return
             if (epoch != selectedEpoch) selectedEpoch = null
             activeEpoch = epoch
+            _pilotObservation.value = null
             generation++
             // A connection-only delivery can identify its initial selection unambiguously.
             initialSelectionGeneration = selectionGeneration
@@ -67,6 +77,7 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
             if (activeEpoch == 0L || epoch > activeEpoch) {
                 activeEpoch = epoch
             }
+            _pilotObservation.value = null
             selectionGeneration++
             selectedDevice = item
             selectedEpoch = epoch
@@ -96,6 +107,10 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
             selectionGeneration != selection) return false
         val current = selectedDevice ?: return false
         if (!current.canObservePilotTelemetry || current.thingName != thingName) return false
+        val now = clock.elapsedRealtimeMs()
+        _pilotObservation.value = PilotFieldObservation(thingName, epoch, PilotTelemetrySource.OFFLINE_FIXTURE,
+            reading.batteryPercentage.takeIf { it in 0..100 }?.let { ReceivedPilotField(it, now) } ?: _pilotObservation.value?.battery,
+            ReceivedPilotField(reading.mode, now), ReceivedPilotField(reading.errorCode, now))
         _robotState.value = reading
         return true
     }
@@ -105,6 +120,7 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
             if (closed || expectedEpoch != activeEpoch) return
             activeEpoch++
             generation++
+            _pilotObservation.value = null
             selectedDevice = null
             _fixtureMap.value = null
             _robotState.value = RobotState()
@@ -118,6 +134,7 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
             if (expectedEpoch != null && expectedEpoch != activeEpoch) return
             activeEpoch++
             generation++
+            _pilotObservation.value = null
             selectedDevice = null
             _fixtureMap.value = null
             _robotState.value = RobotState()
@@ -133,6 +150,7 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
             closed = true
             activeEpoch++
             generation++
+            _pilotObservation.value = null
             selectedDevice = null
             _fixtureMap.value = null
             _connectionState.value = ConnectionState.Closed

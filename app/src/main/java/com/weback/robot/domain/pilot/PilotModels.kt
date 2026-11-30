@@ -217,15 +217,35 @@ data class ObservedOriginSummary(
     val quarantineReason: String
 )
 
+enum class PilotTelemetrySource { WEBSOCKET, OFFLINE_FIXTURE }
+
+data class ReceivedPilotField<T>(val value: T, val receivedAtElapsedMs: Long)
+
+/** Process-local readings for one selected device and session. */
+data class PilotFieldObservation(
+    internal val thingName: String,
+    val epoch: Long,
+    val source: PilotTelemetrySource,
+    val battery: ReceivedPilotField<Int>? = null,
+    val mode: ReceivedPilotField<RobotMode>? = null,
+    val error: ReceivedPilotField<Int>? = null
+) {
+    override fun toString(): String = "PilotFieldObservation(source=$source)"
+}
+
 data class ReadOnlyTelemetrySnapshot(
     val thingNameRedacted: String,
     val nickname: String,
     val normalizedSubType: String,
     val isAdmin: Boolean,
     val compatibility: ControlCompatibility,
-    val batteryPercentage: Int,
-    val mode: RobotMode,
-    val errorCode: Int
+    val batteryPercentage: Int?,
+    val mode: RobotMode?,
+    val errorCode: Int?,
+    val source: PilotTelemetrySource? = null,
+    val batteryReceiptMs: Long? = null,
+    val modeReceiptMs: Long? = null,
+    val errorReceiptMs: Long? = null
 )
 
 data class TargetInventorySummary(
