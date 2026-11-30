@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -277,13 +278,13 @@ private fun SourceStateDock(
                 modifier = modifier.heightIn(min = 48.dp).testTag("btn_live_stop"),
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
             ) {
-                Text(stopLabel, Modifier.widthIn(min = stopTextWidth + 1.dp), style = stopStyle, softWrap = false)
+                Text(stopLabel, Modifier.width(stopTextWidth + 1.dp), style = stopStyle, softWrap = false)
             }
         }
         val labels: @Composable () -> Unit = {
-            Text(sourceLabel, Modifier.testTag("local_map_source_badge"),
+            Text(sourceLabel, Modifier.fillMaxWidth().testTag("local_map_source_badge"),
                 style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-            Text(stateLabel, Modifier.testTag("local_map_state_label"),
+            Text(stateLabel, Modifier.fillMaxWidth().testTag("local_map_state_label"),
                 style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         }
         val age: @Composable () -> Unit = {
@@ -295,7 +296,7 @@ private fun SourceStateDock(
         val warning: @Composable () -> Unit = {
             Text(
                 stringResource(if (showStop) R.string.local_live_dock_warning_short else R.string.local_replay_dock_info),
-                style = MaterialTheme.typography.bodySmall, lineHeight = 15.sp
+                modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, lineHeight = 15.sp
             )
         }
         Column(
@@ -304,15 +305,11 @@ private fun SourceStateDock(
         ) {
             if (showStop && !stackStop && fontScale < 1.3f) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) { labels() }
-                            age()
-                        }
-                        warning()
-                    }
+                    Column(Modifier.weight(1f)) { labels() }
+                    age()
                     stop(Modifier)
                 }
+                warning()
             } else {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) { labels() }
