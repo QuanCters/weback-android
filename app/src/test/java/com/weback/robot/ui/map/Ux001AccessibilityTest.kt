@@ -106,9 +106,13 @@ class Ux001AccessibilityTest {
         }
     }
 
-    @Test fun platformFocusOrderWithDiagnostics() = assertPlatformFocusOrder(inspectorAvailable = true)
+    @Test @Config(qualifiers = "w360dp-h780dp-port-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun platformFocusOrderWithDiagnostics() = assertPlatformFocusOrder(inspectorAvailable = true)
 
-    @Test fun platformFocusOrderWithReservation() = assertPlatformFocusOrder(inspectorAvailable = false)
+    @Test @Config(qualifiers = "w360dp-h780dp-port-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun platformFocusOrderWithReservation() = assertPlatformFocusOrder(inspectorAvailable = false)
 
     private fun assertPlatformFocusOrder(inspectorAvailable: Boolean) {
         val context = ApplicationProvider.getApplicationContext<Context>()
@@ -131,7 +135,7 @@ class Ux001AccessibilityTest {
             val provider = requireNotNull(host.accessibilityNodeProvider)
             // Compose exports these links from the same maps it uses for platform traversalBefore/After.
             fun adjacent(id: Int, key: String): Int {
-                val node = requireNotNull(provider.createAccessibilityNodeInfo(id))
+                val node = requireNotNull(provider.createAccessibilityNodeInfo(id)) { "Missing platform node $id on ${host.javaClass.simpleName}" }
                 provider.addExtraDataToAccessibilityNodeInfo(id, node, key, Bundle())
                 return node.extras.getInt(key, -1)
             }
