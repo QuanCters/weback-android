@@ -106,12 +106,20 @@ class Ux001GestureTest {
             assertEquals(4L, before.mapCount)
             val label = text("local_map_state_label")
             node("btn_live_stop").assertIsEnabled()
+            fun assertObservationIntact() {
+                scheduler.runCurrent()
+                assertEquals(label, text("local_map_state_label"))
+                node("btn_live_stop").assertIsEnabled()
+                assertEquals(before, repository.state.value)
+            }
+
             val viewport = text("map_viewport_label")
             startAbovePageOrigin()
             val initialOffset = offset()
             dragRaster()
             assertEquals("Idle-mode drag moved the raster", viewport, text("map_viewport_label"))
             assertTrue("Idle-mode drag should scroll the page", offset() < initialOffset)
+            assertObservationIntact()
             val toggle = node("btn_map_interact_toggle")
             val off = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Off — map gestures move the page")
             toggle.assertTextEquals("Interact with map").assert(off)
@@ -121,17 +129,17 @@ class Ux001GestureTest {
             toggle.assertTextEquals("Interact with map").assert(SemanticsMatcher.expectValue(
                 SemanticsProperties.StateDescription, "On — map gestures pan and zoom the map"
             ))
+            assertObservationIntact()
             startAbovePageOrigin()
             val activeOffset = offset()
             dragRaster()
             assertNotEquals("Active-mode drag should pan the raster", viewport, text("map_viewport_label"))
             assertEquals(activeOffset, offset(), 0f)
+            assertObservationIntact()
             exerciseButtons()
+            assertObservationIntact()
             toggle.performClick().assert(off)
-            scheduler.runCurrent()
-            assertEquals(label, text("local_map_state_label"))
-            node("btn_live_stop").assertIsEnabled()
-            assertEquals(before, repository.state.value)
+            assertObservationIntact()
         } finally {
             repository.close()
             scope.cancel()
