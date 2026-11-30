@@ -201,7 +201,8 @@
         "35b583b TEST-REP-038 first-map timeout"
       ],
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-delta-review.md",
-      "matrix_and_coverage": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-assurance.json"
+      "matrix_and_coverage": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-assurance.json",
+      "integration_sha": "defdb6665892d5999d867c7353cf2b8de81b5db0"
     },
     {
       "id": "WB-004",
@@ -360,10 +361,10 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "f3bf2139da924c9de698833013e041c0a37a10ac",
+      "candidate_sha": "c60182a816d1af7bce46bf543753a8f75cc39d03",
       "tests": [],
       "blockers": [],
-      "next_action": "Verify visible raster and dock facts at 640 × 320 dp and double font scale with and without Diagnostics. Repair any reproduced clipping and obtain a fresh independent review.",
+      "next_action": "Collect the independent c60182a review for a dedicated two-parent local integration.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -593,7 +594,24 @@
           "hold": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-f3bf213-review.md",
           "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-double-480f00f-red-failed-xml",
           "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-double-c60182a.json",
-          "review": "PENDING"
+          "review": "PENDING",
+          "matrix": {
+            "Local": {
+              "tests": 81,
+              "preserved": 80,
+              "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-landscape-c60182a-Local.json"
+            },
+            "Debug": {
+              "tests": 65,
+              "preserved": 64,
+              "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-landscape-c60182a-Debug.json"
+            },
+            "Pilot": {
+              "tests": 65,
+              "preserved": 64,
+              "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-landscape-c60182a-Pilot.json"
+            }
+          }
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
@@ -933,6 +951,14 @@
             "VAL-03": "PARTIAL",
             "VAL-04": "PASS_OFFLINE"
           }
+        },
+        "initial_admission": {
+          "candidate": "248a846b78052e8d53069f98c4125e063d6f69ca",
+          "green": {
+            "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb009-admission-248a846-Debug.json",
+            "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb009-admission-248a846-Pilot.json"
+          },
+          "disposition": "REVIEW_PENDING"
         }
       },
       "integration_sha": "b0797aaec35478c5c0bd3afa9fc04506c9a4a976"
