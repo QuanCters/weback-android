@@ -14,6 +14,7 @@ import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.domain.model.SessionCredentials
 import com.weback.robot.domain.pilot.PilotAdmissionTicket
+import com.weback.robot.protocol.pilot.StrictJsonKeyUniquenessValidator
 import com.weback.robot.protocol.pilot.PilotAdmissionContextElement
 import com.weback.robot.security.DiagnosticEvent
 import com.weback.robot.security.DiagnosticLogger
@@ -234,17 +235,15 @@ class OkHttpDeviceInventoryGateway(
     companion object {
         private const val MAX_RESPONSE_BYTES = 2_097_152
 
-        private val jsonInteger = Regex("-?(?:0|[1-9][0-9]*)")
-
         private fun decodeBattery(element: JsonElement?): Int? {
             if (element == null || element == JsonNull) return null
-            val token = element as? JsonPrimitive
-            val value = token?.content?.toIntOrNull()
-            if (token == null || value == null || !jsonInteger.matches(token.content)) {
-                throw SerializationException("Malformed inventory battery field")
+            val token = element as? JsonPrimitive ?: throw SerializationException("Malformed inventory battery field")
+            if (token.isString) return null
+            // The original Int decoder accepts exponent notation, but also non-JSON leading zeros.
+            if (!StrictJsonKeyUniquenessValidator.hasUniqueObjectKeys(token.content)) {
+                throw SerializationException("Malformed inventory battery number")
             }
-            // A quoted numeral carries no battery measurement. Keep the other reported fields.
-            return value.takeUnless { token.isString }
+            return Json.decodeFromString<Int>(token.content)
         }
 
         internal fun observedMode(rawStatus: String?): RobotMode? = when (rawStatus?.trim()?.lowercase()) {
