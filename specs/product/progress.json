@@ -1016,7 +1016,15 @@
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-4533cab-review.md",
           "sha256": "b7ec445bb931355dc1f526f5bfb6d8d12d16ac3e07718b6e2dda9e2c34581389"
         },
-        "startup_races_red_f17c5ab": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-startup-races-f17c5ab-red-failed-xml"
+        "startup_races_red_f17c5ab": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-startup-races-f17c5ab-red-failed-xml",
+        "startup_races_c842688": {
+          "candidate": "c842688728a1cbe4642742bea52060ead2c7e013",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-startup-races-c842688-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-startup-races-c842688-Pilot.json"
+          ],
+          "scope": "Five REDs now pass and protected failure outcome retained. HTTP and pilot callback follow-ups pending."
+        }
       },
       "integrated_validation": {
         "revision": "af08b4a9952ec6da4b461bbc20bc1122124ed8cc",
