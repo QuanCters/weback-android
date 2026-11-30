@@ -277,13 +277,13 @@ fun MapScreen(
 @Composable
 private fun CompactPortraitMapBar(title: @Composable () -> Unit, actions: @Composable () -> Unit) {
     Surface(
+        modifier = Modifier.semantics { isTraversalGroup = false },
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer
     ) {
         Layout(
             content = { title(); actions() },
             modifier = Modifier.fillMaxWidth().windowInsetsPadding(TopAppBarDefaults.windowInsets)
-                .semantics { isTraversalGroup = false }
         ) { children, constraints ->
             val loose = constraints.copy(minWidth = 0, minHeight = 0)
             val width = constraints.maxWidth
