@@ -32,6 +32,36 @@ class SyntheticCalibrationTest {
         assertNull(SyntheticCalibration.fit(scope, anchors, heldOut, Double.POSITIVE_INFINITY))
     }
 
+    @Test fun signedZeroDoesNotMakeATrainingPixelIndependent() {
+        for (pixel in listOf(RasterPoint(-0.0, 0.0), RasterPoint(0.0, -0.0))) {
+            assertNull(SyntheticCalibration.fit(scope, anchors, anchors.first().copy(pixel = pixel), 0.25))
+        }
+    }
+
+    @Test fun thinWorldOrRasterTrianglesAreRejectedInEveryAnchorOrder() {
+        val origin = Landmark(RasterPoint(0.0, 0.0), CentimetrePoint(0.0, 0.0))
+        val alongX = Landmark(RasterPoint(1.0, 0.0), CentimetrePoint(1.0, 0.0))
+        for ((pixelY, worldY) in listOf(1.0 to 1e-13, 1e-13 to 1.0)) {
+            val alongY = Landmark(RasterPoint(0.0, pixelY), CentimetrePoint(0.0, worldY))
+            val fourth = Landmark(RasterPoint(1.0, pixelY), CentimetrePoint(1.0, worldY))
+            for (ordered in listOf(
+                listOf(origin, alongX, alongY), listOf(origin, alongY, alongX),
+                listOf(alongX, origin, alongY), listOf(alongX, alongY, origin),
+                listOf(alongY, origin, alongX), listOf(alongY, alongX, origin)
+            )) {
+                assertNull(SyntheticCalibration.fit(scope, ordered, fourth, 0.0))
+            }
+        }
+    }
+
+    @Test fun acceptedFitRecordsToleranceAndMeasuredErrorInCentimetres() {
+        val observed = heldOut.copy(world = CentimetrePoint(16.1875, 18.25))
+        val calibration = requireNotNull(SyntheticCalibration.fit(scope, anchors, observed, 0.5))
+        // The two residuals form a 3-4-5 triangle in sixteenths of a centimetre.
+        assertEquals(0.5, calibration.toleranceCm, 0.0)
+        assertEquals(0.3125, calibration.heldOutErrorCm, 0.0)
+    }
+
     @Test fun scopeChangesAndOutOfBoundsPixelsWithholdProjection() {
         val calibration = requireNotNull(SyntheticCalibration.fit(scope, anchors, heldOut, 0.25))
         val changedScopes = listOf(
