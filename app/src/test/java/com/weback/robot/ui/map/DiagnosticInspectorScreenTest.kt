@@ -97,6 +97,12 @@ class DiagnosticInspectorNavigationTest {
                 connect.assertIsEnabled()
                 val diagnostics = ui.onNodeWithTag("btn_open_diagnostic_inspector")
                 diagnostics.performClick()
+                ui.onNodeWithTag("diagnostic_inspector_screen").assertIsDisplayed()
+                confirm.assertDoesNotExist()
+                activity.onActivity {
+                    val model = androidx.lifecycle.ViewModelProvider(it)[MapViewModel::class.java]
+                    assertTrue(model.uiState.value.isTargetConfirmed)
+                }
                 activity.moveToState(Lifecycle.State.CREATED)
                 activity.moveToState(Lifecycle.State.RESUMED)
                 ui.onNodeWithText("Back to Map").performClick()
