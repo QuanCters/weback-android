@@ -76,7 +76,8 @@ fun DashboardScreen(
     onOpenPilotSheet: (() -> Unit)? = null,
     pilotButtonLabel: String = "Pilot Readiness (Offline / Mock)",
     unresolvedCleanupNotice: String? = null,
-    onOpenLocalMap: (() -> Unit)? = null
+    onOpenLocalMap: (() -> Unit)? = null,
+    schedulePanel: (@Composable () -> Unit)? = null
 ) {
     Scaffold(
         topBar = {
@@ -151,6 +152,7 @@ fun DashboardScreen(
                         Text(text = stringResource(id = R.string.action_open_local_map))
                     }
                 }
+                schedulePanel?.invoke()
                 Spacer(modifier = Modifier.height(8.dp))
             }
         }
