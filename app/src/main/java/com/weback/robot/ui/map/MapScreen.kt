@@ -53,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -264,14 +265,19 @@ private fun SourceStateDock(
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("source_state_dock")) {
         val compact = maxWidth <= 320.dp
         val stackStop = compact || fontScale >= 2f
+        val stopLabel = stringResource(R.string.action_live_stop)
+        val stopStyle = MaterialTheme.typography.labelLarge
+        val stopTextWidth = with(LocalDensity.current) {
+            rememberTextMeasurer().measure(stopLabel, stopStyle, softWrap = false).size.width.toDp()
+        }
         val stop: @Composable (Modifier) -> Unit = { modifier ->
             OutlinedButton(
                 onClick = onStop,
                 enabled = stopEnabled,
                 modifier = modifier.heightIn(min = 48.dp).testTag("btn_live_stop"),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
             ) {
-                Text(stringResource(R.string.action_live_stop), maxLines = 1)
+                Text(stopLabel, Modifier.widthIn(min = stopTextWidth + 1.dp), style = stopStyle, softWrap = false)
             }
         }
         val labels: @Composable () -> Unit = {
@@ -289,11 +295,11 @@ private fun SourceStateDock(
         val warning: @Composable () -> Unit = {
             Text(
                 stringResource(if (showStop) R.string.local_live_dock_warning_short else R.string.local_replay_dock_info),
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall, lineHeight = 15.sp
             )
         }
         Column(
-            Modifier.fillMaxWidth().heightIn(min = minimumHeight).padding(horizontal = 12.dp),
+            Modifier.fillMaxWidth().heightIn(min = minimumHeight).padding(horizontal = 8.dp),
             verticalArrangement = Arrangement.Center
         ) {
             if (showStop && !stackStop && fontScale < 1.3f) {
