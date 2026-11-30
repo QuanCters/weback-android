@@ -204,26 +204,40 @@ class Ux001TruthfulnessTest {
         private fun scanString(delimiter: String) {
             val start = offset
             offset += delimiter.length
-            var fragment = offset
-            var containsKeyword = false
+            val decoded = StringBuilder()
             while (offset < source.length) {
                 when {
                     source.startsWith(delimiter, offset) -> {
-                        containsKeyword = containsKeyword || keyword.containsMatchIn(source.substring(fragment, offset))
                         offset += delimiter.length
-                        if (containsKeyword) found += source.substring(start, offset)
+                        if (keyword.containsMatchIn(decoded)) found += source.substring(start, offset)
                         return
                     }
                     source.startsWith("\${", offset) -> {
-                        containsKeyword = containsKeyword || keyword.containsMatchIn(source.substring(fragment, offset))
                         offset += 2
                         scanCode(inTemplate = true)
-                        fragment = offset
+                        decoded.append(' ')
                     }
-                    delimiter.length == 1 && source[offset] == '\\' -> offset += 2
-                    else -> offset++
+                    source[offset] == '$' && source.getOrNull(offset + 1)?.isJavaIdentifierStart() == true -> {
+                        offset += 2
+                        while (source.getOrNull(offset)?.isJavaIdentifierPart() == true) offset++
+                        decoded.append(' ')
+                    }
+                    delimiter.length == 1 && source[offset] == '\\' -> {
+                        offset++
+                        decoded.append(readEscape())
+                    }
+                    else -> decoded.append(source[offset++])
                 }
             }
+        }
+
+        private fun readEscape(): Char = when (val escaped = source[offset++]) {
+            'n' -> '\n'
+            'r' -> '\r'
+            'b' -> '\b'
+            't' -> '\t'
+            'u' -> source.substring(offset, offset + 4).toInt(16).toChar().also { offset += 4 }
+            else -> escaped
         }
     }
 }
