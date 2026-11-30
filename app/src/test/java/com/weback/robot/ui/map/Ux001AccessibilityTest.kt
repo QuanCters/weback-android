@@ -15,6 +15,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -23,6 +24,7 @@ import com.weback.robot.app.local.LocalMapRepository
 import com.weback.robot.app.local.LocalMapRepositoryState
 import com.weback.robot.core.MonotonicClock
 import com.weback.robot.protocol.local.SyntheticReplayTelemetrySource
+import com.weback.robot.protocol.local.codec.HoslamTestFixtures
 import com.weback.robot.testutils.TestDispatcherProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -45,7 +47,8 @@ class Ux001AccessibilityTest {
         var opens = 0
         ui.setContent {
             val model = MapViewModel.mapToUiState(LocalMapRepositoryState(connectionState = connection))
-            MapScreen(model, {}, {}, {}, {}, onOpenDiagnostics = if (available) {{ opens++ }} else null)
+            val openInspector: (() -> Unit)? = if (available) ({ opens++ }) else null
+            MapScreen(model, {}, {}, {}, {}, onOpenDiagnostics = openInspector)
         }
         val slot = ui.onNodeWithTag("obs_diag_reserved_slot")
         val entry = ui.onNodeWithTag("btn_open_diagnostic_inspector")
@@ -54,6 +57,7 @@ class Ux001AccessibilityTest {
             slot.assertIsDisplayed().assertIsNotEnabled().assertHeightIsEqualTo(48.dp)
                 .assertTextEquals("Diagnostics — PLANNED (OBS-001)")
                 .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Not available"))
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.TraversalIndex, 1f))
                 .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
             entry.assertDoesNotExist()
             val count = opens
@@ -70,8 +74,12 @@ class Ux001AccessibilityTest {
         val dispatcher = StandardTestDispatcher(scheduler)
         val dispatchers = TestDispatcherProvider(dispatcher)
         val scope = CoroutineScope(SupervisorJob() + dispatcher)
+        var fixtureReads = 0
         val source = SyntheticReplayTelemetrySource(
-            fixtureBytesProvider = { error("Reservation must never open a stream") },
+            fixtureBytesProvider = {
+                fixtureReads++
+                HoslamTestFixtures.loadResourceBytes("valid_mixed.bin")
+            },
             expectedSha256Hex = null,
             ioDispatcher = dispatcher
         )
@@ -85,9 +93,11 @@ class Ux001AccessibilityTest {
             scheduler.runCurrent()
             assertEquals(initial, repository.state.value)
             assertTrue(repository.diagnosticSink.snapshotEntries().isEmpty())
+            assertEquals(0, fixtureReads)
             // A real operator action on the same screen must be observable through both oracles.
-            ui.onNodeWithTag("btn_replay_play").performClick()
+            ui.onNodeWithTag("btn_replay_play").performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
             scheduler.runCurrent()
+            assertEquals(1, fixtureReads)
             assertTrue(repository.state.value.sessionGeneration > initial.sessionGeneration)
             assertTrue(repository.diagnosticSink.snapshotEntries().isNotEmpty())
         } finally {
