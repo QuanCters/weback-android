@@ -149,29 +149,59 @@
     },
     {
       "id": "WB-006",
-      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
-      "tests": [],
-      "blockers": [],
-      "next_action": "Reconcile existing implementation and applicable evidence",
-      "integration": "NOT_RUN",
+      "candidate_sha": "43044503b4d9cb4e435f14a94473445bdc1c3cad",
+      "tests": [
+        {
+          "requirement": "WB-006-REQ-01/04",
+          "case": "LocalMapTruthfulnessUiTest.confirmingSameLanEndpointEnablesObservationOnly",
+          "oracle": "Same target, reader consent enables Connect while identity stays unverified and five physical controls stay disabled.",
+          "variant": "local",
+          "result": "PASS"
+        }
+      ],
+      "blockers": [
+        "MODEL-EVIDENCE"
+      ],
+      "next_action": "Retain U01/U11 for real binding. Verify synthetic target switch and stale completion with WB-012.",
+      "integration": "LOCAL_BATCH_63dffd0",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "review": "Independent review found no blocking change in disclosure; identity mismatch, freshness and delayed completion are separate obligations.",
+      "validation": {
+        "targeted_local": 20,
+        "failures": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "WB-007",
-      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
-      "tests": [],
+      "candidate_sha": "304638e589e534fb59ba8603662ae0c2665fb641",
+      "tests": [
+        {
+          "requirement": "WB-007-REQ-04",
+          "case": "PilotAccountAvailabilityTest.mockSignInDisclosesUnavailableAccountActionsAndStopsForManualVerification",
+          "oracle": "Manual mock submission once, unsupported registration/recovery disclosed and challenge requires manual verification.",
+          "variant": "debug",
+          "result": "PASS"
+        }
+      ],
       "blockers": [],
-      "next_action": "Reconcile existing implementation and applicable evidence",
-      "integration": "NOT_RUN",
+      "next_action": "Reconcile existing auth, endpoint trust and expiry test identities against VAL-01 through VAL-03; live account remains separately gated.",
+      "integration": "LOCAL_BATCH_63dffd0",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "review": "Independent static review no blocking UI findings; controller and transport challenge suppression also covered by existing pilot suite.",
+      "validation": {
+        "targeted_debug": 7,
+        "failures": 0,
+        "skipped": 0
+      }
     },
     {
       "id": "WB-008",
@@ -230,8 +260,8 @@
         }
       ],
       "blockers": [],
-      "next_action": "Continue source and receipt age, partial and old-target observations. Validate local integration and retain activation gate.",
-      "integration": "STACKED_PR_28_LOCAL_CHERRY_PICKED",
+      "next_action": "Review and validate strict receipt-time ownership and freshness in wb-010-age. Validate partial status on read-only socket fixture.",
+      "integration": "LOCAL_BATCH_63dffd0_PASS_STACKED_PR_28",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "review": {
@@ -354,26 +384,52 @@
     },
     {
       "id": "WB-019",
-      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
-      "tests": [],
-      "blockers": [],
-      "next_action": "Reconcile existing implementation and applicable evidence",
-      "integration": "NOT_RUN",
+      "candidate_sha": "6e643f3b27ca2d4205f9daa3a6c6198d096857c2",
+      "tests": [
+        {
+          "requirement": "WB-019-REQ-01",
+          "case": "RawRasterPresentationTest.grayscaleBitmapPreservesAsymmetricRowsAndOpaqueAlpha; HoslamRawRasterDecoderTest",
+          "oracle": "Actual display bitmap reads back six literal unsigned ARGB pixels in 3x2 top-left rows. Compressed-looking bytes remain raw on LAN.",
+          "variant": "local",
+          "result": "PASS"
+        }
+      ],
+      "blockers": [
+        "U03-U06-CALIBRATION"
+      ],
+      "next_action": "Keep transform and occupancy disabled until independently labelled landmarks and occupancy controls include a held-out run.",
+      "integration": "LOCAL_BATCH_63dffd0",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "validation": {
+        "targeted_local": 14,
+        "failures": 0,
+        "skipped": 0
+      },
+      "review": "Independent review confirmed all six literal ARGB values and production bitmap helper."
     },
     {
       "id": "WB-020",
-      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "implementation": "RECONCILING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
-      "tests": [],
-      "blockers": [],
-      "next_action": "Reconcile existing implementation and applicable evidence",
+      "tests": [
+        {
+          "requirement": "WB-020-REQ-01",
+          "case": "HoslamAuxAndTrajectoryTest",
+          "oracle": "Empty, nonempty, misaligned and arbitrary trajectory records retain structural interpretation only.",
+          "variant": "local",
+          "result": "PASS"
+        }
+      ],
+      "blockers": [
+        "U04-TRAJECTORY"
+      ],
+      "next_action": "Document held-out encoding and coordinate observations needed for trajectory profile. Retain opaque count.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED"
@@ -523,16 +579,42 @@
     },
     {
       "id": "WB-032",
-      "implementation": "NOT_STARTED_IN_THIS_PACK",
-      "assurance": "NOT_RUN",
+      "implementation": "IMPLEMENTED",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
-      "tests": [],
-      "blockers": [],
-      "next_action": "Reconcile existing implementation and applicable evidence",
-      "integration": "NOT_RUN",
+      "candidate_sha": "adb4af9f326f1ddedce904d3f5cefbcb873913cb",
+      "tests": [
+        {
+          "requirement": "WB-032-REQ-01",
+          "case": "catalog_diff.product_matrix",
+          "oracle": "35 source classifications in WB-001 canonical matrix. Ordinary LAN and fixture evidence cannot prove physical offline support."
+        },
+        {
+          "requirement": "WB-032-REQ-02/04",
+          "case": "WanUnavailableManualMapTest.manualMapWithoutWanShowsExactRasterAndDisablesCommandsWithoutFallback",
+          "oracle": "No active Android network, explicit consent, one synthetic local open, exact 3x2 raster, cloud unavailable disclosure, zero cloud resolutions and command sends.",
+          "variant": "local",
+          "result": "PASS"
+        },
+        {
+          "requirement": "WB-032-REQ-03",
+          "case": "features/WB-032/wan-acceptance.md",
+          "result": "PLAN_REVIEWED_PHYSICAL_NOT_RUN"
+        }
+      ],
+      "blockers": [
+        "PHYSICAL"
+      ],
+      "next_action": "Wait for separate device-scoped HIL-06 authorization; retain WAN_INDEPENDENCE_UNVERIFIED. Protected batch merge remains separate.",
+      "integration": "LOCAL_BATCH_63dffd0",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "review": "Independent delta review confirmed cloud disclosure, consent, source selection and manual scope separation.",
+      "validation": {
+        "targeted_local": 7,
+        "skipped": 0,
+        "failures": 0
+      }
     },
     {
       "id": "WB-033",
@@ -627,7 +709,9 @@
   "blocker_register": {
     "MODEL-EVIDENCE": "Consult feature-specific U IDs and activation conditions in protocol-evidence.md and the feature index.",
     "PHYSICAL": "No active hardware, cloud, WAN, firmware or release authorization in this execution.",
-    "REP-011-ORACLE": "TEST-REP-011 expects a 15000 ms partial-frame deadline 1 ms after its first byte. Proposed correction sets first byte to playback 0 and pauses at 14999. Other rows proceed."
+    "REP-011-ORACLE": "TEST-REP-011 expects a 15000 ms partial-frame deadline 1 ms after its first byte. Proposed correction sets first byte to playback 0 and pauses at 14999. Other rows proceed.",
+    "U03-U06-CALIBRATION": "No externally labelled metric landmarks, units, orientation or occupancy labels for the observed R8S LAN raster. Require held-out evidence before physical interpretation.",
+    "U04-TRAJECTORY": "Opaque eight-byte slots have no confirmed coordinate encoding or order. Require time-aligned observations from distinct runs."
   },
   "status_dimensions": "Approved specifications are identified by approved_package and approval_register; tests and assurance describe this batch, and baseline_assessment records historical reuse separately. Extended obligations use deferred-assurance.md.",
   "landings": {
