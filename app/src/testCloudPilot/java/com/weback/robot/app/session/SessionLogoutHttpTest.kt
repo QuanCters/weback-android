@@ -52,6 +52,7 @@ class SessionLogoutHttpTest {
         }
         server.start(InetAddress.getByName("127.0.0.1"), 0)
         try {
+            val baseUrl = "http://127.0.0.1:${server.port}"
             val origin = UriValidator.NormalizedOrigin("http", "127.0.0.1", server.port)
             val trust = TestLoopbackTrustPolicy(setOf(origin))
             val loginCall = AtomicReference<Call>()
@@ -61,7 +62,7 @@ class SessionLogoutHttpTest {
                         if (call.request().url.encodedPath == "/prod/oauth") loginCall.set(call)
                     }
                 }).build()
-            val auth = OkHttpAuthGateway(RegionEndpointRouter(globalOverrideUrl = server.url("/prod/oauth").toString()),
+            val auth = OkHttpAuthGateway(RegionEndpointRouter(globalOverrideUrl = "$baseUrl/prod/oauth"),
                 trust, authClock = AuthMonotonicClock { 1_000L }, client = client)
             val clears = AtomicInteger()
             val saves = AtomicInteger()
@@ -78,7 +79,7 @@ class SessionLogoutHttpTest {
             }
             val session = SessionCoordinator(auth, store,
                 BootSessionTimeProvider { BootTimeSnapshot("fixture", 1_000L, 10_000L) })
-            val otherCall = client.newCall(Request.Builder().url(server.url("/unrelated")).build())
+            val otherCall = client.newCall(Request.Builder().url("$baseUrl/unrelated").build())
             val other = async(Dispatchers.IO) { otherCall.execute().use { it.body?.string() } }
             val login = async(Dispatchers.IO) {
                 session.signIn(AuthCredentials("+1", "fixture@example.invalid", "fixture".toCharArray()))
