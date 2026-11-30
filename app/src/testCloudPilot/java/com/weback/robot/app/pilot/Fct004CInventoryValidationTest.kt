@@ -110,6 +110,77 @@ class Fct004CInventoryValidationTest {
         }
     }
 
+    @Test fun unknownCapabilityCannotDispatchMovement() =
+        assertNoMovementAfterInventory(subtype = "unknown-fixture", inventoryAccepted = false)
+
+    @Test fun wrongDeviceCannotDispatchMovement() =
+        assertNoMovementAfterInventory(thing = "other_laser", inventoryAccepted = false)
+
+    @Test fun expiredTargetAuthorizationCannotDispatchMovement() =
+        assertNoMovementAfterInventory(expire = true)
+
+    @Test fun validReadOnlyTargetCannotDispatchMovement() = assertNoMovementAfterInventory()
+
+    private fun assertNoMovementAfterInventory(
+        thing: String = "laser_target_01",
+        subtype: String = "xs-x8-eu",
+        inventoryAccepted: Boolean = true,
+        expire: Boolean = false
+    ) = runTest {
+        val server = MockWebServer()
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
+        val sends = AtomicInteger()
+        val recorder = object : RobotTransport {
+            override val robotState = MutableStateFlow(RobotState())
+            override suspend fun sendCommand(command: RobotCommand): CommandResult {
+                sends.incrementAndGet()
+                return CommandResult.Rejected(CommandRejectionReason.TRANSPORT_REJECTED, "fixture")
+            }
+        }
+        val start = 10_000L
+        val clock = AuthMonotonicClock { start + testScheduler.currentTime }
+        val (controller, gate, _) = setupHarness(server, start, backgroundScope, testScheduler,
+            authClock = clock, simulatorTransport = recorder)
+        try {
+            val ctx = strictContext("WB012-FIXTURE", server.port, start)
+            assertTrue(controller.activatePilot(ctx) is GateActivationResult.Activated)
+            val host = "127.0.0.1:${server.port}"
+            server.enqueue(MockResponse().setBody(
+                """{"code":1,"data":{"api_url":"http://$host/api","wss_url":"ws://$host/ws","region_name":"us","jwt_token":"fixture","expired_time":3600}}"""))
+            val login = controller.submitCredentials(AuthCredentials("+1", "pilot@test.invalid", "Secret1!".toCharArray()))
+            assertTrue(login is AuthResult.Success)
+            server.enqueue(MockResponse().setBody(
+                """{"code":1,"data":{"thing_list":[{"thing_name":"$thing","sub_type":"$subtype","thing_nickname":"Fixture","is_admin":true}]}}"""))
+            val inventory = controller.fetchAndValidateTargetInventory()
+            assertEquals(inventoryAccepted, inventory != null)
+            testScheduler.runCurrent()
+            assertEquals(inventoryAccepted, gate.isAuthorized)
+            if (expire) {
+                testScheduler.advanceTimeBy(ctx.observationDeadlineElapsedMs - clock.elapsedRealtimeMs() + 1)
+                testScheduler.runCurrent()
+                assertFalse("Expired target authorization", gate.isAuthorized)
+            }
+            for (operation in listOf("login", "user_thing_list_get")) {
+                val request = requireNotNull(server.takeRequest(1, java.util.concurrent.TimeUnit.SECONDS))
+                val body = Json.parseToJsonElement(request.body.readUtf8()).jsonObject
+                val payload = if (operation == "login") body.getValue("payload").jsonObject else body
+                assertEquals(operation, payload.getValue("opt").jsonPrimitive.content)
+                assertNull(request.getHeader("Upgrade"))
+            }
+            val result = controller.dispatchPhysicalCommandInPilot(RobotCommand.CLEAN)
+            assertTrue(result is CommandResult.Rejected)
+            testScheduler.runCurrent()
+            assertEquals(0, sends.get())
+            assertEquals(2, server.requestCount)
+            // Exercise the same recorder independently to detect a disconnected send counter.
+            recorder.sendCommand(RobotCommand.CLEAN)
+            assertEquals(1, sends.get())
+        } finally {
+            controller.close()
+            server.shutdown()
+        }
+    }
+
     /** WB-010-DEF-01: the user-visible read-only result must preserve missing telemetry fields. */
     @Test
     fun inventoryReportsOnlyValidatedValuesInTheAuthorizedTargetSummary() = runTest {
