@@ -31,6 +31,13 @@ import com.weback.robot.domain.model.LogoutResult
 import com.weback.robot.domain.model.SessionState
 import com.weback.robot.domain.pilot.PilotModeState
 import com.weback.robot.protocol.auth.AuthGateway
+import com.weback.robot.protocol.auth.OkHttpAuthGateway
+import com.weback.robot.protocol.auth.RegionEndpointRouter
+import com.weback.robot.security.TestLoopbackTrustPolicy
+import com.weback.robot.security.UriValidator
+import java.net.InetAddress
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
 import com.weback.robot.security.TokenClearResult
 import com.weback.robot.security.TokenLoadResult
 import com.weback.robot.security.TokenSaveResult
@@ -366,6 +373,52 @@ class SessionStartupInspectionTest {
             assertEquals(AuthFailureReason.ChallengeRequired, (result as AuthResult.Failure).reason)
             assertEquals(1, sends)
             assertEquals(1, disk.clears)
+        }
+    }
+
+    @Test fun aClearFailureDuringLoginPreparationPreventsHttpAdmission() = runTest {
+        val disk = RecordingStore()
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val shared = SessionStartupInspection(disk, backgroundScope, dispatcher)
+        disk.start.complete(TokenLoadResult.Empty)
+        testScheduler.runCurrent()
+        val ordinary = coordinator(shared)
+        val prepared = CompletableDeferred<Unit>()
+        val admit = CompletableDeferred<Unit>()
+        val server = MockWebServer()
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
+        try {
+            val port = server.port
+            val origin = UriValidator.NormalizedOrigin("http", "127.0.0.1", port)
+            val auth = OkHttpAuthGateway(
+                RegionEndpointRouter(globalOverrideUrl = "http://127.0.0.1:$port/prod/oauth"),
+                TestLoopbackTrustPolicy(setOf(origin)),
+                authClock = AuthMonotonicClock { 1_000L },
+                dispatchers = TestDispatcherProvider(dispatcher)
+            )
+            val heldGateway = object : AuthGateway {
+                override suspend fun signIn(credentials: AuthCredentials): AuthResult {
+                    prepared.complete(Unit)
+                    admit.await()
+                    return auth.signIn(credentials)
+                }
+            }
+            val restricted = SessionCoordinator(heldGateway, shared,
+                BootSessionTimeProvider { BootTimeSnapshot("fixture", 1_000L, 10_000L) })
+            server.enqueue(MockResponse().setResponseCode(401))
+            server.enqueue(MockResponse().setResponseCode(401))
+            val first = async { restricted.signIn(credentials("old")) }
+            prepared.await()
+            disk.clearFails = true
+            assertTrue(ordinary.signOut() is LogoutResult.IncompleteStorageClear)
+            admit.complete(Unit)
+            assertTrue(first.await() is AuthResult.Failure)
+            assertEquals(0, server.requestCount)
+            disk.clearFails = false
+            assertTrue(restricted.signIn(credentials("retry")) is AuthResult.Failure)
+            assertEquals(1, server.requestCount)
+        } finally {
+            server.shutdown()
         }
     }
 
