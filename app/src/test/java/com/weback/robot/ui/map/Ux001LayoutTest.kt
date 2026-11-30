@@ -17,6 +17,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.performClick
@@ -126,6 +127,53 @@ class Ux001LayoutTest {
             ui.runOnIdle { connection = phase }
             stop.assertIsDisplayed().assertIsNotEnabled().assert(pinned)
             label.assertIsDisplayed()
+        }
+    }
+
+    @Test @Config(qualifiers = "w780dp-h914dp-land-mdpi")
+    fun fiveWindowsKeepMapControlsAndObservationStateReachable() {
+        val raster = RasterSnapshot(2, 2, byteArrayOf(0, 1, 2, 3))
+        val model = MapViewModel.mapToUiState(LocalMapRepositoryState(
+            connectionState = LocalMapConnectionState.STREAMING,
+            sourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY,
+            supportsLiveLan = true, currentSnapshot = raster
+        )).copy(canStopLive = true)
+        var width by mutableStateOf(320)
+        var windowHeight by mutableStateOf(640)
+        ui.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, 1f)) {
+                Box(Modifier.requiredSize(width.dp, windowHeight.dp).testTag("window")) {
+                    MapScreen(model, {}, {}, {}, {})
+                }
+            }
+        }
+        for ((w, h) in listOf(320 to 640, 360 to 780, 411 to 914, 780 to 360, 640 to 320)) {
+            ui.runOnIdle { width = w; windowHeight = h }
+            val landscape = w >= 600 && w > h
+            ui.onAllNodes(hasScrollAction() and
+                androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+                .assertCountEquals(if (landscape) 2 else 1)
+            val canvas = ui.onNodeWithTag("map_canvas").assertIsDisplayed().getUnclippedBoundsInRoot()
+            val stop = ui.onNodeWithTag("btn_live_stop").assertIsDisplayed().assertIsEnabled().getUnclippedBoundsInRoot()
+            ui.onNodeWithTag("local_map_state_label").assertIsDisplayed()
+            val panel = ui.onNodeWithTag("local_live_controls_card").getUnclippedBoundsInRoot()
+            val window = ui.onNodeWithTag("window").getUnclippedBoundsInRoot()
+            if (landscape) {
+                assertTrue("The control rail must sit to the right of the map", panel.left >= canvas.right)
+                assertTrue("Stop must stay in the map pane", stop.right <= panel.left)
+                assertTrue("Raster below its landscape floor", canvas.bottom - canvas.top >= 180.dp)
+            } else {
+                assertTrue("Portrait controls should follow the raster", panel.top >= canvas.bottom)
+            }
+            if (w == 320) {
+                val tags = listOf("btn_map_zoom_in", "btn_map_zoom_out", "btn_map_pan_right", "btn_map_reset_view")
+                val buttons = tags.map { ui.onNodeWithTag(it).getUnclippedBoundsInRoot() }
+                for ((first, next) in buttons.zipWithNext()) {
+                    assertEquals(first.left, next.left)
+                    assertTrue("Compact map buttons must stack", next.top >= first.bottom)
+                }
+                for (button in buttons) assertTrue(button.left >= window.left && button.right <= window.right)
+            }
         }
     }
 
