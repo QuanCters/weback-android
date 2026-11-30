@@ -135,7 +135,7 @@ class Ux001CompatibilityTest {
         val oldClick = """.onNodeWithTag("btn_live_stop").performScrollTo().performClick()"""
         val newClick = """.onNodeWithTag("btn_live_stop").assertIsDisplayed().assertIsEnabled().performClick()"""
         for (path in existing) {
-            val diff = git("diff", "--unified=0", range, "--", path)
+            val diff = git("diff", "--unified=0", range, "--", ":(top,literal)$path")
             assertEquals(path, 2, assertionDelta(diff))
             val removed = diff.lines().filter { it.startsWith("-") && !it.startsWith("---") }
             val added = diff.lines().filter { it.startsWith("+") && !it.startsWith("+++") }
