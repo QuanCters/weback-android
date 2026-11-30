@@ -45,6 +45,7 @@ class PilotProductNavigationTest {
                 click("btn_open_pilot_readiness")
                 ui.onNodeWithTag("pilot_mode_badge").assertIsDisplayed().assertTextContains("OFFLINE", substring = true)
                 activity.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+                ui.onNodeWithTag("pilot_mode_badge").assertDoesNotExist()
                 ui.onNodeWithTag("simulator_badge").assertIsDisplayed()
                 click("btn_open_local_map")
                 ui.onNodeWithTag("local_map_source_badge").assertIsDisplayed().assertTextContains("SYNTHETIC REPLAY")
@@ -83,6 +84,7 @@ class PilotProductNavigationTest {
             ui.onNodeWithTag("pilot_mode_badge").assertIsDisplayed().assertTextContains("OFFLINE", substring = true)
             ui.onNodeWithTag("pilot_selected_source", useUnmergedTree = true).assertDoesNotExist()
             activity.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            ui.onNodeWithTag("pilot_mode_badge").assertDoesNotExist()
             ui.onNodeWithTag("simulator_badge").assertIsDisplayed()
         }
     }
