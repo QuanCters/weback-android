@@ -354,6 +354,49 @@ class Ux001LayoutTest {
         }
     }
 
+    @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun compactLandscapeAtDoubleScaleKeepsRasterAndDockFullyVisible() {
+        val state = MapViewModel.mapToUiState(LocalMapRepositoryState(
+            connectionState = LocalMapConnectionState.STREAMING, supportsLiveLan = true,
+            sourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY,
+            currentSnapshot = RasterSnapshot(2, 2, byteArrayOf(0, 1, 2, 3))
+        )).copy(canStopLive = true)
+        var diagnostics by mutableStateOf(false)
+        ui.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, 2f)) {
+                Box(Modifier.requiredSize(640.dp, 320.dp)) {
+                    MapScreen(state, {}, {}, {}, {}, onOpenDiagnostics = if (diagnostics) ({}) else null)
+                }
+            }
+        }
+        for (available in listOf(false, true)) {
+            ui.runOnIdle { diagnostics = available }
+            val dock = ui.onNodeWithTag("source_state_dock").fetchSemanticsNode().boundsInRoot
+            val raster = ui.onNodeWithTag("map_canvas").fetchSemanticsNode().boundsInRoot
+            val stop = ui.onNodeWithTag("btn_live_stop").assertIsDisplayed().assertIsEnabled()
+                .fetchSemanticsNode().boundsInRoot
+            assertTrue("Stop target $stop", stop.width >= 48f && stop.height >= 48f)
+            val facts = listOf("LOCAL READ-ONLY", "STREAMING (LIVE)", "age 0 ms", "Stop Live",
+                "⚠ unauthenticated • unencrypted • receive-only", "App-level controls only")
+            val sizes = facts.map { label ->
+                val node = ui.onNode(hasText(label) and hasAnyAncestor(hasTestTag("source_state_dock")))
+                    .assertIsDisplayed()
+                val result = mutableListOf<TextLayoutResult>()
+                node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(result) }
+                val text = result.single()
+                assertTrue("Clipped $label", !text.hasVisualOverflow)
+                val bounds = node.fetchSemanticsNode().boundsInRoot
+                assertTrue("$label outside dock $dock at $bounds", dock.contains(bounds.center) &&
+                    bounds.left >= dock.left && bounds.right <= dock.right &&
+                    bounds.top >= dock.top && bounds.bottom <= dock.bottom)
+                "$label ${text.size} intrinsic ${text.multiParagraph.maxIntrinsicWidth}"
+            }
+            assertTrue("Raster $raster with diagnostics=$available, dock $dock, labels $sizes",
+                raster.height >= 180f)
+        }
+    }
+
     @Test @Config(qualifiers = "w320dp-h640dp-port-mdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun enlargedCompactInspectorActionsKeepTheirVisibleNames() {
