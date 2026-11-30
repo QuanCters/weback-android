@@ -34,7 +34,7 @@ fun SimulatorSettingsPanel(transport: RobotTransport) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val lifecycleState by lifecycle.currentStateFlow.collectAsState()
     val unknown = session.command as? CommandExecutionState.UnknownOutcome
-    val available = lifecycleState.isAtLeast(Lifecycle.State.RESUMED) && robot.allowsSettings() && !session.settingBusy &&
+    val available = lifecycleState.isAtLeast(Lifecycle.State.RESUMED) && robot.allowsSettings() && !session.reserved &&
         session.command !is CommandExecutionState.InFlight && unknown?.statusReconciled != false
     key(transport, available) {
         var mounted by remember { mutableStateOf(true) }

@@ -25,6 +25,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -44,8 +46,18 @@ class SimulatorRobotTransport internal constructor(
     private val config: SimulatorConfig,
     private val clock: MonotonicClock,
     internal val settingsProfile: SimulatorSettingsProfile,
-    private val autoReportSettings: Boolean = true
+    private val autoReportSettings: Boolean,
+    private val onFixtureWrite: (SettingRequest) -> Unit
 ) : RobotTransport, AutoCloseable {
+
+    internal constructor(
+        initialState: RobotState,
+        dispatcherProvider: DispatcherProvider,
+        config: SimulatorConfig,
+        clock: MonotonicClock,
+        settingsProfile: SimulatorSettingsProfile,
+        autoReportSettings: Boolean = true
+    ) : this(initialState, dispatcherProvider, config, clock, settingsProfile, autoReportSettings, {})
 
     constructor(
         initialState: RobotState = RobotState(),
@@ -58,6 +70,7 @@ class SimulatorRobotTransport internal constructor(
         RobotState(), DefaultDispatcherProvider(), SimulatorConfig(), SystemMonotonicClock, settingsProfile
     )
 
+    private val directSendMutex = Mutex()
     private val stateMutex = Mutex()
     private val commitLock = Any()
     private val scope = CoroutineScope(SupervisorJob() + dispatcherProvider.default)
@@ -92,12 +105,12 @@ class SimulatorRobotTransport internal constructor(
         val request = synchronized(commitLock) {
             if (closed || !robotState.value.allowsSettings() ||
                 settingsProfile.choices(setting).none { it.key == key }) return null
-            val id = commandSession.admitSetting(settingOwner) ?: return null
+            val id = commandSession.reserve(settingOwner) ?: return null
             SettingRequest(id, setting, key).also {
                 feedback.value = feedback.value.copy(request = it, status = SettingStatus.Pending)
             }
         }
-        if (autoReportSettings) scope.launch {
+        scope.launch {
             delay(config.ackDelayMs)
             synchronized(commitLock) {
                 if (!closed && feedback.value.request === request &&
@@ -107,7 +120,8 @@ class SimulatorRobotTransport internal constructor(
                         return@synchronized
                     }
                     fixtureSettings[setting] = key
-                    receiveSettingReport(request, setting, fixtureSettings.getValue(setting))
+                    onFixtureWrite(request)
+                    if (autoReportSettings) receiveSettingReport(request, setting, fixtureSettings.getValue(setting))
                 }
             }
         }
@@ -137,7 +151,7 @@ class SimulatorRobotTransport internal constructor(
                     return
                 }
             }
-            commandSession.releaseSetting(settingOwner)
+            commandSession.releaseReservation(settingOwner)
         }
     }
 
@@ -147,7 +161,7 @@ class SimulatorRobotTransport internal constructor(
             if (closed || current.request !== request ||
                 current.status !in setOf(SettingStatus.Pending, SettingStatus.Uncertain)) return
             feedback.value = current.copy(status = SettingStatus.Rejected)
-            commandSession.releaseSetting(settingOwner)
+            commandSession.releaseReservation(settingOwner)
         }
     }
 
@@ -156,19 +170,33 @@ class SimulatorRobotTransport internal constructor(
      * Registration and close are ordered by commitLock. Starting the lazy child outside the
      * monitor keeps dispatchers, suspension and stateMutex acquisition out of the handoff.
      */
-    internal suspend fun submitIfOpen(command: RobotCommand): CommandResult? = coroutineScope {
+    internal suspend fun submitOwnedIfOpen(command: RobotCommand, owner: Any, id: Long): CommandResult? = coroutineScope {
         val submitted = synchronized(commitLock) {
-            if (closed) null else async(start = CoroutineStart.LAZY) { completeSubmittedCommand(command) }
+            if (closed || !commandSession.ownsPending(owner, command, id)) null
+            else async(start = CoroutineStart.LAZY) { completeSubmittedCommand(command) }
         }
         submitted?.await()
     }
 
-    override suspend fun sendCommand(command: RobotCommand): CommandResult =
-        submitIfOpen(command) ?: CommandResult.Rejected(
-            reason = CommandRejectionReason.TRANSPORT_ERROR,
-            message = "Simulator transport has been closed.",
-            settledAtMs = clock.elapsedMs()
-        )
+    override suspend fun sendCommand(command: RobotCommand): CommandResult = directSendMutex.withLock {
+        currentCoroutineContext().ensureActive()
+        // Legacy callers validate at commit time, including consecutive calls and injected failures.
+        val owner = Any()
+        synchronized(commitLock) {
+            if (closed) return@withLock CommandResult.Rejected(
+                CommandRejectionReason.TRANSPORT_ERROR, "Simulator transport has been closed.", clock.elapsedMs()
+            )
+            commandSession.observe { robotState.value }
+            if (commandSession.reserve(owner) == null) return@withLock CommandResult.Rejected(
+                CommandRejectionReason.COMMAND_IN_FLIGHT, "Another command owns this simulator.", clock.elapsedMs()
+            )
+        }
+        try {
+            completeSubmittedCommand(command)
+        } finally {
+            commandSession.releaseReservation(owner)
+        }
+    }
 
     private suspend fun completeSubmittedCommand(command: RobotCommand): CommandResult {
         if (config.ackDelayMs > 0L) {

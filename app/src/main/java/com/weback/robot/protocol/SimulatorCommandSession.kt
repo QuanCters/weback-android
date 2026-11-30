@@ -16,7 +16,7 @@ internal class SimulatorCommandSession(initial: RobotState) {
         val robot: RobotState,
         val command: CommandExecutionState = CommandExecutionState.Idle,
         val notice: String? = null,
-        val settingBusy: Boolean = false
+        val reserved: Boolean = false
     )
 
     private val current = MutableStateFlow(Snapshot(initial))
@@ -50,7 +50,7 @@ internal class SimulatorCommandSession(initial: RobotState) {
     fun admit(worker: Any, command: RobotCommand, now: Long, read: () -> RobotState): Long? {
         observe(read)
         val snapshot = current.value
-        if (snapshot.settingBusy) return null
+        if (snapshot.reserved) return null
         when (val active = snapshot.command) {
             is CommandExecutionState.UnknownOutcome -> if (!active.statusReconciled) return null
             is CommandExecutionState.InFlight -> {
@@ -80,24 +80,31 @@ internal class SimulatorCommandSession(initial: RobotState) {
         }
     }
 
+    // Settings and single-step transport callers reserve the same ID sequence as dashboard motion.
     @Synchronized
-    fun admitSetting(worker: Any): Long? {
+    fun reserve(worker: Any): Long? {
         val snapshot = current.value
         val active = snapshot.command
-        if (owner != null || snapshot.settingBusy || active is CommandExecutionState.InFlight ||
+        if (owner != null || snapshot.reserved || active is CommandExecutionState.InFlight ||
             active is CommandExecutionState.UnknownOutcome && !active.statusReconciled) return null
         val id = nextId++
         owner = worker
-        current.value = snapshot.copy(settingBusy = true, notice = null)
+        current.value = snapshot.copy(reserved = true, notice = null)
         return id
     }
 
     @Synchronized
-    fun releaseSetting(worker: Any) {
-        if (owner === worker && current.value.settingBusy) {
+    fun releaseReservation(worker: Any) {
+        if (owner === worker && current.value.reserved) {
             owner = null
-            current.value = current.value.copy(settingBusy = false)
+            current.value = current.value.copy(reserved = false)
         }
+    }
+
+    @Synchronized
+    fun ownsPending(worker: Any, command: RobotCommand, id: Long): Boolean {
+        val pending = current.value.command as? CommandExecutionState.Pending ?: return false
+        return owner === worker && pending.command == command && pending.commandId == id
     }
 
     // A queued intent can lose its eligibility before the dispatch worker starts.
@@ -105,8 +112,7 @@ internal class SimulatorCommandSession(initial: RobotState) {
     fun prepareDispatch(worker: Any, command: RobotCommand, id: Long, now: Long, read: () -> RobotState): Boolean {
         observe(read)
         val snapshot = current.value
-        val pending = snapshot.command as? CommandExecutionState.Pending ?: return false
-        if (owner !== worker || pending.command != command || pending.commandId != id) return false
+        if (!ownsPending(worker, command, id)) return false
         val transition = RobotStateMachine.evaluateTransition(snapshot.robot, command)
         if (transition is TransitionDecision.Rejected) {
             owner = null

@@ -81,14 +81,14 @@ class DashboardViewModel(
         get() = robotTransport as? SimulatorRobotTransport
 
     private val worker = Any()
-    private val _uiState = MutableStateFlow(session.state.value.let { buildUiState(it.robot, it.command, it.notice, it.settingBusy) })
+    private val _uiState = MutableStateFlow(session.state.value.let { buildUiState(it.robot, it.command, it.notice, it.reserved) })
     val uiState: StateFlow<RobotUiState> = _uiState.asStateFlow()
 
     // Intent callers and cancellation cleanup can read their projection synchronously.
     @Synchronized
     private fun refresh() {
         val latest = session.state.value
-        _uiState.value = buildUiState(latest.robot, latest.command, latest.notice, latest.settingBusy)
+        _uiState.value = buildUiState(latest.robot, latest.command, latest.notice, latest.reserved)
     }
 
     init {
@@ -130,7 +130,7 @@ class DashboardViewModel(
             try {
                 val result = withTimeout(commandTimeoutMs) {
                     if (robotTransport is SimulatorRobotTransport) {
-                        robotTransport.submitIfOpen(command) ?: CommandResult.Rejected(
+                        robotTransport.submitOwnedIfOpen(command, submittingOwner, commandId) ?: CommandResult.Rejected(
                             CommandRejectionReason.INVALID_TRANSITION, "Current simulator status is unavailable."
                         )
                     } else {
@@ -177,7 +177,7 @@ class DashboardViewModel(
         robotState: RobotState,
         commandState: CommandExecutionState,
         busyConflictNotice: String?,
-        settingBusy: Boolean
+        reserved: Boolean
     ): RobotUiState {
         val summary = if (robotState.isFault) {
             "Simulator Fault (Error ${robotState.errorCode}) — Offline"
@@ -198,7 +198,7 @@ class DashboardViewModel(
             statusSummary = summary,
             commandState = commandState,
             busyConflictNotice = busyConflictNotice,
-            controls = if (settingBusy) ControlAvailability.ALL_DISABLED else ControlAvailability.from(robotState, commandState)
+            controls = if (reserved) ControlAvailability.ALL_DISABLED else ControlAvailability.from(robotState, commandState)
         )
     }
 
