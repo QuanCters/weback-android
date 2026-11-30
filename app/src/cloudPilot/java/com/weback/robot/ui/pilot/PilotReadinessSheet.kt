@@ -56,6 +56,7 @@ import com.weback.robot.domain.model.AuthCredentials
 import com.weback.robot.domain.model.ConnectionState
 import com.weback.robot.domain.model.DeviceInventoryItem
 import com.weback.robot.domain.model.InventoryState
+import com.weback.robot.domain.pilot.FilterRemainingPercent
 import com.weback.robot.domain.pilot.ObservedOriginSummary
 import com.weback.robot.domain.pilot.PilotAbortReason
 import com.weback.robot.domain.pilot.PilotEmergencyDisconnectResult
@@ -131,7 +132,8 @@ data class PilotSheetUiState(
     val liveLifecycleNotice: String? = null,
     val targetInventorySummary: TargetInventorySummary? = null,
     val inventoryReadAgeMs: Long? = null,
-    val mockLaserGrid: SyntheticCloudLaserGrid? = null
+    val mockLaserGrid: SyntheticCloudLaserGrid? = null,
+    val mockFilterRemaining: FilterRemainingPercent? = null
 )
 
 @Composable
@@ -838,7 +840,10 @@ fun PilotReadinessSheet(
         }
         if (!state.isLiveWorkflowActive && state.modeState is PilotModeState.Observing) {
             state.modeState.selectedSnapshot?.let { selected ->
-                DeviceInformation(selected.thingNameRedacted, selected.normalizedSubType, "offline pilot fixture")
+                DeviceInformation(
+                    selected.thingNameRedacted, selected.normalizedSubType, "offline pilot fixture",
+                    state.mockFilterRemaining
+                )
             }
             state.mockLaserGrid?.let { grid ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -921,7 +926,12 @@ private fun formatModeState(mode: PilotModeState): String = when (mode) {
 }
 
 @Composable
-private fun DeviceInformation(selection: String, normalizedSubType: String, source: String) {
+private fun DeviceInformation(
+    selection: String,
+    normalizedSubType: String,
+    source: String,
+    fixtureFilter: FilterRemainingPercent? = null
+) {
     var open by remember(selection, normalizedSubType) { mutableStateOf(false) }
     TextButton(onClick = { open = true }) { Text("Device information") }
     if (open) {
@@ -929,13 +939,19 @@ private fun DeviceInformation(selection: String, normalizedSubType: String, sour
             onDismissRequest = { open = false },
             title = { Text("Device information") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
                     Text("Source: $source")
                     val model = if (normalizedSubType == "rapido-r8s-") "Rapido R8S" else "Unknown"
                     Text("Model: $model")
                     Text("Installed firmware: Unknown")
                     Text("Hardware board: Unknown")
                     Text("Device settings unavailable")
+                    Text(fixtureFilter?.let { "Filter remaining: ${it.value}% (offline fixture)" } ?: "Filter: Unavailable")
+                    Text("Brush: Unavailable")
+                    Text("Mop: Unavailable")
                 }
             },
             confirmButton = { TextButton(onClick = { open = false }) { Text("Done") } }

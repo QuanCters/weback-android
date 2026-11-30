@@ -2,6 +2,7 @@ package com.weback.robot.protocol.inventory
 
 import com.weback.robot.domain.device.DeviceCapabilityClassifier
 import com.weback.robot.domain.model.DeviceInventoryItem
+import com.weback.robot.domain.pilot.FilterRemainingPercent
 import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.domain.model.SessionCredentials
@@ -18,13 +19,22 @@ class OfflineFixtureInventoryGateway(
         InventoryFetchResult.Success(fixtureItems)
 
     companion object {
+        private const val LASER_ID = "offline_laser_01"
+        private const val LASER_SUBTYPE = "xs-x8-eu"
+
+        // Static sample for this selectable offline fixture only.
+        internal fun filterRemaining(device: DeviceInventoryItem?): FilterRemainingPercent? =
+            if (device?.thingName == LASER_ID && device.subType == LASER_SUBTYPE) {
+                FilterRemainingPercent.fromFixture(64, "percent")
+            } else null
+
         fun defaultFixtures(): List<DeviceInventoryItem> = listOf(
             DeviceInventoryItem(
-                thingName = "offline_laser_01",
-                subType = "xs-x8-eu",
+                thingName = LASER_ID,
+                subType = LASER_SUBTYPE,
                 nickname = "WeBack Simulator Robot",
                 isAdmin = true,
-                capability = DeviceCapabilityClassifier.classify("xs-x8-eu"),
+                capability = DeviceCapabilityClassifier.classify(LASER_SUBTYPE),
                 initialState = RobotState(
                     name = "WeBack Simulator Robot",
                     batteryPercentage = 100,

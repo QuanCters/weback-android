@@ -848,9 +848,9 @@ internal class PilotCapabilityBridgeImpl(
                     Surface(modifier = Modifier.fillMaxSize()) {
                         val targetSummary = (pilotMode as? PilotModeState.InventoryVerified)?.targetSummary
                             ?: lastTargetInventory
-                        val mockGrid = if (activeWorkflow == PilotUiWorkflow.MOCK && !hasUnresolvedLiveSession &&
+                        val observingOfflineFixture = activeWorkflow == PilotUiWorkflow.MOCK && !hasUnresolvedLiveSession &&
                             !showLiveAuthReview && pilotMode is PilotModeState.Observing
-                        ) {
+                        val mockGrid = if (observingOfflineFixture) {
                             val fixture by offlineMockMap.collectAsStateWithLifecycle()
                             fixture?.gridFor(selectedDevice, connectionState)
                         } else null
@@ -879,6 +879,9 @@ internal class PilotCapabilityBridgeImpl(
                                 inventoryState = inventoryState,
                                 selectedDevice = selectedDevice,
                                 mockLaserGrid = mockGrid,
+                                mockFilterRemaining = if (observingOfflineFixture) {
+                                    OfflineFixtureInventoryGateway.filterRemaining(selectedDevice)
+                                } else null,
                                 lastAbortReason = lastAbort,
                                 lastDisconnectResult = lastDisconnect,
                                 isLivePilotSupported = isLivePilotSupported,
