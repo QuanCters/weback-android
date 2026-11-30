@@ -35,6 +35,32 @@ class OfflineSelectionTelemetryTest {
         }
     }
 
+    @Test fun eachSelectionAcceptsOnlyCallbacksBoundDuringItsOwnLifetime() {
+        OfflineFixtureRealtimeTransport().use { transport ->
+            transport.connect(session, 7)
+            val gen = transport.currentGeneration()
+            val reading = RobotState(name = "reading", batteryPercentage = 17)
+            transport.selectDevice(first, 7)
+            val old = transport.bindTelemetry(first.thingName, 7)
+            assertTrue(old(reading))
+            transport.selectDevice(second, 7)
+            assertTrue(transport.bindTelemetry(second.thingName, 7)(reading))
+            transport.selectDevice(first, 7)
+            val current = transport.bindTelemetry(first.thingName, 7)
+            assertFalse(old(reading))
+            assertEquals(61, transport.robotState.value.batteryPercentage)
+            assertTrue(current(reading))
+            assertEquals(gen, transport.currentGeneration())
+            transport.selectDevice(first, 8)
+            val beforeConnect = transport.bindTelemetry(first.thingName, 8)
+            assertFalse(beforeConnect(reading))
+            transport.connect(session, 8)
+            assertFalse(current(reading))
+            assertFalse(beforeConnect(reading))
+            assertTrue(transport.bindTelemetry(first.thingName, 8)(reading))
+        }
+    }
+
     @Test fun selectingAnItemWithoutAnActiveConnectionCannotPublishReadings() {
         OfflineFixtureRealtimeTransport().use { transport ->
             val reading = RobotState(name = "A", batteryPercentage = 19)

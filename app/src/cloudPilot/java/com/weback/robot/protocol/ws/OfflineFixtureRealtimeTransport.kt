@@ -39,6 +39,7 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
     private var activeEpoch: Long = 0L
     private var generation: Long = 0L
     private var selectionGeneration: Long = 0L
+    private var initialSelectionGeneration: Long = 0L
     private var closed: Boolean = false
     private var selectedDevice: DeviceInventoryItem? = null
 
@@ -48,6 +49,12 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
             if (epoch != selectedEpoch) selectedEpoch = null
             activeEpoch = epoch
             generation++
+            // A connection-only delivery can identify its initial selection unambiguously.
+            initialSelectionGeneration = if (selectedEpoch == epoch && selectedDevice != null) {
+                selectionGeneration
+            } else {
+                selectionGeneration + 1
+            }
             _connectionState.value = ConnectionState.Connected(epoch, generation)
             refreshFixtureMap()
         }
@@ -72,15 +79,29 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
         }
     }
 
-    fun emitTelemetry(thingName: String, updatedState: RobotState, epoch: Long, gen: Long): Boolean {
+    fun emitTelemetry(thingName: String, updatedState: RobotState, epoch: Long, gen: Long): Boolean =
         synchronized(lock) {
-            if (closed || epoch != activeEpoch || gen != generation) return false
-            val current = selectedDevice ?: return false
-            if (!current.canObservePilotTelemetry) return false
-            if (current.thingName != thingName) return false
-            _robotState.value = updatedState
-            return true
+            deliverTelemetry(thingName, updatedState, epoch, gen, initialSelectionGeneration)
         }
+
+    /** Capture the connection and selection together before queuing a synthetic reading. */
+    internal fun bindTelemetry(thingName: String, epoch: Long): (RobotState) -> Boolean =
+        synchronized(lock) {
+            val connection = generation
+            val selection = selectionGeneration
+            { reading -> synchronized(lock) { deliverTelemetry(thingName, reading, epoch, connection, selection) } }
+        }
+
+    private fun deliverTelemetry(
+        thingName: String, reading: RobotState, epoch: Long, gen: Long, selection: Long
+    ): Boolean {
+        val connection = _connectionState.value as? ConnectionState.Connected ?: return false
+        if (connection.epoch != epoch || connection.generation != gen || selectedEpoch != epoch ||
+            selectionGeneration != selection) return false
+        val current = selectedDevice ?: return false
+        if (!current.canObservePilotTelemetry || current.thingName != thingName) return false
+        _robotState.value = reading
+        return true
     }
 
     override fun invalidateForEpoch(expectedEpoch: Long, reason: ConnectivityError) {
