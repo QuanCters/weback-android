@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -77,10 +78,24 @@ class Ux001AccessibilityTest {
 
     @Test fun onlyTheConnectionLabelAnnouncesPoliteUpdates() {
         ui.setContent { MapScreen(liveState, {}, {}, {}, {}) }
-        ui.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion), useUnmergedTree = true)
-            .assertCountEquals(1)
+        assertSingleLiveRegion()
         ui.onNodeWithTag("local_map_state_label", useUnmergedTree = true)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+    }
+
+    private fun assertSingleLiveRegion() {
+        ui.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion), useUnmergedTree = true)
+            .assertCountEquals(1)
+    }
+
+    @Test fun aSecondAnnouncementRegionFailsTheSingleRegionOracle() {
+        ui.setContent {
+            Column {
+                Text("Connection", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                Text("Duplicate", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            }
+        }
+        assertThrows(AssertionError::class.java) { assertSingleLiveRegion() }
     }
 
     @Test fun allFourControlSectionTitlesAreHeadings() {
