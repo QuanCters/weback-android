@@ -14,6 +14,7 @@ import com.weback.robot.domain.model.RobotState
 import com.weback.robot.domain.model.SessionCredentials
 import com.weback.robot.domain.pilot.PilotAdmissionTicket
 import com.weback.robot.protocol.inventory.OkHttpDeviceInventoryGateway
+import com.weback.robot.protocol.pilot.StrictJsonKeyUniquenessValidator
 import com.weback.robot.security.DiagnosticEvent
 import com.weback.robot.security.DiagnosticLogger
 import com.weback.robot.security.EndpointTrustDecision
@@ -32,10 +33,14 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
+import okio.utf8Size
 import okhttp3.WebSocketListener
 
 /**
@@ -94,10 +99,13 @@ class OkHttpWebSocketTransport(
     private data class WsTelemetryFrame(
         @SerialName("notify_info") val notifyInfo: String? = null,
         @SerialName("thing_name") val thingName: String? = null,
-        @SerialName("working_status") val workingStatus: String? = null,
-        @SerialName("battery_level") val batteryLevel: Int? = null,
-        @SerialName("error_info") val errorInfo: Int? = null
+        @SerialName("working_status") val workingStatus: JsonElement? = null,
+        @SerialName("battery_level") val batteryLevel: JsonElement? = null,
+        @SerialName("error_info") val errorInfo: JsonElement? = null
     )
+
+    private fun JsonElement?.reportedInt(): Int? =
+        (this as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull
 
     override fun currentGeneration(): Long = synchronized(commitLock) { activeGeneration }
 
@@ -455,6 +463,8 @@ class OkHttpWebSocketTransport(
 
     private fun handleInboundMessage(frameEpoch: Long, frameGeneration: Long, rawText: String) {
         val nowMs = authClock.elapsedRealtimeMs()
+        if (rawText.length > MAX_STATUS_BYTES || rawText.utf8Size() > MAX_STATUS_BYTES) return
+        if (!StrictJsonKeyUniquenessValidator.hasUniqueObjectKeys(rawText)) return
         val parsed = runCatching { json.decodeFromString<WsTelemetryFrame>(rawText) }.getOrNull() ?: return
         if (parsed.notifyInfo != "thing_status_update") return
 
@@ -472,15 +482,12 @@ class OkHttpWebSocketTransport(
                 if (frameThing != selected.thingName) return
 
                 val prev = _robotState.value
+                val status = (parsed.workingStatus as? JsonPrimitive)?.takeIf { it.isString }?.content
                 _robotState.value = prev.copy(
                     name = selected.nickname,
-                    batteryPercentage = (parsed.batteryLevel ?: prev.batteryPercentage).coerceIn(0, 100),
-                    mode = if (parsed.workingStatus != null) {
-                        OkHttpDeviceInventoryGateway.mapWorkingStatus(parsed.workingStatus)
-                    } else {
-                        prev.mode
-                    },
-                    errorCode = parsed.errorInfo ?: prev.errorCode
+                    batteryPercentage = parsed.batteryLevel.reportedInt()?.takeIf { it in 0..100 } ?: prev.batteryPercentage,
+                    mode = OkHttpDeviceInventoryGateway.observedMode(status) ?: prev.mode,
+                    errorCode = parsed.errorInfo.reportedInt() ?: prev.errorCode
                 )
             }
         }
@@ -619,6 +626,8 @@ class OkHttpWebSocketTransport(
     )
 
     companion object {
+        // Same decode budget as a read-only inventory response. Applied before JSON parsing.
+        private const val MAX_STATUS_BYTES = 2_097_152
         private const val NORMAL_CLOSE_CODE = 1000
     }
 }

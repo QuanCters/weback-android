@@ -228,9 +228,7 @@ class OkHttpDeviceInventoryGateway(
     companion object {
         private const val MAX_RESPONSE_BYTES = 2_097_152
 
-        internal fun mapWorkingStatus(rawStatus: String?): RobotMode = observedMode(rawStatus) ?: RobotMode.IDLE
-
-        private fun observedMode(rawStatus: String?): RobotMode? = when (rawStatus?.trim()?.lowercase()) {
+        internal fun observedMode(rawStatus: String?): RobotMode? = when (rawStatus?.trim()?.lowercase()) {
             "autoclean", "clean", "cleaning", "spotclean", "edgeclean", "mopping" -> RobotMode.CLEAN
             "pause", "paused" -> RobotMode.PAUSED
             "back", "docking", "returning", "returning_dock" -> RobotMode.RETURNING_DOCK

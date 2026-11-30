@@ -4,7 +4,6 @@ import com.weback.robot.core.AuthMonotonicClock
 import com.weback.robot.domain.device.DeviceCapabilityClassifier
 import com.weback.robot.domain.model.DeviceInventoryItem
 import com.weback.robot.domain.model.RobotMode
-import com.weback.robot.domain.model.SessionCredentials
 import com.weback.robot.security.TestLoopbackTrustPolicy
 import com.weback.robot.security.UriValidator
 import com.weback.robot.testutils.TestDispatcherProvider
@@ -16,6 +15,155 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TelemetryOwnershipTest {
+
+    private fun selectedTransport(): OkHttpWebSocketTransport {
+        val transport = OkHttpWebSocketTransport(
+            trustPolicy = TestLoopbackTrustPolicy(setOf(UriValidator.NormalizedOrigin("ws", "127.0.0.1", 8080))),
+            authClock = AuthMonotonicClock { 1_000L }
+        )
+        transport.selectDevice(DeviceInventoryItem(
+            thingName = "fixture", subType = "xs-x8-eu", nickname = "Fixture", isAdmin = true,
+            capability = DeviceCapabilityClassifier.classify("xs-x8-eu")
+        ), epoch = 1L)
+        return transport
+    }
+
+    private fun report(transport: OkHttpWebSocketTransport, fields: String) {
+        transport.onInboundFrameForTest(1L, transport.currentGeneration(),
+            """{"notify_info":"thing_status_update","thing_name":"fixture",$fields}""")
+    }
+
+    @Test
+    fun leadingZeroCannotTurnMalformedJsonIntoADeviceReport() {
+        val transport = selectedTransport()
+        try {
+            report(transport, """"battery_level":64,"error_info":71""")
+            val before = transport.robotState.value
+            assertEquals(64, before.batteryPercentage)
+            assertEquals(71, before.errorCode)
+            report(transport, """"battery_level":01,"error_info":0""")
+            assertEquals(before, transport.robotState.value)
+        } finally {
+            transport.close()
+        }
+    }
+
+    @Test
+    fun quotedNumbersCannotReplaceObservedBatteryOrFault() {
+        val transport = selectedTransport()
+        try {
+            report(transport, """"battery_level":64,"error_info":71""")
+            report(transport, """"battery_level":"0","error_info":"0","working_status":"charging"""")
+            val state = transport.robotState.value
+            assertEquals(64, state.batteryPercentage)
+            assertEquals(71, state.errorCode)
+            assertEquals(RobotMode.CHARGING, state.mode)
+        } finally {
+            transport.close()
+        }
+    }
+
+    @Test
+    fun mistypedFieldCannotDiscardValidSiblingObservations() {
+        val transport = selectedTransport()
+        try {
+            report(transport, """"battery_level":64,"working_status":"charging","error_info":7""")
+            report(transport, """"battery_level":false,"working_status":{},"error_info":71""")
+            val state = transport.robotState.value
+            assertEquals(64, state.batteryPercentage)
+            assertEquals(RobotMode.CHARGING, state.mode)
+            assertEquals(71, state.errorCode)
+        } finally {
+            transport.close()
+        }
+    }
+
+    @Test
+    fun invalidPartialFieldsPreservePriorObservations() {
+        val transport = selectedTransport()
+        try {
+            report(transport, """"working_status":"Pause","battery_level":64""")
+            report(transport, """"working_status":"unrecognized","battery_level":-1,"error_info":71""")
+            assertEquals(64, transport.robotState.value.batteryPercentage)
+            assertEquals(RobotMode.PAUSED, transport.robotState.value.mode)
+            assertEquals(71, transport.robotState.value.errorCode)
+            report(transport, """"battery_level":101""")
+            assertEquals(64, transport.robotState.value.batteryPercentage)
+            report(transport, """"battery_level":0""")
+            assertEquals(0, transport.robotState.value.batteryPercentage)
+            assertEquals(71, transport.robotState.value.errorCode)
+        } finally {
+            transport.close()
+        }
+    }
+
+    @Test
+    fun reportedStateAboveDecodeBudgetCannotReplaceValidState() {
+        val transport = selectedTransport()
+        try {
+            report(transport, """"battery_level":46""")
+            val before = transport.robotState.value
+            val padding = " ".repeat(2 * 1024 * 1024)
+            report(transport, """"battery_level":9$padding""")
+            assertEquals(before, transport.robotState.value)
+        } finally {
+            transport.close()
+        }
+    }
+
+    @Test
+    fun multibyteReportAtByteLimitAppliesAndOneExtraByteIsRejected() {
+        val transport = selectedTransport()
+        try {
+            val limit = 2_097_152
+            val template = """{"notify_info":"thing_status_update","thing_name":"fixture","battery_level":37,"extra":"机器人"}"""
+            val atLimit = template + " ".repeat(limit - template.toByteArray(Charsets.UTF_8).size)
+            transport.onInboundFrameForTest(1L, transport.currentGeneration(), atLimit)
+            assertEquals(37, transport.robotState.value.batteryPercentage)
+
+            val before = transport.robotState.value
+            val overLimit = atLimit.replace("37", "38") + " "
+            transport.onInboundFrameForTest(1L, transport.currentGeneration(), overLimit)
+            assertEquals(before, transport.robotState.value)
+        } finally {
+            transport.close()
+        }
+    }
+
+    @Test
+    fun partialReportsAcceptFullBatteryAndPreserveAbsentOrNullFields() {
+        val transport = selectedTransport()
+        try {
+            report(transport, """"working_status":"Fault","battery_level":15,"error_info":71""")
+            report(transport, """"battery_level":100,"working_status":null""")
+            assertEquals(100, transport.robotState.value.batteryPercentage)
+            assertEquals(RobotMode.FAULT, transport.robotState.value.mode)
+            assertEquals(71, transport.robotState.value.errorCode)
+
+            report(transport, """"working_status":" AutoClean ","battery_level":null,"error_info":0""")
+            assertEquals(100, transport.robotState.value.batteryPercentage)
+            assertEquals(RobotMode.CLEAN, transport.robotState.value.mode)
+            assertEquals(0, transport.robotState.value.errorCode)
+        } finally {
+            transport.close()
+        }
+    }
+
+    @Test
+    fun malformedReportPreservesStateAndNextValidReportApplies() {
+        val transport = selectedTransport()
+        try {
+            report(transport, """"working_status":"Pause","battery_level":62""")
+            val before = transport.robotState.value
+            report(transport, """"battery_level":8,"working_status":""")
+            assertEquals(before, transport.robotState.value)
+            report(transport, """"working_status":"charging"""")
+            assertEquals(RobotMode.CHARGING, transport.robotState.value.mode)
+            assertEquals(62, transport.robotState.value.batteryPercentage)
+        } finally {
+            transport.close()
+        }
+    }
 
     @Test
     fun testUnselectedUnknownAndUnsupportedTelemetryNeverMutatesRobotState() = runTest {
