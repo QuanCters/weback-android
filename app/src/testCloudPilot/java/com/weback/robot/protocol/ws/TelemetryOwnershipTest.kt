@@ -61,11 +61,36 @@ class TelemetryOwnershipTest {
         )
         init {
             transport.selectDevice(item, 1L)
+            connect(1L)
+        }
+        fun connect(epoch: Long) {
             transport.connect(SessionCredentials("fixture", "http://127.0.0.1:8080", "ws://127.0.0.1:8080",
-                "fixture", 3600L, 0L), 1L)
-            sockets.single().open()
+                "fixture", 3600L, 0L), epoch)
+            sockets.last().open()
         }
         override fun close() = transport.close()
+    }
+
+    @Test fun newEpochWaitsForItsOwnFirstSelectionAndRejectsLaterReselection() = runTest {
+        ListenerFixture(testScheduler).use { f ->
+            f.sockets.single().receive(""""battery_level":73""")
+            f.connect(2L)
+            val next = f.sockets.last()
+            val unselected = f.transport.robotState.value
+            next.receive(""""battery_level":11""")
+            assertNull("Selection from the previous epoch cannot own this reading", f.transport.pilotObservation.value)
+            assertEquals(unselected, f.transport.robotState.value)
+            f.transport.selectDevice(f.item, 2L)
+            next.receive(""""battery_level":55""")
+            assertEquals(55, f.transport.robotState.value.batteryPercentage)
+            assertEquals(55, f.transport.pilotObservation.value?.battery?.value)
+            f.transport.selectDevice(f.item.copy(thingName = "B"), 2L)
+            f.transport.selectDevice(f.item, 2L)
+            val reselected = f.transport.robotState.value
+            next.receive(""""battery_level":12""")
+            assertNull(f.transport.pilotObservation.value)
+            assertEquals(reselected, f.transport.robotState.value)
+        }
     }
 
     @Test fun reconnectDropsPriorConnectionFieldsBeforeAnyNewReport() = runTest {

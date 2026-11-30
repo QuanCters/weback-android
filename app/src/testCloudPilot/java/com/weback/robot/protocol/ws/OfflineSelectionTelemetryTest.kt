@@ -21,6 +21,19 @@ class OfflineSelectionTelemetryTest {
     private val second = first.copy(thingName = "fixture-B", nickname = "B",
         initialState = RobotState(name = "B", batteryPercentage = 82))
 
+    @Test fun generalOfflineReconnectRetainsCommittedStateForPackagedTarget() {
+        val item = first.copy(thingName = "offline_laser_01", subType = "xs-x8-eu")
+        OfflineFixtureRealtimeTransport().use { transport ->
+            transport.selectDevice(item, 7)
+            transport.connect(session, 7)
+            val committed = RobotState(batteryPercentage = 72, mode = RobotMode.CLEAN)
+            assertTrue(transport.bindTelemetry(item.thingName, 7)(committed))
+            transport.connect(session, 7)
+            assertEquals(committed, transport.robotState.value)
+            assertEquals(null, transport.pilotObservation.value)
+        }
+    }
+
     @Test fun partialFixtureReportsKeepIndependentReceiptsAndSelectionOwnership() {
         var now = 10L
         OfflineFixtureRealtimeTransport(AuthMonotonicClock { now }).use { transport ->
