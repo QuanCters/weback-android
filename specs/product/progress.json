@@ -360,10 +360,10 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "8c974eb1add6a48806784015aaf66d36f6fc4a2f",
+      "candidate_sha": "da6d2d835aee56057a5007571636375e2dfef6f7",
       "tests": [],
       "blockers": [],
-      "next_action": "Continue retained-frame truthfulness and accessibility on the feature branch. Resolve the two protected Stop interactions and extreme-scale unavailable slot before full clearance.",
+      "next_action": "Finish all-state notice and protected Stop dispositions. Verify enlarged-font geometry and accessibility. Independent scanner delta review pending.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -422,6 +422,21 @@
           "worker": 51673,
           "exit_code": 0,
           "remaining": "Pressure behavior, large-font geometry, independent review and integration."
+        },
+        "t7_retained_frame": {
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-e8a1013-red-xml",
+          "hatch": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-10707c8.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-10707c8-review.md",
+          "nested_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-28bb6fe-mixed-xml",
+          "nested_green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-9f78729.json",
+          "clip_mutant": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-clip-mutant-red-xml",
+          "delta_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-9f78729-review.md",
+          "escape_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-a2d9927-red-xml",
+          "escape_green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-da6d2d8.json",
+          "worker": 46780,
+          "exit_code": 0,
+          "passed": 12,
+          "notice": "RED. Exact copy decision pending."
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
@@ -485,7 +500,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "2f7543af6d7a7562a303d80af9acd46bfbf30eb4",
+      "candidate_sha": "e1af839dca2daee94bb7d4302cb3a79b7cb94778",
       "tests": [
         {
           "requirement": "WB-007-REQ-04",
@@ -555,8 +570,10 @@
           "scope": "Offline software"
         }
       ],
-      "blockers": [],
-      "next_action": "Offline sign-in and recovery integrated. Production account access and release remain separate.",
+      "blockers": [
+        "WB007-PROTECTED-FIX405"
+      ],
+      "next_action": "Resolve unexpected protected fix405 teardown failure with owner. Verify held restricted login and open inventory body, then independent re-review.",
       "integration": "LOCAL_INTEGRATION_af08b4a_DEBUG_LOCAL_PILOT_PASS",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -572,7 +589,25 @@
           "debug",
           "pilot"
         ],
-        "log": "wb007-audit-android.log"
+        "log": "wb007-audit-android.log",
+        "ordinary_logout": {
+          "setup_failure": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-f393473-red-xml",
+          "held_login_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-a748791-red-xml",
+          "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-a05e85d-Debug.json",
+          "pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-a05e85d-Pilot.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-a05e85d-review.md",
+          "replacement_and_pilot_body_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-1770ae8-red-xml",
+          "candidate": "e1af839dca2daee94bb7d4302cb3a79b7cb94778",
+          "debug_mixed": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-e1af839-debug-mixed-xml",
+          "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-e1af839.log",
+          "worker": 76688,
+          "exit_code": 1,
+          "passed": 17,
+          "failed": 1,
+          "errors": 0,
+          "skipped": 0,
+          "failure": "fix405_staleCleanupAndUnresolvedOldCleanupNeverCorruptOrSignOutNewerPilotRun"
+        }
       },
       "integrated_validation": {
         "revision": "af08b4a9952ec6da4b461bbc20bc1122124ed8cc",
@@ -2588,6 +2623,39 @@
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-final-a02bd9e-review.md",
       "integration_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
       "status": "LOCALLY_INTEGRATED"
+    },
+    {
+      "id": "WB-007-DEF-ACCOUNT-HTTP",
+      "feature": "WB-007",
+      "requirement": "WB-007-VAL-03",
+      "symptom": "Logout left an owned login on the wire.",
+      "root_cause": "HTTP lifetime was not registered against the account epoch.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-a748791-red-xml",
+      "fix": "a05e85db6e7ab67f6b5fa4603ba90de0e6c9f534",
+      "candidate_evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-e1af839-debug-mixed-xml",
+      "status": "CANDIDATE_MIXED"
+    },
+    {
+      "id": "WB-007-DEF-REPLACEMENT-HTTP",
+      "feature": "WB-007",
+      "requirement": "WB-007-VAL-03",
+      "symptom": "Replacing the account could leave the prior login active.",
+      "root_cause": "Cleanup was guarded by external listener count.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-1770ae8-red-xml",
+      "fix": "e1af839dca2daee94bb7d4302cb3a79b7cb94778",
+      "candidate_evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-e1af839-debug-mixed-xml",
+      "status": "CANDIDATE_MIXED"
+    },
+    {
+      "id": "WB-007-DEF-PILOT-RESPONSE",
+      "feature": "WB-007",
+      "requirement": "WB-007-VAL-03",
+      "symptom": "Pilot cancellation missed an ongoing response body.",
+      "root_cause": "Call registration ended at headers.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-1770ae8-red-xml",
+      "fix": "e1af839dca2daee94bb7d4302cb3a79b7cb94778",
+      "candidate_evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-e1af839-debug-mixed-xml",
+      "status": "CANDIDATE_MIXED"
     }
   ],
   "approval_register": "approval-register.md",
@@ -2599,7 +2667,8 @@
     "U03-U06-CALIBRATION": "No externally labelled metric landmarks, units, orientation or occupancy labels for the observed R8S LAN raster. Require held-out evidence before physical interpretation.",
     "U04-TRAJECTORY": "Opaque eight-byte slots have no confirmed coordinate encoding or order. Require time-aligned observations from distinct runs.",
     "REPLAY-PAUSE-TEST-TIMING": "LocalReplayViewerTest synthetic asset replay uses an 80 ms wall-clock step. At 3a99703 the test observed terminal DISCONNECTED / STALE before Pause. Evidence: wb020-neighbor-intermittent.xml. Preserve assertions and investigate deterministic scheduling with the replay owner. Open after the later green integrated run.",
-    "SNAPSHOT-STORAGE-AND-MAP-IDS": "No opt-in household-map storage policy or device map revision/mutation contract. Memory-only viewing remains the approved subset."
+    "SNAPSHOT-STORAGE-AND-MAP-IDS": "No opt-in household-map storage policy or device map revision/mutation contract. Memory-only viewing remains the approved subset.",
+    "WB007-PROTECTED-FIX405": "At e1af839, MockWebServer.shutdown failed at Fct004AcceptanceRemediationTest.kt:534. Cause unresolved. Owner clarification requested. Preserve protected test."
   },
   "status_dimensions": "Approved specifications are identified by approved_package and approval_register; tests and assurance describe this batch, and baseline_assessment records historical reuse separately. Extended obligations use deferred-assurance.md.",
   "landings": {
