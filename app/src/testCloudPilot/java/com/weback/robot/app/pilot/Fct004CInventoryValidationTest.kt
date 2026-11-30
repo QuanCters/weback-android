@@ -172,9 +172,13 @@ class Fct004CInventoryValidationTest {
             assertEquals(inventoryAccepted, inventory != null)
             testScheduler.runCurrent()
             assertEquals(inventoryAccepted, gate.isAuthorized)
-            if (changeSelection) {
-                val epoch = coordinator.currentEpoch()
+            val epoch = coordinator.currentEpoch()
+            if (inventoryAccepted) {
                 assertNotNull(repository.selectDevice(thing, epoch))
+                assertEquals(thing, controller.selectedDevice.value?.thingName)
+                assertEquals(thing, gate.currentContext?.targetDevice?.expectedTargetThingName)
+            }
+            if (changeSelection) {
                 assertNotNull(repository.selectDevice("second_fixture", epoch))
                 assertEquals("second_fixture", controller.selectedDevice.value?.thingName)
                 assertEquals(thing, gate.currentContext?.targetDevice?.expectedTargetThingName)
