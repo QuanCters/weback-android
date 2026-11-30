@@ -656,6 +656,26 @@
             "portrait_dock_dp": 256,
             "empty_background_dp": 150,
             "empty_rotation_dp": 112
+          },
+          "portrait_floor_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-terminal-4f299ee-failed-xml",
+          "terminal_candidate": "eae82748e6b38ed5aa18b4b48a580d6273857115",
+          "terminal_green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-terminal-eae8274.json",
+          "terminal_matrix": {
+            "Local": {
+              "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-geometry-eae8274-Local.json",
+              "passed": 86,
+              "preserved": 83
+            },
+            "Debug": {
+              "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-geometry-eae8274-Debug.json",
+              "passed": 70,
+              "preserved": 67
+            },
+            "Pilot": {
+              "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-geometry-eae8274-Pilot.json",
+              "passed": 70,
+              "preserved": 67
+            }
           }
         }
       },
@@ -1155,8 +1175,8 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-inventory-e2f8a9e-Debug.json",
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-inventory-e2f8a9e-Pilot.json"
           ],
-          "review": "PENDING",
-          "disposition": "FOCUSED_GREEN"
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-e2f8a9e-review.md",
+          "disposition": "REVIEW_HOLD"
         }
       },
       "integration_sha": "3a0a71b0e04d6db28f58e64bd9178638ee4f4d82"
