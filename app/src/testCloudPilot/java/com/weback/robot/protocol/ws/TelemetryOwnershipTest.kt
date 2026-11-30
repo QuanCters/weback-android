@@ -3,6 +3,7 @@ package com.weback.robot.protocol.ws
 import com.weback.robot.core.AuthMonotonicClock
 import com.weback.robot.domain.device.DeviceCapabilityClassifier
 import com.weback.robot.domain.model.DeviceInventoryItem
+import com.weback.robot.domain.model.RobotState
 import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.security.TestLoopbackTrustPolicy
 import com.weback.robot.security.UriValidator
@@ -88,10 +89,11 @@ class TelemetryOwnershipTest {
         }
         ListenerFixture(testScheduler, clock).use { f ->
             f.connect(2L)
-            onReceipt = { f.transport.selectDevice(f.item, 2L) }
+            val first = f.item.copy(initialState = RobotState(batteryPercentage = 82))
+            onReceipt = { f.transport.selectDevice(first, 2L) }
             f.sockets.last().receive(""""battery_level":11""")
             assertNull(f.transport.pilotObservation.value)
-            assertEquals(f.item.initialState, f.transport.robotState.value)
+            assertEquals(first.initialState, f.transport.robotState.value)
             f.sockets.last().receive(""""battery_level":55""")
             assertEquals(55, f.transport.pilotObservation.value?.battery?.value)
         }
