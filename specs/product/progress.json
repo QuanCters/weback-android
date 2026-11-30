@@ -686,6 +686,14 @@
           "revision": "5d0444cdb38790d2205fea9e39bec3ef24988d84",
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-5d0444c-review.md",
           "result": "HOLD"
+        },
+        "reference_landscape_12d3f8e": {
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-disclosures-12d3f8e-Local.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-disclosures-12d3f8e-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-disclosures-12d3f8e-Pilot.json"
+          ],
+          "disposition": "REVIEW_PENDING"
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
@@ -900,6 +908,18 @@
           "result": "HOLD",
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-ac8bb3e-review.md",
           "sha256": "2fc4cda26a08b7e000e46c7f83d373438905a2ed2fcca0429d8e49b37ec85dba"
+        },
+        "startup_review_regressions": {
+          "candidate": "64729d7c775c73518c483083eca81535cb1d3235",
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-hold-b1d4915-red-failed-xml",
+          "cases": [
+            "aWaitingSubmissionCannotRetryATransientCleanupFailure",
+            "aWaitingSubmissionObservesStartupBeforeAdvancingItsEpoch",
+            "cancellingAWaitingSubmissionWipesItBeforeStorageResumes",
+            "dashboardResumeAndCompositionLeaveRestrictedProvidersUnopened"
+          ],
+          "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-admission-64729d7-Debug.json",
+          "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-admission-64729d7-Pilot.json"
         }
       },
       "integrated_validation": {
@@ -1998,7 +2018,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Keep the verified fixture or read-only scope. Real model contracts and activation require separate evidence.",
+      "next_action": "Validate signed simulator criteria against independently specified literal writes and UI constraints.",
       "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2064,7 +2084,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Keep the verified fixture or read-only scope. Real model contracts and activation require separate evidence.",
+      "next_action": "Validate signed simulator criteria against independently specified literal writes and UI constraints.",
       "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -3362,6 +3382,34 @@
         "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-zero-0ac87b6-Debug.json",
         "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-zero-0ac87b6-Pilot.json"
       ]
+    },
+    {
+      "id": "WB-010-DEF-INVENTORY-MEMBER",
+      "feature": "WB-010",
+      "requirement": "WB-010-VAL-01",
+      "root_cause": "A later member overwrote malformed number syntax before numeric validation.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-syntax-e7b656f-red-failed-xml",
+      "regression": "OkHttpDeviceInventoryGatewayTest.validatesEachBatteryOccurrenceBeforeProjectingAReading",
+      "fix": "63526ac6a8d0224a7d21f896e8229564bdb7b25a",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-syntax-63526ac-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-syntax-63526ac-Pilot.json"
+      ],
+      "status": "FIXED_BRANCH_REVIEW_PENDING"
+    },
+    {
+      "id": "WB-010-DEF-INVENTORY-UTF8",
+      "feature": "WB-010",
+      "requirement": "WB-010-VAL-01",
+      "root_cause": "Replacement decoding silently accepted invalid UTF-8 in response strings.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-syntax-e7b656f-red-failed-xml",
+      "regression": "OkHttpDeviceInventoryGatewayTest.quotedBatteryRequiresWellFormedUtf8",
+      "fix": "63526ac6a8d0224a7d21f896e8229564bdb7b25a",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-syntax-63526ac-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-syntax-63526ac-Pilot.json"
+      ],
+      "status": "FIXED_BRANCH_REVIEW_PENDING"
     }
   ],
   "approval_register": "approval-register.md",
