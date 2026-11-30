@@ -22,6 +22,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
@@ -64,19 +65,7 @@ class SessionLogoutHttpTest {
                 }).build()
             val auth = OkHttpAuthGateway(RegionEndpointRouter(globalOverrideUrl = "$baseUrl/prod/oauth"),
                 trust, authClock = AuthMonotonicClock { 1_000L }, client = client)
-            val clears = AtomicInteger()
-            val saves = AtomicInteger()
-            val store = object : TokenStore {
-                override suspend fun save(record: PersistedSessionRecord): TokenSaveResult {
-                    saves.incrementAndGet()
-                    return TokenSaveResult.Success
-                }
-                override suspend fun load() = TokenLoadResult.Empty
-                override suspend fun clear(): TokenClearResult {
-                    clears.incrementAndGet()
-                    return TokenClearResult.Success
-                }
-            }
+            val store = RecordingStore()
             val session = SessionCoordinator(auth, store,
                 BootSessionTimeProvider { BootTimeSnapshot("fixture", 1_000L, 10_000L) })
             val otherCall = client.newCall(Request.Builder().url("$baseUrl/unrelated").build())
@@ -98,11 +87,82 @@ class SessionLogoutHttpTest {
             assertTrue(login.await() is AuthResult.Failure)
             assertEquals("ok", other.await())
             assertEquals(2, server.requestCount)
-            assertEquals(1, clears.get())
-            assertEquals(0, saves.get())
+            assertEquals(1, store.clears.get())
+            assertEquals(0, store.saves.get())
         } finally {
             release.countDown()
             server.shutdown()
+        }
+    }
+
+    @Test fun replacingAccountRetiresOldCallEvenWithNoEpochListeners() = runBlocking {
+        val arrived = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val server = MockWebServer()
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
+        val base = "http://127.0.0.1:${server.port}"
+        val ws = "ws://127.0.0.1:${server.port}"
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                if (request.body.readUtf8().contains("first@example.invalid")) {
+                    arrived.countDown()
+                    release.await(10, TimeUnit.SECONDS)
+                    return MockResponse().setResponseCode(401)
+                }
+                return MockResponse().setBody("""{"code":1,"data":{"api_url":"$base/api","wss_url":"$ws/ws","region_name":"us","jwt_token":"fixture","expired_time":3600}}""")
+            }
+        }
+        try {
+            val trust = TestLoopbackTrustPolicy(setOf(UriValidator.NormalizedOrigin("http", "127.0.0.1", server.port),
+                UriValidator.NormalizedOrigin("ws", "127.0.0.1", server.port)))
+            val firstCall = AtomicReference<Call>()
+            val client = OkHttpSecurityGuard.buildHardenedClient(trust).newBuilder()
+                .eventListener(object : EventListener() {
+                    override fun callStart(call: Call) { firstCall.compareAndSet(null, call) }
+                }).build()
+            val auth = OkHttpAuthGateway(RegionEndpointRouter(globalOverrideUrl = "$base/prod/oauth"),
+                trust, authClock = AuthMonotonicClock { 1_000L }, client = client)
+            val store = RecordingStore()
+            val session = SessionCoordinator(auth, store,
+                BootSessionTimeProvider { BootTimeSnapshot("fixture", 1_000L, 10_000L) })
+            fun credentials(account: String) = AuthCredentials("+1", "$account@example.invalid", "fixture".toCharArray())
+            val first = async(Dispatchers.IO) { session.signIn(credentials("first")) }
+            try {
+                assertTrue(arrived.await(5, TimeUnit.SECONDS))
+                val held = requireNotNull(firstCall.get())
+                val epoch = session.currentEpoch()
+                val joined = async(start = CoroutineStart.UNDISPATCHED) { session.signIn(credentials("first")) }
+                assertFalse(joined.isCompleted)
+                assertEquals(epoch, session.currentEpoch())
+                assertEquals(1, server.requestCount)
+                assertFalse(held.isCanceled())
+                assertTrue(session.switchAccount(credentials("second")) is AuthResult.Success)
+                assertTrue("Account replacement must cancel the prior login", held.isCanceled())
+                assertTrue(first.await() is AuthResult.Failure)
+                assertEquals(first.await(), joined.await())
+                assertTrue(session.sessionState.value is SessionState.Authenticated)
+                assertEquals(2, server.requestCount)
+                assertEquals(1, store.saves.get())
+            } finally {
+                release.countDown()
+            }
+        } finally {
+            release.countDown()
+            server.shutdown()
+        }
+    }
+
+    private class RecordingStore : TokenStore {
+        val clears = AtomicInteger()
+        val saves = AtomicInteger()
+        override suspend fun save(record: PersistedSessionRecord): TokenSaveResult {
+            saves.incrementAndGet()
+            return TokenSaveResult.Success
+        }
+        override suspend fun load() = TokenLoadResult.Empty
+        override suspend fun clear(): TokenClearResult {
+            clears.incrementAndGet()
+            return TokenClearResult.Success
         }
     }
 }

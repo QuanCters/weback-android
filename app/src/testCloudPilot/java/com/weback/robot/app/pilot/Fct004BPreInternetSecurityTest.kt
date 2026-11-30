@@ -115,6 +115,40 @@ class Fct004BPreInternetSecurityTest {
     )
 
     @Test
+    fun pilotGenerationOwnsAdmittedHttpCallUntilTheResponseBodyCloses() {
+        val server = MockWebServer()
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
+        try {
+            val origin = "http://127.0.0.1:${server.port}"
+            val now = 10_000L
+            val ctx = buildContext("WB007-HELD-BODY", origin, server.port, nowMs = now)
+            val gate = PilotAuthorizationGate(setOf(origin), clock = PilotClock { now })
+            assertTrue(gate.activate(ctx, runtimeIdentity, now) is GateActivationResult.Activated)
+            val trust = AuthorizedPilotEndpointTrustPolicy(ctx.endpointConfig, setOf(origin),
+                allowLoopbackForHermeticTests = true)
+            val calls = PilotActiveCallRegistry()
+            val client = PilotClientFactory.buildPilotOkHttpClient(trust, activeCallRegistry = calls,
+                admissionGate = gate, authClock = AuthMonotonicClock { now })
+            val url = "$origin/prod/oauth"
+            val ticket = (gate.acquireAdmission(PilotOperation.LOGIN, now, requestUrl = url) as AdmissionResult.Admitted).ticket
+            val body = """{"header":{"api_version":"6.1.7","app_name":"WeBack","calling_code":"+1","account":"pilot-a@example.invalid","client_id":"yugong_app","language":"en"},"payload":{"opt":"login","pwd":"synthetic"}}"""
+            val request = Request.Builder().url(url).post(body.toRequestBody("application/json".toMediaType()))
+                .tag(PilotAdmissionTicket::class.java, ticket).build()
+            server.enqueue(MockResponse().setBody("fixture").setBodyDelay(1, TimeUnit.SECONDS))
+            val call = client.newCall(request)
+            call.execute().use { response ->
+                assertEquals(200, response.code)
+                assertFalse(call.isCanceled())
+                calls.revokeAndCancelAll(ticket.pilotGeneration)
+                assertTrue("Generation revocation must cancel the open response", call.isCanceled())
+            }
+            assertEquals(1, server.requestCount)
+        } finally {
+            server.shutdown()
+        }
+    }
+
+    @Test
     fun bSec01_forgedAndTamperedAdmissionTicketsRejectedFailClosed() {
         var nowMs = 10_000L
         val gate = PilotAuthorizationGate(
