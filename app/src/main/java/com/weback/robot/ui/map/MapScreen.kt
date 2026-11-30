@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -128,6 +129,7 @@ fun MapScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                modifier = Modifier.semantics { isTraversalGroup = false },
                 title = {
                     Text(
                         text = stringResource(id = R.string.local_map_viewer_title),
@@ -146,6 +148,7 @@ fun MapScreen(
                         modifier = Modifier
                             .padding(end = 8.dp)
                             .testTag("btn_back_to_simulator")
+                            .semantics { traversalIndex = -4f }
                     ) {
                         Text(text = stringResource(id = R.string.action_back_to_simulator))
                     }
@@ -278,18 +281,22 @@ private fun SourceStateDock(
             OutlinedButton(
                 onClick = onStop,
                 enabled = stopEnabled,
-                modifier = modifier.heightIn(min = 48.dp).testTag("btn_live_stop"),
+                modifier = modifier.heightIn(min = 48.dp).testTag("btn_live_stop")
+                    .semantics { traversalIndex = -2f },
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
             ) {
                 Text(stopLabel, Modifier.width(stopTextWidth + 1.dp), style = stopStyle, softWrap = false)
             }
         }
         val badge: @Composable (Modifier) -> Unit = { modifier ->
-            Text(sourceLabel, modifier.testTag("local_map_source_badge"),
+            Text(sourceLabel, modifier.testTag("local_map_source_badge").semantics { traversalIndex = -1f },
                 style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
         }
         val state: @Composable (Modifier) -> Unit = { modifier ->
-            Text(stateLabel, modifier.testTag("local_map_state_label").semantics { liveRegion = LiveRegionMode.Polite },
+            Text(stateLabel, modifier.testTag("local_map_state_label").semantics {
+                traversalIndex = -3f
+                liveRegion = LiveRegionMode.Polite
+            },
                 style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         }
         val age: @Composable () -> Unit = {
