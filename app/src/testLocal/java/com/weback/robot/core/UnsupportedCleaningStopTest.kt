@@ -91,8 +91,10 @@ class UnsupportedCleaningStopTest {
 
                 ui.onNodeWithTag("btn_open_local_map").performScrollTo().performClick()
                 ui.onNodeWithTag("input_live_target_ip").performScrollTo().performTextInput("10.0.0.42")
+                ui.runOnIdle { scheduler.runCurrent() }
                 ui.onNodeWithTag("checkbox_live_confirm").performScrollTo().performClick()
-                ui.onNodeWithTag("btn_live_connect").performScrollTo().performClick()
+                ui.runOnIdle { scheduler.runCurrent() }
+                ui.onNodeWithTag("btn_live_connect").performScrollTo().assertIsEnabled().performClick()
                 ui.runOnIdle { scheduler.runCurrent() }
                 assertTrue("Map stream was collected", observing.get())
                 ui.onNodeWithTag("btn_live_stop").performScrollTo().performClick()
