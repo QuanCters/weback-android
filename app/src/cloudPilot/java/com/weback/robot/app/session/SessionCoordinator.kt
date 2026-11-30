@@ -138,17 +138,18 @@ class SessionCoordinator(
 
     internal suspend fun signInWithEpoch(credentials: AuthCredentials): SignInCompletion {
         val accountKey = "${credentials.regionCallingCode.trim()}|${credentials.account.trim()}"
-        val (invalidationAtEntry, submission) = synchronized(commitLock) {
+        val (invalidationAtEntry, submission, inspectionWasComplete) = synchronized(commitLock) {
+            val inspected = startupObservation?.isCompleted == true
             val current = startup?.let { store ->
                 val request = pendingSubmission?.takeIf { it.account == accountKey && it.result?.isCompleted != true }
                     ?: Submission(accountKey, store.nextSubmission()).also { pendingSubmission = it }
                 request.callers++
                 request
             }
-            lastInvalidationEpoch to current
+            Triple(lastInvalidationEpoch, current, inspected)
         }
         return try {
-            admitSignIn(credentials, accountKey, invalidationAtEntry, submission)
+            admitSignIn(credentials, accountKey, invalidationAtEntry, submission, inspectionWasComplete)
         } finally {
             credentials.wipeSecret()
             if (submission != null) synchronized(commitLock) {
@@ -162,11 +163,11 @@ class SessionCoordinator(
         credentials: AuthCredentials,
         accountKey: String,
         invalidationAtEntry: Long,
-        submission: Submission?
+        submission: Submission?,
+        inspectionWasComplete: Boolean
     ): SignInCompletion {
         if (startupObservation != null) {
-            val freshSubmission = startupObservation.isCompleted
-            if (startupObservation.await() == AuthFailureReason.StorageFailure && !freshSubmission) {
+            if (startupObservation.await() == AuthFailureReason.StorageFailure && !inspectionWasComplete) {
                 return SignInCompletion(AuthResult.Failure(AuthFailureReason.StorageFailure, "Prior session cleanup failed"))
             }
         }
@@ -176,7 +177,7 @@ class SessionCoordinator(
         val (joinExisting, attemptEpoch, myDeferred, listenersToNotify, previousEpochToInvalidate) = synchronized(commitLock) {
             val sharedResult = submission?.result
             val replaced = lastInvalidationEpoch != invalidationAtEntry || pendingSubmission !== submission
-            if (replaced && sharedResult?.isCompleted != true) {
+            if (replaced && sharedResult == null) {
                 return SignInCompletion(AuthResult.Failure(AuthFailureReason.TokenExpiredOrRevoked, "Session changed during admission"))
             }
             val existing = inFlightSignInDeferred
@@ -207,8 +208,10 @@ class SessionCoordinator(
         if (joinExisting != null) {
             val result = joinExisting.await()
             val joinedResult = synchronized(commitLock) {
+                if (result is AuthResult.Failure) return@synchronized result
                 val current = activeEpoch == attemptEpoch && pendingSubmission === submission
-                if (result is AuthResult.Failure || current) result
+                val latest = submission == null || startup?.withCurrentSubmission(submission.order) { true } == true
+                if (current && latest) result
                 else AuthResult.Failure(AuthFailureReason.TokenExpiredOrRevoked, "Session changed before sign-in completed")
             }
             return SignInCompletion(joinedResult, attemptEpoch)
@@ -425,7 +428,13 @@ class SessionCoordinator(
             )
 
             val saveResult = withContext(NonCancellable) {
-                startup?.saveFor(storageOwner, submission, record) ?: tokenStore.save(record)
+                if (startup == null) tokenStore.save(record) else startup.saveFor(storageOwner, submission, record)
+            }
+            if (saveResult == null) {
+                synchronized(commitLock) {
+                    if (activeEpoch == capturedEpoch) _sessionState.value = SessionState.SignedOut
+                }
+                return@withLock AuthResult.Failure(AuthFailureReason.TokenExpiredOrRevoked, "Session replaced before persistence")
             }
 
             if (saveResult is TokenSaveResult.Failure) {

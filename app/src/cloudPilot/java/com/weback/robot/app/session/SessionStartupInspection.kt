@@ -74,7 +74,8 @@ internal class SessionStartupInspection(
 
     // The TokenStore interface uses its own identity. Each coordinator supplies a private identity.
     override suspend fun load() = loadFor(this)
-    override suspend fun save(record: PersistedSessionRecord) = saveFor(this, nextSubmission(), record)
+    override suspend fun save(record: PersistedSessionRecord) =
+        saveFor(this, nextSubmission(), record) ?: TokenSaveResult.Failure("SESSION_SUPERSEDED")
     override suspend fun clear() = clearFor(this)
 
     suspend fun loadFor(owner: Any): TokenLoadResult {
@@ -84,11 +85,12 @@ internal class SessionStartupInspection(
         }
     }
 
-    suspend fun saveFor(owner: Any, submission: Long, record: PersistedSessionRecord): TokenSaveResult {
+    // A superseded submission never reaches the store and has no storage result.
+    suspend fun saveFor(owner: Any, submission: Long, record: PersistedSessionRecord): TokenSaveResult? {
         inspected.await()
         return writes.withLock {
             if (needsCleanup) return@withLock TokenSaveResult.Failure("SESSION_STORAGE_UNRESOLVED")
-            if (withCurrentSubmission(submission) { true } != true) return@withLock TokenSaveResult.Failure("SESSION_SUPERSEDED")
+            if (withCurrentSubmission(submission) { true } != true) return@withLock null
             val result = store.save(record)
             if (result is TokenSaveResult.Success) {
                 recordOwner = owner
