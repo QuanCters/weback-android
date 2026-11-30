@@ -131,7 +131,7 @@ class Ux001AccessibilityTest {
         }
         val label = "Confirm manual RFC1918 read-only observation on port 9999"
         val checkbox = ui.onNodeWithTag("checkbox_live_confirm")
-        checkbox.assertTextEquals(label).assertIsOff().performClick()
+        checkbox.performScrollTo().assertIsDisplayed().assertTextEquals(label).assertIsOff().performClick()
         checkbox.assertTextEquals(label).assertIsOn()
         ui.onAllNodes(hasText(label)).assertCountEquals(1)
     }
