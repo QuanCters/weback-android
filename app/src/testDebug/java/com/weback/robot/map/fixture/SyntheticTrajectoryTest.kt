@@ -34,10 +34,26 @@ class SyntheticTrajectoryTest {
         for (sequence in 1..64) assertTrue(first("$sequence,0".encodeToByteArray()))
         assertEquals(listOf(RasterPoint(62.0, 0.0), RasterPoint(63.0, 0.0), RasterPoint(64.0, 0.0)), path.points.value)
 
+        assertTrue(first("65,0\n66,0".encodeToByteArray()))
+        assertEquals(listOf(RasterPoint(64.0, 0.0), RasterPoint(65.0, 0.0), RasterPoint(66.0, 0.0)), path.points.value)
+
+        val next = scope.copy(origin = RasterPoint(0.0, 0.0), generation = 8)
+        val nextGeneration = path.bind(next)
+        assertTrue(path.points.value.isEmpty())
+        assertTrue(nextGeneration("9,0".encodeToByteArray()))
+        assertFalse(first("1,0".encodeToByteArray()))
+        assertEquals(listOf(RasterPoint(9.0, 0.0)), path.points.value)
+
+        val replacement = path.bind(next)
+        assertTrue(path.points.value.isEmpty())
+        assertTrue(replacement("8,0".encodeToByteArray()))
+        assertFalse(nextGeneration("1,0".encodeToByteArray()))
+        assertEquals(listOf(RasterPoint(8.0, 0.0)), path.points.value)
+
         val second = path.bind(scope.copy(generation = 8))
         assertTrue(path.points.value.isEmpty())
         assertTrue(second("0,0".encodeToByteArray()))
-        assertFalse(first("1,1".encodeToByteArray()))
+        assertFalse(first("1,0".encodeToByteArray()))
         assertEquals(listOf(RasterPoint(3.0, 4.0)), path.points.value)
         val resized = path.bind(scope.copy(generation = 8, width = 5))
         assertTrue(path.points.value.isEmpty())
@@ -47,7 +63,7 @@ class SyntheticTrajectoryTest {
         assertTrue(path.points.value.isEmpty())
         assertFalse(resized("0,0".encodeToByteArray()))
         val returned = path.bind(scope)
-        assertFalse(first("1,1".encodeToByteArray()))
+        assertFalse(first("1,0".encodeToByteArray()))
         assertTrue(returned("2,-1".encodeToByteArray()))
         assertEquals(listOf(RasterPoint(5.0, 5.0)), path.points.value)
     }
