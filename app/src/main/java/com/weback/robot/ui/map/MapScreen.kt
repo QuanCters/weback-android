@@ -1,6 +1,8 @@
 package com.weback.robot.ui.map
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -132,36 +134,40 @@ fun MapScreen(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                modifier = Modifier.semantics { isTraversalGroup = false },
-                title = {
-                    Text(
-                        text = stringResource(id = R.string.local_map_viewer_title),
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                },
-                actions = {
-                    if (onOpenDiagnostics != null) {
-                        OutlinedButton(onClick = onOpenDiagnostics,
-                            modifier = Modifier.testTag("btn_open_diagnostic_inspector")) {
-                            Text("Diagnostics")
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val landscape = maxWidth >= 600.dp && maxWidth > maxHeight
+                val barSize = if (landscape) Modifier.height(56.dp) else Modifier
+                TopAppBar(
+                    modifier = barSize.semantics { isTraversalGroup = false },
+                    title = {
+                        Text(
+                            text = stringResource(id = R.string.local_map_viewer_title),
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                    },
+                    actions = {
+                        if (onOpenDiagnostics != null) {
+                            OutlinedButton(onClick = onOpenDiagnostics,
+                                modifier = Modifier.testTag("btn_open_diagnostic_inspector")) {
+                                Text("Diagnostics")
+                            }
                         }
-                    }
-                    OutlinedButton(
-                        onClick = onNavigateBack,
-                        modifier = Modifier
-                            .padding(end = 8.dp)
-                            .testTag("btn_back_to_simulator")
-                            .semantics { traversalIndex = -4f }
-                    ) {
-                        Text(text = stringResource(id = R.string.action_back_to_simulator))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        OutlinedButton(
+                            onClick = onNavigateBack,
+                            modifier = Modifier
+                                .padding(end = 8.dp)
+                                .testTag("btn_back_to_simulator")
+                                .semantics { traversalIndex = -4f }
+                        ) {
+                            Text(text = stringResource(id = R.string.action_back_to_simulator))
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
                 )
-            )
+            }
         },
         modifier = modifier.fillMaxSize()
     ) { innerPadding ->
@@ -174,6 +180,7 @@ fun MapScreen(
                 fontScale >= 2f -> 184.dp
                 fontScale >= 1.5f -> 128.dp
                 fontScale >= 1.3f -> 96.dp
+                twoPane && maxHeight <= 320.dp -> 56.dp
                 twoPane -> 88.dp
                 else -> 64.dp
             }
@@ -606,12 +613,14 @@ private fun LiveLanControlsCard(
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("checkbox_live_confirm")
+                    .toggleable(value = uiState.isTargetConfirmed, role = Role.Checkbox,
+                        onValueChange = onToggleTargetConfirmed)
             ) {
                 Checkbox(
                     checked = uiState.isTargetConfirmed,
-                    onCheckedChange = onToggleTargetConfirmed,
-                    modifier = Modifier.size(48.dp).testTag("checkbox_live_confirm")
+                    onCheckedChange = null,
+                    modifier = Modifier.padding(12.dp)
                 )
                 Text(
                     text = "Confirm manual RFC1918 read-only observation on port ${uiState.targetPort}",
