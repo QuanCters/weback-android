@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.semantics
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -57,6 +59,44 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(AndroidJUnit4::class)
 class Ux001AccessibilityTest {
     @get:Rule val ui = createComposeRule()
+
+    private val liveState = MapViewModel.mapToUiState(LocalMapRepositoryState(
+        sourceKind = com.weback.robot.protocol.local.LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY,
+        connectionState = LocalMapConnectionState.STREAMING,
+        currentSnapshot = com.weback.robot.domain.map.RasterSnapshot(2, 3, byteArrayOf(0, 1, 2, 3, 4, 5)),
+        mapCount = 7, auxCount = 2, trajectoryCount = 3, mapAgeMs = 417
+    )).copy(supportsLiveLan = true)
+
+    @Test fun onlyTheConnectionLabelAnnouncesPoliteUpdates() {
+        ui.setContent { MapScreen(liveState, {}, {}, {}, {}) }
+        ui.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion), useUnmergedTree = true)
+            .assertCountEquals(1)
+        ui.onNodeWithTag("local_map_state_label", useUnmergedTree = true)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+    }
+
+    @Test fun allFourControlSectionTitlesAreHeadings() {
+        ui.setContent { MapScreen(liveState, {}, {}, {}, {}) }
+        val headings = ui.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading), useUnmergedTree = true)
+            .fetchSemanticsNodes().map { it.config[SemanticsProperties.Text].single().text }
+        assertEquals(4, headings.size)
+        assertEquals(setOf("Local LAN Read-Only HOSLAM Stream (Fixed Port 9999)",
+            "Synthetic Fixture Replay Controls", "Map Status Detail",
+            "Unsupported Capabilities (Explicitly Disabled)"), headings.toSet())
+    }
+
+    @Test fun spokenSummaryRetainsFactsAndDiffersFromVisibleCopy() {
+        ui.setContent { MapScreen(liveState, {}, {}, {}, {}) }
+        val node = ui.onNodeWithTag("local_map_a11y_summary", useUnmergedTree = true).fetchSemanticsNode()
+        val visible = node.config[SemanticsProperties.Text].single().text
+        val spoken = node.config[SemanticsProperties.ContentDescription].single()
+        assertEquals(liveState.accessibilitySummary, visible)
+        assertTrue("Spoken summary duplicates visible text", spoken != visible)
+        for (fact in listOf(liveState.sourceBadgeLabel, "STREAMING (LIVE)", liveState.acceptanceStatusLabel,
+            "2x3", "417 ms", "Maps: 7", "Aux: 2", "Trajectory (opaque counts only): 3")) {
+            assertTrue("Missing spoken fact: $fact", spoken.contains(fact))
+        }
+    }
 
     @Test fun onlyOneInspectorEntryExistsInEitherCompositionAcrossAllConnectionStates() {
         var available by mutableStateOf(false)
