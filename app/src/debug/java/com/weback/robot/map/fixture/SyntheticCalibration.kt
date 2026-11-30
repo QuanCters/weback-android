@@ -55,7 +55,9 @@ internal class SyntheticCalibration private constructor(
             if (anchors.size != 3 || !toleranceCm.isFinite() || toleranceCm < 0 ||
                 !scope.origin.x.isFinite() || !scope.origin.y.isFinite() ||
                 anchors.any {
-                    !scope.contains(it.pixel) || (it.pixel.x == heldOut.pixel.x && it.pixel.y == heldOut.pixel.y)
+                    !scope.contains(it.pixel) ||
+                        (it.pixel.x == heldOut.pixel.x && it.pixel.y == heldOut.pixel.y) ||
+                        (it.world.x == heldOut.world.x && it.world.y == heldOut.world.y)
                 }
             ) return null
 
