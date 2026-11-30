@@ -360,10 +360,10 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "60a0a0f3eddfa0b3342e955fabf675e80f706565",
+      "candidate_sha": "44aa70a1c21df5e0518376cbddd1d53fb9565330",
       "tests": [],
       "blockers": [],
-      "next_action": "Repair terminal spoken copy and verify platform traversal in both inspector compositions. Audit frozen tags and protected test adaptations, then independently review.",
+      "next_action": "Reconcile independent implementation review and conformance delta. Human screenshot and TalkBack checks pending.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -456,7 +456,15 @@
         "t9_semantics": {
           "candidate": "60a0a0f3eddfa0b3342e955fabf675e80f706565",
           "mixed": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-semantics-60a0a0f-mixed-xml",
-          "owner_resolution": "QuanCters approved Back, state, Stop, source in that order and disabled inspector last. Approved neutral terminal wording and rerun of original tests at lines 148 and 300. Implement with platform traversal evidence."
+          "owner_resolution": "QuanCters approved Back, state, Stop, source in that order and disabled inspector last. Approved neutral terminal wording and rerun of original tests at lines 148 and 300. Implement with platform traversal evidence.",
+          "terminal": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-terminal-e92be8d.json",
+          "traversal_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-focus-a846cd3-failed-xml",
+          "traversal_green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-focus-b47588c.json"
+        },
+        "t12_conformance": {
+          "Local": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-conformance-44aa70a.json",
+          "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-conformance-44aa70a-Debug.json",
+          "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-conformance-44aa70a-Pilot.json"
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
@@ -792,7 +800,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Reproduce and repair the four per-field observation findings at 39e990e. Independent re-review required.",
+      "next_action": "Hold 230d44d. Reproduce first selection after connection, stale prior-epoch selection, and ordinary offline reconnect overwriting telemetry. Preserve the four reviewed fixes.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -822,10 +830,13 @@
           "apks": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-b53ab33-recovered-apks.sha256"
         },
         "field_observations": {
-          "candidate": "39e990eacc4feb2e2f4f936a50af8b24b7d06588",
-          "pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-fields-39e990e-Pilot.json",
-          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-fields-39e990e-review.md",
-          "disposition": "REPAIR_REQUIRED"
+          "candidate": "230d44d384cdc5aedc80ad2c8a2534ff246c61ad",
+          "pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-observation-230d44d-Pilot.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-fields-230d44d-review.md",
+          "disposition": "REPAIR_REQUIRED",
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-observation-cbbd11c-failed-xml",
+          "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-observation-230d44d-Debug.json",
+          "previous_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-fields-39e990e-review.md"
         }
       },
       "integration_sha": "b53ab338a26169f87dfc2da9de70a47dacc414e4"
@@ -920,7 +931,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Cover pre-dispatch identity, capability, binding and read-only channel rejections with separate zero-send oracles.",
+      "next_action": "Independent review of b46bb8c zero-send negatives before integration.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -938,6 +949,10 @@
           "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
           "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-1132e70.json",
           "apks": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-1132e70-apks.sha256"
+        },
+        "pre_dispatch_negatives": {
+          "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb012-gates-b46bb8c-Debug.json",
+          "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb012-gates-b46bb8c-Pilot.json"
         }
       },
       "integrated_validation": {
