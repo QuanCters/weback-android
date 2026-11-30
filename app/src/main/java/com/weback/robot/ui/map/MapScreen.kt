@@ -349,6 +349,10 @@ private fun LiveLanControlsCard(
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.testTag("local_live_isolation_disclosure")
             )
+            Text(
+                text = "Cloud features are unavailable in the local viewer.",
+                style = MaterialTheme.typography.bodySmall
+            )
             OutlinedTextField(
                 value = uiState.targetHostInput,
                 onValueChange = onTargetHostChanged,
