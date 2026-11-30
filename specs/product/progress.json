@@ -1029,7 +1029,9 @@
           "candidate": "e7ff1e99b242ab8040529ae7a0fd706d1af552dc",
           "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-boundaries-a481138-red-failed-xml",
           "http_only": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-http-admission-55059f4-Debug.json",
-          "disposition": "TARGETED_VALIDATION_IN_PROGRESS"
+          "disposition": "TARGETED_VALIDATION_IN_PROGRESS",
+          "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-issuing-epoch-e7ff1e9-Debug.json",
+          "pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-issuing-epoch-e7ff1e9-Pilot.json"
         }
       },
       "integrated_validation": {
@@ -1064,10 +1066,10 @@
     },
     {
       "id": "WB-008",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "0cb78d646e37ba6a6831cdc966d1cff352236855",
+      "candidate_sha": "2c46f44bad87b1da82b6c645f54f239020eb69de",
       "tests": [
         {
           "requirement": "WB-008-REQ-01",
@@ -1081,12 +1083,12 @@
         }
       ],
       "blockers": [],
-      "next_action": "Integrate the cleared candidate and verify the combined build.",
+      "next_action": "Read-only inventory, selection and unsupported management. Destructive cancellation and successful mutation remain blocked by the management contract and authorization.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "integration_sha": "3a0a71b0e04d6db28f58e64bd9178638ee4f4d82",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-0cb78d6-review.md",
+      "integration_sha": "0766db31a28015da4bced2bb6363cabc10c49820",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-2c46f44-wb010-994dd98-review.md",
       "validation": {
         "reviewed_batch_8ddb370": {
           "candidate": "7f46e28",
@@ -1122,6 +1124,21 @@
           "disposition": "INDEPENDENTLY_CLEARED",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-2c46f44-wb010-994dd98-review.md",
           "review_sha256": "bc7a74df69422151387e1df367e305505c68f94ce04b40069963f600fd2431d7"
+        },
+        "integrated_0766db3": {
+          "candidate": "2c46f44bad87b1da82b6c645f54f239020eb69de",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-selection-2c46f44-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-selection-2c46f44-Pilot.json"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-2c46f44-wb010-994dd98-review.md",
+          "review_sha256": "bc7a74df69422151387e1df367e305505c68f94ce04b40069963f600fd2431d7",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
+        },
+        "offline_criteria_0766db3": {
+          "scope": "Read-only inventory, selection and unsupported management. Destructive cancellation and successful mutation remain blocked by the management contract and authorization.",
+          "audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-beac112-criteria.md",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
         }
       }
     },
@@ -1197,10 +1214,10 @@
     },
     {
       "id": "WB-010",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "ea9929c6f38319b349483a56be8c9abce40ba701",
+      "candidate_sha": "994dd9899b593e64bc97a40ec51312ec04dda77c",
       "tests": [
         {
           "requirement": "WB-010-REQ-01",
@@ -1252,11 +1269,11 @@
         }
       ],
       "blockers": [],
-      "next_action": "Integrate the cleared candidate and verify the combined build.",
+      "next_action": "Offline inventory and selected telemetry. Physical fault semantics and recovery require model evidence.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-ea9929c-review.md",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-2c46f44-wb010-994dd98-review.md",
       "validation": {
         "targetedDebug": {
           "tests": 38,
@@ -1430,9 +1447,24 @@
           "disposition": "INDEPENDENTLY_CLEARED",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-2c46f44-wb010-994dd98-review.md",
           "review_sha256": "bc7a74df69422151387e1df367e305505c68f94ce04b40069963f600fd2431d7"
+        },
+        "integrated_0766db3": {
+          "candidate": "994dd9899b593e64bc97a40ec51312ec04dda77c",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-http-depth-994dd98-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-http-depth-994dd98-Pilot.json"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-2c46f44-wb010-994dd98-review.md",
+          "review_sha256": "bc7a74df69422151387e1df367e305505c68f94ce04b40069963f600fd2431d7",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
+        },
+        "offline_criteria_0766db3": {
+          "scope": "Offline inventory and selected telemetry. Physical fault semantics and recovery require model evidence.",
+          "audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-0e4df82-criteria.md",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
         }
       },
-      "integration_sha": "3a0a71b0e04d6db28f58e64bd9178638ee4f4d82"
+      "integration_sha": "0766db31a28015da4bced2bb6363cabc10c49820"
     },
     {
       "id": "WB-011",
@@ -2053,7 +2085,7 @@
     },
     {
       "id": "WB-016",
-      "implementation": "IMPLEMENTING",
+      "implementation": "BASIC_TEST_PASS",
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "8c6ab9d308888863a713b21a631d9fd0292187ab",
@@ -2099,7 +2131,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Simulator criteria passed. Physical suction level and command/readback semantics require model-specific evidence and authorization.",
+      "next_action": "Simulator suction levels and readback. Physical levels and writes require approved model evidence.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2126,6 +2158,11 @@
           "result": "CLEAR",
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb016-8c6ab9d-review.md",
           "sha256": "bcec8ca952794bdd5c2bb07f08377547fefcdebfac707b48209517c91ee5562d"
+        },
+        "offline_criteria_0766db3": {
+          "scope": "Simulator suction levels and readback. Physical levels and writes require approved model evidence.",
+          "audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-016-018-023-239b426-criteria.md",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
         }
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb016-8c6ab9d-review.md",
@@ -2135,7 +2172,7 @@
     },
     {
       "id": "WB-017",
-      "implementation": "IMPLEMENTING",
+      "implementation": "BASIC_TEST_PASS",
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "9008e9af8ff5cf18a3c055bccd1edb21168fdcbe",
@@ -2179,7 +2216,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Record model-specific tank levels and verified readback before real water control.",
+      "next_action": "Simulator water levels, admission and readback. Physical tank state and writes require approved model evidence.",
       "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2205,6 +2242,11 @@
           ],
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
           "catalog": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1-catalog.log"
+        },
+        "offline_criteria_0766db3": {
+          "scope": "Simulator water levels, admission and readback. Physical tank state and writes require approved model evidence.",
+          "audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-016-018-023-239b426-criteria.md",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
         }
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb017-9008e9a-wb018-9ffc229-review.md",
@@ -2684,13 +2726,13 @@
     },
     {
       "id": "WB-027",
-      "implementation": "IMPLEMENTED",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "73958ad4ef611231034fabef4da23c8cbd0f5e5b",
+      "candidate_sha": "48dbbcb426a31c2f21a22945593146235104deb2",
       "tests": [],
       "blockers": [],
-      "next_action": "Integrate the cleared candidate and verify the combined build.",
+      "next_action": "Simulator schedules. Device timezone and schedule mutation require approved model evidence.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2719,10 +2761,24 @@
           "disposition": "INDEPENDENTLY_CLEARED",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-48dbbcb-wb028-2fa273b-review.md",
           "review_sha256": "3279c60cbfd6b52dde32ec76d8e184ce7622ed127190015946b562c5b01b6491"
+        },
+        "integrated_0766db3": {
+          "candidate": "48dbbcb426a31c2f21a22945593146235104deb2",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-count-48dbbcb-Debug.json"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-48dbbcb-wb028-2fa273b-review.md",
+          "review_sha256": "3279c60cbfd6b52dde32ec76d8e184ce7622ed127190015946b562c5b01b6491",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
+        },
+        "offline_criteria_0766db3": {
+          "scope": "Simulator schedules. Device timezone and schedule mutation require approved model evidence.",
+          "audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-031-6e707a1-criteria.md",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
         }
       },
-      "review": "wb027-schedule-review-result.md identifies DST overlap, lifetime and verification gaps.",
-      "integration_sha": "408cf3506378931486b28908eb0e0aace049db69",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-48dbbcb-wb028-2fa273b-review.md",
+      "integration_sha": "0766db31a28015da4bced2bb6363cabc10c49820",
       "combined_validation": {
         "debug": 17,
         "local": 9,
@@ -2737,17 +2793,17 @@
     },
     {
       "id": "WB-028",
-      "implementation": "IMPLEMENTED",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "a9fa5124373afe1f963a23aebd096fba3d32b2d8",
+      "candidate_sha": "2fa273bd73e775ee29c9c305c6c1970ff9e8089a",
       "tests": [],
       "blockers": [],
-      "next_action": "Integrate the cleared candidate and verify the combined build.",
+      "next_action": "Packaged history and in-memory removal. Real history access and deletion require approved model evidence.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "integration_sha": "408cf3506378931486b28908eb0e0aace049db69",
+      "integration_sha": "0766db31a28015da4bced2bb6363cabc10c49820",
       "combined_validation": {
         "debug": 17,
         "local": 9,
@@ -2777,8 +2833,26 @@
           "disposition": "INDEPENDENTLY_CLEARED",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-48dbbcb-wb028-2fa273b-review.md",
           "review_sha256": "3279c60cbfd6b52dde32ec76d8e184ce7622ed127190015946b562c5b01b6491"
+        },
+        "integrated_0766db3": {
+          "candidate": "2fa273bd73e775ee29c9c305c6c1970ff9e8089a",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb028-relaunch-2fa273b-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb028-relaunch-2fa273b-Local.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb028-relaunch-2fa273b-Pilot.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb028-relaunch-2fa273b-Release.json"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-48dbbcb-wb028-2fa273b-review.md",
+          "review_sha256": "3279c60cbfd6b52dde32ec76d8e184ce7622ed127190015946b562c5b01b6491",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
+        },
+        "offline_criteria_0766db3": {
+          "scope": "Packaged history and in-memory removal. Real history access and deletion require approved model evidence.",
+          "audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-031-6e707a1-criteria.md",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
         }
-      }
+      },
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-48dbbcb-wb028-2fa273b-review.md"
     },
     {
       "id": "WB-029",
@@ -3692,12 +3766,16 @@
       "root_cause": "Decimal construction rejects an out-of-range exponent before recognizing a zero significand.",
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-zero-d2d9115-red-failed-xml",
       "regression": "OkHttpDeviceInventoryGatewayTest.onlyExactBatteryIntegersAreReported",
-      "status": "FIXED_BRANCH_REVIEW_PENDING",
+      "status": "FIXED_REVIEWED_LOCAL",
       "fix": "0ac87b6bd534c7e69b012ec7e642026fe39a5991",
       "green": [
         "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-zero-0ac87b6-Debug.json",
         "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-zero-0ac87b6-Pilot.json"
-      ]
+      ],
+      "verified_integration": "0766db31a28015da4bced2bb6363cabc10c49820",
+      "reviewed_candidate": "994dd9899b593e64bc97a40ec51312ec04dda77c",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-2c46f44-wb010-994dd98-review.md",
+      "integrated_tests": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
     },
     {
       "id": "WB-010-DEF-INVENTORY-MEMBER",
@@ -3711,7 +3789,11 @@
         "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-syntax-63526ac-Debug.json",
         "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-syntax-63526ac-Pilot.json"
       ],
-      "status": "FIXED_BRANCH_REVIEW_PENDING"
+      "status": "FIXED_REVIEWED_LOCAL",
+      "verified_integration": "0766db31a28015da4bced2bb6363cabc10c49820",
+      "reviewed_candidate": "994dd9899b593e64bc97a40ec51312ec04dda77c",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-2c46f44-wb010-994dd98-review.md",
+      "integrated_tests": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
     },
     {
       "id": "WB-010-DEF-INVENTORY-UTF8",
@@ -3725,7 +3807,11 @@
         "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-syntax-63526ac-Debug.json",
         "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-syntax-63526ac-Pilot.json"
       ],
-      "status": "FIXED_BRANCH_REVIEW_PENDING"
+      "status": "FIXED_REVIEWED_LOCAL",
+      "verified_integration": "0766db31a28015da4bced2bb6363cabc10c49820",
+      "reviewed_candidate": "994dd9899b593e64bc97a40ec51312ec04dda77c",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-2c46f44-wb010-994dd98-review.md",
+      "integrated_tests": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
     },
     {
       "id": "WB-033-DEF-DIAGNOSTICS-STOP",
@@ -3734,6 +3820,19 @@
       "root_cause": "The Activity replaces MapScreen with Diagnostics and drops its Stop control during an active observer.",
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-stop-df9cac1-red-failed-xml",
       "regression": "ActiveObservationNavigationTest.diagnosticsKeepsOneTapStopReachableDuringActiveObservation",
+      "status": "FIXED_REVIEWED_LOCAL",
+      "verified_integration": "239b42649a367f085ce76a591b98ce6ef1ac04cf",
+      "reviewed_candidate": "761c9cce13a680d1d6e7335072969da35bab6bc4",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-761c9cc-review.md",
+      "integrated_tests": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json"
+    },
+    {
+      "id": "WB-033-DEF-SOURCE-SCROLL",
+      "feature": "WB-033",
+      "requirement": "WB-033-VAL-01",
+      "root_cause": "The mode banner is inside the sheet scroll container. The selected telemetry source is shown only in a scrolling detail card.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-navigation-e3eb985-red-failed-xml",
+      "regression": "PilotProductNavigationTest.selectedFixtureSourceRemainsVisibleWhileScrollingAndClearsOnDisconnect",
       "status": "RED_CONFIRMED"
     }
   ],
@@ -3755,6 +3854,6 @@
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
   "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
-  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json",
   "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }
