@@ -437,7 +437,10 @@ private fun StatusTruthfulnessCard(uiState: LocalMapUiState) {
             val liveFrame = uiState.sourceKind == com.weback.robot.protocol.local.LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY &&
                 uiState.connectionState == LocalMapConnectionState.STREAMING
             val spokenSummary = stringResource(
-                if (liveFrame) R.string.local_map_spoken_live else R.string.local_map_spoken_not_live,
+                when (uiState.connectionState) {
+                    LocalMapConnectionState.DISCONNECTED, LocalMapConnectionState.ERROR -> R.string.local_map_spoken_terminal
+                    else -> if (liveFrame) R.string.local_map_spoken_live else R.string.local_map_spoken_not_live
+                },
                 uiState.accessibilitySummary
             )
             Text(

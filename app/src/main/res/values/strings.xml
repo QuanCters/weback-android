@@ -79,4 +79,5 @@
     <string name="local_map_status_detail_title">Map Status Detail</string>
     <string name="local_map_spoken_live">LIVE map observation. %1$s</string>
     <string name="local_map_spoken_not_live">NOT LIVE. %1$s</string>
+    <string name="local_map_spoken_terminal">Map status. %1$s</string>
 </resources>
