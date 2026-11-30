@@ -2,6 +2,7 @@ package com.weback.robot.core
 
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -86,7 +87,7 @@ class UnsupportedCleaningStopTest {
                 ui.onNodeWithTag("robot_mode_text").performScrollTo().assertTextEquals("CLEAN")
                 ui.onNodeWithTag("btn_stop_cleaning").performScrollTo().assertIsNotEnabled()
                     .performTouchInput { click() }
-                ui.waitForIdle()
+                ui.runOnIdle { scheduler.runCurrent() }
                 assertEquals(listOf(RobotCommand.CLEAN), calls.toList())
 
                 ui.onNodeWithTag("btn_open_local_map").performScrollTo().performClick()
@@ -102,7 +103,7 @@ class UnsupportedCleaningStopTest {
                 assertTrue("Map stream finished", stopped.get())
                 assertEquals(LocalMapTerminalReason.USER_STOPPED, container.localMapRepository.state.value.terminalReason)
 
-                ui.onNodeWithTag("btn_back_to_simulator").performScrollTo().performClick()
+                ui.onNodeWithTag("btn_back_to_simulator").assertIsDisplayed().performClick()
                 ui.onNodeWithTag("robot_mode_text").performScrollTo().assertTextEquals("CLEAN")
                 assertEquals(listOf(RobotCommand.CLEAN), calls.toList())
             }
