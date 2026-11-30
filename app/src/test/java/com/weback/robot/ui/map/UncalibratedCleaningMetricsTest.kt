@@ -1,6 +1,12 @@
 package com.weback.robot.ui.map
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -50,6 +56,36 @@ class UncalibratedCleaningMetricsTest {
         assertFalse(showsEstimate(listOf("Maps: 64", "Map Age: 1000 ms", "Zoom: 125%")))
     }
 
+    private fun screenShowsEstimate(): Boolean {
+        val nodes = screen.onAllNodes(
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.Text) or
+                SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription),
+            useUnmergedTree = true
+        ).fetchSemanticsNodes()
+        val texts = nodes.flatMap { node ->
+            node.config.getOrElse(SemanticsProperties.Text) { emptyList() }.map { it.text }
+        }
+        val descriptions = nodes.flatMap { node ->
+            node.config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
+        }
+        return showsEstimate(texts) || showsEstimate(descriptions)
+    }
+
+    @Test fun detectsUnitsBeforeTheirValues() {
+        assertTrue(showsEstimate(listOf("Cleaning area (m²):", "6")))
+        assertTrue(showsEstimate(listOf("Cleaning progress (%): 34")))
+    }
+
+    @Test fun detectsAReadingExposedOnlyAsAStateDescription() {
+        screen.setContent { Box(Modifier.semantics { stateDescription = "Cleaning progress: 34%" }) }
+        assertTrue(screenShowsEstimate())
+    }
+
+    @Test fun detectsDeterminateProgressWithoutVisibleText() {
+        screen.setContent { Box(Modifier.semantics { progressBarRangeInfo = ProgressBarRangeInfo(.34f, 0f..1f) }) }
+        assertTrue(screenShowsEstimate())
+    }
+
     @Test fun sixtyFourUncalibratedMapsNeverRenderCleaningAreaOrProgress() {
         val scheduler = TestCoroutineScheduler()
         val dispatcher = StandardTestDispatcher(scheduler)
@@ -77,19 +113,7 @@ class UncalibratedCleaningMetricsTest {
                 scheduler.runCurrent()
                 screen.onNodeWithTag("local_map_counters_label")
                     .assertTextEquals("Maps: $count | Aux: 0 | Trajectory (opaque counts only): 0")
-                val nodes = screen.onAllNodes(
-                    SemanticsMatcher.keyIsDefined(SemanticsProperties.Text) or
-                        SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription),
-                    useUnmergedTree = true
-                ).fetchSemanticsNodes()
-                val texts = nodes.flatMap { node ->
-                    node.config.getOrElse(SemanticsProperties.Text) { emptyList() }.map { it.text }
-                }
-                val descriptions = nodes.flatMap { node ->
-                    node.config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
-                }
-                assertFalse("Visible estimate after map $count: $texts", showsEstimate(texts))
-                assertFalse("Spoken estimate after map $count: $descriptions", showsEstimate(descriptions))
+                assertFalse("Cleaning estimate after map $count", screenShowsEstimate())
             }
         } finally {
             repository.close()
