@@ -415,6 +415,16 @@ class Fct004CLiveWorkflowActivityTest {
                     composeRule.onAllNodesWithText("Stale inventory reading").fetchSemanticsNodes().isNotEmpty()
                 }
                 card.assertTextContains("Stale inventory reading")
+                card.assertTextContains("Read age at last display update: 30 s")
+                card.assertTextContains("Snapshot: Battery=95% | Mode=DOCK | Error=0")
+                nowMs.set(84_001L)
+                composeRule.waitUntil(5_000L) {
+                    composeRule.onAllNodesWithText("Read age at last display update: 31 s")
+                        .fetchSemanticsNodes().isNotEmpty()
+                }
+                card.assertTextContains("Read age at last display update: 31 s")
+                card.assertTextContains("Stale inventory reading")
+                card.assertTextContains("Snapshot: Battery=95% | Mode=DOCK | Error=0")
                 assertEquals("Retained display must not refresh over the network", 3, server.requestCount)
                 composeRule.onNodeWithTag("btn_pilot_close_sheet").performClick()
                 composeRule.waitForIdle()
