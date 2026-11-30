@@ -107,10 +107,8 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [
-        "REP-011-ORACLE"
-      ],
-      "next_action": "Retain all 19 confirmed failures. Await resolution of the signed partial-frame anchor, then exercise the outstanding row.",
+      "blockers": [],
+      "next_action": "Run corrected TEST-REP-011 on the historical baseline, retain its behavioral RED and continue the signed replay task order.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -118,7 +116,7 @@
         "base": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
         "test_commit": "ee0c77ce8dab13ff8667495cbaa1345dad48b40d",
         "executed_behavioral_red": 19,
-        "remaining": "TEST-REP-011 owner disposition"
+        "remaining": "TEST-REP-011 corrected, baseline execution pending."
       }
     },
     {
@@ -552,7 +550,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "a73d76cf930639a2f19a5b9f1b879762f4464024",
+      "candidate_sha": "67629159a18de2f754b95cf783bcfb2112b4f688",
       "tests": [
         {
           "requirement": "WB-013-REQ-01",
@@ -578,25 +576,27 @@
         }
       ],
       "blockers": [],
-      "next_action": "Verify follow-up WB-014-DEF-05 ordering at simulator close and obtain independent delta review.",
-      "integration": "ISOLATED_WORKTREE",
+      "next_action": "Collect full integrated debug/local/pilot tests and APK results. Physical command authorization remains outstanding.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
-        "revision": "a73d76cf930639a2f19a5b9f1b879762f4464024",
-        "debug": 65,
-        "failures": 0,
+        "revision": "67629159a18de2f754b95cf783bcfb2112b4f688",
+        "debug": 68,
         "errors": 0,
+        "failures": 0,
         "skipped": 0,
-        "log": "wb013-014-dispatch-feedback-green.log"
-      }
+        "scope": "Simulator close-handoff and control neighbors"
+      },
+      "integration_sha": "6979d3bac3d994002f6040169c37480493548469",
+      "review": "Independent wb013-atomic-review-result.md cleared the close-ordering delta at 6762915."
     },
     {
       "id": "WB-014",
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "a73d76cf930639a2f19a5b9f1b879762f4464024",
+      "candidate_sha": "67629159a18de2f754b95cf783bcfb2112b4f688",
       "tests": [
         {
           "requirement": "WB-014-REQ-01",
@@ -641,21 +641,34 @@
           ],
           "result": "PASS",
           "scope": "Offline software"
+        },
+        {
+          "requirement": "WB-014-REQ-01",
+          "validation_id": "WB-014-VAL-01",
+          "case": "DashboardCommandOutcomeTest.closeAtWorkerTimeoutRegistrationPreventsSimulatorSend",
+          "oracle": "Close wins before handoff. Count zero accepted simulator submissions and retain robot mode.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Offline software"
         }
       ],
       "blockers": [],
-      "next_action": "Verify follow-up WB-014-DEF-05 ordering at simulator close and obtain independent delta review.",
-      "integration": "ISOLATED_WORKTREE",
+      "next_action": "Collect full integrated debug/local/pilot tests and APK results. Physical command authorization remains outstanding.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
-        "revision": "a73d76cf930639a2f19a5b9f1b879762f4464024",
-        "debug": 65,
-        "failures": 0,
+        "revision": "67629159a18de2f754b95cf783bcfb2112b4f688",
+        "debug": 68,
         "errors": 0,
+        "failures": 0,
         "skipped": 0,
-        "log": "wb013-014-dispatch-feedback-green.log"
-      }
+        "scope": "Simulator close-handoff and control neighbors"
+      },
+      "integration_sha": "6979d3bac3d994002f6040169c37480493548469",
+      "review": "Independent wb013-atomic-review-result.md cleared the close-ordering delta at 6762915."
     },
     {
       "id": "WB-015",
@@ -920,8 +933,8 @@
         }
       ],
       "blockers": [],
-      "next_action": "Review and integrate the observed synthetic fixture. Model-specific cloud geometry and live permission remain unresolved.",
-      "integration": "ISOLATED_WORKTREE",
+      "next_action": "Retain live permission and physical geometry obligations. Verify subsequent integrated candidate.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
@@ -933,7 +946,17 @@
         "skipped": 0,
         "log": "wb022-render-android.log"
       },
-      "review": "Epoch and JSON blockers repaired, renderer delta awaiting independent review."
+      "review": "Independent renderer/epoch delta cleared at 1b383cb.",
+      "integration_sha": "a3900ad3a0a59d33b6e2021ed35eb8130ab444c4",
+      "integration_validation": {
+        "revision": "a3900ad3a0a59d33b6e2021ed35eb8130ab444c4",
+        "debug": 21,
+        "pilot": 21,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "log": "integrated-a3900ad-targeted.log"
+      }
     },
     {
       "id": "WB-023",
@@ -1180,7 +1203,7 @@
       "cause": "Repository deadlines use live time and the ViewModel masks pause outside STREAMING.",
       "evidence": "REP001_CURRENT_BEHAVIOR_AUDIT.md",
       "regression_oracle": "REP001_REGRESSION_MATRIX.json",
-      "red": "19 designated rows failed behaviorally at ee0c77ce on baseline 68d2aea8. TEST-REP-011 awaits oracle resolution.",
+      "red": "19 designated behavioral REDs at ee0c77ce on baseline 68d2aea8. TEST-REP-011 correction approved at 4c4b1e0, behavioral result pending.",
       "green": "NOT_RUN"
     },
     {
@@ -1468,8 +1491,10 @@
       "root_cause": "Worker eligibility check and simulator handoff had different linearization points.",
       "red": "wb013-atomic-send-red.xml",
       "regression": "DashboardCommandOutcomeTest.closeAtWorkerTimeoutRegistrationPreventsSimulatorSend",
-      "fix_sha": null,
-      "status": "RED_CONFIRMED"
+      "fix_sha": "67629159a18de2f754b95cf783bcfb2112b4f688",
+      "status": "FIXED_REVIEWED_LOCALLY_INTEGRATED",
+      "review": "wb013-atomic-review-result.md",
+      "green": "68 targeted debug tests passed at 6762915; combined full verification pending."
     },
     {
       "id": "WB-022-DEF-01",
@@ -1480,7 +1505,9 @@
       "red": "wb022-epoch-red.xml",
       "regression": "OfflineCloudMapFixtureTest.delayedConnectCannotReviveAnInvalidatedMap",
       "fix_sha": "380fdba1b0b717df22f85a91800e82fb6f3d6a53",
-      "status": "FIXED_BRANCH_TARGETED"
+      "status": "FIXED_REVIEWED_LOCALLY_INTEGRATED",
+      "integration_sha": "a3900ad3a0a59d33b6e2021ed35eb8130ab444c4",
+      "green_integration": "integrated-a3900ad-targeted.log: 21 debug and 21 pilot, zero failure/error/skip."
     },
     {
       "id": "WB-022-DEF-02",
@@ -1491,7 +1518,40 @@
       "red": "wb022-escape-red.xml",
       "regression": "OfflineCloudMapFixtureTest.unicodeEscapesRequireAsciiHexDigitsInCompressedDescriptors",
       "fix_sha": "62b9c3adc0a7d3b2e802df63322e4ebf08e37e8e",
-      "status": "FIXED_BRANCH_TARGETED"
+      "status": "FIXED_REVIEWED_LOCALLY_INTEGRATED",
+      "integration_sha": "a3900ad3a0a59d33b6e2021ed35eb8130ab444c4",
+      "green_integration": "integrated-a3900ad-targeted.log: 21 debug and 21 pilot, zero failure/error/skip."
+    },
+    {
+      "id": "WB-028-DEF-01",
+      "feature": "WB-028",
+      "requirement": "WB-028-REQ-01",
+      "status": "RED_CONFIRMED",
+      "symptom": "History draft fails the domain dependency guard.",
+      "root_cause": "CleaningHistory holds a coroutine StateFlow inside the domain package.",
+      "regression": "DomainPurityTest",
+      "red": "wb028-domain-purity-red.xml",
+      "green": "Pending Android verification."
+    },
+    {
+      "id": "WB-027-DEF-01",
+      "feature": "WB-027",
+      "requirement": "WB-027-REQ-02",
+      "status": "FIX_IN_VERIFICATION",
+      "symptom": "Ambiguous weekly time can pass during the fall-back overlap.",
+      "root_cause": "Rollover compared local clock time even when a second physical occurrence remained.",
+      "red": "wb-027/sessions/01a22a7f-97a7-7fb1-99aa-a358cf88b1be/overlap-red.log",
+      "green": "Cached fixture checks passed, production transport Gradle check pending."
+    },
+    {
+      "id": "WB-027-DEF-02",
+      "feature": "WB-027",
+      "requirement": "WB-027-REQ-03",
+      "status": "FIX_IN_VERIFICATION",
+      "symptom": "Closed simulator still admits a retained schedule confirmation.",
+      "root_cause": "Editor and in-memory schedule model outlived simulator authority.",
+      "red": "wb-027/sessions/01a22a7f-97a7-7fb1-99aa-a358cf88b1be/close-red.log",
+      "green": "Cached fixture checks passed, production transport Gradle check pending."
     }
   ],
   "approval_register": "approval-register.md",
@@ -1499,7 +1559,7 @@
   "blocker_register": {
     "MODEL-EVIDENCE": "Consult feature-specific U IDs and activation conditions in protocol-evidence.md and the feature index.",
     "PHYSICAL": "No active hardware, cloud, WAN, firmware or release authorization in this execution.",
-    "REP-011-ORACLE": "TEST-REP-011 expects a 15000 ms partial-frame deadline 1 ms after its first byte. Proposed correction sets first byte to playback 0 and pauses at 14999. Other rows proceed.",
+    "REP-011-ORACLE": "RESOLVED by QuanCters as PO and Lead. Fixture correction and approval recorded at 4c4b1e0994b924a1e8b7b72b38c30436af9edcff. Behavioral baseline run pending.",
     "U03-U06-CALIBRATION": "No externally labelled metric landmarks, units, orientation or occupancy labels for the observed R8S LAN raster. Require held-out evidence before physical interpretation.",
     "U04-TRAJECTORY": "Opaque eight-byte slots have no confirmed coordinate encoding or order. Require time-aligned observations from distinct runs.",
     "REPLAY-PAUSE-TEST-TIMING": "LocalReplayViewerTest synthetic asset replay uses an 80 ms wall-clock step. At 3a99703 the test observed terminal DISCONNECTED / STALE before Pause. Evidence: wb020-neighbor-intermittent.xml. Preserve assertions and investigate deterministic scheduling with the replay owner. Open after the later green integrated run."
