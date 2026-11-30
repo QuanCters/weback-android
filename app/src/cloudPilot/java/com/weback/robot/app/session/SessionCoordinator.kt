@@ -78,6 +78,13 @@ class SessionCoordinator(
 
     private val startup = tokenStore as? SessionStartupInspection
 
+    private val storageOwner = Any()
+    private var activeWriteSubmission = 0L
+    private data class Submission(val account: String, val order: Long, var callers: Int = 0)
+    private var pendingSubmission: Submission? = null
+
+    private suspend fun clearStorage() = startup?.clearFor(storageOwner) ?: tokenStore.clear()
+
     private val startupEpoch = activeEpoch
     private var lastInvalidationEpoch = 0L
     private val startupObservation = startup?.observe { reason ->
@@ -121,26 +128,45 @@ class SessionCoordinator(
      */
     suspend fun switchAccount(credentials: AuthCredentials): AuthResult = signIn(credentials)
 
-    suspend fun signIn(credentials: AuthCredentials): AuthResult = try {
-        admitSignIn(credentials)
-    } finally {
-        credentials.wipeSecret()
+    suspend fun signIn(credentials: AuthCredentials): AuthResult {
+        val accountKey = "${credentials.regionCallingCode.trim()}|${credentials.account.trim()}"
+        val (invalidationAtEntry, submission) = synchronized(commitLock) {
+            val current = startup?.let { store ->
+                val request = pendingSubmission?.takeIf { it.account == accountKey }
+                    ?: Submission(accountKey, store.nextSubmission()).also { pendingSubmission = it }
+                request.callers++
+                request
+            }
+            lastInvalidationEpoch to current
+        }
+        return try {
+            admitSignIn(credentials, accountKey, invalidationAtEntry, submission)
+        } finally {
+            credentials.wipeSecret()
+            if (submission != null) synchronized(commitLock) {
+                submission.callers--
+                if (submission.callers == 0 && pendingSubmission === submission) pendingSubmission = null
+            }
+        }
     }
 
-    private suspend fun admitSignIn(credentials: AuthCredentials): AuthResult {
-        val invalidationAtEntry = synchronized(commitLock) { lastInvalidationEpoch }
-        if (startup != null && startupObservation != null) {
+    private suspend fun admitSignIn(
+        credentials: AuthCredentials,
+        accountKey: String,
+        invalidationAtEntry: Long,
+        submission: Submission?
+    ): AuthResult {
+        if (startupObservation != null) {
             val freshSubmission = startupObservation.isCompleted
-            if (startupObservation.await() == AuthFailureReason.StorageFailure &&
-                (!freshSubmission || !startup.retryCleanup())
-            ) return AuthResult.Failure(AuthFailureReason.StorageFailure, "Prior session cleanup failed")
+            if (startupObservation.await() == AuthFailureReason.StorageFailure && !freshSubmission) {
+                return AuthResult.Failure(AuthFailureReason.StorageFailure, "Prior session cleanup failed")
+            }
         }
-        val accountKey = "${credentials.regionCallingCode.trim()}|${credentials.account.trim()}"
 
         // Collapse concurrent signIn calls for the exact same account into one dispatch,
         // while allowing a different account (Account A -> B replacement) to supersede cleanly.
         val (joinExisting, attemptEpoch, myDeferred, listenersToNotify, previousEpochToInvalidate) = synchronized(commitLock) {
-            if (lastInvalidationEpoch != invalidationAtEntry) {
+            if (lastInvalidationEpoch != invalidationAtEntry || pendingSubmission !== submission) {
                 return AuthResult.Failure(AuthFailureReason.TokenExpiredOrRevoked, "Session changed during admission")
             }
             val existing = inFlightSignInDeferred
@@ -150,6 +176,7 @@ class SessionCoordinator(
                 val hasActiveOrPrior = activeEpoch > 1L || _sessionState.value !is SessionState.SignedOut
                 val prevEpoch = if (hasActiveOrPrior) activeEpoch else null
                 val newEpoch = ++activeEpoch
+                activeWriteSubmission = submission?.order ?: 0L
                 _sessionState.value = SessionState.Authenticating
                 inFlightRefreshDeferred = null
                 val deferred = CompletableDeferred<AuthResult>()
@@ -239,10 +266,18 @@ class SessionCoordinator(
                         "Session superseded prior to replacement storage cleanup"
                     )
                 }
+                if (startup != null && !startup.retryCleanup()) {
+                    synchronized(commitLock) {
+                        if (activeEpoch == attemptEpoch) {
+                            _sessionState.value = stateMachine.toReauthenticationRequired(attemptEpoch, AuthFailureReason.StorageFailure)
+                        }
+                    }
+                    return@withLock AuthResult.Failure(AuthFailureReason.StorageFailure, "Prior session cleanup failed")
+                }
                 if (!mustWipe) {
                     return@withLock null
                 }
-                when (val clearRes = tokenStore.clear()) {
+                when (val clearRes = clearStorage()) {
                     TokenClearResult.Success -> {
                         synchronized(commitLock) {
                             requiresPriorStorageClearBeforeActivation = false
@@ -310,8 +345,8 @@ class SessionCoordinator(
 
         return persistenceMutex.withLock {
             // Check ownership & expiry BEFORE touching disk inside serialized persistence worker (IC-302, FIX-303)
-            val preWriteValid = synchronized(commitLock) { activeEpoch == capturedEpoch } && currentCoroutineContext().isActive
-            if (!preWriteValid) {
+            val submission = synchronized(commitLock) { activeWriteSubmission.takeIf { activeEpoch == capturedEpoch } }
+            if (submission == null || !currentCoroutineContext().isActive) {
                 return@withLock AuthResult.Failure(
                     AuthFailureReason.TokenExpiredOrRevoked,
                     "Session superseded before durable persistence"
@@ -333,7 +368,7 @@ class SessionCoordinator(
                 }
                 if (shouldWipePrior) {
                     withContext(NonCancellable) {
-                        if (tokenStore.clear() is TokenClearResult.Success) {
+                        if (clearStorage() is TokenClearResult.Success) {
                             synchronized(commitLock) { requiresPriorStorageClearBeforeActivation = false }
                         }
                     }
@@ -362,7 +397,7 @@ class SessionCoordinator(
             )
 
             val saveResult = withContext(NonCancellable) {
-                tokenStore.save(record)
+                startup?.saveFor(storageOwner, submission, record) ?: tokenStore.save(record)
             }
 
             if (saveResult is TokenSaveResult.Failure) {
@@ -374,7 +409,7 @@ class SessionCoordinator(
                 }
                 if (shouldWipePriorBlob) {
                     withContext(NonCancellable) {
-                        when (tokenStore.clear()) {
+                        when (clearStorage()) {
                             TokenClearResult.Success -> synchronized(commitLock) {
                                 requiresPriorStorageClearBeforeActivation = false
                                 if (committedStorageEpoch < capturedEpoch) committedStorageEpoch = 0L
@@ -435,7 +470,7 @@ class SessionCoordinator(
                 withContext(NonCancellable) {
                     val stillSafeToWipe = synchronized(commitLock) { committedStorageEpoch <= capturedEpoch }
                     if (stillSafeToWipe) {
-                        when (tokenStore.clear()) {
+                        when (clearStorage()) {
                             TokenClearResult.Success -> synchronized(commitLock) {
                                 requiresPriorStorageClearBeforeActivation = false
                                 if (committedStorageEpoch <= capturedEpoch) committedStorageEpoch = 0L
@@ -497,12 +532,12 @@ class SessionCoordinator(
         return withContext(NonCancellable) {
             persistenceMutex.withLock {
                 val shouldClear = synchronized(commitLock) {
-                    requiresPriorStorageClearBeforeActivation || committedStorageEpoch < logoutEpoch
+                    committedStorageEpoch < logoutEpoch
                 }
                 if (!shouldClear) {
                     return@withLock LogoutResult.DurableSuccess
                 }
-                when (val clearResult = tokenStore.clear()) {
+                when (val clearResult = clearStorage()) {
                     TokenClearResult.Success -> {
                         synchronized(commitLock) {
                             requiresPriorStorageClearBeforeActivation = false
@@ -551,7 +586,7 @@ class SessionCoordinator(
                 e to epochListeners.toList()
             }
             notifyEpochListeners(restoreEpoch, epochListenersSnap)
-            when (tokenStore.load()) {
+            when (startup?.loadFor(storageOwner) ?: tokenStore.load()) {
                 TokenLoadResult.Empty -> {
                     synchronized(commitLock) {
                         requiresPriorStorageClearBeforeActivation = false
@@ -574,7 +609,7 @@ class SessionCoordinator(
                     }
                 }
                 is TokenLoadResult.Loaded -> {
-                    val clearResult = withContext(NonCancellable) { tokenStore.clear() }
+                    val clearResult = withContext(NonCancellable) { clearStorage() }
                     synchronized(commitLock) {
                         requiresPriorStorageClearBeforeActivation = clearResult is TokenClearResult.Failure
                         if (clearResult is TokenClearResult.Success) {
@@ -732,10 +767,10 @@ class SessionCoordinator(
         withContext(NonCancellable) {
             persistenceMutex.withLock {
                 val shouldWipe = synchronized(commitLock) {
-                    requiresPriorStorageClearBeforeActivation || committedStorageEpoch < newEpoch
+                    committedStorageEpoch < newEpoch
                 }
                 if (shouldWipe) {
-                    when (val clearRes = tokenStore.clear()) {
+                    when (val clearRes = clearStorage()) {
                         TokenClearResult.Success -> synchronized(commitLock) {
                             requiresPriorStorageClearBeforeActivation = false
                             if (committedStorageEpoch < newEpoch) committedStorageEpoch = 0L

@@ -6,6 +6,7 @@ import com.weback.robot.security.TokenClearResult
 import com.weback.robot.security.TokenLoadResult
 import com.weback.robot.security.TokenSaveResult
 import com.weback.robot.security.TokenStore
+import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -23,6 +24,9 @@ internal class SessionStartupInspection(
     private val io: CoroutineDispatcher
 ) : TokenStore {
     private val writes = Mutex()
+    private val submissions = AtomicLong()
+    private var lastSavedSubmission = 0L
+    private var recordOwner: Any? = null
     private var needsCleanup = false
     private val inspected = scope.async(io) {
         try {
@@ -53,21 +57,39 @@ internal class SessionStartupInspection(
         !needsCleanup || withContext(io) { clearStore() } is TokenClearResult.Success
     }
 
-    override suspend fun load(): TokenLoadResult {
-        inspected.await()
-        return writes.withLock { store.load() }
-    }
+    fun nextSubmission() = submissions.incrementAndGet()
 
-    override suspend fun save(record: PersistedSessionRecord): TokenSaveResult {
+    // The TokenStore interface uses its own identity. Each coordinator supplies a private identity.
+    override suspend fun load() = loadFor(this)
+    override suspend fun save(record: PersistedSessionRecord) = saveFor(this, nextSubmission(), record)
+    override suspend fun clear() = clearFor(this)
+
+    suspend fun loadFor(owner: Any): TokenLoadResult {
         inspected.await()
         return writes.withLock {
-            if (needsCleanup) TokenSaveResult.Failure("STARTUP_STORAGE_UNRESOLVED") else store.save(record)
+            if (recordOwner != null && recordOwner !== owner) TokenLoadResult.Empty else store.load()
         }
     }
 
-    override suspend fun clear(): TokenClearResult {
+    suspend fun saveFor(owner: Any, submission: Long, record: PersistedSessionRecord): TokenSaveResult {
         inspected.await()
-        return writes.withLock { clearStore() }
+        return writes.withLock {
+            if (needsCleanup) return@withLock TokenSaveResult.Failure("SESSION_STORAGE_UNRESOLVED")
+            if (submission < lastSavedSubmission) return@withLock TokenSaveResult.Failure("SESSION_SUPERSEDED")
+            val result = store.save(record)
+            if (result is TokenSaveResult.Success) {
+                recordOwner = owner
+                lastSavedSubmission = submission
+            }
+            result
+        }
+    }
+
+    suspend fun clearFor(owner: Any): TokenClearResult {
+        inspected.await()
+        return writes.withLock {
+            if (recordOwner != null && recordOwner !== owner) TokenClearResult.Success else clearStore()
+        }
     }
 
     private suspend fun clearStore(): TokenClearResult {
@@ -79,6 +101,7 @@ internal class SessionStartupInspection(
             TokenClearResult.Failure("SESSION_STORAGE_CLEAR_FAILED")
         }
         needsCleanup = result is TokenClearResult.Failure
+        if (result is TokenClearResult.Success) recordOwner = null
         return result
     }
 }
