@@ -450,6 +450,7 @@ class Fct004AcceptanceRemediationTest {
             assertTrue(controller.activatePilot(buildContext("FCT004-FIX405-R3", originHttp, server.port)) is GateActivationResult.Activated)
             val run3Arrived = java.util.concurrent.CountDownLatch(1)
             val reqCounter = java.util.concurrent.atomic.AtomicInteger(0)
+            val responsePort = server.port
             server.dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
                 override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest): MockResponse {
                     return if (reqCounter.incrementAndGet() == 1) {
@@ -457,11 +458,11 @@ class Fct004AcceptanceRemediationTest {
                         Thread.sleep(400)
                         MockResponse()
                             .setResponseCode(200)
-                            .setBody("""{"code":1,"data":{"api_url":"$originHttp/api","wss_url":"ws://127.0.0.1:${server.port}/ws","region_name":"us","jwt_token":"jwt-stale-run3","expired_time":3600}}""")
+                            .setBody("""{"code":1,"data":{"api_url":"$originHttp/api","wss_url":"ws://127.0.0.1:$responsePort/ws","region_name":"us","jwt_token":"jwt-stale-run3","expired_time":3600}}""")
                     } else {
                         MockResponse()
                             .setResponseCode(200)
-                            .setBody("""{"code":1,"data":{"api_url":"$originHttp/api","wss_url":"ws://127.0.0.1:${server.port}/ws","region_name":"us","jwt_token":"jwt-fresh-run4","expired_time":3600}}""")
+                            .setBody("""{"code":1,"data":{"api_url":"$originHttp/api","wss_url":"ws://127.0.0.1:$responsePort/ws","region_name":"us","jwt_token":"jwt-fresh-run4","expired_time":3600}}""")
                     }
                 }
             }

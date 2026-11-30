@@ -6,6 +6,7 @@ import com.weback.robot.domain.model.InventoryState
 import com.weback.robot.domain.model.SessionState
 import com.weback.robot.protocol.inventory.DeviceInventoryGateway
 import com.weback.robot.protocol.inventory.InventoryFetchResult
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -69,7 +70,10 @@ class DeviceInventoryRepository(
             ++refreshGeneration
         }
 
-        return when (val fetchResult = inventoryGateway.fetchThings(authorized.session)) {
+        val fetchResult = withContext(sessionCoordinator.callsForEpoch(capturedEpoch)) {
+            inventoryGateway.fetchThings(authorized.session)
+        }
+        return when (fetchResult) {
             is InventoryFetchResult.Success -> synchronized(lock) {
                 if (sessionCoordinator.currentEpoch() != capturedEpoch || generation != refreshGeneration) {
                     return@synchronized RefreshResult(_inventoryState.value)

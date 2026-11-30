@@ -23,6 +23,7 @@ import com.weback.robot.security.NoOpDiagnosticLogger
 import com.weback.robot.security.OkHttpSecurityGuard
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.coroutineContext
+import com.weback.robot.security.useSessionResponse
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -121,7 +122,7 @@ class OkHttpDeviceInventoryGateway(
                 }
                 val request = requestBuilder.build()
 
-                effectiveClient.newCall(request).execute().use { response ->
+                effectiveClient.newCall(request).useSessionResponse { response ->
                     val latency = (authClock.elapsedRealtimeMs() - startedMs).coerceAtLeast(0L)
                     logger.log(
                         DiagnosticEvent(

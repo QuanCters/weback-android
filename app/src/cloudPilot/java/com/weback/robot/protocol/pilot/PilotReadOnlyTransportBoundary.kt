@@ -45,6 +45,7 @@ import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.StateFlow
+import com.weback.robot.security.useSessionResponse
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -597,7 +598,7 @@ class PilotCapabilityRestrictedAuthGateway(
                 }
                 val request = requestBuilder.build()
 
-                perCallClient.newCall(request).execute().use { response ->
+                perCallClient.newCall(request).useSessionResponse { response ->
                     val latency = (authClock.elapsedRealtimeMs() - startedMs).coerceAtLeast(0L)
                     logger.log(
                         DiagnosticEvent(
