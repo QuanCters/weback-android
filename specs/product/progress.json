@@ -1221,7 +1221,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Verify empty containers at levels 32 and 33 and correct the inventory depth boundary.",
+      "next_action": "Pin the authorized request-envelope boundary with a direct caller regression before independent review.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -1380,6 +1380,15 @@
           "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-depth-7240359-Pilot.log",
           "classification": "FAIL",
           "observed": "UncompletedCoroutinesError in expiredTargetAuthorizationCannotDispatchMovement. Worker lost before final XML archive."
+        },
+        "depth_http_7240359": {
+          "disposition": "GREEN_REVIEW_PENDING",
+          "candidate": "7240359c38c57c7c4a3a32ad9d62dd10bfdf9cce",
+          "reports": {
+            "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-depth-clean-7240359-Pilot.json",
+            "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-depth-7240359-Debug.json"
+          },
+          "isolated_expiry": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-expiry-clean-7240359.json"
         }
       },
       "integration_sha": "3a0a71b0e04d6db28f58e64bd9178638ee4f4d82"
