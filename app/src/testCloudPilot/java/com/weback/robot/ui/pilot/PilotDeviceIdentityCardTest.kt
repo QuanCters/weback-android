@@ -55,6 +55,8 @@ class PilotDeviceIdentityCardTest {
             )
         }
         val summary = composeTestRule.onNodeWithTag("target_inventory_summary").performScrollTo()
+        summary.assertTextContains("Read age unavailable", substring = true)
+        summary.assertTextContains("Historical cloud inventory snapshot", substring = true)
         summary.assertTextContains("Battery=Unavailable | Mode=CHARGING | Error=Unavailable", substring = true)
         composeTestRule.runOnIdle {
             snapshot.value = snapshot.value.copy(batteryPercentage = 0, mode = null, errorCode = 0)

@@ -31,6 +31,7 @@ import com.weback.robot.domain.pilot.PilotOperation
 import com.weback.robot.domain.pilot.ReadOnlyPilotGuard
 import com.weback.robot.domain.pilot.ReadOnlyTelemetrySnapshot
 import com.weback.robot.domain.pilot.RuntimeAppIdentity
+import com.weback.robot.domain.pilot.TargetInventorySummary
 import com.weback.robot.protocol.RobotTransport
 import com.weback.robot.protocol.pilot.PilotAdmissionContextElement
 import com.weback.robot.protocol.pilot.PilotCapabilityRestrictedAuthGateway
@@ -113,8 +114,8 @@ class PilotSessionController(
     private val _lastObservedOrigins = MutableStateFlow<com.weback.robot.domain.pilot.ObservedOriginSummary?>(null)
     val lastObservedOrigins: StateFlow<com.weback.robot.domain.pilot.ObservedOriginSummary?> = _lastObservedOrigins.asStateFlow()
 
-    private val _lastTargetInventory = MutableStateFlow<com.weback.robot.domain.pilot.TargetInventorySummary?>(null)
-    val lastTargetInventory: StateFlow<com.weback.robot.domain.pilot.TargetInventorySummary?> = _lastTargetInventory.asStateFlow()
+    private val _lastTargetInventory = MutableStateFlow<TargetInventorySummary?>(null)
+    val lastTargetInventory: StateFlow<TargetInventorySummary?> = _lastTargetInventory.asStateFlow()
 
     private val _remainingObservationMs = MutableStateFlow(0L)
     val remainingObservationMs: StateFlow<Long> = _remainingObservationMs.asStateFlow()
@@ -481,6 +482,13 @@ class PilotSessionController(
     }
 
     suspend fun refreshReadOnlyInventory(): Boolean {
+        val state = refreshReadOnlyInventory(null)?.state
+        return state is InventoryState.Loaded || state is InventoryState.Empty
+    }
+
+    private suspend fun refreshReadOnlyInventory(
+        expectedGeneration: Long?
+    ): DeviceInventoryRepository.RefreshResult? {
         val capturedEpoch: Long
         val capturedGeneration: Long
         var abortNow: PilotAbortReason? = null
@@ -488,6 +496,7 @@ class PilotSessionController(
         synchronized(stateLock) {
             capturedEpoch = pilotEpoch
             capturedGeneration = gate.currentGeneration()
+            if (expectedGeneration != null && capturedGeneration != expectedGeneration) return null
             val check = gate.authorizeOperation(PilotOperation.USER_THING_LIST_GET, authClock.elapsedRealtimeMs())
             when {
                 check is GateCheckResult.Denied -> abortNow = check.reason
@@ -512,13 +521,13 @@ class PilotSessionController(
         }
         if (abortNow != null) {
             emergencyDisconnectAndWipe(abortNow!!, expectedGeneration = capturedGeneration)
-            return false
+            return null
         }
 
         _isOperationInFlight.value = true
-        val state = try {
+        val refresh = try {
             withContext(PilotAdmissionContextElement(requireNotNull(inventoryTicket))) {
-                inventoryRepository.refreshInventory()
+                inventoryRepository.refreshWithReceipt()
             }
         } finally {
             synchronized(stateLock) {
@@ -533,24 +542,27 @@ class PilotSessionController(
                 gate.isAuthorized
         }
         if (!stillCurrent) {
-            return false
+            return null
         }
-        return state is InventoryState.Loaded || state is InventoryState.Empty
+        return refresh
     }
 
-    suspend fun fetchAndValidateTargetInventory(): com.weback.robot.domain.pilot.TargetInventorySummary? {
+    internal fun inventoryReadAgeMs(summary: TargetInventorySummary): Long? =
+        summary.readAgeMs(authClock.elapsedRealtimeMs())
+
+    suspend fun fetchAndValidateTargetInventory(): TargetInventorySummary? = fetchAndValidateTargetInventory {}
+
+    internal suspend fun fetchAndValidateTargetInventory(
+        beforeConsumption: suspend () -> Unit
+    ): TargetInventorySummary? {
         val (capturedEpoch, capturedGeneration, activeCtx) = synchronized(stateLock) {
             Triple(pilotEpoch, gate.currentGeneration(), gate.currentContext)
         }
         if (activeCtx == null) {
             return null
         }
-        val check = gate.authorizeOperation(PilotOperation.USER_THING_LIST_GET, authClock.elapsedRealtimeMs())
-        if (check is GateCheckResult.Denied) {
-            emergencyDisconnectAndWipe(check.reason, expectedGeneration = capturedGeneration)
-            return null
-        }
-        if (!refreshReadOnlyInventory()) {
+        val response = refreshReadOnlyInventory(capturedGeneration)?.accepted
+        if (response == null) {
             // refreshReadOnlyInventory already triggers emergencyDisconnectAndWipe on budget/gate failure,
             // ensure non-budget fetch errors (e.g. HTTP error/malformed response) also terminate safely.
             val stillAuth = synchronized(stateLock) {
@@ -575,8 +587,8 @@ class PilotSessionController(
             return null
         }
 
-        val loaded = inventoryRepository.inventoryState.value as? InventoryState.Loaded
-        val target = loaded?.items?.singleOrNull {
+        beforeConsumption()
+        val target = response.items.singleOrNull {
             it.thingName == activeCtx.targetDevice.expectedTargetThingName
         }
         val isSupportedTarget = target != null &&
@@ -597,7 +609,7 @@ class PilotSessionController(
         } else {
             validTarget.nickname
         }
-        val summary = com.weback.robot.domain.pilot.TargetInventorySummary(
+        val summary = TargetInventorySummary(
             thingNameRedacted = activeCtx.targetDevice.redactedTag,
             nickname = displayNickname,
             normalizedSubType = validTarget.capability.normalizedSubType,
@@ -605,26 +617,33 @@ class PilotSessionController(
             compatibility = validTarget.capability.compatibility,
             batteryPercentage = validTarget.observation?.batteryPercentage,
             mode = validTarget.observation?.mode,
-            errorCode = validTarget.observation?.errorCode
+            errorCode = validTarget.observation?.errorCode,
+            receivedAtElapsedMs = response.receivedAtElapsedMs
         )
+        var expired = false
+        var published = false
         synchronized(stateLock) {
-            if (capturedEpoch == pilotEpoch &&
-                capturedGeneration == gate.currentGeneration() &&
-                gate.isAuthorized
-            ) {
-                val remaining = (activeCtx.observationDeadlineElapsedMs - authClock.elapsedRealtimeMs()).coerceAtLeast(0L)
-                _remainingObservationMs.value = remaining
-                _lastTargetInventory.value = summary
-                _pilotModeState.value = PilotModeState.InventoryVerified(
-                    authorizationId = activeCtx.authorizationId,
-                    remainingWindowMs = remaining,
-                    targetSummary = summary
-                )
-            } else {
-                return null
+            if (capturedEpoch != pilotEpoch || capturedGeneration != activeAuthorizedGeneration) return null
+            gate.withCurrentAuthorization(capturedGeneration) { context ->
+                val now = authClock.elapsedRealtimeMs()
+                val receipt = response.receivedAtElapsedMs
+                if (now < context.authorizedAtElapsedMs || now >= context.observationDeadlineElapsedMs ||
+                    (receipt != null && (receipt < context.authorizedAtElapsedMs || receipt > now))
+                ) {
+                    expired = true
+                } else {
+                    val remaining = context.observationDeadlineElapsedMs - now
+                    _remainingObservationMs.value = remaining
+                    _lastTargetInventory.value = summary
+                    _pilotModeState.value = PilotModeState.InventoryVerified(context.authorizationId, remaining, summary)
+                    published = true
+                }
             }
         }
-        return summary
+        if (expired) {
+            emergencyDisconnectAndWipe(PilotAbortReason.ObservationWindowExpired, expectedGeneration = capturedGeneration)
+        }
+        return if (published) summary else null
     }
 
     fun selectAndObserveDevice(thingName: String): Boolean {
@@ -740,11 +759,7 @@ class PilotSessionController(
     }
 
     fun revokeAndBeginCleanupAsync(reason: PilotAbortReason = PilotAbortReason.UserEmergencyDisconnect) {
-        val targetGen = synchronized(stateLock) {
-            _isOperationInFlight.value = false
-            if (gate.isAuthorized) gate.currentGeneration() else activeAuthorizedGeneration
-        }
-        revokeSynchronouslyAndLaunchCleanup(reason, targetGen)
+        revokeSynchronouslyAndLaunchCleanup(reason)
     }
 
     /**
@@ -755,31 +770,20 @@ class PilotSessionController(
     suspend fun emergencyDisconnectAndWipe(
         reason: PilotAbortReason = PilotAbortReason.UserEmergencyDisconnect,
         expectedGeneration: Long? = null
+    ): PilotEmergencyDisconnectResult = emergencyDisconnectAndWipe(reason, expectedGeneration) {}
+
+    internal suspend fun emergencyDisconnectAndWipe(
+        reason: PilotAbortReason,
+        expectedGeneration: Long?,
+        beforeClaim: () -> Unit
     ): PilotEmergencyDisconnectResult {
         val cleanupAction = synchronized(stateLock) {
-            val currentGen = gate.currentGeneration()
-            if (expectedGeneration != null &&
-                expectedGeneration != currentGen &&
-                expectedGeneration != activeAuthorizedGeneration
-            ) {
-                return@synchronized null
-            }
-            if (expectedGeneration != null &&
-                !gate.isAuthorized &&
-                expectedGeneration <= lastCleanedGeneration
-            ) {
-                return@synchronized null
-            }
-            val targetGen = expectedGeneration ?: if (gate.isAuthorized) currentGen else activeAuthorizedGeneration
-            if (!gate.isAuthorized && !gate.hasInFlightOrIncompleteCleanup() && targetGen <= lastCleanedGeneration) {
-                _lastDisconnectResult.value?.let { previous ->
-                    return@synchronized CleanupAction.AlreadyClean(previous)
-                }
-            }
-            if (targetGen > lastCleanedGeneration) {
-                lastCleanedGeneration = targetGen
-            }
-            val cleanupToken = gate.beginCleanup(reason)
+            beforeClaim()
+            val previous = _lastDisconnectResult.value
+            val claim = gate.claimCleanup(reason, expectedGeneration, previous?.let { lastCleanedGeneration })
+                ?: return@synchronized previous?.let { CleanupAction.AlreadyClean(it) }
+            val targetGen = claim.generation
+            lastCleanedGeneration = maxOf(lastCleanedGeneration, targetGen)
             val sessionEpochAtRevoke = sessionCoordinator.currentEpoch()
             pilotEpoch++
             deadlineJob?.cancel()
@@ -792,7 +796,7 @@ class PilotSessionController(
             _remainingObservationMs.value = 0L
             _pilotModeState.value = PilotModeState.OfflineDefault
             CleanupAction.Run(
-                cleanupToken = cleanupToken,
+                cleanupToken = claim.token,
                 revokedGeneration = targetGen,
                 sessionEpoch = sessionEpochAtRevoke
             )
@@ -933,11 +937,11 @@ class PilotSessionController(
 
     private fun handleGateWindowExpired(revokedGeneration: Long) {
         val run = synchronized(stateLock) {
-            if (revokedGeneration <= lastCleanedGeneration || revokedGeneration != activeAuthorizedGeneration) {
+            if (revokedGeneration <= lastCleanedGeneration) {
                 return
             }
+            val claim = gate.claimCleanup(PilotAbortReason.ObservationWindowExpired, revokedGeneration) ?: return
             lastCleanedGeneration = revokedGeneration
-            val cleanupToken = gate.beginCleanupForRevokedGeneration(PilotAbortReason.ObservationWindowExpired)
             val sessionEpoch = sessionCoordinator.currentEpoch()
             pilotEpoch++
             deadlineJob?.cancel()
@@ -949,7 +953,7 @@ class PilotSessionController(
             _lastAbortReason.value = PilotAbortReason.ObservationWindowExpired
             _remainingObservationMs.value = 0L
             _pilotModeState.value = PilotModeState.OfflineDefault
-            CleanupAction.Run(cleanupToken, revokedGeneration, sessionEpoch)
+            CleanupAction.Run(claim.token, claim.generation, sessionEpoch)
         }
         activeCallRegistry?.revokeAndCancelAll(run.revokedGeneration)
         trustPolicy.clearConfirmedDynamicOrigins()
@@ -964,13 +968,11 @@ class PilotSessionController(
         }
     }
 
-    private fun revokeSynchronouslyAndLaunchCleanup(reason: PilotAbortReason, expectedGeneration: Long) {
+    private fun revokeSynchronouslyAndLaunchCleanup(reason: PilotAbortReason, expectedGeneration: Long? = null) {
         val run = synchronized(stateLock) {
-            val currentGen = gate.currentGeneration()
-            if (expectedGeneration != currentGen && expectedGeneration != activeAuthorizedGeneration) return
-            if (expectedGeneration <= lastCleanedGeneration) return
-            lastCleanedGeneration = expectedGeneration
-            val cleanupToken = gate.beginCleanup(reason)
+            val claim = gate.claimCleanup(reason, expectedGeneration, alreadyCleanThrough = lastCleanedGeneration)
+                ?: return
+            lastCleanedGeneration = claim.generation
             val sessionEpoch = sessionCoordinator.currentEpoch()
             pilotEpoch++
             deadlineJob?.cancel()
@@ -982,7 +984,7 @@ class PilotSessionController(
             _lastAbortReason.value = reason
             _remainingObservationMs.value = 0L
             _pilotModeState.value = PilotModeState.OfflineDefault
-            CleanupAction.Run(cleanupToken, expectedGeneration, sessionEpoch)
+            CleanupAction.Run(claim.token, claim.generation, sessionEpoch)
         }
         activeCallRegistry?.revokeAndCancelAll(run.revokedGeneration)
         trustPolicy.clearConfirmedDynamicOrigins()

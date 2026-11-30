@@ -41,7 +41,11 @@ class DeviceInventoryRepository(
         }
     }
 
-    suspend fun refreshInventory(): InventoryState {
+    internal class RefreshResult(val state: InventoryState, val accepted: InventoryFetchResult.Success? = null)
+
+    suspend fun refreshInventory(): InventoryState = refreshWithReceipt().state
+
+    internal suspend fun refreshWithReceipt(): RefreshResult {
         val authorized = sessionCoordinator.authorizeActiveSessionForSend()
             ?: run {
                 val active = sessionCoordinator.sessionState.value
@@ -50,13 +54,13 @@ class DeviceInventoryRepository(
                 if (active is SessionState.Authenticated) {
                     sessionCoordinator.invalidateForEpoch(active.epoch, com.weback.robot.domain.model.AuthFailureReason.TokenExpiredOrRevoked)
                 }
-                return errState
+                return RefreshResult(errState)
             }
 
         val capturedEpoch = authorized.epoch
         val generation = synchronized(lock) {
             if (sessionCoordinator.currentEpoch() != capturedEpoch) {
-                return _inventoryState.value
+                return RefreshResult(_inventoryState.value)
             }
             boundEpoch = capturedEpoch
             if (_inventoryState.value !is InventoryState.Loaded) {
@@ -68,7 +72,7 @@ class DeviceInventoryRepository(
         return when (val fetchResult = inventoryGateway.fetchThings(authorized.session)) {
             is InventoryFetchResult.Success -> synchronized(lock) {
                 if (sessionCoordinator.currentEpoch() != capturedEpoch || generation != refreshGeneration) {
-                    return@synchronized _inventoryState.value
+                    return@synchronized RefreshResult(_inventoryState.value)
                 }
                 val newState = if (fetchResult.items.isEmpty()) {
                     InventoryState.Empty
@@ -79,7 +83,7 @@ class DeviceInventoryRepository(
                     fetchResult.items.singleOrNull { it.thingName == selected.thingName }
                 }
                 _inventoryState.value = newState
-                newState
+                RefreshResult(newState, fetchResult)
             }
             is InventoryFetchResult.Failure -> {
                 if (fetchResult.error == ConnectivityError.TokenExpired ||
@@ -92,14 +96,14 @@ class DeviceInventoryRepository(
                 }
                 synchronized(lock) {
                     if (sessionCoordinator.currentEpoch() != capturedEpoch || generation != refreshGeneration) {
-                        return@synchronized _inventoryState.value
+                        return@synchronized RefreshResult(_inventoryState.value)
                     }
                     val errState = InventoryState.Error(fetchResult.error, capturedEpoch)
                     val existingLoaded = _inventoryState.value as? InventoryState.Loaded
                     if (existingLoaded == null || existingLoaded.epoch != capturedEpoch) {
                         _inventoryState.value = errState
                     }
-                    errState
+                    RefreshResult(errState)
                 }
             }
         }

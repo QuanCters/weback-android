@@ -843,6 +843,8 @@ class PilotCapabilityBridgeImpl(
 
                 if (showPilotSheet) {
                     Surface(modifier = Modifier.fillMaxSize()) {
+                        val targetSummary = (pilotMode as? PilotModeState.InventoryVerified)?.targetSummary
+                            ?: lastTargetInventory
                         PilotReadinessSheet(
                             state = PilotSheetUiState(
                                 modeState = pilotMode,
@@ -877,8 +879,8 @@ class PilotCapabilityBridgeImpl(
                                 isLiveOperationInFlight = isLivePilotSupported && liveOperationInFlight,
                                 hasUnresolvedLiveSession = hasUnresolvedLiveSession,
                                 liveLifecycleNotice = liveLifecycleNotice,
-                                targetInventorySummary = (pilotMode as? PilotModeState.InventoryVerified)?.targetSummary
-                                    ?: lastTargetInventory
+                                targetInventorySummary = targetSummary,
+                                inventoryReadAgeMs = targetSummary?.let(activeController::inventoryReadAgeMs)
                             ),
                             passwordBuffer = passwordBuffer,
                             onSubmitCredentials = { creds ->

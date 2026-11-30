@@ -68,6 +68,20 @@ class InventorySelectionRefreshTest {
         assertNull(repo.selectDevice("first", epoch))
     }
 
+    @Test fun supersededFetchCannotReturnAnotherCallsAcceptedRows() = runTest {
+        val olderRows = CompletableDeferred<List<DeviceInventoryItem>>()
+        var calls = 0
+        val (repo, _) = repository {
+            if (++calls == 1) olderRows.await() else listOf(second)
+        }
+        val older = async(start = CoroutineStart.UNDISPATCHED) { repo.refreshWithReceipt() }
+
+        assertEquals(listOf(second), repo.refreshWithReceipt().accepted?.items)
+        olderRows.complete(listOf(first))
+        assertNull(older.await().accepted)
+        assertEquals(listOf(second), (repo.inventoryState.value as InventoryState.Loaded).items)
+    }
+
     @Test fun olderRefreshCannotRestoreRemovedModel() = runTest {
         val pending = CompletableDeferred<List<DeviceInventoryItem>>()
         var call = 0

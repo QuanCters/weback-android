@@ -5,7 +5,12 @@ import com.weback.robot.domain.model.DeviceInventoryItem
 import com.weback.robot.domain.model.SessionCredentials
 
 sealed interface InventoryFetchResult {
-    data class Success(val items: List<DeviceInventoryItem>) : InventoryFetchResult
+    data class Success(
+        val items: List<DeviceInventoryItem>,
+        val receivedAtElapsedMs: Long? = null
+    ) : InventoryFetchResult {
+        override fun toString(): String = "Success(itemCount=${items.size})"
+    }
     data class Failure(val error: ConnectivityError) : InventoryFetchResult
 }
 

@@ -236,8 +236,15 @@ data class TargetInventorySummary(
     val compatibility: ControlCompatibility,
     val batteryPercentage: Int? = null,
     val mode: RobotMode? = null,
-    val errorCode: Int? = null
+    val errorCode: Int? = null,
+    // Process-local receipt shared by all fields in this single target inventory response.
+    val receivedAtElapsedMs: Long? = null
 ) {
+    fun readAgeMs(nowElapsedMs: Long): Long? {
+        val receipt = receivedAtElapsedMs ?: return null
+        return if (receipt >= 0 && nowElapsedMs >= receipt) nowElapsedMs - receipt else null
+    }
+
     override fun toString(): String =
         "TargetInventorySummary(thingNameRedacted='$thingNameRedacted', normalizedSubType='$normalizedSubType', " +
             "isAdmin=$isAdmin, compatibility=$compatibility)"

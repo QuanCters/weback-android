@@ -10,9 +10,12 @@ import com.weback.robot.domain.model.AuthResult
 import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.domain.model.ControlCompatibility
 import com.weback.robot.domain.model.PersistedSessionRecord
+import com.weback.robot.domain.model.InventoryState
+import com.weback.robot.domain.model.SessionCredentials
 import com.weback.robot.domain.model.SessionState
 import com.weback.robot.domain.pilot.ExpectedCandidateIdentity
 import com.weback.robot.domain.pilot.GateActivationResult
+import com.weback.robot.domain.pilot.PilotAbortReason
 import com.weback.robot.domain.pilot.PilotAccountScope
 import com.weback.robot.domain.pilot.PilotAccountScopeType
 import com.weback.robot.domain.pilot.PilotAuthorizationContext
@@ -26,11 +29,16 @@ import com.weback.robot.domain.pilot.PilotRequestBudgets
 import com.weback.robot.domain.pilot.PilotTargetDevice
 import com.weback.robot.protocol.SimulatorRobotTransport
 import com.weback.robot.protocol.auth.RegionEndpointRouter
+import com.weback.robot.protocol.inventory.DeviceInventoryGateway
+import com.weback.robot.protocol.inventory.InventoryFetchResult
 import com.weback.robot.protocol.inventory.OkHttpDeviceInventoryGateway
 import com.weback.robot.protocol.pilot.PilotCapabilityRestrictedAuthGateway
 import com.weback.robot.protocol.pilot.PilotCapabilityRestrictedInventoryGateway
 import com.weback.robot.protocol.ws.ConnectionConfig
 import com.weback.robot.protocol.ws.OkHttpWebSocketTransport
+import com.weback.robot.security.DiagnosticEvent
+import com.weback.robot.security.DiagnosticLogger
+import com.weback.robot.security.NoOpDiagnosticLogger
 import com.weback.robot.security.AuthorizedPilotEndpointTrustPolicy
 import com.weback.robot.security.PilotActiveCallRegistry
 import com.weback.robot.security.PilotClientFactory
@@ -109,6 +117,157 @@ class Fct004CInventoryValidationTest {
         }
     }
 
+    @Test
+    fun receiptRowsKeepTheirAgeUntilPublicationAndClearOnNextAuthorization() = runTest {
+        withReceivedInventory { controller, setTime, port, repository ->
+            val summary = requireNotNull(controller.fetchAndValidateTargetInventory {
+                assertEquals(InventoryState.Empty, repository.refreshInventory())
+                setTime(904_999L)
+            })
+            assertEquals(5_100L, summary.receivedAtElapsedMs)
+            assertEquals(899_899L, controller.inventoryReadAgeMs(summary))
+            assertEquals(37, summary.batteryPercentage)
+            assertEquals("LASER_TARGET_01", summary.thingNameRedacted)
+            val verified = controller.pilotModeState.value as PilotModeState.InventoryVerified
+            assertEquals(1L, verified.remainingWindowMs)
+            assertEquals(summary, verified.targetSummary)
+            controller.emergencyDisconnectAndWipe()
+            assertEquals(summary, controller.lastTargetInventory.value)
+            assertTrue(controller.activatePilot(strictContext("next", port, 904_999L)) is GateActivationResult.Activated)
+            assertNull(controller.lastTargetInventory.value)
+        }
+    }
+
+    @Test
+    fun exactDeadlineAndRollbackAtPublicationRejectReceivedSummary() = runTest {
+        for (publication in listOf(905_000L, 905_001L, 5_099L, 4_999L)) {
+            withReceivedInventory { controller, setTime, _, _ ->
+                assertNull(controller.fetchAndValidateTargetInventory { setTime(publication) })
+                assertNull(controller.lastTargetInventory.value)
+                assertEquals(PilotModeState.OfflineDefault, controller.pilotModeState.value)
+                assertEquals(PilotAbortReason.ObservationWindowExpired, controller.lastAbortReason.value)
+            }
+        }
+    }
+
+    @Test
+    fun replacementAuthorizationCannotPublishPreviousTarget() = runTest {
+        withReceivedInventory { controller, _, port, _ ->
+            val result = controller.fetchAndValidateTargetInventory {
+                controller.emergencyDisconnectAndWipe()
+                val next = strictContext("replacement", port, 5_200L).copy(
+                    targetDevice = PilotTargetDevice("LaserSlam", "different_target", "DIFFERENT")
+                )
+                assertTrue(controller.activatePilot(next) is GateActivationResult.Activated)
+            }
+            assertNull(result)
+            assertNull(controller.lastTargetInventory.value)
+            assertEquals("replacement", (controller.pilotModeState.value as PilotModeState.AuthorizedReady).authorizationId)
+        }
+    }
+
+    @Test
+    fun unscopedEmergencyWipeClaimsTheAuthorizationPresentAtRevocation() = runTest {
+        val server = MockWebServer()
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
+        val now = 5_000L
+        val (controller, gate, _) = setupHarness(server, now, backgroundScope, testScheduler)
+        try {
+            val result = controller.emergencyDisconnectAndWipe(PilotAbortReason.UserEmergencyDisconnect, null) {
+                val target = strictContext("current", server.port, now)
+                assertTrue(gate.activate(target, runtimeId, now) is GateActivationResult.Activated)
+            }
+            assertFalse(gate.isAuthorized)
+            assertTrue(result.networkRevokedImmediately)
+            assertTrue(result.storageCleared)
+            assertEquals(PilotAbortReason.UserEmergencyDisconnect, controller.lastAbortReason.value)
+            assertEquals(0, server.requestCount)
+        } finally {
+            server.shutdown()
+        }
+    }
+
+    @Test
+    fun staleGenerationCleanupPreservesReplacementBeforeControllerPublishesActivation() = runTest {
+        val server = MockWebServer()
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
+        val now = 5_000L
+        val (controller, gate, _) = setupHarness(server, now, backgroundScope, testScheduler)
+        try {
+            val original = strictContext("original", server.port, now)
+            assertTrue(controller.activatePilot(original) is GateActivationResult.Activated)
+            val receiptGeneration = gate.currentGeneration()
+            controller.emergencyDisconnectAndWipe(expectedGeneration = receiptGeneration)
+
+            // Model the point in activatePilot after gate.activate succeeds and before
+            // the controller publishes the new generation under its state lock.
+            val replacement = strictContext("replacement", server.port, now)
+            assertTrue(gate.activate(replacement, runtimeId, now) is GateActivationResult.Activated)
+            val replacementGeneration = gate.currentGeneration()
+
+            // A delayed failure from the old receipt takes this same cleanup entry point.
+            controller.emergencyDisconnectAndWipe(
+                PilotAbortReason.TargetValidationFailed,
+                expectedGeneration = receiptGeneration
+            )
+
+            assertEquals(replacement, gate.currentContext)
+            assertEquals(replacementGeneration, gate.currentGeneration())
+            assertFalse(gate.hasInFlightOrIncompleteCleanup())
+            assertEquals(PilotAbortReason.UserEmergencyDisconnect, controller.lastAbortReason.value)
+            assertEquals(0, server.requestCount)
+        } finally {
+            controller.close()
+            server.shutdown()
+        }
+    }
+
+    private suspend fun kotlinx.coroutines.test.TestScope.withReceivedInventory(
+        verify: suspend (PilotSessionController, (Long) -> Unit, Int, DeviceInventoryRepository) -> Unit
+    ) {
+        val server = MockWebServer()
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
+        var now = 5_000L
+        lateinit var repository: DeviceInventoryRepository
+        val responseLogger = object : DiagnosticLogger {
+            override fun log(event: DiagnosticEvent) {
+                if (event.category == "INVENTORY_RESPONSE") now = 5_100L
+            }
+        }
+        val (controller, _, _) = setupHarness(
+            server, now, backgroundScope, testScheduler, AuthMonotonicClock { now }, responseLogger
+        ) { coordinator, gateway ->
+            val fixtureGateway = object : DeviceInventoryGateway {
+                var delivered = false
+                override suspend fun fetchThings(session: SessionCredentials): InventoryFetchResult {
+                    if (delivered) return InventoryFetchResult.Success(emptyList())
+                    delivered = true
+                    return gateway.fetchThings(session).also { now = 5_200L }
+                }
+            }
+            DeviceInventoryRepository(coordinator, fixtureGateway).also { repository = it }
+        }
+        try {
+            val port = server.port
+            assertTrue(controller.activatePilot(strictContext("receipt", port, now)) is GateActivationResult.Activated)
+            server.enqueue(MockResponse().setBody(
+                """{"code":1,"data":{"api_url":"http://127.0.0.1:$port/api","wss_url":"ws://127.0.0.1:$port/ws","region_name":"us","jwt_token":"fixture","expired_time":3600}}"""
+            ))
+            assertTrue(controller.submitCredentials(AuthCredentials("+1", "pilot@test.invalid", charArrayOf('x'))) is AuthResult.Success)
+            server.enqueue(MockResponse().setBody(
+                """{"code":1,"data":{"thing_list":[
+                    {"thing_name":"other","sub_type":"xs-x8-eu","thing_status":{"battery_level":85}},
+                    {"thing_name":"laser_target_01","sub_type":"xs-x8-eu","thing_status":{"battery_level":37}}
+                ]}}"""
+            ))
+            verify(controller, { now = it }, port, repository)
+            assertEquals(2, server.requestCount)
+        } finally {
+            controller.close()
+            server.shutdown()
+        }
+    }
+
     private val runtimeId = ExpectedCandidateIdentity(
         candidateCommitSha = "bc7f6d6589b4962c092574d998f6dfce532b17c7",
         applicationId = "com.weback.robot.pilot",
@@ -120,9 +279,11 @@ class Fct004CInventoryValidationTest {
         server: MockWebServer,
         nowMs: Long,
         scope: kotlinx.coroutines.CoroutineScope,
-        scheduler: kotlinx.coroutines.test.TestCoroutineScheduler
+        scheduler: kotlinx.coroutines.test.TestCoroutineScheduler,
+        authClock: AuthMonotonicClock = AuthMonotonicClock { nowMs },
+        inventoryLogger: DiagnosticLogger = NoOpDiagnosticLogger,
+        repositoryFactory: (SessionCoordinator, DeviceInventoryGateway) -> DeviceInventoryRepository = ::DeviceInventoryRepository
     ): Triple<PilotSessionController, PilotAuthorizationGate, SessionCoordinator> {
-        val authClock = AuthMonotonicClock { nowMs }
         val dispatchers = TestDispatcherProvider(StandardTestDispatcher(scheduler))
         val originHttp = "http://127.0.0.1:${server.port}"
         val loopbackPolicy = TestLoopbackTrustPolicy(
@@ -143,7 +304,7 @@ class Fct004CInventoryValidationTest {
         )
         val gate = PilotAuthorizationGate(
             allowedAuthOrigins = setOf(originHttp),
-            clock = PilotClock { nowMs }
+            clock = PilotClock { authClock.elapsedRealtimeMs() }
         )
         val activeCalls = PilotActiveCallRegistry()
         val pilotClient = PilotClientFactory.buildPilotOkHttpClient(
@@ -163,7 +324,7 @@ class Fct004CInventoryValidationTest {
             admissionGate = gate
         )
         val pilotInv = PilotCapabilityRestrictedInventoryGateway(
-            OkHttpDeviceInventoryGateway(loopbackPolicy, authClock, dispatchers, client = pilotClient),
+            OkHttpDeviceInventoryGateway(loopbackPolicy, authClock, dispatchers, inventoryLogger, client = pilotClient),
             admissionGate = gate,
             authClock = authClock,
             pilotEndpointTrustPolicy = pilotTrust
@@ -176,9 +337,9 @@ class Fct004CInventoryValidationTest {
         val coordinator = SessionCoordinator(
             pilotAuth,
             tokenStore,
-            BootSessionTimeProvider { BootTimeSnapshot("boot-i", nowMs, 1_700_000_000_000L) }
+            BootSessionTimeProvider { BootTimeSnapshot("boot-i", authClock.elapsedRealtimeMs(), 1_700_000_000_000L) }
         )
-        val invRepo = DeviceInventoryRepository(coordinator, pilotInv)
+        val invRepo = repositoryFactory(coordinator, pilotInv)
         val wsDelegate = OkHttpWebSocketTransport(loopbackPolicy, authClock, dispatchers, ConnectionConfig(), client = pilotClient)
         val controller = PilotSessionController(
             gate = gate,

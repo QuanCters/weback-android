@@ -147,7 +147,10 @@ class OkHttpDeviceInventoryGateway(
                             InventoryFetchResult.Failure(ConnectivityError.AuthorizationDenied)
                         response.code !in 200..299 ->
                             InventoryFetchResult.Failure(ConnectivityError.HandshakeRejected(response.code))
-                        else -> parseBody(readBoundedBody(response))
+                        else -> {
+                            val body = readBoundedBody(response)
+                            parseBody(body, authClock.elapsedRealtimeMs())
+                        }
                     }
                 }
             } catch (ce: kotlinx.coroutines.CancellationException) {
@@ -171,7 +174,7 @@ class OkHttpDeviceInventoryGateway(
         return bytes.toString(Charsets.UTF_8)
     }
 
-    private fun parseBody(rawBody: String): InventoryFetchResult {
+    private fun parseBody(rawBody: String, receivedAtElapsedMs: Long): InventoryFetchResult {
         if (rawBody.isBlank()) return InventoryFetchResult.Failure(ConnectivityError.MalformedPayload)
         val parsed = try {
             json.decodeFromString<InventoryResponseEnvelope>(rawBody)
@@ -219,7 +222,7 @@ class OkHttpDeviceInventoryGateway(
                 )
             )
         }
-        return InventoryFetchResult.Success(items)
+        return InventoryFetchResult.Success(items, receivedAtElapsedMs)
     }
 
     companion object {

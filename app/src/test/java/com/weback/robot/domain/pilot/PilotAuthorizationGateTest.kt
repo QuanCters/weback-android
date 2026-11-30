@@ -244,6 +244,23 @@ class PilotAuthorizationGateTest {
     }
 
     @Test
+    fun expiryReservesCleanupBeforeNotifyingTheController() {
+        val gate = PilotAuthorizationGate()
+        val original = validContext()
+        val replacement = validContext(authorizationId = "replacement")
+        assertTrue(gate.activate(original, runtimeIdentity, 1_000L) is GateActivationResult.Activated)
+        var notified = false
+        gate.attachOnWindowExpiredListener {
+            notified = true
+            assertFalse(gate.isAuthorized)
+            assertTrue(gate.hasInFlightOrIncompleteCleanup())
+            assertTrue(gate.activate(replacement, runtimeIdentity, 1_000L) is GateActivationResult.Rejected)
+        }
+        assertTrue(gate.authorizeOperation(PilotOperation.LOGIN, 1_801_000L) is GateCheckResult.Denied)
+        assertTrue(notified)
+    }
+
+    @Test
     fun testEnforcesMonotonicDeadlineAndRevocation() {
         val gate = PilotAuthorizationGate()
         assertTrue(gate.activate(validContext(), runtimeIdentity, nowElapsedMs = 1_000L) is GateActivationResult.Activated)

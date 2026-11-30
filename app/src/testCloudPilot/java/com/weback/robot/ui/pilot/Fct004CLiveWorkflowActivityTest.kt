@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -174,7 +175,7 @@ class Fct004CLiveWorkflowActivityTest {
         val server = MockWebServer()
         server.start(InetAddress.getByName("127.0.0.1"), 0)
         val app = ApplicationProvider.getApplicationContext<Application>() as WeBackApplication
-        val nowMs = 50_000L
+        val nowMs = java.util.concurrent.atomic.AtomicLong(50_000L)
         val originHttp = "http://127.0.0.1:${server.port}"
         val loopbackPolicy = TestLoopbackTrustPolicy(
             setOf(
@@ -202,9 +203,10 @@ class Fct004CLiveWorkflowActivityTest {
         app.replaceContainerForTesting(
             DefaultPilotContainer(
                 context = app,
-                authClock = AuthMonotonicClock { nowMs },
+                authClock = AuthMonotonicClock { nowMs.get() },
                 tokenStoreOverride = tokenStore,
                 pilotTestHooks = PilotContainerTestHooks(
+                    enableUiCountdownTicker = true,
                     routerOverride = RegionEndpointRouter(
                         cnOverrideUrl = "$originHttp/prod/oauth",
                         globalOverrideUrl = "$originHttp/prod/oauth"
@@ -350,6 +352,7 @@ class Fct004CLiveWorkflowActivityTest {
                 composeRule.onNodeWithText("jwt-live-ok", substring = true).assertDoesNotExist()
                 assertEquals(2, server.requestCount)
 
+                nowMs.set(53_000L)
                 // 8. Single read-only inventory request
                 server.enqueue(
                     MockResponse().setResponseCode(200).setBody(
@@ -373,6 +376,22 @@ class Fct004CLiveWorkflowActivityTest {
                 composeRule.onNodeWithText("other_robot_secret", substring = true).assertDoesNotExist()
                 composeRule.onNodeWithText("laser_target_01", substring = true).assertDoesNotExist()
                 assertTrue(composeRule.onAllNodesWithTag("btn_observe_laser_target_01").fetchSemanticsNodes().isEmpty())
+
+                val card = composeRule.onNodeWithTag("target_inventory_summary")
+                card.assertTextContains("Historical cloud inventory snapshot", substring = true)
+                card.assertTextContains("Device update time unknown", substring = true)
+                card.assertTextContains("Read age at last display update: 0 s", substring = true)
+                nowMs.set(60_999L)
+                composeRule.waitUntil(5_000L) {
+                    composeRule.onAllNodesWithText("Read age at last display update: 7 s", substring = true)
+                        .fetchSemanticsNodes().isNotEmpty()
+                }
+                nowMs.set(52_999L)
+                composeRule.waitUntil(5_000L) {
+                    composeRule.onAllNodesWithText("Read age unavailable", substring = true)
+                        .fetchSemanticsNodes().isNotEmpty()
+                }
+                assertEquals(3, server.requestCount)
 
                 // 10 & 11. Emergency Disconnect & Wipe -> returns to OFFLINE_DEFAULT & preserves simulator
                 composeRule.onNodeWithTag("btn_pilot_emergency_disconnect").performScrollTo().performClick()

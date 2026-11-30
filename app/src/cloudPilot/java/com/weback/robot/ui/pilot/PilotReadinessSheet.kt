@@ -121,7 +121,8 @@ data class PilotSheetUiState(
     val isLiveOperationInFlight: Boolean = false,
     val hasUnresolvedLiveSession: Boolean = false,
     val liveLifecycleNotice: String? = null,
-    val targetInventorySummary: TargetInventorySummary? = null
+    val targetInventorySummary: TargetInventorySummary? = null,
+    val inventoryReadAgeMs: Long? = null
 )
 
 @Composable
@@ -709,6 +710,9 @@ fun PilotReadinessSheet(
                         "subType=${targetSummary.normalizedSubType} | admin=${targetSummary.isAdmin} | ${targetSummary.compatibility.name}",
                         style = MaterialTheme.typography.bodySmall
                     )
+                    Text("Historical cloud inventory snapshot · Device update time unknown")
+                    Text(state.inventoryReadAgeMs?.let { "Read age at last display update: ${it / 1_000} s" }
+                        ?: "Read age unavailable")
                     val battery = targetSummary.batteryPercentage?.let { "$it%" } ?: "Unavailable"
                     val mode = targetSummary.mode?.name ?: "Unavailable"
                     val error = targetSummary.errorCode?.toString() ?: "Unavailable"
