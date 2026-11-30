@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.weback.robot.ui.DashboardViewModel
+import com.weback.robot.schedule.scheduleContent
 import com.weback.robot.ui.map.MapScreen
 import com.weback.robot.ui.map.MapViewModel
 import com.weback.robot.ui.screens.DashboardScreen
@@ -25,10 +26,13 @@ import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
+    private val dashboardTransport by lazy { (application as WeBackApplication).container.robotTransport }
+    private val simulatorSchedules by lazy { scheduleContent(dashboardTransport) }
+
     private val viewModel: DashboardViewModel by viewModels {
         val app = application as WeBackApplication
         DashboardViewModel.Factory(
-            robotTransport = app.container.robotTransport,
+            robotTransport = dashboardTransport,
             dispatchers = app.container.dispatcherProvider,
             clock = app.container.clock,
             appVersion = getString(R.string.app_version)
@@ -94,6 +98,7 @@ class MainActivity : ComponentActivity() {
                         onOpenPilotSheet = onOpenPilotSheet,
                         pilotButtonLabel = pilotButtonLabel,
                         unresolvedCleanupNotice = unresolvedCleanupNotice,
+                        schedulePanel = simulatorSchedules,
                         onOpenLocalMap = { showLocalMapViewer = true }
                     )
                 }
