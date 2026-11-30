@@ -1,0 +1,109 @@
+package com.weback.robot.domain.control
+
+import com.weback.robot.domain.model.CommandExecutionState
+import com.weback.robot.domain.model.CommandRejectionReason
+import com.weback.robot.domain.model.CommandResult
+import com.weback.robot.domain.model.RobotCommand
+import com.weback.robot.domain.model.RobotState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/** Command admission and feedback for one simulator transport lifetime. */
+internal class SimulatorCommandSession(initial: RobotState) {
+    data class Snapshot(
+        val robot: RobotState,
+        val command: CommandExecutionState = CommandExecutionState.Idle,
+        val notice: String? = null
+    )
+
+    private val current = MutableStateFlow(Snapshot(initial))
+    val state = current.asStateFlow()
+    private var observed = initial
+    private var telemetryVersion = 0L
+    private var submittedVersion = 0L
+    private var nextId = 1L
+    private var owner: Any? = null
+
+    // Read under the session lock so a slower collector cannot replay obsolete telemetry.
+    @Synchronized
+    fun observe(read: () -> RobotState) {
+        val latest = read()
+        if (observed != latest) {
+            observed = latest
+            telemetryVersion++
+            current.value = current.value.copy(robot = latest)
+        }
+    }
+
+    @Synchronized
+    fun admit(worker: Any, command: RobotCommand, now: Long, read: () -> RobotState): Long? {
+        observe(read)
+        val snapshot = current.value
+        when (val active = snapshot.command) {
+            is CommandExecutionState.UnknownOutcome -> return null
+            is CommandExecutionState.InFlight -> {
+                if (active.command != command) {
+                    current.value = snapshot.copy(notice =
+                        "${CommandRejectionReason.COMMAND_IN_FLIGHT.name}: ${active.command.name} is still pending; ${command.name} blocked.")
+                }
+                return null
+            }
+            else -> Unit
+        }
+
+        val id = nextId++
+        return when (val decision = RobotStateMachine.evaluateTransition(snapshot.robot, command)) {
+            is TransitionDecision.Rejected -> {
+                current.value = Snapshot(snapshot.robot, CommandExecutionState.Rejected(
+                    command, id, decision.reason, decision.message, now
+                ))
+                null
+            }
+            is TransitionDecision.Accepted -> {
+                owner = worker
+                submittedVersion = telemetryVersion
+                current.value = Snapshot(snapshot.robot, CommandExecutionState.Pending(command, id, now))
+                id
+            }
+        }
+    }
+
+    @Synchronized
+    fun dismiss() {
+        val snapshot = current.value
+        current.value = when (snapshot.command) {
+            is CommandExecutionState.Rejected, is CommandExecutionState.Acknowledged -> Snapshot(snapshot.robot)
+            else -> snapshot.copy(notice = null)
+        }
+    }
+
+    @Synchronized
+    fun accept(worker: Any, id: Long) {
+        val snapshot = current.value
+        val pending = snapshot.command as? CommandExecutionState.Pending ?: return
+        if (owner === worker && pending.commandId == id) {
+            current.value = snapshot.copy(command = CommandExecutionState.TransportAccepted(pending.command, id))
+        }
+    }
+
+    @Synchronized
+    fun settle(worker: Any, command: RobotCommand, id: Long, result: CommandResult?, now: Long, read: () -> RobotState) {
+        val active = current.value.command as? CommandExecutionState.InFlight ?: return
+        if (owner !== worker || active.commandId != id || active.command != command) return
+        observe(read)
+        val uncertain = active is CommandExecutionState.TransportAccepted &&
+            (result == null || result is CommandResult.Rejected &&
+                (result.reason == CommandRejectionReason.TIMEOUT || result.reason == CommandRejectionReason.TRANSPORT_ERROR))
+        val outcome = when {
+            uncertain -> CommandExecutionState.UnknownOutcome(command, id, now)
+            result is CommandResult.Acknowledged -> CommandExecutionState.Acknowledged(command, id, now)
+            result is CommandResult.Rejected -> CommandExecutionState.Rejected(command, id, result.reason, result.message, now)
+            else -> CommandExecutionState.Idle // Cancelled before acceptance.
+        }
+        val robot = if (result is CommandResult.Acknowledged && telemetryVersion == submittedVersion) {
+            result.resultingState
+        } else current.value.robot
+        owner = null
+        current.value = Snapshot(robot, outcome)
+    }
+}

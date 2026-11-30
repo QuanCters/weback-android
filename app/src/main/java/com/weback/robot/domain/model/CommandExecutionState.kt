@@ -19,10 +19,26 @@ enum class CommandRejectionReason {
 sealed interface CommandExecutionState {
     data object Idle : CommandExecutionState
 
+    sealed interface InFlight : CommandExecutionState {
+        val command: RobotCommand
+        val commandId: Long
+    }
+
     data class Pending(
+        override val command: RobotCommand,
+        override val commandId: Long,
+        val submittedAtMs: Long
+    ) : InFlight
+
+    data class TransportAccepted(
+        override val command: RobotCommand,
+        override val commandId: Long
+    ) : InFlight
+
+    data class UnknownOutcome(
         val command: RobotCommand,
         val commandId: Long,
-        val submittedAtMs: Long
+        val settledAtMs: Long
     ) : CommandExecutionState
 
     data class Acknowledged(

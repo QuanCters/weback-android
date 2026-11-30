@@ -24,6 +24,8 @@
     <string name="command_status_title">Command Status</string>
     <string name="command_status_idle">Ready — awaiting simulated control command.</string>
     <string name="command_status_pending">Pending: dispatching %1$s (#%2$d)…</string>
+    <string name="command_status_transport_accepted">Transport accepted %1$s (#%2$d). Awaiting confirmation.</string>
+    <string name="command_status_unknown">Outcome unknown for %1$s (#%2$d). Confirmation unavailable.</string>
     <string name="command_status_acknowledged">Acknowledged: %1$s (#%2$d) confirmed by simulator.</string>
     <string name="command_status_rejected">Rejected (%1$s): %2$s</string>
     <string name="error_code_format">Synthetic Error #%1$d</string>

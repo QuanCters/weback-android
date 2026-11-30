@@ -410,6 +410,12 @@ fun CommandFeedbackCard(
             cmdState.command.name,
             cmdState.commandId
         )
+        is CommandExecutionState.TransportAccepted -> stringResource(
+            R.string.command_status_transport_accepted, cmdState.command.name, cmdState.commandId
+        )
+        is CommandExecutionState.UnknownOutcome -> stringResource(
+            R.string.command_status_unknown, cmdState.command.name, cmdState.commandId
+        )
         is CommandExecutionState.Acknowledged -> stringResource(
             id = R.string.command_status_acknowledged,
             cmdState.command.name,

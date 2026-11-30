@@ -23,7 +23,9 @@ data class ControlAvailability(
             robotState: RobotState,
             commandState: CommandExecutionState = CommandExecutionState.Idle
         ): ControlAvailability {
-            if (commandState is CommandExecutionState.Pending || robotState.isFault) {
+            if (commandState is CommandExecutionState.InFlight ||
+                commandState is CommandExecutionState.UnknownOutcome || robotState.isFault
+            ) {
                 return ALL_DISABLED
             }
             return ControlAvailability(

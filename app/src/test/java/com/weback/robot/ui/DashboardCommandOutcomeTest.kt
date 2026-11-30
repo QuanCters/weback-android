@@ -1,0 +1,317 @@
+package com.weback.robot.ui
+
+import com.weback.robot.core.MonotonicClock
+import com.weback.robot.domain.model.CommandExecutionState
+import com.weback.robot.domain.model.CommandRejectionReason
+import com.weback.robot.domain.model.ControlAvailability
+import com.weback.robot.domain.model.CommandResult
+import com.weback.robot.domain.model.RobotCommand
+import com.weback.robot.domain.model.RobotMode
+import com.weback.robot.domain.model.RobotState
+import com.weback.robot.protocol.RobotTransport
+import com.weback.robot.protocol.SimulatorConfig
+import com.weback.robot.protocol.SimulatorRobotTransport
+import com.weback.robot.testutils.TestDispatcherProvider
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
+import java.util.concurrent.CyclicBarrier
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+internal class AcceptanceFixture : RobotTransport {
+    override val robotState = MutableStateFlow(RobotState(mode = RobotMode.DOCK))
+    val calls = mutableListOf<Pair<Long, RobotCommand>>()
+    var acceptInline = true
+    val acceptances = mutableListOf<() -> Unit>()
+    val replies = mutableListOf<CompletableDeferred<CommandResult>>()
+
+    override suspend fun sendCommand(command: RobotCommand): CommandResult =
+        error("Expected a correlated command")
+
+    override suspend fun sendCommand(
+        command: RobotCommand,
+        commandId: Long,
+        onAccepted: () -> Unit
+    ): CommandResult {
+        calls += commandId to command
+        val reply = CompletableDeferred<CommandResult>()
+        replies += reply
+        acceptances += onAccepted
+        if (acceptInline) onAccepted()
+        return reply.await()
+    }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class DashboardCommandOutcomeTest {
+    private val scheduler = TestCoroutineScheduler()
+    private val dispatcher = StandardTestDispatcher(scheduler)
+    private val scope = CoroutineScope(SupervisorJob() + dispatcher)
+    private val fixture = AcceptanceFixture()
+    private val vm = DashboardViewModel(fixture, TestDispatcherProvider(dispatcher), scope,
+        MonotonicClock { scheduler.currentTime }, commandTimeoutMs = 100)
+    private val state get() = vm.uiState.value
+
+    @After fun close() {
+        scope.cancel()
+        scheduler.runCurrent()
+    }
+
+    @Test fun `WB-012-DEF-01 accepted clean timeout and dismissal block a later clean`() {
+        vm.onIntent(DashboardIntent.Clean)
+        val first = (state.commandState as CommandExecutionState.Pending).commandId
+        scheduler.runCurrent()
+        assertEquals(first, (state.commandState as CommandExecutionState.TransportAccepted).commandId)
+        vm.onIntent(DashboardIntent.Clean)
+        vm.onIntent(DashboardIntent.Dock)
+        vm.onIntent(DashboardIntent.DismissCommandFeedback)
+        scheduler.runCurrent()
+        assertFalse(state.controls.canClean)
+        assertEquals(listOf(first to RobotCommand.CLEAN), fixture.calls)
+        assertEquals(RobotMode.DOCK, state.mode)
+
+        scheduler.advanceTimeBy(100)
+        scheduler.runCurrent()
+        assertEquals(first, (state.commandState as CommandExecutionState.UnknownOutcome).commandId)
+        assertEquals(RobotMode.DOCK, state.mode)
+        assertEquals(1, fixture.calls.size)
+
+        vm.onIntent(DashboardIntent.DismissCommandFeedback)
+        scheduler.runCurrent()
+        vm.onIntent(DashboardIntent.Clean)
+        scheduler.runCurrent()
+        assertEquals(listOf(first to RobotCommand.CLEAN), fixture.calls)
+        assertEquals(RobotMode.DOCK, state.mode)
+    }
+
+    @Test fun `WB-012-DEF-02 dashboard owners serialize shared transport calls and use distinct IDs`() {
+        val otherScope = CoroutineScope(SupervisorJob() + dispatcher)
+        try {
+            val other = DashboardViewModel(fixture, TestDispatcherProvider(dispatcher), otherScope,
+                MonotonicClock { scheduler.currentTime }, commandTimeoutMs = 100)
+            vm.onIntent(DashboardIntent.Clean)
+            scheduler.runCurrent()
+            val first = fixture.calls.single().first
+            assertEquals(first, (state.commandState as CommandExecutionState.TransportAccepted).commandId)
+
+            // The first send is suspended in the transport when the second owner submits.
+            other.onIntent(DashboardIntent.Clean)
+            scheduler.runCurrent()
+            assertEquals(listOf(first to RobotCommand.CLEAN), fixture.calls)
+
+            val cleaning = RobotState(mode = RobotMode.CLEAN)
+            fixture.robotState.value = cleaning
+            fixture.replies.single().complete(CommandResult.Acknowledged(cleaning))
+            scheduler.runCurrent()
+            assertEquals(first, (state.commandState as CommandExecutionState.Acknowledged).commandId)
+            other.onIntent(DashboardIntent.Dock)
+            scheduler.runCurrent()
+            assertEquals(listOf(RobotCommand.CLEAN, RobotCommand.DOCK), fixture.calls.map { it.second })
+            val second = fixture.calls.last().first
+            assertFalse("The next owner reused the settled command ID", first == second)
+
+            val docked = CommandResult.Acknowledged(RobotState(mode = RobotMode.DOCK))
+            other.settleCommandResult(RobotCommand.DOCK, first, docked)
+            other.settleCommandResult(RobotCommand.CLEAN, second, docked)
+            val beforeConfirmation = other.uiState.value
+            assertEquals(second, (beforeConfirmation.commandState as CommandExecutionState.TransportAccepted).commandId)
+            assertEquals(RobotMode.CLEAN, beforeConfirmation.mode)
+
+            fixture.replies.last().complete(docked)
+            scheduler.runCurrent()
+            val confirmed = other.uiState.value
+            assertEquals(second, (confirmed.commandState as CommandExecutionState.Acknowledged).commandId)
+            assertEquals(RobotMode.DOCK, confirmed.mode)
+        } finally {
+            otherScope.cancel()
+        }
+    }
+
+    @Test fun simulatorPreAcceptanceCancellationReleasesSharedAdmission() {
+        val dispatchers = TestDispatcherProvider(dispatcher)
+        val simulator = SimulatorRobotTransport(dispatcherProvider = dispatchers, config = SimulatorConfig(ackDelayMs = 20))
+        val peerScope = CoroutineScope(SupervisorJob() + dispatcher)
+        try {
+            val first = DashboardViewModel(simulator, dispatchers, scope)
+            val peer = DashboardViewModel(simulator, dispatchers, peerScope)
+            first.onIntent(DashboardIntent.Clean)
+            scheduler.runCurrent()
+            assertEquals(1L, (peer.uiState.value.commandState as CommandExecutionState.Pending).commandId)
+            scope.cancel()
+            scheduler.runCurrent()
+            assertEquals(CommandExecutionState.Idle, peer.uiState.value.commandState)
+            peer.onIntent(DashboardIntent.Clean)
+            scheduler.advanceTimeBy(20)
+            scheduler.runCurrent()
+            assertEquals(2L, (peer.uiState.value.commandState as CommandExecutionState.Acknowledged).commandId)
+            assertEquals(RobotMode.CLEAN, peer.uiState.value.mode)
+        } finally {
+            simulator.close()
+            peerScope.cancel()
+            scheduler.runCurrent()
+        }
+    }
+
+    @Test fun peerSeesSharedStateAndCannotSettleEvenWithMatchingCommandAndId() {
+        val peer = DashboardViewModel(fixture, TestDispatcherProvider(dispatcher), scope)
+        vm.onIntent(DashboardIntent.Clean)
+        val pending = state.commandState as CommandExecutionState.Pending
+        val ack = CommandResult.Acknowledged(RobotState(mode = RobotMode.CLEAN))
+        peer.settleCommandResult(RobotCommand.CLEAN, pending.commandId, ack)
+        assertEquals(pending, peer.uiState.value.commandState)
+
+        scheduler.runCurrent()
+        val accepted = CommandExecutionState.TransportAccepted(RobotCommand.CLEAN, pending.commandId)
+        assertEquals(accepted, peer.uiState.value.commandState)
+        peer.settleCommandResult(RobotCommand.CLEAN, pending.commandId, ack)
+        assertEquals(accepted, peer.uiState.value.commandState)
+        assertEquals(RobotMode.DOCK, peer.uiState.value.mode)
+
+        fixture.replies.single().complete(ack)
+        scheduler.runCurrent()
+        assertEquals(pending.commandId, (peer.uiState.value.commandState as CommandExecutionState.Acknowledged).commandId)
+        assertEquals(RobotMode.CLEAN, peer.uiState.value.mode)
+
+        val replacementScope = CoroutineScope(SupervisorJob() + dispatcher)
+        try {
+            scope.cancel()
+            scheduler.runCurrent()
+            val recreated = DashboardViewModel(fixture, TestDispatcherProvider(dispatcher), replacementScope)
+            assertEquals(RobotMode.DOCK, fixture.robotState.value.mode)
+            assertEquals(RobotMode.CLEAN, recreated.uiState.value.mode)
+            assertTrue(recreated.uiState.value.controls.canPause)
+            recreated.onIntent(DashboardIntent.Pause)
+            scheduler.runCurrent()
+            assertEquals(listOf(RobotCommand.CLEAN, RobotCommand.PAUSE), fixture.calls.map { it.second })
+            assertEquals(RobotMode.CLEAN, recreated.uiState.value.mode)
+        } finally {
+            replacementScope.cancel()
+            scheduler.runCurrent()
+        }
+    }
+
+    @Test fun recreatedDashboardRetainsUncertaintyAndIndependentTransportCanDispatch() {
+        vm.onIntent(DashboardIntent.Clean)
+        scheduler.runCurrent()
+        scope.cancel()
+        scheduler.runCurrent()
+        val unknown = state.commandState as CommandExecutionState.UnknownOutcome
+        val replacementScope = CoroutineScope(SupervisorJob() + dispatcher)
+        try {
+            val recreated = DashboardViewModel(fixture, TestDispatcherProvider(dispatcher), replacementScope)
+            assertEquals(unknown, recreated.uiState.value.commandState)
+            fixture.robotState.value = RobotState(mode = RobotMode.CLEAN)
+            scheduler.runCurrent()
+            recreated.onIntent(DashboardIntent.DismissCommandFeedback)
+            recreated.onIntent(DashboardIntent.Pause)
+            recreated.onIntent(DashboardIntent.Dock)
+            recreated.settleCommandResult(RobotCommand.CLEAN, unknown.commandId,
+                CommandResult.Acknowledged(RobotState(mode = RobotMode.DOCK)))
+            scheduler.runCurrent()
+            assertEquals(unknown, recreated.uiState.value.commandState)
+            assertEquals(ControlAvailability.ALL_DISABLED, recreated.uiState.value.controls)
+            assertEquals(RobotMode.CLEAN, recreated.uiState.value.mode)
+            assertEquals(listOf(unknown.commandId to RobotCommand.CLEAN), fixture.calls)
+
+            val fresh = AcceptanceFixture()
+            val independent = DashboardViewModel(fresh, TestDispatcherProvider(dispatcher), replacementScope)
+            independent.onIntent(DashboardIntent.Clean)
+            scheduler.runCurrent()
+            assertEquals(listOf(1L to RobotCommand.CLEAN), fresh.calls)
+            assertEquals(unknown, recreated.uiState.value.commandState)
+        } finally {
+            replacementScope.cancel()
+            scheduler.runCurrent()
+        }
+    }
+
+    @Test fun cancelledSendCannotAcceptItsPendingReplacement() {
+        fixture.acceptInline = false
+        vm.onIntent(DashboardIntent.Clean)
+        scheduler.runCurrent()
+        val oldId = fixture.calls.single().first
+        val oldAcceptance = fixture.acceptances.single()
+        scope.cancel()
+        scheduler.runCurrent()
+        val replacementScope = CoroutineScope(SupervisorJob() + dispatcher)
+        try {
+            val peer = DashboardViewModel(fixture, TestDispatcherProvider(dispatcher), replacementScope)
+            peer.onIntent(DashboardIntent.Clean)
+            scheduler.runCurrent()
+            val pending = peer.uiState.value.commandState as CommandExecutionState.Pending
+            assertTrue(oldId != pending.commandId)
+            oldAcceptance()
+            scheduler.runCurrent()
+            assertEquals(pending, peer.uiState.value.commandState)
+            assertEquals(listOf(oldId to RobotCommand.CLEAN, pending.commandId to RobotCommand.CLEAN), fixture.calls)
+            fixture.acceptances.last()()
+            scheduler.runCurrent()
+            assertEquals(CommandExecutionState.TransportAccepted(RobotCommand.CLEAN, pending.commandId),
+                peer.uiState.value.commandState)
+        } finally {
+            replacementScope.cancel()
+            scheduler.runCurrent()
+        }
+    }
+
+    @Test fun simultaneousDashboardAdmissionsShareOneWinningSend() {
+        val peer = DashboardViewModel(fixture, TestDispatcherProvider(dispatcher), scope)
+        val barrier = CyclicBarrier(2)
+        val threads = Executors.newFixedThreadPool(2)
+        try {
+            listOf(vm, peer).map { dashboard ->
+                threads.submit {
+                    barrier.await(5, TimeUnit.SECONDS)
+                    dashboard.onIntent(DashboardIntent.Clean)
+                }
+            }.forEach { it.get(10, TimeUnit.SECONDS) }
+            scheduler.runCurrent()
+            val id = fixture.calls.single().first
+            val expected = CommandExecutionState.TransportAccepted(RobotCommand.CLEAN, id)
+            assertEquals(expected, state.commandState)
+            assertEquals(expected, peer.uiState.value.commandState)
+        } finally {
+            threads.shutdownNow()
+        }
+    }
+
+    @Test fun transportReportedTimeoutAfterAcceptanceIsUncertain() {
+        vm.onIntent(DashboardIntent.Clean)
+        scheduler.runCurrent()
+        fixture.replies.single().complete(CommandResult.Rejected(CommandRejectionReason.TIMEOUT, "deadline"))
+        scheduler.runCurrent()
+        assertEquals(1L, (state.commandState as CommandExecutionState.UnknownOutcome).commandId)
+        assertEquals(RobotMode.DOCK, state.mode)
+        assertEquals(listOf(1L to RobotCommand.CLEAN), fixture.calls)
+    }
+
+    @Test fun cancellationAfterAcceptancePreservesTelemetryAndNeverDispatchesAgain() {
+        vm.onIntent(DashboardIntent.Clean)
+        scheduler.runCurrent()
+        val accepted = state.commandState as CommandExecutionState.TransportAccepted
+        fixture.robotState.value = RobotState(mode = RobotMode.IDLE)
+        scheduler.runCurrent()
+        assertEquals(accepted, state.commandState)
+        scope.cancel()
+        scheduler.advanceUntilIdle()
+        assertEquals(accepted.commandId, (state.commandState as CommandExecutionState.UnknownOutcome).commandId)
+        val beforeLateAck = state
+        vm.settleCommandResult(RobotCommand.CLEAN, accepted.commandId,
+            CommandResult.Acknowledged(RobotState(mode = RobotMode.CLEAN)))
+        scheduler.runCurrent()
+        assertEquals(beforeLateAck, state)
+        assertEquals(RobotMode.IDLE, state.mode)
+        assertEquals(listOf(accepted.commandId to RobotCommand.CLEAN), fixture.calls)
+    }
+}
