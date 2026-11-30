@@ -161,5 +161,170 @@ class OkHttpDeviceInventoryGatewayTest {
         }
     }
 
+    @Test
+    fun inventoryBatteryKeepsItsNumericTypeAndRejectsMalformedNumbers() = runTest {
+        withBatteryInventory { fetch, server ->
+            val expectedReadings = mapOf("0" to 0, "\"0\"" to null, "100" to 100, "\"100\"" to null,
+                "1e2" to 100, "\"01\"" to null)
+            val responses = expectedReadings.keys.associateWith { fetch(it) }
+            assertEquals("Inventory refused valid JSON", emptyList<String>(),
+                responses.filterValues { it !is InventoryFetchResult.Success }.keys.toList())
+            for ((literal, expected) in expectedReadings) {
+                val inventory = responses.getValue(literal) as InventoryFetchResult.Success
+                assertEquals(listOf("fixture-a", "fixture-b"), inventory.items.map { it.thingName })
+                assertEquals(63, inventory.items.last().observation?.batteryPercentage)
+                val item = inventory.items.first()
+                assertEquals("fixture-a", item.thingName)
+                val observation = requireNotNull(item.observation)
+                assertEquals("Battery from $literal", expected, observation.batteryPercentage)
+                assertEquals(RobotMode.PAUSED, observation.mode)
+                assertEquals(71, observation.errorCode)
+            }
+            for (malformed in listOf("00", "01", "+0")) {
+                assertEquals(InventoryFetchResult.Failure(ConnectivityError.MalformedPayload), fetch(malformed))
+            }
+            assertEquals(expectedReadings.size + 3, server.requestCount)
+        }
+    }
+
+    @Test
+    fun onlyExactBatteryIntegersAreReported() = runTest {
+        withBatteryInventory { fetch, _ ->
+            val expected = mapOf("-1e-400" to "unknown", "18446744073709551616" to "unknown",
+                "99.00000000000000001" to "unknown", "1000e-1" to "100",
+                "0e-2147483648" to "0", "1e-2147483648" to "unknown",
+                "-0.00E+999999999999999999" to "0", "1E+999999999999999999" to "unknown")
+            val actual = expected.keys.associateWith { literal ->
+                val inventory = fetch(literal) as? InventoryFetchResult.Success
+                    ?: return@associateWith "inventory rejected"
+                assertEquals(listOf("fixture-a", "fixture-b"), inventory.items.map { it.thingName })
+                val reading = requireNotNull(inventory.items.first().observation)
+                assertEquals(RobotMode.PAUSED, reading.mode)
+                assertEquals(71, reading.errorCode)
+                assertEquals(63, inventory.items.last().observation?.batteryPercentage)
+                reading.batteryPercentage?.toString() ?: "unknown"
+            }
+            assertEquals(expected, actual)
+        }
+    }
+
+    @Test
+    fun quotedBatteryDistinguishesEscapedTextFromRawControlCharacters() = runTest {
+        withBatteryInventory { fetch, _ ->
+            val escaped = fetch("\"line\\nbreak\"") as InventoryFetchResult.Success
+            assertEquals(null, escaped.items.first().observation?.batteryPercentage)
+            assertEquals(63, escaped.items.last().observation?.batteryPercentage)
+            for (raw in listOf("\"line\nbreak\"", "\"raw\ttab\"")) {
+                assertEquals(InventoryFetchResult.Failure(ConnectivityError.MalformedPayload), fetch(raw))
+            }
+        }
+    }
+
+    @Test
+    fun validatesEachBatteryOccurrenceBeforeProjectingAReading() = runTest {
+        withInventoryServer { server, fetch ->
+            val readings = listOf("7", "1.")
+            for (order in listOf(readings, readings.reversed())) {
+                val fields = order.joinToString(",") { """"battery_level":$it""" }
+                val row = """{"thing_name":"fixture","thing_status":{$fields}}"""
+                server.enqueue(MockResponse().setBody("""{"code":1,"data":{"thing_list":[$row]}}"""))
+                assertEquals(InventoryFetchResult.Failure(ConnectivityError.MalformedPayload), fetch())
+            }
+        }
+    }
+
+    @Test
+    fun quotedBatteryRequiresWellFormedUtf8() = runTest {
+        withInventoryServer { server, fetch ->
+            val prefix = """{"code":1,"data":{"thing_list":[{"thing_name":"fixture","thing_status":{"battery_level":""""
+            val suffix = """"}}]}}"""
+            val invalid = okio.Buffer().writeUtf8(prefix).writeByte(0xff).writeUtf8(suffix)
+            server.enqueue(MockResponse().setBody(invalid))
+            assertEquals(InventoryFetchResult.Failure(ConnectivityError.MalformedPayload), fetch())
+
+            server.enqueue(MockResponse().setBody(prefix + "\uFFFD" + suffix))
+            val valid = fetch() as InventoryFetchResult.Success
+            assertEquals(null, valid.items.single().observation?.batteryPercentage)
+        }
+    }
+
+    @Test fun validatesTheWholeEnvelopeWithThePilotSyntaxAndDepthLimits() = runTest {
+        withInventoryServer { server, fetch ->
+            val row = """{"thing_name":"fixture","thing_status":{"battery_level":7}}"""
+            val data = """"data":{"thing_list":[$row]}"""
+            fun nested(count: Int) = "[".repeat(count) + "0" + "]".repeat(count)
+            val inputs = mapOf(
+                "missing comma" to """{"code":1 $data}""",
+                "bad sibling" to """{"code":1,$data,"extension":00}""",
+                "duplicate key" to """{"code":1,$data,"extension":{"x":1,"x":2}}""",
+                "level 33" to """{"code":1,$data,"extension":${nested(32)}}"""
+            )
+            val accepted = inputs.filterValues { body ->
+                server.enqueue(MockResponse().setBody(body))
+                fetch() != InventoryFetchResult.Failure(ConnectivityError.MalformedPayload)
+            }
+            assertEquals(emptySet<String>(), accepted.keys)
+            server.enqueue(MockResponse().setBody("""{"code":1,$data,"extension":${nested(31)}}"""))
+            val allowed = fetch() as InventoryFetchResult.Success
+            assertEquals(7, allowed.items.single().observation?.batteryPercentage)
+        }
+    }
+
+    @Test fun emptyContainersCountTowardInventoryNestingLimit() = runTest {
+        withInventoryServer { server, fetch ->
+            val rejected = mutableListOf<String>()
+            for (empty in listOf("[]", "{}")) {
+                for (level in listOf(32, 33)) {
+                    // Root and empty extension each contribute one container.
+                    val wrappers = level - 2
+                    val extension = "[".repeat(wrappers) + empty + "]".repeat(wrappers)
+                    server.enqueue(MockResponse().setBody(
+                        """{"code":1,"data":{"thing_list":[]},"extension":$extension}"""
+                    ))
+                    val result = fetch()
+                    if (level == 32) assertEquals(emptyList<Any>(), (result as InventoryFetchResult.Success).items)
+                    else if (result != InventoryFetchResult.Failure(ConnectivityError.MalformedPayload)) rejected += empty
+                }
+            }
+            assertEquals("Unexpectedly admitted at level 33", emptyList<String>(), rejected)
+        }
+    }
+
+    private suspend fun withBatteryInventory(
+        check: suspend (suspend (String) -> InventoryFetchResult, MockWebServer) -> Unit
+    ) {
+        withInventoryServer { server, fetchQueued ->
+            suspend fun fetch(rawBattery: String): InventoryFetchResult {
+                val status = """{"battery_level":$rawBattery,"working_status":"Pause","error_info":71}"""
+                val row = """{"thing_name":"fixture-a","sub_type":"xs-x8-eu","thing_status":$status}"""
+                val other = """{"thing_name":"fixture-b","sub_type":"xs-x8-eu","thing_status":{"battery_level":63}}"""
+                server.enqueue(MockResponse().setBody("""{"code":1,"data":{"thing_list":[$row,$other]}}"""))
+                return fetchQueued()
+            }
+
+            check(::fetch, server)
+        }
+    }
+
+    private suspend fun withInventoryServer(
+        check: suspend (MockWebServer, suspend () -> InventoryFetchResult) -> Unit
+    ) {
+        val server = MockWebServer()
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
+        try {
+            val port = server.port
+            val origin = UriValidator.NormalizedOrigin("http", "127.0.0.1", port)
+            val gateway = OkHttpDeviceInventoryGateway(
+                trustPolicy = TestLoopbackTrustPolicy(setOf(origin)),
+                authClock = AuthMonotonicClock { 1_000L }
+            )
+            val session = SessionCredentials("fixture", "http://127.0.0.1:$port/api",
+                "ws://127.0.0.1:$port/ws", "fixture", 3600L, 0L)
+            check(server) { gateway.fetchThings(session) }
+        } finally {
+            server.shutdown()
+        }
+    }
+
     private fun assertFalse(condition: Boolean) = org.junit.Assert.assertFalse(condition)
 }

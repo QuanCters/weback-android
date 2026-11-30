@@ -604,6 +604,42 @@ class Fct004CInventoryValidationTest {
         }
     }
 
+    @Test fun malformedTargetStatusTerminatesInventoryAndClearsAuthorization() = runTest {
+        // Envelope, data, list, target and status occupy the first five levels.
+        val wrappers = 27
+        val tooDeep = listOf("[]", "{}").map { empty ->
+            val extension = "[".repeat(wrappers) + empty + "]".repeat(wrappers)
+            """{"extension":$extension}"""
+        }
+        for (status in listOf("""{"battery_level":"n/a" "battery_level":7}""", """{"error_info":00}""") + tooDeep) {
+            val server = MockWebServer()
+            server.start(InetAddress.getByName("127.0.0.1"), 0)
+            val now = 5000L
+            val (controller, gate, coordinator) = setupHarness(server, now, backgroundScope, testScheduler)
+            try {
+                val port = server.port
+                val origin = "127.0.0.1:$port"
+                assertTrue(controller.activatePilot(strictContext("WB010-SYNTAX", port, now)) is GateActivationResult.Activated)
+                server.enqueue(MockResponse().setBody(
+                    """{"code":1,"data":{"api_url":"http://$origin/api","wss_url":"ws://$origin/ws","region_name":"us","jwt_token":"fixture","expired_time":3600}}"""
+                ))
+                assertTrue(controller.submitCredentials(AuthCredentials("+1", "pilot@test.invalid", charArrayOf('x'))) is AuthResult.Success)
+                val target = """{"thing_name":"laser_target_01","sub_type":"xs-x8-eu","is_admin":true,"thing_status":$status}"""
+                server.enqueue(MockResponse().setBody("""{"code":1,"data":{"thing_list":[$target]}}"""))
+                assertNull(controller.fetchAndValidateTargetInventory())
+                testScheduler.runCurrent()
+                assertNull(controller.lastTargetInventory.value)
+                assertFalse(gate.isAuthorized)
+                assertFalse(coordinator.sessionState.value is SessionState.Authenticated)
+                assertEquals(PilotModeState.OfflineDefault, controller.pilotModeState.value)
+                assertEquals(2, server.requestCount)
+            } finally {
+                controller.close()
+                server.shutdown()
+            }
+        }
+    }
+
     @Test
     fun missingMismatchedUnsupportedOrMalformedTargetTerminatesRunSafely() = runTest {
         val server = MockWebServer()

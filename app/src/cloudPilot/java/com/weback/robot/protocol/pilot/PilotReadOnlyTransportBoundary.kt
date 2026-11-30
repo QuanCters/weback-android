@@ -177,7 +177,7 @@ object PilotHttpOperationGuard {
     }
 
     private fun parseStrictObject(rawJson: String): JsonObject? {
-        if (!StrictJsonKeyUniquenessValidator.hasUniqueObjectKeys(rawJson)) return null
+        if (!StrictJsonKeyUniquenessValidator.hasUniqueObjectKeys(rawJson, countEmptyContainers = true)) return null
         return runCatching { json.parseToJsonElement(rawJson) }.getOrNull() as? JsonObject
     }
 }
@@ -187,14 +187,16 @@ object PilotHttpOperationGuard {
  * (preventing ambiguous parser-dependent "first-wins" vs "last-wins" account fields).
  */
 internal object StrictJsonKeyUniquenessValidator {
-    fun hasUniqueObjectKeys(input: String): Boolean {
-        val reader = Cursor(input)
+    private const val MAX_DEPTH = 32
+
+    fun hasUniqueObjectKeys(input: String, countEmptyContainers: Boolean = false): Boolean {
+        val reader = Cursor(input, countEmptyContainers)
         return reader.skipWs() &&
             parseValue(reader, depth = 0) &&
             reader.isAtEndAfterWs()
     }
 
-    private class Cursor(val s: String) {
+    private class Cursor(val s: String, val countEmptyContainers: Boolean) {
         var pos: Int = 0
 
         fun skipWs(): Boolean {
@@ -214,9 +216,12 @@ internal object StrictJsonKeyUniquenessValidator {
     }
 
     private fun parseValue(c: Cursor, depth: Int): Boolean {
-        if (depth > 32) return false
+        if (depth > MAX_DEPTH) return false
         c.skipWs()
-        return when (c.peek()) {
+        val token = c.peek()
+        // At the limit a scalar fits, but opening another HTTP container exceeds it even if empty.
+        if (c.countEmptyContainers && depth == MAX_DEPTH && (token == '{' || token == '[')) return false
+        return when (token) {
             '{' -> parseObject(c, depth + 1)
             '[' -> parseArray(c, depth + 1)
             '"' -> parseString(c) != null

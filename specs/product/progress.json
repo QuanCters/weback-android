@@ -909,7 +909,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Exercise HTTP-call admission after a cross-owner clear failure and carry the issuing epoch into stale pilot cleanup after the selection-sheet path is released.",
+      "next_action": "Verify both session boundaries, predecessor regressions and two fresh JVMs on e7ff1e9, then obtain independent review.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -1024,6 +1024,12 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-startup-races-c842688-Pilot.json"
           ],
           "scope": "Five REDs now pass and protected failure outcome retained. HTTP and pilot callback follow-ups pending."
+        },
+        "issuing_epoch_e7ff1e9": {
+          "candidate": "e7ff1e99b242ab8040529ae7a0fd706d1af552dc",
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-boundaries-a481138-red-failed-xml",
+          "http_only": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-http-admission-55059f4-Debug.json",
+          "disposition": "TARGETED_VALIDATION_IN_PROGRESS"
         }
       },
       "integrated_validation": {
@@ -1075,7 +1081,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Bind two offline inventory rows to the sheet and existing observation projection. Capture A, select B, verify B before/after the late A reading, and accept a fresh B reading. Share the existing pure projection with the fixture. Keep pilot admission and budgets intact.",
+      "next_action": "Integrate the cleared candidate and verify the combined build.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -1113,7 +1119,9 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-selection-2c46f44-Debug.json",
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-selection-2c46f44-Pilot.json"
           ],
-          "disposition": "GREEN_REVIEW_PENDING"
+          "disposition": "INDEPENDENTLY_CLEARED",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-2c46f44-wb010-994dd98-review.md",
+          "review_sha256": "bc7a74df69422151387e1df367e305505c68f94ce04b40069963f600fd2431d7"
         }
       }
     },
@@ -1244,7 +1252,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Pin the authorized request-envelope boundary with a direct caller regression before independent review.",
+      "next_action": "Integrate the cleared candidate and verify the combined build.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -1419,7 +1427,9 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-http-depth-994dd98-Debug.json",
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-http-depth-994dd98-Pilot.json"
           ],
-          "disposition": "GREEN_REVIEW_PENDING"
+          "disposition": "INDEPENDENTLY_CLEARED",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-2c46f44-wb010-994dd98-review.md",
+          "review_sha256": "bc7a74df69422151387e1df367e305505c68f94ce04b40069963f600fd2431d7"
         }
       },
       "integration_sha": "3a0a71b0e04d6db28f58e64bd9178638ee4f4d82"
@@ -2301,7 +2311,7 @@
       "blockers": [
         "U03-U06-CALIBRATION"
       ],
-      "next_action": "Calibrate against independent synthetic landmarks and test optional labelled occupancy.",
+      "next_action": "Collect exact independent review of the Debug synthetic calibration candidate.",
       "integration": "LOCAL_BATCH_63dffd0",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2314,6 +2324,13 @@
           "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-019-022-6e707a1-criteria.md",
           "sha256": "3cc4bf9ba6cc469f74f9f9d78ecdf3f602cf793c795f3680bd0f5ccc75eef043"
+        },
+        "candidate_f14fee6": {
+          "candidate": "f14fee68e470349d26e6ca026e171e28e149c242",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-calibration-f14fee6-Debug.json"
+          ],
+          "disposition": "AWAITING_INDEPENDENT_REVIEW"
         }
       },
       "review": "Independent review confirmed all six literal ARGB values and production bitmap helper."
@@ -2673,7 +2690,7 @@
       "candidate_sha": "73958ad4ef611231034fabef4da23c8cbd0f5e5b",
       "tests": [],
       "blockers": [],
-      "next_action": "Unsupported review records zero calls. Re-enable and duplicate confirm record exactly one call and one enabled row.",
+      "next_action": "Integrate the cleared candidate and verify the combined build.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2693,6 +2710,15 @@
           "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-031-6e707a1-criteria.md",
           "sha256": "d0ab5db037e4e62ffe83c445970b7b381844a83a5f9275ec1cb312f47d5535bc"
+        },
+        "candidate_48dbbcb": {
+          "candidate": "48dbbcb426a31c2f21a22945593146235104deb2",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-count-48dbbcb-Debug.json"
+          ],
+          "disposition": "INDEPENDENTLY_CLEARED",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-48dbbcb-wb028-2fa273b-review.md",
+          "review_sha256": "3279c60cbfd6b52dde32ec76d8e184ce7622ed127190015946b562c5b01b6491"
         }
       },
       "review": "wb027-schedule-review-result.md identifies DST overlap, lifetime and verification gaps.",
@@ -2717,7 +2743,7 @@
       "candidate_sha": "a9fa5124373afe1f963a23aebd096fba3d32b2d8",
       "tests": [],
       "blockers": [],
-      "next_action": "Delete the named sample row, finish the real Activity and relaunch on the same app storage. History starts closed and reopening restores the row.",
+      "next_action": "Integrate the cleared candidate and verify the combined build.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2739,6 +2765,18 @@
           "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-031-6e707a1-criteria.md",
           "sha256": "d0ab5db037e4e62ffe83c445970b7b381844a83a5f9275ec1cb312f47d5535bc"
+        },
+        "candidate_2fa273b": {
+          "candidate": "2fa273bd73e775ee29c9c305c6c1970ff9e8089a",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb028-relaunch-2fa273b-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb028-relaunch-2fa273b-Local.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb028-relaunch-2fa273b-Pilot.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb028-relaunch-2fa273b-Release.json"
+          ],
+          "disposition": "INDEPENDENTLY_CLEARED",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-48dbbcb-wb028-2fa273b-review.md",
+          "review_sha256": "3279c60cbfd6b52dde32ec76d8e184ce7622ed127190015946b562c5b01b6491"
         }
       }
     },
@@ -2947,11 +2985,11 @@
       "implementation": "RECONCILING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
+      "candidate_sha": "761c9cce13a680d1d6e7335072969da35bab6bc4",
       "tests": [],
       "blockers": [],
-      "next_action": "Pin a visible 48 dp Stop using the existing string and onStopSession callback in the Activity Diagnostics host. Show only during active live observation. Inspector retains its existing navigation and read-only view model.",
-      "integration": "NOT_RUN",
+      "next_action": "Verify continuous source labeling, bridge-present outage, six-surface navigation and Back, responsive layout, accessibility and dependency comparison.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
@@ -2961,9 +2999,16 @@
           "reports": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-stop-761c9cc-Local.json"
           ],
-          "disposition": "GREEN_REVIEW_PENDING"
+          "disposition": "LOCALLY_VERIFIED",
+          "criterion": "WB-033-VAL-03",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json",
+          "catalog": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426-catalog.log",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-761c9cc-review.md"
         }
-      }
+      },
+      "integration_sha": "239b42649a367f085ce76a591b98ce6ef1ac04cf",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-761c9cc-review.md",
+      "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json"
     },
     {
       "id": "WB-034",
@@ -3710,6 +3755,6 @@
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
   "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
-  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json",
   "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }
