@@ -366,7 +366,7 @@
       "candidate_sha": "eae82748e6b38ed5aa18b4b48a580d6273857115",
       "tests": [],
       "blockers": [],
-      "next_action": "Close signed Stop-after-pan, zero sends, label truthfulness, landscape geometry and traversal, and structural safety assertions.",
+      "next_action": "Measure both disclosures at 780 by 360 dp and 1.3x/1.5x. Run exact Local safety, consent and teardown detectors.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -681,7 +681,12 @@
           "terminal_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-eae8274-review.md",
           "terminal_integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-96a7a5e.json"
         },
-        "acceptance_audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-96a7a5e-task-acceptance.md"
+        "acceptance_audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-96a7a5e-task-acceptance.md",
+        "acceptance_review_5d0444c": {
+          "revision": "5d0444cdb38790d2205fea9e39bec3ef24988d84",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-5d0444c-review.md",
+          "result": "HOLD"
+        }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-eae8274-review.md",
@@ -1107,7 +1112,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Validate numeric syntax across the response before projecting fields and reject invalid UTF-8. Preserve the 2 MiB body limit, valid quoted text and independent rows.",
+      "next_action": "Obtain exact-SHA independent review of 63526ac before local integration.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -1235,6 +1240,14 @@
               "validatesEachBatteryOccurrenceBeforeProjectingAReading": "java.lang.AssertionError: expected:<Failure(error=MalformedPayload)> but was:<Success(itemCount=1)>",
               "quotedBatteryRequiresWellFormedUtf8": "java.lang.AssertionError: expected:<Failure(error=MalformedPayload)> but was:<Success(itemCount=1)>"
             }
+          },
+          "syntax_green": {
+            "candidate": "63526ac6a8d0224a7d21f896e8229564bdb7b25a",
+            "reports": [
+              "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-syntax-63526ac-Debug.json",
+              "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-syntax-63526ac-Pilot.json"
+            ],
+            "disposition": "TARGETED_GREEN_REVIEW_PENDING"
           }
         },
         "review_0ac87b6": {
