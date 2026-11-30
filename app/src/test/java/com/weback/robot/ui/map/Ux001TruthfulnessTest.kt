@@ -74,7 +74,7 @@ class Ux001TruthfulnessTest {
                         assertFalse(state.isLive)
                         val config = indicator.fetchSemanticsNode().config
                         val text = config[SemanticsProperties.Text].single().text
-                        assertTrue(text.contains("last received frame retained", ignoreCase = true))
+                        assertEquals("STALE — last received frame retained", text)
                         assertEquals(listOf(text), config[SemanticsProperties.ContentDescription])
                     } else {
                         indicator.assertDoesNotExist()
