@@ -45,6 +45,7 @@ import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -182,6 +183,11 @@ class PilotInventoryCapabilityTest {
             assertFalse(controller.selectAndObserveDevice("gyro_other"))
             assertFalse(controller.selectAndObserveDevice("laser_other"))
             assertTrue(controller.selectAndObserveDevice("laser_target_01"))
+            val selected = requireNotNull((controller.pilotModeState.value as PilotModeState.Observing).selectedSnapshot)
+            assertEquals("LASER_TARGET", selected.thingNameRedacted)
+            assertNull("No battery percentage has arrived from the selected target", selected.batteryPercentage)
+            assertNull("No operating mode has arrived from the selected target", selected.mode)
+            assertNull("No fault code has arrived from the selected target", selected.errorCode)
             wsDelegate.close()
         } finally {
             server.shutdown()
