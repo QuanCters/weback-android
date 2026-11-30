@@ -314,4 +314,120 @@ class DashboardCommandOutcomeTest {
         assertEquals(RobotMode.IDLE, state.mode)
         assertEquals(listOf(accepted.commandId to RobotCommand.CLEAN), fixture.calls)
     }
+
+    @Test fun startAndResumeRequireCurrentEligibleTelemetry() {
+        for ((mode, intent) in listOf(RobotMode.DOCK to DashboardIntent.Clean,
+            RobotMode.PAUSED to DashboardIntent.Resume)) {
+            for (report in listOf(RobotState(mode = mode, hasCurrentStatus = false),
+                RobotState(mode = mode, batteryPercentage = 14), RobotState(mode = mode, errorCode = 9002))) {
+                fixture.robotState.value = report
+                scheduler.runCurrent()
+                assertFalse(state.controls.canClean)
+                assertFalse(state.controls.canResume)
+                vm.onIntent(intent)
+                scheduler.runCurrent()
+                assertTrue(state.commandState is CommandExecutionState.Rejected)
+                assertTrue(fixture.calls.isEmpty())
+            }
+        }
+    }
+
+    @Test fun cleaningLifecycleWaitsForEachCorrelatedReply() {
+        val steps = listOf(
+            Triple(DashboardIntent.Clean, RobotCommand.CLEAN, RobotMode.CLEAN),
+            Triple(DashboardIntent.Pause, RobotCommand.PAUSE, RobotMode.PAUSED),
+            Triple(DashboardIntent.Resume, RobotCommand.RESUME, RobotMode.CLEAN)
+        )
+        var previous = RobotMode.DOCK
+        for ((index, step) in steps.withIndex()) {
+            val (intent, command, target) = step
+            val id = index + 1L
+            vm.onIntent(intent)
+            scheduler.runCurrent()
+            assertEquals(id to command, fixture.calls[index])
+            assertEquals(CommandExecutionState.TransportAccepted(command, id), state.commandState)
+            assertEquals(previous, state.mode)
+            fixture.replies[index].complete(CommandResult.Acknowledged(RobotState(mode = target)))
+            scheduler.runCurrent()
+            assertEquals(id, (state.commandState as CommandExecutionState.Acknowledged).commandId)
+            assertEquals(target, state.mode)
+            previous = target
+        }
+        assertEquals(3, fixture.calls.size)
+    }
+
+    @Test fun dockAdmissionUsesCurrentReportAndDockCapability() {
+        for (report in listOf(RobotState(mode = RobotMode.DOCK), RobotState(mode = RobotMode.CHARGING),
+            RobotState(mode = RobotMode.CLEAN, supportsDock = false),
+            RobotState(mode = RobotMode.PAUSED, hasCurrentStatus = false))) {
+            fixture.robotState.value = report
+            scheduler.runCurrent()
+            assertFalse(state.controls.canDock)
+            vm.onIntent(DashboardIntent.Dock)
+            scheduler.runCurrent()
+            assertTrue(state.commandState is CommandExecutionState.Rejected)
+            assertTrue(fixture.calls.isEmpty())
+        }
+    }
+
+    @Test fun acceptedDockTimeoutIgnoresDuplicateIntentAndLateConfirmation() {
+        fixture.robotState.value = RobotState(mode = RobotMode.CLEAN)
+        vm.onIntent(DashboardIntent.Dock)
+        scheduler.runCurrent()
+        assertEquals(RobotMode.CLEAN, state.mode)
+        assertFalse(state.isDocked)
+        vm.onIntent(DashboardIntent.Dock)
+        scheduler.advanceTimeBy(100)
+        scheduler.runCurrent()
+        val uncertain = state.commandState as CommandExecutionState.UnknownOutcome
+        vm.settleCommandResult(RobotCommand.DOCK, uncertain.commandId,
+            CommandResult.Acknowledged(RobotState(mode = RobotMode.DOCK)))
+        vm.onIntent(DashboardIntent.Dock)
+        scheduler.runCurrent()
+        assertEquals(uncertain, state.commandState)
+        assertEquals(RobotMode.CLEAN, state.mode)
+        assertEquals(listOf(1L to RobotCommand.DOCK), fixture.calls)
+    }
+
+    @Test fun refusedDockCanBeRequestedAgainOnlyByExplicitIntent() {
+        fixture.robotState.value = RobotState(mode = RobotMode.PAUSED)
+        vm.onIntent(DashboardIntent.Dock)
+        scheduler.runCurrent()
+        fixture.replies.single().complete(CommandResult.Rejected(
+            CommandRejectionReason.TRANSPORT_REJECTED, "Dock unavailable"))
+        scheduler.advanceUntilIdle()
+        assertTrue(state.commandState is CommandExecutionState.Rejected)
+        assertEquals(RobotMode.PAUSED, state.mode)
+        assertTrue(state.controls.canDock)
+        assertEquals(listOf(1L to RobotCommand.DOCK), fixture.calls)
+        vm.onIntent(DashboardIntent.Dock)
+        scheduler.runCurrent()
+        assertEquals(listOf(1L to RobotCommand.DOCK, 2L to RobotCommand.DOCK), fixture.calls)
+    }
+
+    @Test fun cancelledAcceptedDockStaysUncertainOnReplacementDashboard() {
+        fixture.robotState.value = RobotState(mode = RobotMode.PAUSED)
+        vm.onIntent(DashboardIntent.Dock)
+        scheduler.runCurrent()
+        scope.cancel()
+        scheduler.runCurrent()
+
+        val replacementScope = CoroutineScope(SupervisorJob() + dispatcher)
+        try {
+            val peer = DashboardViewModel(fixture, TestDispatcherProvider(dispatcher), replacementScope)
+            val uncertain = peer.uiState.value.commandState as CommandExecutionState.UnknownOutcome
+            assertEquals(RobotCommand.DOCK, uncertain.command)
+            fixture.robotState.value = RobotState(mode = RobotMode.RETURNING_DOCK)
+            scheduler.runCurrent()
+            peer.onIntent(DashboardIntent.DismissCommandFeedback)
+            peer.onIntent(DashboardIntent.Dock)
+            scheduler.advanceUntilIdle()
+            assertEquals(RobotMode.RETURNING_DOCK, peer.uiState.value.mode)
+            assertEquals(uncertain, peer.uiState.value.commandState)
+            assertEquals(listOf(1L to RobotCommand.DOCK), fixture.calls)
+        } finally {
+            replacementScope.cancel()
+            scheduler.runCurrent()
+        }
+    }
 }

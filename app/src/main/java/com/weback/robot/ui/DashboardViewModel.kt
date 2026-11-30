@@ -52,7 +52,8 @@ data class RobotUiState(
     val statusSummary: String = "Simulator Active (Offline)",
     val commandState: CommandExecutionState = CommandExecutionState.Idle,
     val busyConflictNotice: String? = null,
-    val controls: ControlAvailability = ControlAvailability.from(RobotState(), CommandExecutionState.Idle)
+    val controls: ControlAvailability = ControlAvailability.from(RobotState(), CommandExecutionState.Idle),
+    val hasCurrentStatus: Boolean = true
 )
 
 /**
@@ -177,6 +178,7 @@ class DashboardViewModel(
             isSimulator = true,
             appVersion = appVersion,
             errorCode = robotState.errorCode,
+            hasCurrentStatus = robotState.hasCurrentStatus,
             isFault = robotState.isFault,
             statusSummary = summary,
             commandState = commandState,

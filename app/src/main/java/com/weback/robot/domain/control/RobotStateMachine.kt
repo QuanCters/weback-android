@@ -46,6 +46,18 @@ object RobotStateMachine {
             )
         }
 
+        if (!current.hasCurrentStatus) {
+            return TransitionDecision.Rejected(
+                CommandRejectionReason.INVALID_TRANSITION, "Current simulator status is unavailable."
+            )
+        }
+
+        if (command == RobotCommand.DOCK && !current.supportsDock) {
+            return TransitionDecision.Rejected(
+                CommandRejectionReason.INVALID_TRANSITION, "Docking is unsupported by this simulator."
+            )
+        }
+
         val targetMode = when (command) {
             RobotCommand.CLEAN -> when (current.mode) {
                 RobotMode.DOCK, RobotMode.CHARGING, RobotMode.DORMANT, RobotMode.IDLE -> RobotMode.CLEAN

@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.weback.robot.R
 import com.weback.robot.domain.model.CommandExecutionState
+import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.ui.DashboardIntent
 import com.weback.robot.ui.DashboardViewModel
 import com.weback.robot.ui.RobotUiState
@@ -246,11 +247,13 @@ fun TelemetryCard(uiState: RobotUiState) {
 
             TelemetryRow(
                 label = stringResource(id = R.string.telemetry_status),
-                value = if (uiState.isDocked) {
-                    stringResource(id = R.string.status_docked)
-                } else {
-                    stringResource(id = R.string.status_undocked)
-                },
+                value = stringResource(when {
+                    !uiState.hasCurrentStatus -> R.string.status_unavailable
+                    uiState.mode == RobotMode.RETURNING_DOCK -> R.string.status_returning
+                    uiState.mode == RobotMode.CHARGING -> R.string.status_charging
+                    uiState.isDocked -> R.string.status_docked
+                    else -> R.string.status_undocked
+                }),
                 valueTag = "robot_dock_status_text"
             )
 
@@ -265,7 +268,7 @@ fun TelemetryCard(uiState: RobotUiState) {
 
             TelemetryRow(
                 label = stringResource(id = R.string.telemetry_mode),
-                value = uiState.mode.name,
+                value = if (uiState.hasCurrentStatus) uiState.mode.name else stringResource(R.string.status_unavailable),
                 valueTag = "robot_mode_text"
             )
 
@@ -385,6 +388,14 @@ fun ControlsCard(
                 ) {
                     Text(text = stringResource(id = R.string.action_dock))
                 }
+            }
+
+            OutlinedButton(
+                onClick = {},
+                enabled = false,
+                modifier = Modifier.testTag("btn_stop_cleaning")
+            ) {
+                Text(stringResource(R.string.action_stop_cleaning_unsupported))
             }
         }
     }

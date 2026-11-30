@@ -9,9 +9,14 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.weback.robot.core.MonotonicClock
+import com.weback.robot.domain.model.CommandResult
+import com.weback.robot.domain.model.ControlAvailability
+import com.weback.robot.domain.model.RobotMode
+import com.weback.robot.domain.model.RobotState
 import com.weback.robot.testutils.TestDispatcherProvider
 import com.weback.robot.ui.AcceptanceFixture
 import com.weback.robot.ui.DashboardViewModel
+import com.weback.robot.ui.RobotUiState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
@@ -45,6 +50,49 @@ class DashboardCommandOutcomeScreenTest {
             scheduler.runCurrent()
             banner.performScrollTo().assertIsDisplayed()
                 .assertTextContains("Outcome unknown for CLEAN (#1). Confirmation unavailable.")
+        } finally {
+            scope.cancel()
+            scheduler.runCurrent()
+        }
+    }
+
+    @Test fun stopCleaningIsVisiblyUnsupportedDuringCleaning() {
+        compose.setContent {
+            ControlsCard(RobotUiState(
+                mode = RobotMode.CLEAN, isDocked = false,
+                controls = ControlAvailability(false, true, false, true)
+            ), onIntent = { error("Unsupported Stop dispatched an intent") })
+        }
+        compose.onNodeWithTag("btn_stop_cleaning").assertIsDisplayed().assertIsNotEnabled()
+            .assertTextContains("Stop cleaning (unsupported)")
+    }
+
+    @Test fun dockClickSeparatesAcceptanceReturningChargingAndDocked() {
+        val scheduler = TestCoroutineScheduler()
+        val dispatcher = StandardTestDispatcher(scheduler)
+        val scope = CoroutineScope(SupervisorJob() + dispatcher)
+        val fixture = AcceptanceFixture()
+        fixture.robotState.value = RobotState(mode = RobotMode.CLEAN)
+        try {
+            val vm = DashboardViewModel(fixture, TestDispatcherProvider(dispatcher), scope)
+            compose.setContent { DashboardScreen(viewModel = vm) }
+            compose.onNodeWithTag("btn_dock").performScrollTo().performClick()
+            scheduler.runCurrent()
+            val status = compose.onNodeWithTag("robot_dock_status_text")
+            status.performScrollTo().assertTextContains("Undocked")
+            compose.onNodeWithTag("command_status_banner").performScrollTo()
+                .assertTextContains("Transport accepted DOCK (#1). Awaiting confirmation.")
+            val returning = RobotState(mode = RobotMode.RETURNING_DOCK)
+            fixture.robotState.value = returning
+            fixture.replies.single().complete(CommandResult.Acknowledged(returning))
+            scheduler.runCurrent()
+            status.performScrollTo().assertTextContains("Returning to dock")
+            fixture.robotState.value = RobotState(mode = RobotMode.CHARGING)
+            scheduler.runCurrent()
+            status.assertTextContains("Docked and charging")
+            fixture.robotState.value = RobotState(mode = RobotMode.DOCK)
+            scheduler.runCurrent()
+            status.assertTextContains("Docked")
         } finally {
             scope.cancel()
             scheduler.runCurrent()
