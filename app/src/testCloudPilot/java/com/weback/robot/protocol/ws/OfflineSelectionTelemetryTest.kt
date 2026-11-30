@@ -61,6 +61,19 @@ class OfflineSelectionTelemetryTest {
         }
     }
 
+    @Test fun aConnectionCannotReserveTelemetryForAFutureSelection() {
+        OfflineFixtureRealtimeTransport().use { transport ->
+            transport.connect(session, 7)
+            val connectionBeforeSelection = transport.currentGeneration()
+            val reading = RobotState(name = "A", batteryPercentage = 17)
+            transport.selectDevice(first, 7)
+            assertFalse(transport.emitTelemetry(first.thingName, reading, 7, connectionBeforeSelection))
+            assertEquals(61, transport.robotState.value.batteryPercentage)
+            assertTrue(transport.bindTelemetry(first.thingName, 7)(reading))
+            assertEquals(17, transport.robotState.value.batteryPercentage)
+        }
+    }
+
     @Test fun selectingAnItemWithoutAnActiveConnectionCannotPublishReadings() {
         OfflineFixtureRealtimeTransport().use { transport ->
             val reading = RobotState(name = "A", batteryPercentage = 19)
