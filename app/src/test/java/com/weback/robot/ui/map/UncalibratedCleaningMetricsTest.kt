@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -83,6 +84,22 @@ class UncalibratedCleaningMetricsTest {
     @Test fun detectsUnitsBeforeTheirValues() {
         assertTrue(showsEstimate(listOf("Cleaning area (m²):", "6")))
         assertTrue(showsEstimate(listOf("Cleaning progress (%): 34")))
+    }
+
+    @Test fun detectsAProgressValueSpokenWithItsNodeLabel() {
+        screen.setContent {
+            Box(Modifier.semantics {
+                contentDescription = "Cleaning progress (%):"
+                stateDescription = "34"
+            })
+        }
+        assertTrue(screenShowsEstimate())
+    }
+
+    @Test fun handlesNonbreakingSpacingInMetricsAndViewportZoom() {
+        assertTrue(showsEstimate(listOf("Cleaning area: 6\u00a0m²")))
+        assertTrue(showsEstimate(listOf("Cleaning progress: 34\u202f%")))
+        assertFalse(showsEstimate(listOf("Zoom: 125\u202f%")))
     }
 
     @Test fun detectsAReadingExposedOnlyAsAStateDescription() {
