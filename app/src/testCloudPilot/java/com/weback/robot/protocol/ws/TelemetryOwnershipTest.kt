@@ -2,6 +2,7 @@ package com.weback.robot.protocol.ws
 
 import com.weback.robot.core.AuthMonotonicClock
 import com.weback.robot.domain.device.DeviceCapabilityClassifier
+import com.weback.robot.domain.model.ConnectionState
 import com.weback.robot.domain.model.DeviceInventoryItem
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.domain.model.RobotMode
@@ -30,7 +31,11 @@ class TelemetryOwnershipTest {
     private class FixtureSocket(val handshake: Request, val listener: WebSocketListener) : WebSocket {
         override fun request() = handshake
         override fun queueSize() = 0L
-        override fun close(code: Int, reason: String?) = true
+        val closeCodes = mutableListOf<Int>()
+        override fun close(code: Int, reason: String?): Boolean {
+            closeCodes += code
+            return true
+        }
         override fun cancel() = Unit
         var allowedTestMessage: String? = null
         override fun send(text: String): Boolean {
@@ -77,6 +82,101 @@ class TelemetryOwnershipTest {
             sockets.last().open()
         }
         override fun close() = transport.close()
+    }
+
+    @Test fun peerCloseWithoutStatusReceivesNormalAcknowledgement() = runTest {
+        ListenerFixture(testScheduler).use { f ->
+            val socket = f.sockets.single()
+            socket.listener.onClosing(socket, 1005, "")
+            assertEquals(listOf(1000), socket.closeCodes)
+            socket.listener.onClosed(socket, 1005, "")
+            testScheduler.advanceTimeBy(200L)
+            testScheduler.runCurrent()
+            assertEquals(ConnectionState.Disconnected(), f.transport.connectionState.value)
+            assertEquals(1, f.sockets.size)
+        }
+    }
+
+    @Test fun supersededPeerCloseAcknowledgesOnlyItsOwnSocket() = runTest {
+        ListenerFixture(testScheduler).use { f ->
+            val old = f.sockets.single()
+            f.connect(2L)
+            val current = f.sockets.last()
+            val previousCloses = old.closeCodes.toList()
+            val connection = f.transport.connectionState.value
+            old.listener.onClosing(old, 1005, "")
+            old.listener.onClosed(old, 1005, "")
+            assertEquals(previousCloses + 1000, old.closeCodes)
+            assertEquals(emptyList<Int>(), current.closeCodes)
+            assertEquals(connection, f.transport.connectionState.value)
+            current.listener.onClosing(current, 1001, "Leaving")
+            assertEquals(listOf(1001), current.closeCodes)
+        }
+    }
+
+    @Test fun cleanCloseDuringReceiptFencesTheOldListenerUntilExplicitReconnect() = runTest {
+        var closeDuringRead: (() -> Unit)? = null
+        val clock = AuthMonotonicClock {
+            val close = closeDuringRead
+            closeDuringRead = null
+            close?.invoke()
+            1_000L + testScheduler.currentTime
+        }
+        ListenerFixture(testScheduler, clock).use { f ->
+            val socket = f.sockets.single()
+            socket.receive(""""battery_level":73""")
+            val previous = requireNotNull(f.transport.pilotObservation.value)
+            assertEquals(73, previous.battery?.value)
+            closeDuringRead = { socket.listener.onClosed(socket, 1000, "Fixture complete") }
+            socket.receive(""""battery_level":11""")
+            assertEquals(ConnectionState.Disconnected(), f.transport.connectionState.value)
+            assertEquals(73, f.transport.robotState.value.batteryPercentage)
+            assertEquals(previous, f.transport.pilotObservation.value)
+
+            socket.open()
+            socket.listener.onFailure(socket, java.io.IOException("Late fixture callback"), null)
+            testScheduler.advanceTimeBy(200)
+            testScheduler.runCurrent()
+            assertEquals(1, f.sockets.size)
+            assertEquals(ConnectionState.Disconnected(), f.transport.connectionState.value)
+            f.connect(1L)
+            f.sockets.last().receive(""""battery_level":62""")
+            assertEquals(62, f.transport.pilotObservation.value?.battery?.value)
+        }
+    }
+
+    @Test fun failedSocketCannotPublishDuringBackoffOrDisplaceItsScheduledRetry() = runTest {
+        ListenerFixture(testScheduler).use { f ->
+            val old = f.sockets.single()
+            old.receive(""""battery_level":73""")
+            val previous = requireNotNull(f.transport.pilotObservation.value)
+            old.listener.onFailure(old, java.io.IOException("Fixture disconnect"), null)
+            val retry = f.transport.connectionState.value as ConnectionState.Reconnecting
+            assertEquals(1, retry.attempt)
+            testScheduler.advanceTimeBy(50)
+            old.receive(""""battery_level":11""")
+            assertEquals(73, f.transport.robotState.value.batteryPercentage)
+            assertEquals(previous, f.transport.pilotObservation.value)
+            old.listener.onClosed(old, 1000, "Late fixture callback")
+            old.listener.onFailure(old, java.io.IOException("Duplicate fixture callback"), null)
+            assertEquals(retry, f.transport.connectionState.value)
+            testScheduler.advanceTimeBy(50)
+            testScheduler.runCurrent()
+            assertEquals(2, f.sockets.size)
+            val next = f.sockets.last()
+            next.open()
+            old.receive(""""battery_level":12""")
+            assertNull(f.transport.pilotObservation.value)
+            next.receive(""""battery_level":61""")
+            assertEquals(61, f.transport.pilotObservation.value?.battery?.value)
+
+            next.listener.onFailure(next, java.io.IOException("Fixture disconnect"), null)
+            f.transport.close()
+            testScheduler.advanceTimeBy(200L)
+            testScheduler.runCurrent()
+            assertEquals(ConnectionState.Closed, f.transport.connectionState.value)
+            assertEquals(2, f.sockets.size)
+        }
     }
 
     @Test fun selectionDuringReceiptCannotClaimAnEarlierReport() = runTest {
