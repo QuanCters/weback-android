@@ -58,4 +58,10 @@
     <string name="local_unsupported_btn_resume">Robot Resume — UNSUPPORTED</string>
     <string name="local_unsupported_btn_dock">Dock — UNSUPPORTED</string>
     <string name="local_unsupported_btn_locate">Locate — UNSUPPORTED</string>
+    <string name="diagnostic_disclosure_text">Memory-only. These diagnostics live in RAM and are erased when the app\'s process ends. Nothing is uploaded and no telemetry is collected. Nothing is written to disk. Raw frames, map images, IP addresses, Wi-Fi names, and error messages are never captured.</string>
+    <string name="diagnostic_clipboard_notice">A copy on the system clipboard can outlive the app and may be readable by other apps.</string>
+    <string name="diagnostic_io_notice">IO_FAILURE does not identify a cause. It covers remote close, local close, and read errors indistinguishable at this privacy level.</string>
+    <string name="diagnostic_reset_notice">Counters are session-scoped and reset on Stop. Copy the summary before stopping the session.</string>
+    <string name="diagnostic_stale_notice">The session changed while this summary was open. Reopen Diagnostics to read the current session.</string>
+    <string name="diagnostic_footer_text">NOT A PROTOCOL ANALYZER · NOT A CAPTURE TOOL · DOES NOT DIAGNOSE OR FIX THE ROBOT</string>
 </resources>

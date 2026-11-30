@@ -48,7 +48,8 @@ import com.weback.robot.app.local.SyntheticReplayPlaybackState
 fun MapScreen(
     viewModel: MapViewModel,
     onNavigateBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenDiagnostics: (() -> Unit)? = null
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -56,7 +57,6 @@ fun MapScreen(
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_RESUME -> viewModel.onRefreshClock()
-                Lifecycle.Event.ON_STOP -> viewModel.clearTargetConfirmation()
                 else -> Unit
             }
         }
@@ -81,6 +81,7 @@ fun MapScreen(
         onToggleTargetConfirmed = viewModel::onToggleTargetConfirmed,
         onStartLiveSession = viewModel::onStartLiveSession,
         onReconnectLiveSession = viewModel::onReconnectLiveSession,
+        onOpenDiagnostics = onOpenDiagnostics,
         onStopLiveSession = viewModel::onStopSession
     )
 }
@@ -98,7 +99,8 @@ fun MapScreen(
     onToggleTargetConfirmed: (Boolean) -> Unit = {},
     onStartLiveSession: () -> Unit = {},
     onReconnectLiveSession: () -> Unit = {},
-    onStopLiveSession: () -> Unit = {}
+    onStopLiveSession: () -> Unit = {},
+    onOpenDiagnostics: (() -> Unit)? = null
 ) {
     Scaffold(
         topBar = {
@@ -110,6 +112,12 @@ fun MapScreen(
                     )
                 },
                 actions = {
+                    if (onOpenDiagnostics != null) {
+                        OutlinedButton(onClick = onOpenDiagnostics,
+                            modifier = Modifier.testTag("btn_open_diagnostic_inspector")) {
+                            Text("Diagnostics")
+                        }
+                    }
                     OutlinedButton(
                         onClick = onNavigateBack,
                         modifier = Modifier
