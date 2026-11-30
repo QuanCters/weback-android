@@ -80,6 +80,7 @@ class OkHttpWebSocketTransport(
     private var activeEpoch: Long = 0L
     private var activeGeneration: Long = 0L
     private var selectionGeneration: Long = 0L
+    private var connectionSelectionGeneration: Long = 0L
     private var isClosed: Boolean = false
     private var activeSession: SessionCredentials? = null
     private var activeSelectedDevice: DeviceInventoryItem? = null
@@ -133,8 +134,7 @@ class OkHttpWebSocketTransport(
         val nowMs = authClock.elapsedRealtimeMs()
         if (TokenExpiryPolicy.evaluateInProcess(session, nowMs) == LifetimeEvaluation.EXPIRED_OR_INVALID) {
             synchronized(commitLock) {
-                if (isClosed) return
-                activeEpoch = epoch
+                if (!enterConnectionEpochLocked(epoch)) return
                 advanceGenerationLocked()
                 cancelJobsLocked()
                 activeSocket?.cancel()
@@ -147,8 +147,7 @@ class OkHttpWebSocketTransport(
 
         if (trustPolicy.authorize(session.wssUrl) !is EndpointTrustDecision.Trusted) {
             synchronized(commitLock) {
-                if (isClosed) return
-                activeEpoch = epoch
+                if (!enterConnectionEpochLocked(epoch)) return
                 advanceGenerationLocked()
                 cancelJobsLocked()
                 activeSocket?.cancel()
@@ -159,12 +158,10 @@ class OkHttpWebSocketTransport(
         }
 
         val (gen, oldSocket) = synchronized(commitLock) {
-            if (isClosed) return
-            if (epoch < activeEpoch) return
+            if (!enterConnectionEpochLocked(epoch)) return
             cancelJobsLocked()
             val prev = activeSocket
             activeSocket = null
-            activeEpoch = epoch
             val newGen = advanceGenerationLocked()
             activeSession = session
             reconnectAttempt = 0
@@ -329,7 +326,10 @@ class OkHttpWebSocketTransport(
         generation: Long,
         admissionTicket: PilotAdmissionTicket? = null
     ) {
-        val listenerSelection = synchronized(commitLock) { selectionGeneration }
+        val listenerSelection = synchronized(commitLock) {
+            if (isClosed || epoch != activeEpoch || generation != activeGeneration) return
+            connectionSelectionGeneration
+        }
         val requestBuilder = Request.Builder()
             .url(session.wssUrl)
             .addHeader("token", session.jwtToken)
@@ -634,7 +634,20 @@ class OkHttpWebSocketTransport(
         onSessionInvalidated(epoch, AuthFailureReason.TokenExpiredOrRevoked)
     }
 
+    private fun enterConnectionEpochLocked(epoch: Long): Boolean {
+        if (isClosed || epoch < activeEpoch) return false
+        if (epoch != activeEpoch) {
+            activeEpoch = epoch
+            activeSelectedDevice = null
+            selectionGeneration++
+            _robotState.value = RobotState()
+        }
+        return true
+    }
+
     private fun advanceGenerationLocked(): Long {
+        // An unselected connection may receive its first selection once. Any reselection invalidates it.
+        connectionSelectionGeneration = if (activeSelectedDevice == null) selectionGeneration + 1 else selectionGeneration
         _pilotObservation.value = null
         return ++activeGeneration
     }

@@ -469,7 +469,7 @@ class DefaultPilotContainer(
     }
 
     private val offlineMockFixtureTransport: OfflineFixtureRealtimeTransport by lazy {
-        OfflineFixtureRealtimeTransport(authClock)
+        OfflineFixtureRealtimeTransport(authClock, emitPackagedPilotReport = true)
     }
 
     private val offlineMockSessionCoordinator: SessionCoordinator by lazy {

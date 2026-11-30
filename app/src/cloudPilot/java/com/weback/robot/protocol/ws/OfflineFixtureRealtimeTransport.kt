@@ -25,7 +25,8 @@ internal data class OfflineTelemetryFields(
  * without live sockets or network permissions.
  */
 class OfflineFixtureRealtimeTransport(
-    private val clock: AuthMonotonicClock = AuthMonotonicClock { System.nanoTime() / 1_000_000L }
+    private val clock: AuthMonotonicClock = AuthMonotonicClock { System.nanoTime() / 1_000_000L },
+    private val emitPackagedPilotReport: Boolean = false
 ) : RealtimeSessionTransport {
 
     private val lock = Any()
@@ -71,7 +72,7 @@ class OfflineFixtureRealtimeTransport(
             _connectionState.value = ConnectionState.Connected(epoch, generation)
             refreshFixtureMap()
             val item = selectedDevice
-            if (item?.thingName == "offline_laser_01" && item.subType == "xs-x8-eu") {
+            if (emitPackagedPilotReport && item?.thingName == "offline_laser_01" && item.subType == "xs-x8-eu") {
                 deliverFields(item.thingName, OfflineTelemetryFields(100, RobotMode.DOCK, 0),
                     epoch, generation, initialSelectionGeneration)
             }
