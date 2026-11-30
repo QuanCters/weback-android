@@ -135,6 +135,7 @@ class MainActivity : ComponentActivity() {
                         uiState = uiState,
                         onIntent = viewModel::onIntent,
                         selectedDeviceId = selectedDeviceId,
+                        dashboardVisible = !hideLocalMapForPilotSheet,
                         onOpenPilotSheet = onOpenPilotSheet,
                         pilotButtonLabel = pilotButtonLabel,
                         unresolvedCleanupNotice = unresolvedCleanupNotice,

@@ -1,5 +1,6 @@
 package com.weback.robot.ui.history
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
@@ -14,26 +15,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.weback.robot.R
 import com.weback.robot.domain.history.CleaningHistory
 import com.weback.robot.domain.history.HistoryEntry
 import com.weback.robot.domain.history.HistoryFixture
+import com.weback.robot.domain.history.HistoryOutcome
 import com.weback.robot.domain.history.HistoryRecord
 
 /** Place in the scrolling dashboard. Pass its stable selection key, never the editable robot name. */
 @Composable
-fun CleaningHistoryPanel(selectedDeviceId: String?, modifier: Modifier = Modifier) {
+fun CleaningHistoryPanel(selectedDeviceId: String?, modifier: Modifier = Modifier, handleBack: Boolean = true) {
     key(selectedDeviceId) {
         var sample by remember { mutableStateOf(false) }
         val fixture = remember { sampleHistory() }
         Column(modifier.testTag("cleaning_history").padding(12.dp)) {
-            Text("Cleaning history", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.history_title), style = MaterialTheme.typography.titleMedium)
             if (!sample) {
-                Text(if (selectedDeviceId == null) "Select a device to view its history."
-                    else "Cleaning history is not available for this device.")
-                TextButton(onClick = { sample = true }) { Text("View sample history") }
+                Text(stringResource(if (selectedDeviceId == null) R.string.history_no_device else R.string.history_unavailable))
+                TextButton(onClick = { sample = true }) { Text(stringResource(R.string.history_open_sample)) }
             } else {
-                Text("Source: in-memory fixture · Sample robot")
+                Text(stringResource(R.string.history_source))
                 val history = remember(fixture) { CleaningHistory("sample", fixture) }
                 var state by remember(history) { mutableStateOf(history.state) }
                 fun update(action: CleaningHistory.() -> Unit) {
@@ -41,27 +44,35 @@ fun CleaningHistoryPanel(selectedDeviceId: String?, modifier: Modifier = Modifie
                     state = history.state
                 }
                 val detail = state.selected
+                BackHandler(enabled = handleBack) {
+                    when {
+                        state.confirming -> update { cancelRemoval() }
+                        detail != null -> update { select(null) }
+                        else -> sample = false
+                    }
+                }
                 if (detail == null) {
-                    if (state.rows.isEmpty()) Text("No cleaning runs on this page.")
+                    if (state.rows.isEmpty()) Text(stringResource(R.string.history_empty))
                     for (record in state.rows) {
                         TextButton(onClick = { update { select(record.id) } }) {
-                            Text("Run ${record.id} · ${record.startUtc?.toString() ?: "Start not available"}")
+                            val start = record.startUtc?.toString() ?: stringResource(R.string.history_no_start)
+                            Text(stringResource(R.string.history_run_row, record.id, start))
                         }
                     }
-                    if (state.hasMore) TextButton(onClick = { update { more() } }) { Text("Load more runs") }
+                    if (state.hasMore) TextButton(onClick = { update { more() } }) { Text(stringResource(R.string.history_load_more)) }
                 } else {
                     HistoryDetails(detail)
-                    TextButton(onClick = { update { requestRemoval() } }) { Text("Remove sample run") }
-                    if (state.removalFailed) Text("Removal failed. The run is still displayed.")
-                    TextButton(onClick = { update { select(null) } }) { Text("Back to runs") }
+                    TextButton(onClick = { update { requestRemoval() } }) { Text(stringResource(R.string.history_request_removal)) }
+                    if (state.removalFailed) Text(stringResource(R.string.history_removal_failed))
+                    TextButton(onClick = { update { select(null) } }) { Text(stringResource(R.string.history_back_to_runs)) }
                     if (state.confirming) AlertDialog(
                         onDismissRequest = { update { cancelRemoval() } },
-                        title = { Text("Remove sample run ${detail.id}?") },
-                        confirmButton = { TextButton(onClick = { update { confirmRemoval() } }) { Text("Remove") } },
-                        dismissButton = { TextButton(onClick = { update { cancelRemoval() } }) { Text("Cancel") } }
+                        title = { Text(stringResource(R.string.history_confirm_removal, detail.id)) },
+                        confirmButton = { TextButton(onClick = { update { confirmRemoval() } }) { Text(stringResource(R.string.history_remove)) } },
+                        dismissButton = { TextButton(onClick = { update { cancelRemoval() } }) { Text(stringResource(R.string.history_cancel)) } }
                     )
                 }
-                TextButton(onClick = { sample = false }) { Text("Close sample history") }
+                TextButton(onClick = { sample = false }) { Text(stringResource(R.string.history_close_sample)) }
             }
         }
     }
@@ -69,12 +80,20 @@ fun CleaningHistoryPanel(selectedDeviceId: String?, modifier: Modifier = Modifie
 
 @Composable
 private fun HistoryDetails(record: HistoryRecord) {
-    Text("Run ${record.id}", style = MaterialTheme.typography.titleSmall)
-    Text("Start (UTC): ${record.startUtc ?: "Not available"}")
-    Text("End (UTC): ${record.endUtc ?: "Not available"}")
-    Text("Duration: ${record.seconds?.let { "$it s" } ?: "Not available"}")
-    Text("Area: ${record.squareMetres?.let { "$it m²" } ?: "Not available"}")
-    Text("Outcome: ${record.outcome?.name ?: "Unknown"}")
+    val unavailable = stringResource(R.string.history_missing)
+    val duration = record.seconds?.let { stringResource(R.string.history_seconds, it) } ?: unavailable
+    val area = record.squareMetres?.let { stringResource(R.string.history_square_metres, it.toString()) } ?: unavailable
+    val outcome = when (record.outcome) {
+        HistoryOutcome.Completed -> R.string.history_completed
+        HistoryOutcome.Interrupted -> R.string.history_interrupted
+        null -> R.string.history_unknown
+    }
+    Text(stringResource(R.string.history_run, record.id), style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.history_start, record.startUtc?.toString() ?: unavailable))
+    Text(stringResource(R.string.history_end, record.endUtc?.toString() ?: unavailable))
+    Text(stringResource(R.string.history_duration, duration))
+    Text(stringResource(R.string.history_area, area))
+    Text(stringResource(R.string.history_outcome, stringResource(outcome)))
 }
 
 private fun sampleHistory() = HistoryFixture(listOf(
