@@ -51,6 +51,8 @@ PR #25 landed at `5d7800a96378afffb7e7cb160f1707ba7baf3bdf` on 2026-11-29 under 
 
 ## Signature record
 
+On 2026-11-30 QuanCters, acting as PO and Lead, approved a fixture-only correction to TEST-REP-011 in the regression matrix reviewed at `96eaf78e0cfc55158fcf3fed30619aa16b924da5`. Deliver the first partial byte at playback 0 ms, pause at playback 14,999 ms, and expect the 15,000 ms incomplete-frame timeout after one resumed millisecond. The original row delivered the first byte at 14,999 ms, leaving only 1 ms of frame age at the asserted timeout. This decision applies solely to that row's setup.
+
 | Role | Decision | Identity | Date (UTC) | Exact adoption commit | Exceptions / limitations |
 |---|---|---|---|---|---|
 | Product Owner | APPROVED | QuanCters | 2026-11-29 | `96eaf78e0cfc55158fcf3fed30619aa16b924da5` | All twenty decisions as proposed. Retained boundaries below. |

@@ -466,8 +466,8 @@
       ],
       "source_kind": "SYNTHETIC_REPLAY",
       "steps": [
-        "first partial byte at playback 14999",
-        "pause",
+        "first partial byte at playback 0",
+        "advance playback to 14999 and pause",
         "advance fake clock +60000 AND scheduler +60000 during the pause",
         "refreshClock",
         "resume and advance playback to 15000, deliver completing bytes"
