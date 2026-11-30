@@ -301,6 +301,8 @@ class Ux001LayoutTest {
                 val dock = ui.onNodeWithTag("source_state_dock").getUnclippedBoundsInRoot()
                 val labels = listOf("LOCAL READ-ONLY", "STREAMING (LIVE)", "age 0 ms", "Stop Live",
                     "⚠ unauthenticated • unencrypted • receive-only", "App-level controls only")
+                val measurements = mutableListOf<String>()
+                var legible = true
                 for (label in labels) {
                     val node = ui.onNode(hasText(label) and hasAnyAncestor(hasTestTag("source_state_dock")))
                         .assertIsDisplayed()
@@ -308,11 +310,12 @@ class Ux001LayoutTest {
                     node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
                     val layout = results.single()
                     val bounds = node.getUnclippedBoundsInRoot()
-                    assertTrue("$label at ${window}dp × $fontScale: ${layout.size}, " +
-                        "${layout.lineCount} lines, intrinsic ${layout.multiParagraph.maxIntrinsicWidth}",
-                        !layout.hasVisualOverflow && bounds.left >= dock.left && bounds.right <= dock.right &&
-                            bounds.top >= dock.top && bounds.bottom <= dock.bottom)
+                    measurements += "$label ${layout.size} intrinsic ${layout.multiParagraph.maxIntrinsicWidth} " +
+                        "overflow ${layout.didOverflowWidth}/${layout.didOverflowHeight} at $bounds"
+                    legible = legible && !layout.hasVisualOverflow && bounds.left >= dock.left &&
+                        bounds.right <= dock.right && bounds.top >= dock.top && bounds.bottom <= dock.bottom
                 }
+                assertTrue("${window}dp × $fontScale dock $dock: \n" + measurements.joinToString("\n"), legible)
             }
         }
     }
