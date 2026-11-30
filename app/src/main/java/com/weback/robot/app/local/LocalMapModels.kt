@@ -147,6 +147,12 @@ data class LocalMapRepositoryState(
     },
     val sessionClockElapsedMs: Long = 0L
 ) {
+    val lastFrameWidth: Int?
+        get() = currentSnapshot?.width
+
+    val lastFrameHeight: Int?
+        get() = currentSnapshot?.height
+
     val isLive: Boolean
         get() = sourceKind == LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY &&
             connectionState == LocalMapConnectionState.STREAMING &&
