@@ -357,13 +357,13 @@
     },
     {
       "id": "WB-005",
-      "implementation": "RECONCILING",
+      "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "34b1dab9c529630679d24591ac95143ba9909011",
+      "candidate_sha": "8c974eb1add6a48806784015aaf66d36f6fc4a2f",
       "tests": [],
       "blockers": [],
-      "next_action": "Verify T5 gesture separation. T4 requires a scope decision on two additional scroll interactions.",
+      "next_action": "Continue retained-frame truthfulness and accessibility on the feature branch. Resolve the two protected Stop interactions and extreme-scale unavailable slot before full clearance.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -396,6 +396,32 @@
           "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t3-34b1dab.json",
           "worker": 36340,
           "exit_code": 0
+        },
+        "t4_pinned_stop": {
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t4-7434f90-red-xml",
+          "compile_failure": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t4-8c94a66.log",
+          "targeted": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t4-59a124d.json"
+        },
+        "t5_gestures": {
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t5-dfb43c6-red-xml",
+          "targeted": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t5-c812cc4.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t5-38416ce-review.md",
+          "final_run": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t5-38416ce.json"
+        },
+        "t11_conditional_inspector": {
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t11-d737492-red-xml",
+          "mixed": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t11-b8b60b1-mixed-xml",
+          "targeted": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t11-97ffd2c.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t11-97ffd2c-review.md",
+          "large_font_failure": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t11-683c87b-red-xml"
+        },
+        "t6_window_layout": {
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t6-ec7dc74-red-xml",
+          "independent_window_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t6-ff8d7c7-red-xml",
+          "targeted": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t6-8c974eb.json",
+          "worker": 51673,
+          "exit_code": 0,
+          "remaining": "Pressure behavior, large-font geometry, independent review and integration."
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
