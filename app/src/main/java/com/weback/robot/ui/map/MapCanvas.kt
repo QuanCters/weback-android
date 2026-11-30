@@ -187,6 +187,12 @@ fun MapCanvas(
             }
         }
 
+        if (retainedFrame && snapshot != null) {
+            val notice = stringResource(R.string.map_retained_frame_notice)
+            Text(notice, modifier = Modifier.testTag("map_stale_indicator")
+                .semantics { contentDescription = notice })
+        }
+
         Text(
             text = String.format(
                 Locale.US,

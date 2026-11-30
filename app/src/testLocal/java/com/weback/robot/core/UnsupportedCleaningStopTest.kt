@@ -98,7 +98,7 @@ class UnsupportedCleaningStopTest {
                 ui.onNodeWithTag("btn_live_connect").performScrollTo().assertIsEnabled().performClick()
                 ui.runOnIdle { scheduler.runCurrent() }
                 assertTrue("Map stream was collected", observing.get())
-                ui.onNodeWithTag("btn_live_stop").performScrollTo().performClick()
+                ui.onNodeWithTag("btn_live_stop").assertIsDisplayed().assertIsEnabled().performClick()
                 ui.runOnIdle { scheduler.runCurrent() }
                 assertTrue("Map stream finished", stopped.get())
                 assertEquals(LocalMapTerminalReason.USER_STOPPED, container.localMapRepository.state.value.terminalReason)

@@ -50,6 +50,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -336,7 +337,7 @@ private fun ObsReservedSlot() {
                 traversalIndex = 1f
             }
     ) {
-        Text(stringResource(R.string.map_inspector_planned))
+        Text(stringResource(R.string.map_inspector_planned), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

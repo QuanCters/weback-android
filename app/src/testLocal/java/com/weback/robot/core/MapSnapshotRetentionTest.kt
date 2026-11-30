@@ -1,6 +1,8 @@
 package com.weback.robot.core
 
 import android.content.Context
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -70,7 +72,7 @@ class MapSnapshotRetentionTest {
             compose.waitUntil(5000) { repo.state.value.mapCount == 1L }
             assertArrayEquals(pixels, requireNotNull(repo.state.value.currentSnapshot).copyPixels())
             assertEquals(baseline, fileDigests(app))
-            compose.onNodeWithTag("btn_live_stop").performScrollTo().performClick()
+            compose.onNodeWithTag("btn_live_stop").assertIsDisplayed().assertIsEnabled().performClick()
             assertEquals(LocalMapTerminalReason.USER_STOPPED, repo.state.value.terminalReason)
             assertNull(repo.state.value.currentSnapshot)
             assertEquals(baseline, fileDigests(app))
