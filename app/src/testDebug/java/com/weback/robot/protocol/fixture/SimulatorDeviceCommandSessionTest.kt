@@ -5,6 +5,10 @@ import com.weback.robot.domain.model.CommandExecutionState
 import com.weback.robot.domain.model.CommandResult
 import com.weback.robot.domain.model.RobotCommand
 import com.weback.robot.domain.model.RobotState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -15,8 +19,10 @@ class SimulatorDeviceCommandSessionTest {
     private val writers = mutableListOf<FixtureTarget>()
     private val commands = mutableListOf<RobotCommand>()
     private val replies = mutableListOf<(CommandResult) -> Unit>()
+    private var duringConstruction: () -> Unit = {}
     private val session = SimulatorDeviceCommandSession({ now }) { target ->
         writers.add(target)
+        duringConstruction()
         FixtureCommandWriter { command, reply ->
             commands.add(command)
             replies.add(reply)
@@ -55,6 +61,43 @@ class SimulatorDeviceCommandSessionTest {
         assertEquals(listOf(RobotCommand.CLEAN), commands)
     }
 
+    @Test fun disconnectDuringConstructionPreventsSend() {
+        val selection = session.select(a, DeviceCapabilityRegistry.simulator)
+        duringConstruction = session::disconnect
+        assertFalse(session.submit(selection, proof(selection), RobotCommand.CLEAN))
+        assertEquals(listOf(a), writers)
+        assertTrue(commands.isEmpty())
+        assertEquals(CommandExecutionState.Idle, session.outcome.value)
+    }
+
+    @Test fun expirationDuringConstructionPreventsSendAndReleasesAdmission() {
+        val selection = session.select(a, DeviceCapabilityRegistry.simulator)
+        duringConstruction = { now = 100 }
+        assertFalse(session.submit(selection, proof(selection), RobotCommand.CLEAN))
+        assertEquals(listOf(a), writers)
+        assertTrue(commands.isEmpty())
+        assertFalse(session.outcome.value is CommandExecutionState.InFlight)
+        duringConstruction = {}
+        assertTrue(session.submit(selection, proof(selection).copy(expiresAtMs = 120), RobotCommand.DOCK))
+        assertEquals(listOf(RobotCommand.DOCK), commands)
+    }
+
+    @Test fun disconnectWhilePublishingPendingPreventsEvenWriterConstruction() {
+        val selection = session.select(a, DeviceCapabilityRegistry.simulator)
+        val observer = CoroutineScope(Dispatchers.Unconfined)
+        try {
+            observer.launch {
+                session.outcome.collect { if (it is CommandExecutionState.Pending) session.disconnect() }
+            }
+            assertFalse(session.submit(selection, proof(selection), RobotCommand.CLEAN))
+            assertTrue(writers.isEmpty())
+            assertTrue(commands.isEmpty())
+            assertEquals(CommandExecutionState.Idle, session.outcome.value)
+        } finally {
+            observer.cancel()
+        }
+    }
+
     @Test fun switchReopenAndDisconnectRetirePriorPermissionsAndReplies() {
         val first = session.select(a, DeviceCapabilityRegistry.simulator)
         assertTrue(session.submit(first, proof(first), RobotCommand.CLEAN))
@@ -70,11 +113,16 @@ class SimulatorDeviceCommandSessionTest {
         replies[1](CommandResult.Acknowledged(RobotState()))
         assertEquals(CommandExecutionState.Idle, session.outcome.value)
         assertTrue(session.submit(reopened, proof(reopened), RobotCommand.PAUSE))
+        replies.first()(CommandResult.Acknowledged(RobotState()))
+        assertEquals(CommandExecutionState.Pending(RobotCommand.PAUSE, 3, 80), session.outcome.value)
+        replies.last()(CommandResult.Acknowledged(RobotState()))
+        assertEquals(CommandExecutionState.Acknowledged(RobotCommand.PAUSE, 3, 80), session.outcome.value)
+        assertTrue(session.submit(reopened, proof(reopened), RobotCommand.DOCK))
         session.disconnect()
         replies.last()(CommandResult.Acknowledged(RobotState()))
         assertFalse(session.submit(reopened, proof(reopened), RobotCommand.CLEAN))
         assertEquals(CommandExecutionState.Idle, session.outcome.value)
-        assertEquals(listOf(a, b, a), writers)
-        assertEquals(listOf(RobotCommand.CLEAN, RobotCommand.DOCK, RobotCommand.PAUSE), commands)
+        assertEquals(listOf(a, b, a, a), writers)
+        assertEquals(listOf(RobotCommand.CLEAN, RobotCommand.DOCK, RobotCommand.PAUSE, RobotCommand.DOCK), commands)
     }
 }
