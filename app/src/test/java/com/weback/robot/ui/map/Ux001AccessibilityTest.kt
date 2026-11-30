@@ -167,7 +167,15 @@ class Ux001AccessibilityTest {
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun platformFocusOrderWithReservation() = assertPlatformFocusOrder(inspectorAvailable = false)
 
-    private fun assertPlatformFocusOrder(inspectorAvailable: Boolean) {
+    @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun enlargedLandscapeFocusOrderWithDiagnostics() = assertPlatformFocusOrder(true, 2f)
+
+    @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun enlargedLandscapeFocusOrderWithReservation() = assertPlatformFocusOrder(false, 2f)
+
+    private fun assertPlatformFocusOrder(inspectorAvailable: Boolean, fontScale: Float = 1f) {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val manager = context.getSystemService(AccessibilityManager::class.java)
         shadowOf(manager).apply {
@@ -178,7 +186,9 @@ class Ux001AccessibilityTest {
         lateinit var host: View
         ui.setContent {
             host = LocalView.current
-            MapScreen(liveState, {}, {}, {}, {}, onOpenDiagnostics = if (inspectorAvailable) ({}) else null)
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+                MapScreen(liveState, {}, {}, {}, {}, onOpenDiagnostics = if (inspectorAvailable) ({}) else null)
+            }
         }
         val tags = listOf("btn_back_to_simulator", "local_map_state_label", "btn_live_stop", "local_map_source_badge")
         val firstFour = tags.map { ui.onNodeWithTag(it).assertIsDisplayed().fetchSemanticsNode().id }

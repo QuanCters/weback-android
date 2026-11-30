@@ -8,6 +8,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
@@ -52,6 +54,38 @@ class Ux001TruthfulnessTest {
                 ui.onNode(hasText(selected.connectionStateLabel) and
                     hasAnyAncestor(hasTestTag("local_map_status_card"))).assertExists()
                 if (!selected.supportsLiveLan) ui.onNodeWithTag("btn_live_stop").assertDoesNotExist()
+            }
+        }
+    }
+
+    @Test fun nonLiveStatesMakeNoPositiveLiveClaimInVisibleOrSpokenText() {
+        val frame = RasterSnapshot(2, 2, ByteArray(4))
+        var state by mutableStateOf(LocalMapRepositoryState())
+        ui.setContent { MapScreen(MapViewModel.mapToUiState(state), {}, {}, {}, {}) }
+        val word = Regex("""\bLIVE\b""", RegexOption.IGNORE_CASE)
+        val negative = Regex("""\bNOT LIVE\b""", RegexOption.IGNORE_CASE)
+        for (source in LocalTelemetrySourceKind.entries) {
+            for (connection in LocalMapConnectionState.entries) {
+                ui.runOnIdle {
+                    state = LocalMapRepositoryState(sourceKind = source, connectionState = connection,
+                        supportsLiveLan = source == LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY,
+                        currentSnapshot = if (connection in listOf(LocalMapConnectionState.STREAMING,
+                            LocalMapConnectionState.STALE, LocalMapConnectionState.ERROR,
+                            LocalMapConnectionState.DISCONNECTED)) frame else null)
+                }
+                val positive = source == LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY &&
+                    connection == LocalMapConnectionState.STREAMING
+                assertEquals(positive, state.isLive)
+                val nodes = ui.onAllNodes(SemanticsMatcher("all semantics") { true }, useUnmergedTree = true)
+                    .fetchSemanticsNodes()
+                val visible = nodes.flatMap { it.config.getOrNull(SemanticsProperties.Text).orEmpty() }.map { it.text }
+                val spoken = nodes.flatMap { it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
+                for (channel in listOf(visible, spoken)) {
+                    val claims = channel.filter {
+                        it !in setOf("Stop Live", "Connect Live") && word.containsMatchIn(negative.replace(it, ""))
+                    }
+                    assertEquals("$source / $connection: $claims", positive, claims.isNotEmpty())
+                }
             }
         }
     }
