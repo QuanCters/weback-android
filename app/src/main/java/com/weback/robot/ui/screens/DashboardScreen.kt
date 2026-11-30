@@ -41,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.weback.robot.ui.history.CleaningHistoryPanel
 import com.weback.robot.R
 import com.weback.robot.domain.model.CommandExecutionState
 import com.weback.robot.ui.DashboardIntent
@@ -75,7 +76,8 @@ fun DashboardScreen(
     onOpenPilotSheet: (() -> Unit)? = null,
     pilotButtonLabel: String = "Pilot Readiness (Offline / Mock)",
     unresolvedCleanupNotice: String? = null,
-    onOpenLocalMap: (() -> Unit)? = null
+    onOpenLocalMap: (() -> Unit)? = null,
+    selectedDeviceId: String? = null
 ) {
     Scaffold(
         topBar = {
@@ -150,6 +152,7 @@ fun DashboardScreen(
                         Text(text = stringResource(id = R.string.action_open_local_map))
                     }
                 }
+                CleaningHistoryPanel(selectedDeviceId)
                 Spacer(modifier = Modifier.height(8.dp))
             }
         }

@@ -18,7 +18,8 @@ interface PilotCapabilityBridge {
             onOpenPilotSheet: () -> Unit,
             pilotButtonLabel: String,
             unresolvedCleanupNotice: String?,
-            hideLocalMapForPilotSheet: Boolean
+            hideLocalMapForPilotSheet: Boolean,
+            selectedDeviceId: String?
         ) -> Unit
     )
 }

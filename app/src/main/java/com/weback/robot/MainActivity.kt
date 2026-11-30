@@ -74,8 +74,9 @@ class MainActivity : ComponentActivity() {
                 onOpenPilotSheet: (() -> Unit)?,
                 pilotButtonLabel: String,
                 unresolvedCleanupNotice: String?,
-                hideLocalMapForPilotSheet: Boolean
-            ) -> Unit = { onOpenPilotSheet, pilotButtonLabel, unresolvedCleanupNotice, hideLocalMapForPilotSheet ->
+                hideLocalMapForPilotSheet: Boolean,
+                selectedDeviceId: String?
+            ) -> Unit = { onOpenPilotSheet, pilotButtonLabel, unresolvedCleanupNotice, hideLocalMapForPilotSheet, selectedDeviceId ->
                 BackHandler(enabled = showLocalMapViewer && !hideLocalMapForPilotSheet) {
                     showLocalMapViewer = false
                 }
@@ -91,6 +92,7 @@ class MainActivity : ComponentActivity() {
                     DashboardScreen(
                         uiState = uiState,
                         onIntent = viewModel::onIntent,
+                        selectedDeviceId = selectedDeviceId,
                         onOpenPilotSheet = onOpenPilotSheet,
                         pilotButtonLabel = pilotButtonLabel,
                         unresolvedCleanupNotice = unresolvedCleanupNotice,
@@ -104,12 +106,13 @@ class MainActivity : ComponentActivity() {
                 bridge.Content(
                     showLocalMapViewer = showLocalMapViewer,
                     onDismissLocalMapViewer = { showLocalMapViewer = false }
-                ) { onOpenPilotSheet, pilotButtonLabel, unresolvedCleanupNotice, hideLocalMapForPilotSheet ->
+                ) { onOpenPilotSheet, pilotButtonLabel, unresolvedCleanupNotice, hideLocalMapForPilotSheet, selectedDeviceId ->
                     renderWorkspace(
                         onOpenPilotSheet,
                         pilotButtonLabel,
                         unresolvedCleanupNotice,
-                        hideLocalMapForPilotSheet
+                        hideLocalMapForPilotSheet,
+                        selectedDeviceId
                     )
                 }
             } else {
@@ -119,7 +122,8 @@ class MainActivity : ComponentActivity() {
                             null,
                             "",
                             null,
-                            false
+                            false,
+                            null
                         )
                     }
                 }
