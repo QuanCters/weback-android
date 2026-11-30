@@ -900,7 +900,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "e94c5109a43ced5ebe5408eb9e689f305166bd7b",
+      "candidate_sha": "248a846b78052e8d53069f98c4125e063d6f69ca",
       "tests": [
         {
           "requirement": "WB-009-REQ-02",
@@ -915,11 +915,11 @@
         }
       ],
       "blockers": [],
-      "next_action": "Verify first connection rejects wrong WSS origin and already expired session before creating a socket. VAL-03 real shadow fields require model evidence.",
+      "next_action": "Keep the VAL-03 real shadow write contract gated on model-specific evidence.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb009-e94c510-review.md",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb009-248a846-review.md",
       "validation": {
         "targetedDebug": {
           "tests": 14,
@@ -958,10 +958,12 @@
             "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb009-admission-248a846-Debug.json",
             "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb009-admission-248a846-Pilot.json"
           },
-          "disposition": "REVIEW_PENDING"
+          "disposition": "LOCALLY_VERIFIED",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb009-248a846-review.md",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-beac112.json"
         }
       },
-      "integration_sha": "b0797aaec35478c5c0bd3afa9fc04506c9a4a976"
+      "integration_sha": "beac112ed369a1f9f65f94024bef5c3ecc7a8661"
     },
     {
       "id": "WB-010",
@@ -3170,6 +3172,6 @@
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
   "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
-  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0e4df82.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-beac112.json",
   "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }
