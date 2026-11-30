@@ -7,6 +7,9 @@ import com.weback.robot.core.BootSessionTimeProvider
 import com.weback.robot.core.BootTimeSnapshot
 import com.weback.robot.domain.model.AuthCredentials
 import com.weback.robot.domain.model.AuthResult
+import com.weback.robot.domain.model.CommandRejectionReason
+import com.weback.robot.domain.model.CommandResult
+import com.weback.robot.domain.model.RobotCommand
 import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.domain.model.ControlCompatibility
 import com.weback.robot.domain.model.PersistedSessionRecord
@@ -67,6 +70,30 @@ import java.net.InetAddress
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class Fct004CInventoryValidationTest {
+
+    @Test
+    fun movementWithoutPilotAuthorizationIsRejectedWithoutAnyOutboundRequest() = runTest {
+        val server = MockWebServer()
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
+        try {
+            val (controller, gate, _) = setupHarness(server, 10_000L, backgroundScope, testScheduler)
+            try {
+                assertFalse(gate.isAuthorized)
+                for (command in listOf(RobotCommand.CLEAN, RobotCommand.DOCK, RobotCommand.RESUME)) {
+                    val result = controller.dispatchPhysicalCommandInPilot(command)
+                    assertTrue(result is CommandResult.Rejected)
+                    assertEquals(CommandRejectionReason.TRANSPORT_REJECTED, (result as CommandResult.Rejected).reason)
+                    testScheduler.runCurrent()
+                    assertEquals(0, server.requestCount)
+                    assertEquals(PilotModeState.OfflineDefault, controller.pilotModeState.value)
+                }
+            } finally {
+                controller.close()
+            }
+        } finally {
+            server.shutdown()
+        }
+    }
 
     /** WB-010-DEF-01: the user-visible read-only result must preserve missing telemetry fields. */
     @Test
