@@ -26,6 +26,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -276,6 +277,43 @@ class Ux001LayoutTest {
             val layouts = mutableListOf<TextLayoutResult>()
             node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
             assertTrue("Clipped dock text: $text", !layouts.single().hasVisualOverflow)
+        }
+    }
+
+    @Test @Config(qualifiers = "w411dp-h914dp-port-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun portraitDockKeepsEveryFactLegibleAtTheReferenceScales() {
+        val model = MapViewModel.mapToUiState(LocalMapRepositoryState(
+            connectionState = LocalMapConnectionState.STREAMING,
+            sourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY,
+            supportsLiveLan = true, currentSnapshot = RasterSnapshot(2, 2, byteArrayOf(0, 1, 2, 3))
+        )).copy(canStopLive = true)
+        var scale by mutableStateOf(1f)
+        var width by mutableStateOf(360)
+        ui.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, scale)) {
+                Box(Modifier.requiredSize(width.dp, 780.dp)) { MapScreen(model, {}, {}, {}, {}) }
+            }
+        }
+        for (window in listOf(360, 320, 411)) {
+            for (fontScale in listOf(2f, 1.5f, 1.3f, 1f)) {
+                ui.runOnIdle { scale = fontScale; width = window }
+                val dock = ui.onNodeWithTag("source_state_dock").getUnclippedBoundsInRoot()
+                val labels = listOf("LOCAL READ-ONLY", "STREAMING (LIVE)", "age 0 ms", "Stop Live",
+                    "⚠ unauthenticated • unencrypted • receive-only", "App-level controls only")
+                for (label in labels) {
+                    val node = ui.onNode(hasText(label) and hasAnyAncestor(hasTestTag("source_state_dock")))
+                        .assertIsDisplayed()
+                    val results = mutableListOf<TextLayoutResult>()
+                    node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+                    val layout = results.single()
+                    val bounds = node.getUnclippedBoundsInRoot()
+                    assertTrue("$label at ${window}dp × $fontScale: ${layout.size}, " +
+                        "${layout.lineCount} lines, intrinsic ${layout.multiParagraph.maxIntrinsicWidth}",
+                        !layout.hasVisualOverflow && bounds.left >= dock.left && bounds.right <= dock.right &&
+                            bounds.top >= dock.top && bounds.bottom <= dock.bottom)
+                }
+            }
         }
     }
 
