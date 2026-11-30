@@ -35,6 +35,40 @@ class PilotDeviceIdentityCardTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    @Test fun historicalInventoryBecomesStaleOnlyPastThirtySecondsOfReceiptAge() {
+        val receipt = 10_000L
+        val now = mutableStateOf(receipt)
+        val snapshot = TargetInventorySummary("TARGET", "Fixture", "xs-x8-eu-", true,
+            ControlCompatibility.MvpSupportedShadowWs, batteryPercentage = 0, receivedAtElapsedMs = receipt)
+        composeTestRule.setContent {
+            PilotReadinessSheet(
+                state = PilotSheetUiState(
+                    modeState = PilotModeState.InventoryVerified("fixture", 120_000L, snapshot),
+                    authorizationId = "fixture", modeLabel = "Loopback", approvedAuthOrigin = "",
+                    pinnedApiOrigin = null, pinnedWssOrigin = null, remainingObservationMs = 120_000L,
+                    connectionState = ConnectionState.Disconnected(), inventoryState = InventoryState.Idle,
+                    selectedDevice = null, lastAbortReason = null, lastDisconnectResult = null,
+                    isLiveWorkflowActive = true, inventoryReadAgeMs = snapshot.readAgeMs(now.value)
+                ),
+                onSubmitCredentials = {}, onCancelCredentialEntry = {}, onRefreshInventory = {},
+                onSelectDevice = {}, onEmergencyDisconnect = {}, onDismissSheet = {}
+            )
+        }
+        val card = composeTestRule.onNodeWithTag("target_inventory_summary").performScrollTo()
+        val stale = "Stale inventory reading"
+        for (clock in listOf(39_999L, 40_000L, 40_001L, 9_999L)) {
+            composeTestRule.runOnIdle { now.value = clock }
+            card.assertTextContains("Historical cloud inventory snapshot", substring = true)
+            card.assertTextContains("Snapshot: Battery=0% | Mode=Unavailable | Error=Unavailable")
+            if (clock == 40_001L) {
+                card.assertTextContains(stale)
+            } else {
+                composeTestRule.onNodeWithText(stale).assertDoesNotExist()
+            }
+            if (clock < receipt) card.assertTextContains("Read age unavailable")
+        }
+    }
+
     @Test
     fun strictInventoryRendersEachObservedFieldIndependently() {
         val remainingMs = mutableStateOf(60_000L)
