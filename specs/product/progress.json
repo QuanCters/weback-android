@@ -208,10 +208,10 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "68375da0ecce4073cf47f45597fa9ac74662dc8a",
+      "candidate_sha": "487e418099c3b8acb242fc2bbc782d62377b1374",
       "tests": [],
       "blockers": [],
-      "next_action": "Complete emitter generation fencing, privacy checks, clipboard UI and independent review.",
+      "next_action": "Complete state/terminal privacy, navigation, bounds and gesture tests, candidate harness and independent review.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -224,7 +224,19 @@
           "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-t1.log",
           "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-t2.log",
           "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-format.log"
-        ]
+        ],
+        "formatter_local": {
+          "tests": 14,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "inspector_local": {
+          "tests": 31,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        }
       }
     },
     {
@@ -1258,19 +1270,33 @@
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "efadec3fd703c7e1bb8f2528a10880913b533b6a",
-      "tests": [],
+      "tests": [
+        {
+          "requirement": "WB-023-REQ-01",
+          "validation_id": "WB-023-VAL-01",
+          "case": "com.weback.robot.core.MapSnapshotRetentionTest.localViewerKeepsRasterOnlyUntilStopAndFreshLaunchStartsEmpty",
+          "oracle": "Six expected pixels then no raster after Stop and fresh container. Files and digests match at each observation.",
+          "scope": "Default retention only",
+          "variants": [
+            "local"
+          ],
+          "result": "PASS"
+        }
+      ],
       "blockers": [
         "SNAPSHOT-STORAGE-AND-MAP-IDS"
       ],
-      "next_action": "Integrate the reviewed default retention oracle. Saved-map workflows and device-backed operations await storage policy and verified IDs/revisions.",
-      "integration": "ISOLATED_WORKTREE",
+      "next_action": "Default memory-only retention verified across Stop and fresh container in one sandbox. Export cancellation, actual process death, opt-in storage and device-backed map revisions remain open.",
+      "integration": "454a12fc16e51d45bd7f6ab41634b6a2586ab07c",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb023-review.md",
       "validation": {
         "local": 4,
-        "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb023-retention-reviewed.log"
-      }
+        "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb023-retention-reviewed.log",
+        "integrated_local": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-454a12f-local.json"
+      },
+      "delta_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb023-delta-review.md"
     },
     {
       "id": "WB-024",
@@ -2027,5 +2053,7 @@
     "constitution": "fd40a86f7cb7f226cce8d65f06e44728f5ff7d13",
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
-  "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json"
+  "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-5583d51-verification.json",
+  "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }
