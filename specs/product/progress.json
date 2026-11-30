@@ -829,6 +829,12 @@
             "VAL-03": "PARTIAL",
             "VAL-04": "PASS_LOCAL_READ_ONLY"
           }
+        },
+        "fixture_54264b6": {
+          "revision": "54264b6adeddf783cca32b3b8cb40b98a4d2c74f",
+          "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-binding-54264b6-Debug.json",
+          "passed": 15,
+          "review": "PENDING"
         }
       },
       "integration_sha": "7cd694c69b32eb6e2dc063d168edeb074ea2b37c"
@@ -909,7 +915,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Verify both session boundaries, predecessor regressions and two fresh JVMs on e7ff1e9, then obtain independent review.",
+      "next_action": "Reproduce and fix loss of a registered waiter challenge and incorrect failure reason when shared storage blocks HTTP admission.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -1032,6 +1038,11 @@
           "disposition": "TARGETED_VALIDATION_IN_PROGRESS",
           "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-issuing-epoch-e7ff1e9-Debug.json",
           "pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-issuing-epoch-e7ff1e9-Pilot.json"
+        },
+        "review_e7ff1e9": {
+          "result": "HOLD",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-e7ff1e9-review.md",
+          "candidate": "e7ff1e99b242ab8040529ae7a0fd706d1af552dc"
         }
       },
       "integrated_validation": {
@@ -2328,6 +2339,12 @@
           ],
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
           "catalog": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1-catalog.log"
+        },
+        "fixture_964ddfa": {
+          "revision": "964ddfa2d55df75ac63066814edf930609b50761",
+          "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-profiles-964ddfa-Debug.json",
+          "passed": 35,
+          "review": "PENDING"
         }
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb017-9008e9a-wb018-9ffc229-review.md",
@@ -2373,6 +2390,12 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-calibration-f14fee6-Debug.json"
           ],
           "disposition": "AWAITING_INDEPENDENT_REVIEW"
+        },
+        "fixture_22a21a0": {
+          "revision": "22a21a05d3707493c857a065cef0a1104fec346d",
+          "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-calibration-repair-22a21a0-Debug.json",
+          "passed": 15,
+          "review": "PENDING"
         }
       },
       "review": "Independent review confirmed all six literal ARGB values and production bitmap helper."
@@ -2425,6 +2448,12 @@
           "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-019-022-6e707a1-criteria.md",
           "sha256": "3cc4bf9ba6cc469f74f9f9d78ecdf3f602cf793c795f3680bd0f5ccc75eef043"
+        },
+        "fixture_8b959b1": {
+          "revision": "8b959b15bc4212b1280b1587f45f7a8c6ada320c",
+          "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-trajectory-8b959b1-Debug.json",
+          "passed": 18,
+          "review": "PENDING"
         }
       },
       "integrated_validation": {
@@ -2495,6 +2524,12 @@
           "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-019-022-6e707a1-criteria.md",
           "sha256": "3cc4bf9ba6cc469f74f9f9d78ecdf3f602cf793c795f3680bd0f5ccc75eef043"
+        },
+        "fixture_9e959b7": {
+          "revision": "9e959b78dedd71c16936895698c5feda1b1df018",
+          "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-pose-9e959b7-Debug.json",
+          "passed": 15,
+          "review": "PENDING"
         }
       },
       "integrated_validation": {
@@ -3078,6 +3113,17 @@
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json",
           "catalog": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426-catalog.log",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-761c9cc-review.md"
+        },
+        "build_boundaries_0766db3": {
+          "comparison": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-boundaries-0766db3.json",
+          "signed": "96eaf78e",
+          "controls": "Actual injected Debug SDK and permission detected. Matched four resolved dependency inventories and four merged manifests."
+        },
+        "source_navigation_70a766d": {
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-navigation-e3eb985-red-failed-xml",
+          "protected": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-navigation-70a766d-Debug-failed-xml",
+          "approved": "Owner approved a distinct inventory banner label, original details label and unchanged regression matrix.",
+          "candidate": "9e55f00aceac0e3bdf2f590845b3980735f41450"
         }
       },
       "integration_sha": "239b42649a367f085ce76a591b98ce6ef1ac04cf",
