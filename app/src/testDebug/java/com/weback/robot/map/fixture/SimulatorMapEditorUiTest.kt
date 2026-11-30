@@ -31,7 +31,7 @@ class SimulatorMapEditorUiTest {
         compose.onNodeWithText("Cancel draft").performScrollTo().performClick()
         compose.onNodeWithText("Simulator writes: 0").assertExists()
         tapCell(2, 2)
-        compose.onNodeWithText("Confirm region").performScrollTo().performClick()
+        compose.onNodeWithText("Confirm region").assertIsDisplayed().assertIsEnabled().performClick()
         compose.onNodeWithText("Simulator writes: 1").assertExists()
         compose.waitUntil(5000) {
             compose.onAllNodesWithText("Fixture report: (2.0, 5.0) cm").fetchSemanticsNodes().size == 1
