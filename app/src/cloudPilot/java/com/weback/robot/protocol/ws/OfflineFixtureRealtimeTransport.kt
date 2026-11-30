@@ -50,11 +50,7 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
             activeEpoch = epoch
             generation++
             // A connection-only delivery can identify its initial selection unambiguously.
-            initialSelectionGeneration = if (selectedEpoch == epoch && selectedDevice != null) {
-                selectionGeneration
-            } else {
-                selectionGeneration + 1
-            }
+            initialSelectionGeneration = selectionGeneration
             _connectionState.value = ConnectionState.Connected(epoch, generation)
             refreshFixtureMap()
         }
