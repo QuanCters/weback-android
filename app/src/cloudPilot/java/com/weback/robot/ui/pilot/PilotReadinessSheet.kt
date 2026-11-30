@@ -143,6 +143,14 @@ data class PilotSheetUiState(
     val observationNowMs: Long? = null
 )
 
+@Composable
+private fun UnavailableAccountActions() {
+    Text(
+        text = "Account registration and account recovery are unavailable in this pilot.",
+        style = MaterialTheme.typography.bodySmall
+    )
+}
+
 private fun fieldAge(label: String, receipt: Long?, now: Long?): String {
     if (receipt == null || now == null || receipt < 0 || now < receipt) return "$label receipt age unknown"
     val age = now - receipt
@@ -550,10 +558,7 @@ fun PilotReadinessSheet(
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
-                    Text(
-                        text = "Account registration and account recovery are unavailable in this pilot.",
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                    UnavailableAccountActions()
                     OutlinedTextField(
                         value = regionInput,
                         onValueChange = { regionInput = it },
@@ -627,7 +632,8 @@ fun PilotReadinessSheet(
                                 bufferVersion++
                                 onSubmitCredentials(creds)
                             },
-                            enabled = !state.isLiveOperationInFlight,
+                            enabled = !state.isLiveOperationInFlight && regionInput.isNotBlank() &&
+                                accountInput.isNotBlank() && passwordBuffer.length > 0,
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("btn_pilot_submit_login")
@@ -876,6 +882,7 @@ fun PilotReadinessSheet(
                                 text = "Sign-in stopped. Complete verification manually with the account provider.",
                                 style = MaterialTheme.typography.bodySmall
                             )
+                            UnavailableAccountActions()
                         }
                     }
                     state.lastDisconnectResult?.let { res ->
