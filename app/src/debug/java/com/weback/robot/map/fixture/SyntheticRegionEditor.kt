@@ -7,6 +7,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
 
 internal data class RegionMap(
     val target: String,
@@ -54,6 +55,10 @@ internal class SyntheticRegionEditor(
     private var dispatched = false
     private var timeout: Job? = null
 
+    init {
+        scope.coroutineContext[Job]?.invokeOnCompletion { close() }
+    }
+
     @Synchronized fun bind(next: RegionMap) {
         if (closed || next == map) return
         map = next
@@ -96,14 +101,18 @@ internal class SyntheticRegionEditor(
         return pixels.map { calibration.project(map.scope, it) ?: return null }
     }
 
-    @Synchronized fun confirm(): RegionRequest? {
-        val draft = current.value.draft ?: return null
-        if (closed || reservation != null || !eligible()) return null
+    @Synchronized fun confirm(
+        preview: RegionEditorState = current.value,
+        activeView: () -> Boolean = { true }
+    ): RegionRequest? {
+        val draft = preview.draft ?: return null
+        if (!preview.valid || !eligible() || !activeView() || !scope.isActive ||
+            closed || reservation != null || current.value !== preview) return null
         val points = coordinates(draft) ?: return null
         val owner = Any()
         reservation = owner
         val id = admission.reserve(owner)
-        if (id == null || reservation !== owner) {
+        if (id == null || reservation !== owner || current.value !== preview) {
             if (reservation === owner) reservation = null
             if (id != null) admission.releaseReservation(owner)
             return null
@@ -112,9 +121,8 @@ internal class SyntheticRegionEditor(
         pending = request
         previous.clear()
         current.value = RegionEditorState(draft, false, RegionOutcome.Pending)
-        if (reservation !== owner) return null
-        if (!eligible()) {
-            retire()
+        if (!eligible() || !activeView() || !scope.isActive || reservation !== owner) {
+            if (reservation === owner) retire()
             return null
         }
         dispatched = true
@@ -129,6 +137,10 @@ internal class SyntheticRegionEditor(
     }
 
     @Synchronized fun report(request: RegionRequest): Boolean {
+        if (!scope.isActive) {
+            close()
+            return false
+        }
         if (!dispatched || pending != request) return false
         finish(RegionEditorState(outcome = RegionOutcome.Confirmed))
         return true

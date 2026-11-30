@@ -57,7 +57,11 @@ class SimulatorMapEditorUiTest {
         tapCell(4, 5)
         compose.onNodeWithText("Rectangle: (1, 2) to (4, 5) px").assertExists()
         compose.onNodeWithText("Simulator writes: 0").assertExists()
-        compose.onNodeWithText("Confirm region").assertIsEnabled()
+        compose.onNodeWithText("Confirm region").assertIsEnabled().performClick()
+        compose.onNodeWithText("Simulator writes: 1").assertExists()
+        compose.waitUntil(5000) {
+            compose.onAllNodesWithText("Fixture report: (1.0, 5.0) to (4.0, 2.0) cm").fetchSemanticsNodes().size == 1
+        }
     }
     private fun openSpot() {
         compose.onNodeWithText("Simulator regions").performScrollTo().performClick()
