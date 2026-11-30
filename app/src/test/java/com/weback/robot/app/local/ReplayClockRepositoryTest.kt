@@ -1,6 +1,10 @@
 package com.weback.robot.app.local
 
 import com.weback.robot.core.MonotonicClock
+import com.weback.robot.core.OfflineAppContainer
+import com.weback.robot.core.AppContainerDependency
+import com.weback.robot.domain.map.HoslamFrameKind
+import com.weback.robot.protocol.local.SyntheticReplayTelemetrySource
 import com.weback.robot.protocol.local.LocalStreamFailureCode
 import com.weback.robot.protocol.local.LocalTelemetryEvent
 import com.weback.robot.protocol.local.LocalTelemetrySourceKind
@@ -17,13 +21,13 @@ import org.junit.Test
 
 /** Independent monotonic input and scheduler. The fake source deliberately emits even while paused. */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class ReplayClockFixture : AutoCloseable {
+internal class ReplayClockFixture(kind: LocalTelemetrySourceKind = LocalTelemetrySourceKind.SYNTHETIC_REPLAY) : AutoCloseable {
     val scheduler = TestCoroutineScheduler()
     val dispatchers = TestDispatcherProvider(StandardTestDispatcher(scheduler))
     private var liveMs = 1000L
     private val stream = MutableSharedFlow<LocalTelemetryEvent>(extraBufferCapacity = 8)
     private val source = object : LocalTelemetryStreamSource {
-        override val sourceKind = LocalTelemetrySourceKind.SYNTHETIC_REPLAY
+        override val sourceKind = kind
         override fun openStream() = stream
         override fun close() = Unit
     }
@@ -292,5 +296,224 @@ class ReplayClockRepositoryTest {
         assertEquals(LocalMapConnectionState.WAITING_FOR_MAP, it.state.connectionState)
         it.refresh(1)
         assertEquals(LocalMapTerminalReason.FIRST_MAP_TIMEOUT, it.state.terminalReason)
+    }
+
+    private val aux = HoslamTestFixtures.buildValidFrame(HoslamFrameKind.AUX, ByteArray(4))
+    private val trajectory = HoslamTestFixtures.buildValidFrame(HoslamFrameKind.TRAJECTORY, ByteArray(8))
+
+    @Test fun rep006_rep040_restartResetsEveryActiveAndTerminalState() {
+        val setups = listOf<ReplayClockFixture.() -> Unit>(
+            { bytes(frame.copyOf(1)) }, { repo.pauseReplay() }, { refresh(10001) },
+            { event(LocalTelemetryEvent.EndOfStream) }, { bytes(HoslamTestFixtures.loadResourceBytes("bad_checksum.bin")) }
+        )
+        for (setup in setups) ReplayClockFixture().use {
+            it.mapped()
+            it.bytes(aux + trajectory)
+            it.advance(5)
+            it.setup()
+            val generation = it.state.sessionGeneration
+            it.repo.restartReplay()
+            assertTrue(it.state.sessionGeneration > generation)
+            assertEquals(LocalMapConnectionState.CONNECTING, it.state.connectionState)
+            assertEquals(SyntheticReplayPlaybackState.PLAYING, it.state.replayState)
+            assertEquals(0L, it.state.sessionClockElapsedMs)
+            assertEquals(0L, it.state.mapCount)
+            assertEquals(0L, it.state.auxCount)
+            assertEquals(0L, it.state.trajectoryCount)
+            assertEquals(0L, it.state.mapAgeMs)
+            assertFalse(it.state.mapViewAccepted)
+            assertNull(it.state.currentSnapshot)
+            it.scheduler.runCurrent()
+            it.mapped()
+            assertEquals(1L, it.state.mapCount)
+        }
+    }
+
+    @Test fun rep007_rep039_staleEqualityAndRecovery() = ReplayClockFixture().use {
+        it.mapped()
+        it.refresh(9999)
+        assertEquals(LocalMapConnectionState.STREAMING, it.state.connectionState)
+        it.refresh(1)
+        assertEquals(LocalMapConnectionState.STREAMING, it.state.connectionState)
+        it.refresh(1)
+        assertEquals(LocalMapConnectionState.STALE, it.state.connectionState)
+        it.bytes(it.frame)
+        assertEquals(LocalMapConnectionState.STREAMING, it.state.connectionState)
+        assertEquals(0L, it.state.mapAgeMs)
+        assertEquals(2L, it.state.mapCount)
+    }
+
+    @Test fun rep008_rep009_rep010_rep014_competingBytesAtExactDeadline() {
+        fun checkBoundary(
+            limit: Long, reason: LocalMapTerminalReason, acceptedMaps: Long,
+            arrange: ReplayClockFixture.() -> ByteArray
+        ) {
+            for (atLimit in listOf(false, true)) ReplayClockFixture().use {
+                val bytes = it.arrange()
+                val snapshot = it.state.currentSnapshot
+                it.advance(if (atLimit) limit else limit - 1)
+                it.bytes(bytes)
+                if (atLimit) {
+                    assertEquals(reason, it.state.terminalReason)
+                    assertSame(snapshot, it.state.currentSnapshot)
+                    assertEquals(acceptedMaps - 1, it.state.mapCount)
+                    val cap = reason == LocalMapTerminalReason.SESSION_LIMIT_REACHED
+                    assertEquals(if (cap) LocalMapConnectionState.DISCONNECTED else LocalMapConnectionState.ERROR,
+                        it.state.connectionState)
+                    assertEquals(if (cap) SyntheticReplayPlaybackState.COMPLETED else SyntheticReplayPlaybackState.FAILED,
+                        it.state.replayState)
+                } else {
+                    assertEquals(LocalMapConnectionState.STREAMING, it.state.connectionState)
+                    assertEquals(acceptedMaps, it.state.mapCount)
+                }
+            }
+        }
+        checkBoundary(30000, LocalMapTerminalReason.FIRST_MAP_TIMEOUT, 1) { connected(); frame }
+        checkBoundary(15000, LocalMapTerminalReason.IN_FRAME_TIMEOUT, 1) {
+            connected()
+            bytes(frame.copyOf(1))
+            frame.copyOfRange(1, frame.size)
+        }
+        checkBoundary(180000, LocalMapTerminalReason.SESSION_LIMIT_REACHED, 2) { mapped(); frame }
+    }
+
+    @Test fun rep013_nonMapFramesNeverRenewFreshnessOrFirstMapBudget() {
+        for (withMap in listOf(true, false)) ReplayClockFixture().use {
+            it.connected()
+            if (withMap) it.bytes(it.frame)
+            it.advance(9999)
+            it.bytes(aux)
+            it.advance(1)
+            it.bytes(aux + trajectory)
+            assertEquals(2L, it.state.auxCount)
+            assertEquals(1L, it.state.trajectoryCount)
+            if (withMap) {
+                it.refresh(1)
+                assertEquals(LocalMapConnectionState.STALE, it.state.connectionState)
+            } else {
+                it.refresh(20000)
+                assertEquals(LocalMapTerminalReason.FIRST_MAP_TIMEOUT, it.state.terminalReason)
+            }
+        }
+    }
+
+    @Test fun rep015_rep016_rep017_rep043_terminalSnapshotAndClockStayCommitted() {
+        for (withMap in listOf(true, false)) for (malformed in listOf(true, false)) ReplayClockFixture().use {
+            it.connected()
+            if (withMap) it.bytes(it.frame) else it.bytes(aux + trajectory)
+            val snapshot = it.state.currentSnapshot
+            val elapsed = if (withMap) 40000L else 10000L
+            it.advance(elapsed)
+            if (malformed) {
+                it.bytes(HoslamTestFixtures.loadResourceBytes("bad_checksum.bin"))
+                assertEquals(LocalMapConnectionState.ERROR, it.state.connectionState)
+                assertEquals(LocalCodecErrorCode.INVALID_CHECKSUM, it.state.codecErrorCode)
+            } else {
+                it.event(LocalTelemetryEvent.EndOfStream)
+                assertEquals(LocalMapConnectionState.DISCONNECTED, it.state.connectionState)
+                assertEquals(if (withMap) LocalMapTerminalReason.REMOTE_EOF else LocalMapTerminalReason.EOF_BEFORE_FIRST_MAP,
+                    it.state.terminalReason)
+            }
+            assertEquals(if (withMap && !malformed) SyntheticReplayPlaybackState.COMPLETED else SyntheticReplayPlaybackState.FAILED,
+                it.state.replayState)
+            assertSame(snapshot, it.state.currentSnapshot)
+            assertEquals(withMap, it.state.mapViewAccepted)
+            assertFalse(it.state.isLive)
+            val terminal = it.state
+            assertEquals(elapsed, terminal.sessionClockElapsedMs)
+            it.advance(600000, schedulerToo = true)
+            it.repo.refreshClock()
+            assertEquals(terminal, it.state)
+        }
+    }
+
+    @Test fun rep038_firstMapTimeoutPrecedesCapAfterOnlyAuxAndTrajectory() = ReplayClockFixture().use {
+        it.connected()
+        it.bytes(aux + trajectory)
+        it.refresh(180000)
+        assertEquals(LocalMapTerminalReason.FIRST_MAP_TIMEOUT, it.state.terminalReason)
+        assertEquals(LocalMapConnectionState.ERROR, it.state.connectionState)
+        assertEquals(SyntheticReplayPlaybackState.FAILED, it.state.replayState)
+        assertNull(it.state.currentSnapshot)
+        assertFalse(it.state.mapViewAccepted)
+    }
+
+    @Test fun rep042_assetFailuresStayTypedAcrossClockJumps() {
+        val scheduler = TestCoroutineScheduler()
+        val dispatcher = StandardTestDispatcher(scheduler)
+        for (missing in listOf(false, true)) {
+            var now = 0L
+            val source = SyntheticReplayTelemetrySource(
+                fixtureBytesProvider = { if (missing) throw java.io.IOException() else byteArrayOf(1) },
+                ioDispatcher = dispatcher
+            )
+            LocalMapRepository(source, TestDispatcherProvider(dispatcher), MonotonicClock { now }).use {
+                it.startSession()
+                scheduler.runCurrent()
+                now = 30001
+                it.refreshClock()
+                assertEquals(LocalMapConnectionState.ERROR, it.state.value.connectionState)
+                assertEquals(LocalMapTerminalReason.ASSET_LOAD_FAILED, it.state.value.terminalReason)
+                assertEquals(SyntheticReplayPlaybackState.FAILED, it.state.value.replayState)
+            }
+        }
+    }
+
+    @Test fun rep046_connectedWhilePausedInstallsCapAtFrozenInstant() = ReplayClockFixture().use {
+        it.repo.pauseReplay()
+        it.connected()
+        it.refresh(60000)
+        assertEquals(LocalMapConnectionState.WAITING_FOR_MAP, it.state.connectionState)
+        assertEquals(SyntheticReplayPlaybackState.PAUSED, it.state.replayState)
+        assertEquals(0L, it.state.sessionClockElapsedMs)
+        it.repo.playOrResumeReplay()
+        it.bytes(it.frame)
+        it.advance(180000, schedulerToo = true)
+        assertEquals(LocalMapTerminalReason.SESSION_LIMIT_REACHED, it.state.terminalReason)
+    }
+
+    @Test fun rep032_replayCommandsNeverResolveOtherTransports() {
+        val scheduler = TestCoroutineScheduler()
+        val dispatcher = StandardTestDispatcher(scheduler)
+        var corrupt = false
+        var lanCollections = 0
+        val source = object : LocalTelemetryStreamSource, LocalLiveLanCapability {
+            override val sourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY
+            override fun openStream() = kotlinx.coroutines.flow.flow<LocalTelemetryEvent> { lanCollections++ }
+            override fun close() = Unit
+            override fun currentTargetPort() = 9999
+            override fun validateTargetHost(host: String): String? = null
+            override fun setTargetHost(host: String) = Unit
+            override fun createSyntheticFallbackReplaySource() = SyntheticReplayTelemetrySource(
+                fixtureBytesProvider = {
+                    HoslamTestFixtures.loadResourceBytes(if (corrupt) "bad_checksum.bin" else "valid_mixed.bin")
+                },
+                expectedSha256Hex = null,
+                ioDispatcher = dispatcher
+            )
+        }
+        val resolutions = mutableListOf<AppContainerDependency>()
+        var simulatorRequests = 0
+        OfflineAppContainer(dispatcherProvider = TestDispatcherProvider(dispatcher),
+            clock = MonotonicClock { 0L }, localStreamSourceOverride = source,
+            robotTransportProvider = { simulatorRequests++; error("Unexpected simulator request") },
+            dependencyResolutionObserver = { resolutions.add(it) }).use { container ->
+            val repo = container.localMapRepository
+            repo.playOrResumeReplay()
+            scheduler.runCurrent()
+            repo.pauseReplay()
+            scheduler.advanceTimeBy(1000)
+            repo.playOrResumeReplay()
+            scheduler.advanceUntilIdle()
+            assertEquals(SyntheticReplayPlaybackState.COMPLETED, repo.state.value.replayState)
+            corrupt = true
+            repo.restartReplay()
+            scheduler.advanceUntilIdle()
+            assertEquals(SyntheticReplayPlaybackState.FAILED, repo.state.value.replayState)
+            assertEquals(0, simulatorRequests)
+            assertEquals(0, lanCollections)
+            assertEquals(setOf(AppContainerDependency.LOCAL_MAP_REPOSITORY, AppContainerDependency.LOCAL_TELEMETRY_SOURCE),
+                resolutions.toSet())
+        }
     }
 }
