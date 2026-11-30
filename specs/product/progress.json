@@ -623,7 +623,28 @@
           "stale_visible_dp": 167,
           "session_limit_visible_dp": 118,
           "expected_visible_dp": 180,
-          "both_inspector_configurations": true
+          "both_inspector_configurations": true,
+          "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-pane-headers-bb628dd.json",
+          "candidate": "bb628dde49db55fae5d29cabdd44899f0d8c1778",
+          "header_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-pane-headers-1a01ca3-red-failed-xml",
+          "review": "PENDING",
+          "matrix": {
+            "Debug": {
+              "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-headers-bb628dd-Debug.json",
+              "passed": 67,
+              "preserved": 65
+            },
+            "Local": {
+              "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-headers-bb628dd-Local.json",
+              "passed": 83,
+              "preserved": 81
+            },
+            "Pilot": {
+              "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-headers-bb628dd-Pilot.json",
+              "passed": 67,
+              "preserved": 65
+            }
+          }
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
@@ -1034,7 +1055,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Reconcile the remaining WB-010 acceptance criteria.",
+      "next_action": "Verify the inventory representation against numeric, quoted and malformed battery fields using loopback responses.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -1112,7 +1133,8 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-mode-ea9929c.json"
           ],
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3a0a71b.json"
-        }
+        },
+        "criteria_0e4df82": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-0e4df82-criteria.md"
       },
       "integration_sha": "3a0a71b0e04d6db28f58e64bd9178638ee4f4d82"
     },
