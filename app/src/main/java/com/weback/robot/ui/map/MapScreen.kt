@@ -4,12 +4,11 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,6 +30,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -149,25 +150,32 @@ fun MapScreen(
                 )
             )
         },
-        bottomBar = {
-            if (onOpenDiagnostics == null) ObsReservedSlot()
-        },
         modifier = modifier.fillMaxSize()
     ) { innerPadding ->
         BoxWithConstraints(Modifier.fillMaxSize()) {
+            val twoPane = maxWidth >= 600.dp && maxWidth > maxHeight
             val fontScale = LocalDensity.current.fontScale
             val dockHeight = when {
                 fontScale >= 2f -> 184.dp
+                fontScale >= 1.5f -> 128.dp
                 fontScale >= 1.3f -> 96.dp
+                twoPane -> 88.dp
                 else -> 64.dp
             }
-            val mapHeight = if (maxWidth > maxHeight) {
-                (maxHeight - 56.dp - 88.dp - 56.dp).coerceAtLeast(180.dp)
+            val hasReservation = onOpenDiagnostics == null
+            val mapHeight = if (twoPane) {
+                (maxHeight - 56.dp - dockHeight - 56.dp).coerceAtLeast(180.dp)
             } else {
-                val scrollableHeight = maxHeight - 64.dp - dockHeight - 48.dp
+                val reserved = if (hasReservation) 48.dp else 0.dp
+                val scrollableHeight = maxHeight - 64.dp - dockHeight - reserved
                 (scrollableHeight * 0.45f).coerceAtLeast(240.dp)
             }
-            Column(Modifier.fillMaxSize().padding(innerPadding)) {
+            val mapColumns = when {
+                maxWidth <= 320.dp -> 1
+                twoPane -> 4
+                else -> 2
+            }
+            val dock: @Composable () -> Unit = {
                 SourceStateDock(
                     sourceLabel = uiState.sourceBadgeLabel,
                     stateLabel = uiState.connectionStateLabel,
@@ -177,41 +185,63 @@ fun MapScreen(
                     onStop = onStopLiveSession,
                     minimumHeight = dockHeight
                 )
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
+            }
+            val map: @Composable () -> Unit = {
+                CompositionLocalProvider(LocalControlColumnLimit provides mapColumns) {
                     MapRegion(uiState.currentSnapshot, mapHeight)
-
-                    if (uiState.supportsLiveLan) {
-                        LiveLanControlsCard(
-                            uiState = uiState,
-                            onTargetHostChanged = onTargetHostChanged,
-                            onToggleTargetConfirmed = onToggleTargetConfirmed,
-                            onStartLiveSession = onStartLiveSession,
-                            onReconnectLiveSession = onReconnectLiveSession
-                        )
-                    }
-
-                    SyntheticReplayControlsCard(
+                }
+            }
+            val details: @Composable () -> Unit = {
+                if (uiState.supportsLiveLan) {
+                    LiveLanControlsCard(
                         uiState = uiState,
-                        onPlayOrResume = onPlayOrResume,
-                        onPauseReplay = onPauseReplay,
-                        onRestartReplay = onRestartReplay
+                        onTargetHostChanged = onTargetHostChanged,
+                        onToggleTargetConfirmed = onToggleTargetConfirmed,
+                        onStartLiveSession = onStartLiveSession,
+                        onReconnectLiveSession = onReconnectLiveSession
                     )
-
-                    StatusTruthfulnessCard(uiState = uiState)
-                    UnsupportedCapabilitiesCard()
-
-                    Spacer(modifier = Modifier.height(8.dp))
+                }
+                SyntheticReplayControlsCard(uiState, onPlayOrResume, onPauseReplay, onRestartReplay)
+                StatusTruthfulnessCard(uiState)
+                UnsupportedCapabilitiesCard()
+            }
+            val body = Modifier.fillMaxSize().padding(innerPadding)
+            if (twoPane) {
+                Row(body) {
+                    Column(Modifier.weight(1.6f)) {
+                        dock()
+                        MapScrollColumn(Modifier.weight(1f)) { map() }
+                    }
+                    Column(Modifier.weight(1f)) {
+                        MapScrollColumn(Modifier.weight(1f)) { details() }
+                        if (hasReservation) ObsReservedSlot()
+                    }
+                }
+            } else {
+                Column(body) {
+                    dock()
+                    MapScrollColumn(Modifier.weight(1f)) {
+                        map()
+                        details()
+                    }
+                    if (hasReservation) ObsReservedSlot()
                 }
             }
         }
     }
+}
+
+private val LocalControlColumnLimit = staticCompositionLocalOf { Int.MAX_VALUE }
+
+@Composable
+private fun MapScrollColumn(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier.fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        content = content
+    )
 }
 
 @Composable
@@ -275,7 +305,6 @@ private fun ObsReservedSlot() {
         onClick = {},
         modifier = Modifier
             .fillMaxWidth()
-            .navigationBarsPadding()
             .height(48.dp)
             .testTag("obs_diag_reserved_slot")
             .semantics {
@@ -555,7 +584,8 @@ internal fun FitRow(controls: List<MapControl>) {
         with(density) { pixels.toDp() } + horizontalPadding * 2
     }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val columns = (controls.size downTo 1).firstOrNull { count ->
+        val maxColumns = minOf(controls.size, LocalControlColumnLimit.current)
+        val columns = (maxColumns downTo 1).firstOrNull { count ->
             measuredWidth * count + spacing * (count - 1) <= maxWidth
         } ?: 1
         val minWidth = measuredWidth.coerceAtMost(maxWidth)
