@@ -29,6 +29,7 @@ import com.weback.robot.domain.pilot.PilotEmergencyDisconnectResult
 import com.weback.robot.domain.pilot.PilotFieldObservation
 import com.weback.robot.domain.pilot.PilotModeState
 import com.weback.robot.domain.pilot.PilotOperation
+import com.weback.robot.domain.pilot.PilotTelemetrySource
 import com.weback.robot.domain.pilot.ReadOnlyPilotGuard
 import com.weback.robot.domain.pilot.ReadOnlyTelemetrySnapshot
 import com.weback.robot.domain.pilot.RuntimeAppIdentity
@@ -1094,6 +1095,7 @@ internal fun observedSnapshot(
     val fields = observation?.takeIf {
         it.epoch == epoch && it.thingName == selected.thingName
     }
+    val fixture = fields?.takeIf { it.source == PilotTelemetrySource.OFFLINE_FIXTURE }
     return ReadOnlyTelemetrySnapshot(
         thingNameRedacted = redactedTag,
         nickname = if (selected.nickname == selected.thingName) redactedTag else selected.nickname,
@@ -1106,6 +1108,8 @@ internal fun observedSnapshot(
         source = fields?.source,
         batteryReceiptMs = fields?.battery?.receivedAtElapsedMs,
         modeReceiptMs = fields?.mode?.receivedAtElapsedMs,
-        errorReceiptMs = fields?.error?.receivedAtElapsedMs
+        errorReceiptMs = fields?.error?.receivedAtElapsedMs,
+        cleaning = fixture?.cleaning,
+        cleaningReceiptMs = fixture?.cleaningReceiptMs
     )
 }
