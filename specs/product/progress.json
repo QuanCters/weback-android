@@ -360,10 +360,10 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "44aa70a1c21df5e0518376cbddd1d53fb9565330",
+      "candidate_sha": "62432e41667cd9b3dd4824933917ac74bad12b47",
       "tests": [],
       "blockers": [],
-      "next_action": "Repair the dock, rerun the four original height cases and the disclosure and raster cases, then complete conformance checks and independent review.",
+      "next_action": "Verify compact landscape and consent fixes. Owner decision requested for measured app-bar growth at compact enlarged text. Re-review the exact final candidate before local integration.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -487,10 +487,46 @@
             "skipped": 0
           },
           "results": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-security-layout-a4e6041-failed-xml",
-          "approval": "QuanCters approved redistributing the WB-005 dock content within the signed 64, 96, 128 and 184 dp portrait heights. Both disclosures must remain visible. Rerun all four original Ux001LayoutTest referenceDock cases unchanged."
+          "approval": "QuanCters approved redistributing the WB-005 dock content within the signed 64, 96, 128 and 184 dp portrait heights. Both disclosures must remain visible. Rerun all four original Ux001LayoutTest referenceDock cases unchanged.",
+          "repaired": "35e397a6aa86156f10d69ecd693c291fd9eac5d2",
+          "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-dock-group-35e397a.json",
+          "confirmed_unchanged": "Four protected reference cases and their shared assertion body match a4e6041 byte for byte."
+        },
+        "conformance_f97e60c": {
+          "sha": "f97e60c",
+          "suites": {
+            "Local": {
+              "passed": 74,
+              "baseline_preserved": 68
+            },
+            "Debug": {
+              "passed": 58,
+              "baseline_preserved": 52
+            },
+            "Pilot": {
+              "passed": 58,
+              "baseline_preserved": 52
+            }
+          },
+          "pending": "Independent read-only review and merge verification",
+          "red": "ux-conformance-oracles-4a2e013-failed-xml",
+          "green": "ux-control-bounds-a9d9e9d.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-f97e60c-review.md",
+          "disposition": "HOLD",
+          "reports": {
+            "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-final-f97e60c-Debug.json",
+            "Local": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-final-f97e60c-Local.json",
+            "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-final-f97e60c-Pilot.json"
+          }
+        },
+        "compact_review_red": {
+          "sha": "7d65b86b754510278a3194013b618355e685c450",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-review-7d65b86-failed-xml",
+          "actual": "640×320 raster 144 px; Back 4 lines at 320 dp / double text; consent checkbox has state but no name. Both real Diagnostics activity navigation tests passed."
         }
       },
-      "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
+      "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-f97e60c-review.md"
     },
     {
       "id": "WB-006",
@@ -742,6 +778,12 @@
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8ddb370.json",
           "verified_utc": "2026-11-30T10:59:07.914264+00:00",
           "elapsed_branch_pass_to_integration_seconds": 609
+        },
+        "unsupported_management": {
+          "candidate": "6bfc806befb3c36ef0e04bc2560d476d90efcb3f",
+          "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-management-6bfc806-Debug.json",
+          "pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-management-6bfc806-Pilot.json",
+          "scope": "Read-only UI actions on admin and unknown rows; separate any real account mutations. Independent review pending."
         }
       }
     },
@@ -902,6 +944,12 @@
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8ddb370.json",
           "verified_utc": "2026-11-30T10:59:07.914264+00:00",
           "elapsed_branch_pass_to_integration_seconds": 827
+        },
+        "hoslam_only": {
+          "candidate": "09a6ad11f6922ac6aab9ee07b20dbf5b02180fb6",
+          "review_hold": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-hoslam-588595f-review.md",
+          "local": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-hoslam-09a6ad1.json",
+          "scope": "After each MAP/AUX/TRAJECTORY, map readings stay unavailable and simulator dashboard values retain their own provenance. Independent review pending."
         }
       },
       "integration_sha": "8ddb370334c1788efdbd60ef5f6638dd06e9af69"
@@ -2867,6 +2915,33 @@
       "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-receipt-d0e7943-Pilot.json",
       "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8ddb370.json",
       "status": "FIXED_REVIEWED_LOCAL"
+    },
+    {
+      "id": "WB-005-DEF-DOCK-DISCLOSURE",
+      "feature": "WB-005",
+      "root_cause": "Adding the second disclosure beside age and Stop wrapped the connection label and grew the reference dock.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-security-layout-a4e6041-failed-xml",
+      "fix": "35e397a6aa86156f10d69ecd693c291fd9eac5d2",
+      "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-dock-group-35e397a.json",
+      "status": "FIXED_BRANCH_REVIEWED_NOT_INTEGRATED"
+    },
+    {
+      "id": "WB-005-DEF-BUTTON-PIXEL",
+      "feature": "WB-005",
+      "root_cause": "Rounding two half-pixel edges upward took one pixel from the label.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-conformance-oracles-4a2e013-failed-xml",
+      "fix": "a9d9e9d64d39fe3074c06b1ad4f22d1e5ee00d25",
+      "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-control-bounds-a9d9e9d.json",
+      "status": "FIXED_BRANCH_REVIEWED_NOT_INTEGRATED"
+    },
+    {
+      "id": "WB-005-DEF-CONSENT-SIZE",
+      "feature": "WB-005",
+      "root_cause": "The clickable consent checkbox exposed only the 24 dp checkbox bounds.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-conformance-oracles-4a2e013-failed-xml",
+      "fix": "a9d9e9d64d39fe3074c06b1ad4f22d1e5ee00d25",
+      "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-control-bounds-a9d9e9d.json",
+      "status": "FIXED_BRANCH_REVIEWED_NOT_INTEGRATED"
     }
   ],
   "approval_register": "approval-register.md",
