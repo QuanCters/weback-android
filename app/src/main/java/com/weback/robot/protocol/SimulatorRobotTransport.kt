@@ -79,7 +79,7 @@ class SimulatorRobotTransport internal constructor(
     private val _robotState = MutableStateFlow(normalizeState(initialState))
     override val robotState: StateFlow<RobotState> = _robotState.asStateFlow()
 
-    private val fixtureSettings = mutableMapOf<SimulatorSetting, Int>()
+    private val fixtureWrites = mutableMapOf<SimulatorSetting, SettingRequest>()
     private val settingOwner = Any()
     private val feedback = MutableStateFlow(SettingFeedback())
     internal val settingFeedback = feedback.asStateFlow()
@@ -119,9 +119,9 @@ class SimulatorRobotTransport internal constructor(
                         rejectSetting(request)
                         return@synchronized
                     }
-                    fixtureSettings[setting] = key
+                    fixtureWrites[setting] = request
                     onFixtureWrite(request)
-                    if (autoReportSettings) receiveSettingReport(request, setting, fixtureSettings.getValue(setting))
+                    if (autoReportSettings) receiveSettingReport(request, setting, fixtureWrites.getValue(setting).key)
                 }
             }
         }
@@ -142,6 +142,7 @@ class SimulatorRobotTransport internal constructor(
             val current = feedback.value
             if (closed || current.request !== request || setting != request.setting ||
                 current.status !in setOf(SettingStatus.Pending, SettingStatus.Uncertain)) return
+            if (setting == SimulatorSetting.MODE && value == request.key && fixtureWrites[setting] !== request) return
             when {
                 value == request.key -> feedback.value = current.copy(
                     status = SettingStatus.Applied, reported = current.reported + (setting to value)

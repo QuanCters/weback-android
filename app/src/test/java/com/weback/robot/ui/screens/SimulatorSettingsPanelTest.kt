@@ -113,6 +113,7 @@ class SimulatorSettingsPanelTest {
         }
     }
 
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     @Test fun explicitApplyWaitsForCorrelatedReportAndNeverStartsMotion() {
         val dispatcher = StandardTestDispatcher()
         SimulatorRobotTransport(
