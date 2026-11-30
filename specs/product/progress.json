@@ -1092,7 +1092,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Reproduce and fix underflow, integer wraparound and raw control syntax in read-only inventory telemetry.",
+      "next_action": "Obtain independent review of 91e7a0f before local integration.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -1190,6 +1190,16 @@
             ],
             "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-b940705-review.md",
             "disposition": "REVIEW_HOLD"
+          },
+          "exact_value_repair": {
+            "candidate": "91e7a0f208295421991aa7550ca69fa1c5b66a76",
+            "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-observed-1ed1e15-red-failed-xml",
+            "earlier_measurement": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-exact-a09c107-red-failed-xml",
+            "reports": {
+              "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-exact-91e7a0f-Debug.json",
+              "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-exact-91e7a0f-Pilot.json"
+            },
+            "disposition": "TARGETED_GREEN_REVIEW_PENDING"
           }
         }
       },
@@ -2518,7 +2528,7 @@
     },
     {
       "id": "WB-032",
-      "implementation": "IMPLEMENTED",
+      "implementation": "BASIC_TEST_PASS",
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "89574140698ecc08fc261d03310a859bfbc68230",
@@ -2544,7 +2554,7 @@
       "blockers": [
         "PHYSICAL"
       ],
-      "next_action": "Keep the signed HIL-06 operator gate for device-specific WAN isolation.",
+      "next_action": "Retain all four offline criteria and the transport matrix. Device-scoped phone-only and robot-only isolation and restoration await separate hardware-owner authorization.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2565,6 +2575,12 @@
           "disposition": "LOCALLY_VERIFIED",
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0e4df82.json",
           "integrated_catalog": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0e4df82-catalog.log"
+        },
+        "offline_criteria_96a7a5e": {
+          "VAL-01": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb032-96a7a5e-catalog.log",
+          "VAL-02/04": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-96a7a5e-Local-xml/TEST-com.weback.robot.core.WanUnavailableManualMapTest.xml",
+          "VAL-03": "specs/product/features/WB-032/wan-acceptance.md",
+          "physical": "HIL-06 NOT_RUN; WAN_INDEPENDENCE_UNVERIFIED"
         }
       },
       "integration_sha": "0e4df822285b737e084c5c10f724e51ac9e039f4"
