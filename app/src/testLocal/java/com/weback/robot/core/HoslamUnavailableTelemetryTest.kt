@@ -26,13 +26,14 @@ import com.weback.robot.protocol.local.LocalTelemetrySourceKind
 import com.weback.robot.protocol.local.LocalTelemetryStreamSource
 import com.weback.robot.protocol.local.codec.HoslamTestFixtures
 import com.weback.robot.testutils.TestDispatcherProvider
-import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,22 +51,16 @@ class HoslamUnavailableTelemetryTest {
             override suspend fun sendCommand(command: RobotCommand): CommandResult =
                 error("Unexpected command during map observation: $command")
         }
+        val packets = Channel<ByteArray>(Channel.UNLIMITED)
         val source = object : LocalTelemetryStreamSource {
             override val sourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY
             override fun openStream() = flow {
                 emit(LocalTelemetryEvent.Connected())
-                emit(LocalTelemetryEvent.BytesChunk(HoslamTestFixtures.buildMapFrameBytes(
-                    width = 2, height = 2, pixels = byteArrayOf(0, 1, 2, 3))))
-                // Plausible percentages and error codes are still opaque protocol bytes.
-                emit(LocalTelemetryEvent.BytesChunk(HoslamTestFixtures.buildValidFrame(
-                    HoslamFrameKind.AUX, byteArrayOf(81, 0, 7, 0))))
-                emit(LocalTelemetryEvent.BytesChunk(HoslamTestFixtures.buildValidFrame(
-                    HoslamFrameKind.TRAJECTORY, byteArrayOf(81, 0, 0, 0, 7, 0, 0, 0))))
-                awaitCancellation()
+                for (packet in packets) emit(LocalTelemetryEvent.BytesChunk(packet))
             }
             override fun close() = Unit
         }
-        val container = OfflineAppContainer(context = app,
+        val container = OfflineAppContainer(context = app, clock = MonotonicClock { scheduler.currentTime },
             dispatcherProvider = TestDispatcherProvider(StandardTestDispatcher(scheduler)),
             robotTransportOverride = robot, localStreamSourceOverride = source)
         app.replaceContainerForTesting(container)
@@ -81,26 +76,55 @@ class HoslamUnavailableTelemetryTest {
                 ui.onNodeWithTag("btn_live_connect").performScrollTo().assertIsEnabled().performClick()
                 ui.runOnIdle { scheduler.runCurrent() }
 
-                ui.onNodeWithTag("local_map_counters_label").assertTextEquals(
-                    "Maps: 1 | Aux: 1 | Trajectory (opaque counts only): 1")
-                ui.onNodeWithTag("unsupported_telemetry_row").performScrollTo().assertIsDisplayed()
-                    .assertTextEquals("Battery / Suction / Water / Faults — UNSUPPORTED")
-                ui.onNodeWithTag("robot_battery_text").assertDoesNotExist()
-                ui.onNodeWithTag("robot_mode_text").assertDoesNotExist()
-                val text = ui.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text),
-                    useUnmergedTree = true).fetchSemanticsNodes().flatMap { node ->
-                    node.config[SemanticsProperties.Text].map { it.text }
+                val frames = listOf(
+                    HoslamTestFixtures.buildMapFrameBytes(2, 2, byteArrayOf(0, 1, 2, 3)) to
+                        "Maps: 1 | Aux: 0 | Trajectory (opaque counts only): 0",
+                    HoslamTestFixtures.buildValidFrame(HoslamFrameKind.AUX, byteArrayOf(81, 0, 7, 0)) to
+                        "Maps: 1 | Aux: 1 | Trajectory (opaque counts only): 0",
+                    HoslamTestFixtures.buildValidFrame(HoslamFrameKind.TRAJECTORY,
+                        byteArrayOf(81, 0, 0, 0, 7, 0, 0, 0)) to
+                        "Maps: 1 | Aux: 1 | Trajectory (opaque counts only): 1"
+                )
+                for ((frame, expectedCounters) in frames) {
+                    ui.runOnIdle { packets.trySend(frame).getOrThrow(); scheduler.runCurrent() }
+                    ui.onNodeWithTag("local_map_counters_label").assertTextEquals(expectedCounters)
+                    ui.onNodeWithTag("unsupported_telemetry_row").performScrollTo().assertIsDisplayed()
+                        .assertTextEquals("Battery / Suction / Water / Faults — UNSUPPORTED")
+                    for (tag in listOf("robot_battery_text", "robot_mode_text", "robot_dock_status_text", "robot_error_text")) {
+                        ui.onNodeWithTag(tag).assertDoesNotExist()
+                    }
+                    val rows = ui.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text) or
+                        SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription),
+                        useUnmergedTree = true).fetchSemanticsNodes().flatMap { node ->
+                        node.config.getOrElse(SemanticsProperties.Text) { emptyList() }.map { it.text } +
+                            node.config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
+                    }
+                    assertFalse("Map asserted a reading at $expectedCounters: $rows", rows.any(::assertsRobotReading))
+                    assertEquals(simulator, robot.robotState.value)
                 }
-                val assertedReading = Regex("""\d+\s*%|docked and charging|(?:fault|error) code\s*[:=]?\s*\d+""",
-                    RegexOption.IGNORE_CASE)
-                assertFalse("Map asserted a robot reading: $text", text.any(assertedReading::containsMatchIn))
-                assertEquals(simulator, robot.robotState.value)
                 ui.onNodeWithTag("btn_back_to_simulator").performClick()
                 ui.runOnIdle { scheduler.runCurrent() }
                 ui.onNodeWithTag("robot_battery_text").assertTextEquals("37%")
+                ui.onNodeWithTag("robot_mode_text").assertTextEquals("CHARGING")
+                ui.onNodeWithTag("robot_dock_status_text").assertTextEquals("Docked and charging")
+                ui.onNodeWithTag("robot_error_text").assertDoesNotExist()
             }
         } finally {
+            packets.close()
             app.replaceContainerForTesting(VariantAppContainerFactory.create(app))
         }
+    }
+
+    private fun assertsRobotReading(text: String): Boolean =
+        text in setOf("Docked", "Undocked", "Returning to dock", "Docked and charging",
+            "Simulator Fault Code", "CHARGING", "FAULT", "CLEAN", "DOCK") ||
+            Regex("""\d+\s*%|Synthetic Error #\d+|(?:fault|error) code\s*[:=]?\s*\d+""",
+                RegexOption.IGNORE_CASE).containsMatchIn(text)
+
+    @Test fun projectionOracleRejectsSplitDashboardRows() {
+        for (row in listOf("Simulator Fault Code", "Synthetic Error #7", "81%", "FAULT", "Docked and charging")) {
+            assertTrue(row, assertsRobotReading(row))
+        }
+        assertFalse(assertsRobotReading("Battery / Suction / Water / Faults — UNSUPPORTED"))
     }
 }
