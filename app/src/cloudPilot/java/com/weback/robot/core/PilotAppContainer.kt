@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -90,6 +91,8 @@ import com.weback.robot.ui.pilot.PilotSheetUiState
 import com.weback.robot.ui.theme.WeBackTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.io.File
@@ -850,6 +853,19 @@ internal class PilotCapabilityBridgeImpl(
                     Surface(modifier = Modifier.fillMaxSize()) {
                         val targetSummary = (pilotMode as? PilotModeState.InventoryVerified)?.targetSummary
                             ?: lastTargetInventory
+                        val inventoryAge = if (targetSummary?.receivedAtElapsedMs != null) {
+                            key(activeController, targetSummary) {
+                                val ages = remember(activeController, targetSummary) {
+                                    flow {
+                                        while (true) {
+                                            emit(activeController.inventoryReadAgeMs(targetSummary))
+                                            delay(1_000L)
+                                        }
+                                    }
+                                }
+                                ages.collectAsStateWithLifecycle(activeController.inventoryReadAgeMs(targetSummary)).value
+                            }
+                        } else null
                         val observingOfflineFixture = activeWorkflow == PilotUiWorkflow.MOCK && !hasUnresolvedLiveSession &&
                             !showLiveAuthReview && pilotMode is PilotModeState.Observing
                         val mockGrid = if (observingOfflineFixture) {
@@ -895,7 +911,7 @@ internal class PilotCapabilityBridgeImpl(
                                 hasUnresolvedLiveSession = hasUnresolvedLiveSession,
                                 liveLifecycleNotice = liveLifecycleNotice,
                                 targetInventorySummary = targetSummary,
-                                inventoryReadAgeMs = targetSummary?.let(activeController::inventoryReadAgeMs)
+                                inventoryReadAgeMs = inventoryAge
                             ),
                             passwordBuffer = passwordBuffer,
                             onSubmitCredentials = { creds ->

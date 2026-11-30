@@ -408,6 +408,24 @@ class Fct004CLiveWorkflowActivityTest {
                 }
                 composeRule.waitForIdle()
                 composeRule.onNodeWithTag("pilot_auth_summary").performScrollTo().assertTextContains("OFFLINE_DEFAULT", substring = true)
+                // The retained card must keep aging even after the session countdown stops.
+                card.performScrollTo().assertIsDisplayed()
+                nowMs.set(83_001L)
+                composeRule.waitUntil(5_000L) {
+                    composeRule.onAllNodesWithText("Stale inventory reading").fetchSemanticsNodes().isNotEmpty()
+                }
+                card.assertTextContains("Stale inventory reading")
+                card.assertTextContains("Read age at last display update: 30 s")
+                card.assertTextContains("Snapshot: Battery=95% | Mode=DOCK | Error=0")
+                nowMs.set(84_001L)
+                composeRule.waitUntil(5_000L) {
+                    composeRule.onAllNodesWithText("Read age at last display update: 31 s")
+                        .fetchSemanticsNodes().isNotEmpty()
+                }
+                card.assertTextContains("Read age at last display update: 31 s")
+                card.assertTextContains("Stale inventory reading")
+                card.assertTextContains("Snapshot: Battery=95% | Mode=DOCK | Error=0")
+                assertEquals("Retained display must not refresh over the network", 3, server.requestCount)
                 composeRule.onNodeWithTag("btn_pilot_close_sheet").performClick()
                 composeRule.waitForIdle()
                 composeRule.onNodeWithTag("simulator_badge").assertIsDisplayed()
