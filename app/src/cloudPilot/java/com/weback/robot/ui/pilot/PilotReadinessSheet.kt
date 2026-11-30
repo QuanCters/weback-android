@@ -544,6 +544,10 @@ fun PilotReadinessSheet(
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
+                    Text(
+                        text = "Account registration and account recovery are unavailable in this pilot.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
                     OutlinedTextField(
                         value = regionInput,
                         onValueChange = { regionInput = it },
@@ -824,6 +828,12 @@ fun PilotReadinessSheet(
                 Column(modifier = Modifier.padding(12.dp)) {
                     state.lastAbortReason?.let {
                         Text("Last Abort: ${it.safeCode}", fontWeight = FontWeight.Bold)
+                        if (it == PilotAbortReason.ChallengeRequired) {
+                            Text(
+                                text = "Sign-in stopped. Complete verification manually with the account provider.",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
                     }
                     state.lastDisconnectResult?.let { res ->
                         Text(
