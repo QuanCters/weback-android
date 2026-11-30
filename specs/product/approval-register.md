@@ -113,3 +113,5 @@ QuanCters approved diagnosis of the interrupted WB-010 Pilot timeout at 7240359,
 QuanCters approved scoping the joined WB-007 epoch fence to successful authentication and preserving the existing failure outcome. Rerun the unchanged protected SessionLogoutHttpTest.replacingAccountRetiresOldCallEvenWithNoEpochListeners.
 
 QuanCters approved carrying the issuing session epoch into PilotSessionController cleanup and checking shared storage health at login HTTP-call admission in SessionHttpCalls. Cover both with offline regressions.
+
+QuanCters approved distinct wording for the pinned WB-033 read-only inventory summary. Keep the device information dialog label and its protected assertion intact and rerun the sheet matrix.

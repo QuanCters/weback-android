@@ -835,6 +835,12 @@
           "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-binding-54264b6-Debug.json",
           "passed": 15,
           "review": "PENDING"
+        },
+        "review_54264b6": {
+          "result": "HOLD",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-54264b6-review.md",
+          "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-binding-54264b6-Debug.json",
+          "next_candidate": "fef3562b41c47a873a4ac22212e95b98dc036961"
         }
       },
       "integration_sha": "7cd694c69b32eb6e2dc063d168edeb074ea2b37c"
@@ -2396,6 +2402,12 @@
           "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-calibration-repair-22a21a0-Debug.json",
           "passed": 15,
           "review": "PENDING"
+        },
+        "review_22a21a0": {
+          "result": "HOLD",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-22a21a0-review.md",
+          "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-calibration-repair-22a21a0-Debug.json",
+          "next_candidate": "1a77ccabf00b494b25cd7724ba9251c66ccbd6f0"
         }
       },
       "review": "Independent review confirmed all six literal ARGB values and production bitmap helper."
@@ -2454,6 +2466,12 @@
           "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-trajectory-8b959b1-Debug.json",
           "passed": 18,
           "review": "PENDING"
+        },
+        "review_8b959b1": {
+          "result": "HOLD",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-8b959b1-review.md",
+          "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-trajectory-8b959b1-Debug.json",
+          "next_candidate": "b39fa250718575f4a37c5f7b4d18b97fd884e8ca"
         }
       },
       "integrated_validation": {
@@ -3123,7 +3141,10 @@
           "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-navigation-e3eb985-red-failed-xml",
           "protected": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-navigation-70a766d-Debug-failed-xml",
           "approved": "Owner approved a distinct inventory banner label, original details label and unchanged regression matrix.",
-          "candidate": "9e55f00aceac0e3bdf2f590845b3980735f41450"
+          "candidate": "9e55f00aceac0e3bdf2f590845b3980735f41450",
+          "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-navigation-9e55f00-Debug.json",
+          "pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-navigation-9e55f00-Pilot.json",
+          "review": "PENDING"
         }
       },
       "integration_sha": "239b42649a367f085ce76a591b98ce6ef1ac04cf",
@@ -3880,6 +3901,54 @@
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-navigation-e3eb985-red-failed-xml",
       "regression": "PilotProductNavigationTest.selectedFixtureSourceRemainsVisibleWhileScrollingAndClearsOnDisconnect",
       "status": "RED_CONFIRMED"
+    },
+    {
+      "id": "WB-006-DEF-CONSTRUCTION",
+      "feature": "WB-006",
+      "requirement": "WB-006-VAL-02",
+      "candidate": "54264b6adeddf783cca32b3b8cb40b98a4d2c74f",
+      "root_cause": "Writer construction or pending publication can revoke a fixture binding before send.",
+      "regression": "SimulatorDeviceCommandSessionTest.disconnectDuringConstructionPreventsSend",
+      "test_commit": "fef3562b41c47a873a4ac22212e95b98dc036961",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-54264b6-review.md",
+      "status": "REVIEW_FINDING"
+    },
+    {
+      "id": "WB-007-DEF-WAITER-FAILURE",
+      "feature": "WB-007",
+      "requirement": "WB-007-VAL-03",
+      "candidate": "e7ff1e99b242ab8040529ae7a0fd706d1af552dc",
+      "root_cause": "Replacement of a registered submission hides its completed challenge from a delayed caller.",
+      "regression": "SessionStartupInspectionTest.registeredStartupWaiterPreservesChallengeAfterFreshSubmission",
+      "test_commit": "1cddb078233285a00e8412bcb920cd899e6fc90e",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-e7ff1e9-review.md",
+      "status": "FIXED_BRANCH_REVIEW_PENDING",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-failure-reasons-1cddb07-red-failed-xml",
+      "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-failure-reasons-5fd243e-Debug.json"
+    },
+    {
+      "id": "WB-007-DEF-HTTP-STORAGE-REASON",
+      "feature": "WB-007",
+      "requirement": "WB-007-VAL-03",
+      "candidate": "e7ff1e99b242ab8040529ae7a0fd706d1af552dc",
+      "root_cause": "Login HTTP admission collapsed a secure storage denial into a generic I/O failure.",
+      "regression": "SessionStartupInspectionTest.aClearFailureDuringLoginPreparationPreventsHttpAdmission",
+      "test_commit": "1cddb078233285a00e8412bcb920cd899e6fc90e",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-e7ff1e9-review.md",
+      "status": "FIXED_BRANCH_REVIEW_PENDING",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-failure-reasons-1cddb07-red-failed-xml",
+      "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-failure-reasons-5fd243e-Debug.json"
+    },
+    {
+      "id": "WB-019-DEF-REUSED-WORLD",
+      "feature": "WB-019",
+      "requirement": "WB-019-VAL-02",
+      "candidate": "22a21a05d3707493c857a065cef0a1104fec346d",
+      "root_cause": "An independent raster coordinate can reuse the world reference of a training anchor.",
+      "regression": "SyntheticCalibrationTest.shiftedPixelCannotReuseATrainingWorldLandmarkWithinTolerance",
+      "test_commit": "1a77ccabf00b494b25cd7724ba9251c66ccbd6f0",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-22a21a0-review.md",
+      "status": "REVIEW_FINDING"
     }
   ],
   "approval_register": "approval-register.md",
