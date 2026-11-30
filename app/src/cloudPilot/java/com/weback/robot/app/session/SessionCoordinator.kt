@@ -174,10 +174,11 @@ class SessionCoordinator(
         // Collapse concurrent signIn calls for the exact same account into one dispatch,
         // while allowing a different account (Account A -> B replacement) to supersede cleanly.
         val (joinExisting, attemptEpoch, myDeferred, listenersToNotify, previousEpochToInvalidate) = synchronized(commitLock) {
-            if (lastInvalidationEpoch != invalidationAtEntry || pendingSubmission !== submission) {
+            val sharedResult = submission?.result
+            val replaced = lastInvalidationEpoch != invalidationAtEntry || pendingSubmission !== submission
+            if (replaced && sharedResult?.isCompleted != true) {
                 return SignInCompletion(AuthResult.Failure(AuthFailureReason.TokenExpiredOrRevoked, "Session changed during admission"))
             }
-            val sharedResult = submission?.result
             val existing = inFlightSignInDeferred
             if (sharedResult != null) {
                 SignInAdmission(sharedResult, checkNotNull(submission.epoch), null, emptyList(), null)
@@ -206,7 +207,8 @@ class SessionCoordinator(
         if (joinExisting != null) {
             val result = joinExisting.await()
             val joinedResult = synchronized(commitLock) {
-                if (result is AuthResult.Failure || activeEpoch == attemptEpoch) result
+                val current = activeEpoch == attemptEpoch && pendingSubmission === submission
+                if (result is AuthResult.Failure || current) result
                 else AuthResult.Failure(AuthFailureReason.TokenExpiredOrRevoked, "Session changed before sign-in completed")
             }
             return SignInCompletion(joinedResult, attemptEpoch)
@@ -229,7 +231,10 @@ class SessionCoordinator(
 
             val gatewayResult = try {
                 val calls = SessionHttpCalls(httpCalls, attemptEpoch, startup?.let { it::admitLoginCall })
-                withContext(calls) { authGateway.signIn(credentials) }
+                val result = withContext(calls) { authGateway.signIn(credentials) }
+                if (calls.cleanupRequired) {
+                    AuthResult.Failure(AuthFailureReason.StorageFailure, "Prior session cleanup failed")
+                } else result
             } finally {
                 credentials.wipeSecret()
             }

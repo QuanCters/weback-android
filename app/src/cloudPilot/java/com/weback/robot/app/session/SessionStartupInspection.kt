@@ -2,6 +2,7 @@ package com.weback.robot.app.session
 
 import com.weback.robot.domain.model.AuthFailureReason
 import com.weback.robot.domain.model.PersistedSessionRecord
+import com.weback.robot.security.LoginCallAdmission
 import com.weback.robot.security.TokenClearResult
 import com.weback.robot.security.TokenLoadResult
 import com.weback.robot.security.TokenSaveResult
@@ -56,8 +57,12 @@ internal class SessionStartupInspection(
         !needsCleanup || withContext(io) { clearStore() } is TokenClearResult.Success
     }
 
-    suspend fun admitLoginCall(register: () -> Boolean): Boolean = writes.withLock {
-        !needsCleanup && register()
+    suspend fun admitLoginCall(register: () -> Boolean): LoginCallAdmission = writes.withLock {
+        when {
+            needsCleanup -> LoginCallAdmission.CLEANUP_REQUIRED
+            register() -> LoginCallAdmission.REGISTERED
+            else -> LoginCallAdmission.EPOCH_REVOKED
+        }
     }
 
     fun nextSubmission() = synchronized(submissionLock) { ++latestSubmission }
