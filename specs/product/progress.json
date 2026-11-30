@@ -909,7 +909,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Exercise newest submission, cross-owner clear and cleanup recovery before changing shared write ownership.",
+      "next_action": "Reproduce newer rejected submission, same-account waiters, first restore and container lifetime. Then verify late result and dispatch fencing against the signed ownership and cleanup contracts.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -1009,6 +1009,12 @@
           "writer": 547164,
           "reader": 547619,
           "scope": "Independent host JVMs with a synthetic Keystore provider."
+        },
+        "review_4533cab": {
+          "revision": "4533cab239bdb93dae73685f66b630b0dd2d67b9",
+          "result": "HOLD",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-4533cab-review.md",
+          "sha256": "b7ec445bb931355dc1f526f5bfb6d8d12d16ac3e07718b6e2dda9e2c34581389"
         }
       },
       "integrated_validation": {
@@ -1091,7 +1097,15 @@
           ],
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3a0a71b.json"
         },
-        "criteria_beac112": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-beac112-criteria.md"
+        "criteria_beac112": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-beac112-criteria.md",
+        "candidate_2c46f44": {
+          "candidate": "2c46f44bad87b1da82b6c645f54f239020eb69de",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-selection-2c46f44-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-selection-2c46f44-Pilot.json"
+          ],
+          "disposition": "GREEN_REVIEW_PENDING"
+        }
       }
     },
     {
@@ -1389,6 +1403,14 @@
             "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-depth-7240359-Debug.json"
           },
           "isolated_expiry": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-expiry-clean-7240359.json"
+        },
+        "candidate_994dd98": {
+          "candidate": "994dd9899b593e64bc97a40ec51312ec04dda77c",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-http-depth-994dd98-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-http-depth-994dd98-Pilot.json"
+          ],
+          "disposition": "GREEN_REVIEW_PENDING"
         }
       },
       "integration_sha": "3a0a71b0e04d6db28f58e64bd9178638ee4f4d82"
@@ -2835,7 +2857,14 @@
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
-        "criteria_96a7a5e": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-96a7a5e-criteria.md"
+        "criteria_96a7a5e": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-96a7a5e-criteria.md",
+        "candidate_761c9cc": {
+          "candidate": "761c9cce13a680d1d6e7335072969da35bab6bc4",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-stop-761c9cc-Local.json"
+          ],
+          "disposition": "GREEN_REVIEW_PENDING"
+        }
       }
     },
     {
