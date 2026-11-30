@@ -1053,7 +1053,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Continue delayed-selection validation.",
+      "next_action": "Bind two offline inventory rows to the sheet and existing observation projection. Capture A, select B, verify B before/after the late A reading, and accept a fresh B reading. Share the existing pure projection with the fixture. Keep pilot admission and budgets intact.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
