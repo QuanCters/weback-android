@@ -259,7 +259,6 @@ class OkHttpWebSocketTransport(
             activeEpoch++
             advanceGenerationLocked()
             activeSession = null
-            _pilotObservation.value = null
             activeSelectedDevice = null
             _robotState.value = RobotState()
             cancelJobsLocked()
@@ -283,7 +282,6 @@ class OkHttpWebSocketTransport(
             activeEpoch++
             advanceGenerationLocked()
             activeSession = null
-            _pilotObservation.value = null
             activeSelectedDevice = null
             _robotState.value = RobotState()
             cancelJobsLocked()
@@ -306,7 +304,6 @@ class OkHttpWebSocketTransport(
             activeEpoch++
             advanceGenerationLocked()
             activeSession = null
-            _pilotObservation.value = null
             activeSelectedDevice = null
             cancelJobsLocked()
             val s = activeSocket
