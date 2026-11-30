@@ -826,7 +826,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Resolve process-recreation validation and startup restoration described in the criterion audit.",
+      "next_action": "Reproduce missing startup inspection before implementing the owner-approved shared storage barrier.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -1875,7 +1875,8 @@
         "failures": 0,
         "errors": 0,
         "skipped": 0,
-        "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-validation.log"
+        "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-validation.log",
+        "criteria_96a7a5e": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb016-018-96a7a5e-criteria.md"
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-defdb66-verification.json",
@@ -1938,7 +1939,8 @@
         "failures": 0,
         "errors": 0,
         "skipped": 0,
-        "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-validation.log"
+        "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-validation.log",
+        "criteria_96a7a5e": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb016-018-96a7a5e-criteria.md"
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-defdb66-verification.json",
@@ -2003,7 +2005,8 @@
         "failures": 0,
         "errors": 0,
         "skipped": 0,
-        "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-validation.log"
+        "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-validation.log",
+        "criteria_96a7a5e": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb016-018-96a7a5e-criteria.md"
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-defdb66-verification.json",
