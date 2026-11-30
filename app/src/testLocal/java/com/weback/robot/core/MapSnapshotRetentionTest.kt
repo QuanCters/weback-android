@@ -35,7 +35,9 @@ class MapSnapshotRetentionTest {
     private fun fileDigests(context: Context): Map<String, String> {
         val roots = listOf(context.dataDir, context.createDeviceProtectedStorageContext().dataDir) +
             context.getExternalFilesDirs(null).filterNotNull() + context.externalCacheDirs.filterNotNull()
-        return roots.flatMap { it.walkTopDown().filter { file -> file.isFile }.toList() }
+        return roots.flatMap { root ->
+            root.walkTopDown().onFail { _, error -> throw error }.filter { it.isFile }.toList()
+        }
             .associate { file ->
                 val digest = MessageDigest.getInstance("SHA-256").digest(file.readBytes())
                 file.absolutePath to digest.joinToString("") { "%02x".format(it) }
