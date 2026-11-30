@@ -66,6 +66,8 @@ import com.weback.robot.protocol.ws.SyntheticCloudLaserGrid
 import com.weback.robot.security.ProvisionedAuthorizationLoadResult
 import java.util.Arrays
 
+private const val PILOT_READING_STALE_AFTER_MS = 30_000L
+
 /**
  * Mutable character buffer for ephemeral synthetic credential entry (`SEC-406`).
  * Note: Compose [OutlinedTextField] emits JVM immutable [String] values from platform IME input
@@ -724,6 +726,9 @@ fun PilotReadinessSheet(
                     Text("Historical cloud inventory snapshot · Device update time unknown")
                     Text(state.inventoryReadAgeMs?.let { "Read age at last display update: ${it / 1_000} s" }
                         ?: "Read age unavailable")
+                    if (state.inventoryReadAgeMs != null && state.inventoryReadAgeMs > PILOT_READING_STALE_AFTER_MS) {
+                        Text("Stale inventory reading")
+                    }
                     val battery = targetSummary.batteryPercentage?.let { "$it%" } ?: "Unavailable"
                     val mode = targetSummary.mode?.name ?: "Unavailable"
                     val error = targetSummary.errorCode?.toString() ?: "Unavailable"
