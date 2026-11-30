@@ -13,6 +13,15 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -82,6 +91,42 @@ class Ux001LayoutTest {
             }
         }
         assertTrue(height("two_line_control") > 56f)
+    }
+
+    @Test @Config(qualifiers = "w360dp-h780dp-port-mdpi")
+    fun stopAndStateStayVisibleThroughLiveTransitionsAndRasterGestures() {
+        val active = listOf(LocalMapConnectionState.CONNECTING, LocalMapConnectionState.WAITING_FOR_MAP,
+            LocalMapConnectionState.STREAMING, LocalMapConnectionState.STALE)
+        val raster = RasterSnapshot(2, 2, byteArrayOf(0, 1, 2, 3))
+        var connection by mutableStateOf(active.first())
+        var stops = 0
+        ui.setContent {
+            val state = MapViewModel.mapToUiState(LocalMapRepositoryState(
+                sourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY,
+                connectionState = connection,
+                currentSnapshot = if (connection in active.take(2)) null else raster,
+                supportsLiveLan = true
+            )).copy(canStopLive = connection in active)
+            MapScreen(state, {}, {}, {}, {}, onStopLiveSession = { stops++ })
+        }
+        val stop = ui.onNodeWithTag("btn_live_stop")
+        val label = ui.onNodeWithTag("local_map_state_label")
+        val pinned = !hasAnyAncestor(hasScrollAction())
+        for (phase in active) {
+            ui.runOnIdle { connection = phase }
+            stop.assertIsDisplayed().assertIsEnabled().assert(pinned)
+            label.assertIsDisplayed().assert(pinned)
+        }
+        ui.onNodeWithTag("btn_map_interact_toggle").performClick()
+        ui.onNodeWithTag("map_canvas").assertIsDisplayed().performTouchInput { swipeUp() }
+        stop.assertIsDisplayed().assertIsEnabled().performClick()
+        label.assertIsDisplayed()
+        ui.runOnIdle { assertEquals(1, stops) }
+        for (phase in listOf(LocalMapConnectionState.DISCONNECTED, LocalMapConnectionState.ERROR)) {
+            ui.runOnIdle { connection = phase }
+            stop.assertIsDisplayed().assertIsNotEnabled().assert(pinned)
+            label.assertIsDisplayed()
+        }
     }
 
     private fun height(tag: String): Float {
