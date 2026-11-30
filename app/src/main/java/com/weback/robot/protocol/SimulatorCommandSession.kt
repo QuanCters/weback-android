@@ -15,7 +15,8 @@ internal class SimulatorCommandSession(initial: RobotState) {
     data class Snapshot(
         val robot: RobotState,
         val command: CommandExecutionState = CommandExecutionState.Idle,
-        val notice: String? = null
+        val notice: String? = null,
+        val settingBusy: Boolean = false
     )
 
     private val current = MutableStateFlow(Snapshot(initial))
@@ -49,6 +50,7 @@ internal class SimulatorCommandSession(initial: RobotState) {
     fun admit(worker: Any, command: RobotCommand, now: Long, read: () -> RobotState): Long? {
         observe(read)
         val snapshot = current.value
+        if (snapshot.settingBusy) return null
         when (val active = snapshot.command) {
             is CommandExecutionState.UnknownOutcome -> if (!active.statusReconciled) return null
             is CommandExecutionState.InFlight -> {
@@ -78,6 +80,26 @@ internal class SimulatorCommandSession(initial: RobotState) {
         }
     }
 
+    @Synchronized
+    fun admitSetting(worker: Any): Long? {
+        val snapshot = current.value
+        val active = snapshot.command
+        if (owner != null || snapshot.settingBusy || active is CommandExecutionState.InFlight ||
+            active is CommandExecutionState.UnknownOutcome && !active.statusReconciled) return null
+        val id = nextId++
+        owner = worker
+        current.value = snapshot.copy(settingBusy = true, notice = null)
+        return id
+    }
+
+    @Synchronized
+    fun releaseSetting(worker: Any) {
+        if (owner === worker && current.value.settingBusy) {
+            owner = null
+            current.value = current.value.copy(settingBusy = false)
+        }
+    }
+
     // A queued intent can lose its eligibility before the dispatch worker starts.
     @Synchronized
     fun prepareDispatch(worker: Any, command: RobotCommand, id: Long, now: Long, read: () -> RobotState): Boolean {
@@ -98,7 +120,7 @@ internal class SimulatorCommandSession(initial: RobotState) {
     fun dismiss() {
         val snapshot = current.value
         current.value = when (snapshot.command) {
-            is CommandExecutionState.Rejected, is CommandExecutionState.Acknowledged -> Snapshot(snapshot.robot)
+            is CommandExecutionState.Rejected, is CommandExecutionState.Acknowledged -> snapshot.copy(command = CommandExecutionState.Idle, notice = null)
             else -> snapshot.copy(notice = null)
         }
     }

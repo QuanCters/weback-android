@@ -76,7 +76,8 @@ fun DashboardScreen(
     onOpenPilotSheet: (() -> Unit)? = null,
     pilotButtonLabel: String = "Pilot Readiness (Offline / Mock)",
     unresolvedCleanupNotice: String? = null,
-    onOpenLocalMap: (() -> Unit)? = null
+    onOpenLocalMap: (() -> Unit)? = null,
+    settings: @Composable () -> Unit = {}
 ) {
     Scaffold(
         topBar = {
@@ -131,6 +132,7 @@ fun DashboardScreen(
                 TelemetryCard(uiState = uiState)
                 ControlsCard(uiState = uiState, onIntent = onIntent)
                 CommandFeedbackCard(uiState = uiState, onIntent = onIntent)
+                settings()
                 if (onOpenPilotSheet != null) {
                     OutlinedButton(
                         onClick = onOpenPilotSheet,

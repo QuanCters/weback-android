@@ -12,6 +12,12 @@ import com.weback.robot.domain.model.RobotCommand
 import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.domain.model.SimulatorErrorCodes
+import com.weback.robot.domain.settings.SettingFeedback
+import com.weback.robot.domain.settings.SettingRequest
+import com.weback.robot.domain.settings.SettingStatus
+import com.weback.robot.domain.settings.SimulatorSetting
+import com.weback.robot.domain.settings.SimulatorSettingsProfile
+import com.weback.robot.domain.settings.allowsSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -32,12 +38,25 @@ import kotlinx.coroutines.sync.withLock
  * Deterministic offline simulator implementing unified [stateMutex] mutation ownership,
  * generation-scoped virtual-time progression, and explicit [close] lifecycle cleanup.
  */
-class SimulatorRobotTransport(
-    initialState: RobotState = RobotState(),
-    dispatcherProvider: DispatcherProvider = DefaultDispatcherProvider(),
-    private val config: SimulatorConfig = SimulatorConfig(),
-    private val clock: MonotonicClock = SystemMonotonicClock
+class SimulatorRobotTransport internal constructor(
+    initialState: RobotState,
+    dispatcherProvider: DispatcherProvider,
+    private val config: SimulatorConfig,
+    private val clock: MonotonicClock,
+    internal val settingsProfile: SimulatorSettingsProfile,
+    private val autoReportSettings: Boolean = true
 ) : RobotTransport, AutoCloseable {
+
+    constructor(
+        initialState: RobotState = RobotState(),
+        dispatcherProvider: DispatcherProvider = DefaultDispatcherProvider(),
+        config: SimulatorConfig = SimulatorConfig(),
+        clock: MonotonicClock = SystemMonotonicClock
+    ) : this(initialState, dispatcherProvider, config, clock, SimulatorSettingsProfile())
+
+    internal constructor(settingsProfile: SimulatorSettingsProfile) : this(
+        RobotState(), DefaultDispatcherProvider(), SimulatorConfig(), SystemMonotonicClock, settingsProfile
+    )
 
     private val stateMutex = Mutex()
     private val commitLock = Any()
@@ -45,6 +64,11 @@ class SimulatorRobotTransport(
 
     private val _robotState = MutableStateFlow(normalizeState(initialState))
     override val robotState: StateFlow<RobotState> = _robotState.asStateFlow()
+
+    private val fixtureSettings = mutableMapOf<SimulatorSetting, Int>()
+    private val settingOwner = Any()
+    private val feedback = MutableStateFlow(SettingFeedback())
+    internal val settingFeedback = feedback.asStateFlow()
 
     internal val commandSession by lazy { SimulatorCommandSession(robotState.value) }
 
@@ -61,6 +85,69 @@ class SimulatorRobotTransport(
         synchronized(commitLock) {
             val current = _robotState.value
             activeSimulationJob = launchSimulationForStateLocked(current, stateGeneration)
+        }
+    }
+
+    internal fun submitSetting(setting: SimulatorSetting, key: Int): SettingRequest? {
+        val request = synchronized(commitLock) {
+            if (closed || !robotState.value.allowsSettings() ||
+                settingsProfile.choices(setting).none { it.key == key }) return null
+            val id = commandSession.admitSetting(settingOwner) ?: return null
+            SettingRequest(id, setting, key).also {
+                feedback.value = feedback.value.copy(request = it, status = SettingStatus.Pending)
+            }
+        }
+        if (autoReportSettings) scope.launch {
+            delay(config.ackDelayMs)
+            synchronized(commitLock) {
+                if (!closed && feedback.value.request === request &&
+                    feedback.value.status in setOf(SettingStatus.Pending, SettingStatus.Uncertain)) {
+                    if (!robotState.value.allowsSettings()) {
+                        rejectSetting(request)
+                        return@synchronized
+                    }
+                    fixtureSettings[setting] = key
+                    receiveSettingReport(request, setting, fixtureSettings.getValue(setting))
+                }
+            }
+        }
+        scope.launch {
+            delay(5_000L)
+            synchronized(commitLock) {
+                if (!closed && feedback.value.request === request && feedback.value.status == SettingStatus.Pending) {
+                    feedback.value = feedback.value.copy(status = SettingStatus.Uncertain)
+                }
+            }
+        }
+        return request
+    }
+
+    // The simulator callback retains the original lifetime-specific request token.
+    internal fun receiveSettingReport(request: SettingRequest, setting: SimulatorSetting, value: Int) {
+        synchronized(commitLock) {
+            val current = feedback.value
+            if (closed || current.request !== request || setting != request.setting ||
+                current.status !in setOf(SettingStatus.Pending, SettingStatus.Uncertain)) return
+            when {
+                value == request.key -> feedback.value = current.copy(
+                    status = SettingStatus.Applied, reported = current.reported + (setting to value)
+                )
+                else -> {
+                    feedback.value = current.copy(status = SettingStatus.Uncertain)
+                    return
+                }
+            }
+            commandSession.releaseSetting(settingOwner)
+        }
+    }
+
+    internal fun rejectSetting(request: SettingRequest) {
+        synchronized(commitLock) {
+            val current = feedback.value
+            if (closed || current.request !== request ||
+                current.status !in setOf(SettingStatus.Pending, SettingStatus.Uncertain)) return
+            feedback.value = current.copy(status = SettingStatus.Rejected)
+            commandSession.releaseSetting(settingOwner)
         }
     }
 
@@ -182,6 +269,9 @@ class SimulatorRobotTransport(
             if (closed) return
             closed = true
             _robotState.value = _robotState.value.copy(hasCurrentStatus = false)
+            if (feedback.value.status == SettingStatus.Pending) {
+                feedback.value = feedback.value.copy(status = SettingStatus.Uncertain)
+            }
             stateGeneration += 1L
             activeSimulationJob?.cancel()
             activeSimulationJob = null

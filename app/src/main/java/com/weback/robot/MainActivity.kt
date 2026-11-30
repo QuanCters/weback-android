@@ -19,6 +19,7 @@ import androidx.lifecycle.lifecycleScope
 import com.weback.robot.ui.DashboardViewModel
 import com.weback.robot.ui.map.MapScreen
 import com.weback.robot.ui.map.MapViewModel
+import com.weback.robot.ui.screens.SimulatorSettingsPanel
 import com.weback.robot.ui.screens.DashboardScreen
 import com.weback.robot.ui.theme.WeBackTheme
 import kotlinx.coroutines.launch
@@ -94,7 +95,12 @@ class MainActivity : ComponentActivity() {
                         onOpenPilotSheet = onOpenPilotSheet,
                         pilotButtonLabel = pilotButtonLabel,
                         unresolvedCleanupNotice = unresolvedCleanupNotice,
-                        onOpenLocalMap = { showLocalMapViewer = true }
+                        onOpenLocalMap = { showLocalMapViewer = true },
+                        settings = {
+                            if (BuildConfig.BUILD_TYPE == "debug" && !hideLocalMapForPilotSheet) {
+                                viewModel.simulatorSettingsSource?.let { SimulatorSettingsPanel(it) }
+                            }
+                        }
                     )
                 }
             }
