@@ -382,7 +382,13 @@ class Ux001LayoutTest {
 
     @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun compactLandscapeDisclosuresFitAtIntermediateScales() {
+    fun compactLandscapeDisclosuresFitAtIntermediateScales() = checkIntermediateDisclosures()
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun referenceLandscapeDisclosuresFitAtIntermediateScales() = checkIntermediateDisclosures()
+
+    private fun checkIntermediateDisclosures() {
         var scale by mutableStateOf(1.3f)
         val state = MapViewModel.mapToUiState(LocalMapRepositoryState(
             connectionState = LocalMapConnectionState.STREAMING, supportsLiveLan = true,
