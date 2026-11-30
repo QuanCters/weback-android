@@ -26,12 +26,17 @@ import java.util.concurrent.TimeUnit
 import kotlin.coroutines.coroutineContext
 import com.weback.robot.security.useSessionResponse
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.nullable
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.MediaType.Companion.toMediaType
@@ -40,6 +45,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 import java.net.SocketTimeoutException
+import java.nio.charset.CharacterCodingException
 
 class OkHttpDeviceInventoryGateway(
     private val trustPolicy: EndpointTrustPolicy,
@@ -83,7 +89,8 @@ class OkHttpDeviceInventoryGateway(
         data class ThingStatusDto(
             val connected: Boolean? = null,
             @SerialName("working_status") val workingStatus: String? = null,
-            @SerialName("battery_level") val batteryLevel: JsonElement? = null,
+            @SerialName("battery_level")
+            @Serializable(with = BatteryLevelSerializer::class) val batteryLevel: Int? = null,
             @SerialName("error_info") val errorInfo: Int? = null
         )
     }
@@ -177,7 +184,11 @@ class OkHttpDeviceInventoryGateway(
         if (bytes.size > MAX_RESPONSE_BYTES) {
             throw IllegalArgumentException("Inventory response exceeds bounded limit")
         }
-        return bytes.toString(Charsets.UTF_8)
+        return try {
+            bytes.decodeToString(throwOnInvalidSequence = true)
+        } catch (e: CharacterCodingException) {
+            throw SerializationException("Malformed inventory UTF-8", e)
+        }
     }
 
     private fun parseBody(rawBody: String, receivedAtElapsedMs: Long): InventoryFetchResult {
@@ -199,7 +210,7 @@ class OkHttpDeviceInventoryGateway(
             val subType = dto.subType.orEmpty()
             val nickname = dto.thingNickname?.takeIf { it.isNotBlank() } ?: thingName
             val capability = DeviceCapabilityClassifier.classify(subType)
-            val battery = decodeBattery(dto.thingStatus?.batteryLevel)
+            val battery = dto.thingStatus?.batteryLevel
             val observation = dto.thingStatus?.let { status ->
                 InventoryObservation(
                     batteryPercentage = battery?.takeIf { it in 0..100 },
@@ -232,27 +243,16 @@ class OkHttpDeviceInventoryGateway(
         return InventoryFetchResult.Success(items, receivedAtElapsedMs)
     }
 
-    companion object {
-        private const val MAX_RESPONSE_BYTES = 2_097_152
+    // Decode each occurrence before a later member can overwrite the DTO property.
+    private object BatteryLevelSerializer : KSerializer<Int?> {
+        private val integer = Int.serializer().nullable
+        override val descriptor = integer.descriptor
 
-        // The JSON decoder unescapes strings before exposing JsonPrimitive. Check raw controls
-        // while escapes and structural whitespace are still distinguishable.
-        private fun hasRawStringControl(body: String): Boolean {
-            var inString = false
-            var escaped = false
-            for (c in body) {
-                if (inString && c < ' ') return true
-                when {
-                    escaped -> escaped = false
-                    inString && c == '\\' -> escaped = true
-                    c == '"' -> inString = !inString
-                }
-            }
-            return false
-        }
+        override fun serialize(encoder: Encoder, value: Int?) = integer.serialize(encoder, value)
 
-        private fun decodeBattery(element: JsonElement?): Int? {
-            if (element == null || element == JsonNull) return null
+        override fun deserialize(decoder: Decoder): Int? {
+            val element = (decoder as JsonDecoder).decodeJsonElement()
+            if (element == JsonNull) return null
             val token = element as? JsonPrimitive ?: throw SerializationException("Malformed inventory battery field")
             if (token.isString) return null
             val number = token.content
@@ -272,6 +272,26 @@ class OkHttpDeviceInventoryGateway(
                 // The exponent of a syntactically valid number may exceed BigDecimal's scale range.
                 null
             }
+        }
+    }
+
+    companion object {
+        private const val MAX_RESPONSE_BYTES = 2_097_152
+
+        // The JSON decoder unescapes strings before exposing JsonPrimitive. Check raw controls
+        // while escapes and structural whitespace are still distinguishable.
+        private fun hasRawStringControl(body: String): Boolean {
+            var inString = false
+            var escaped = false
+            for (c in body) {
+                if (inString && c < ' ') return true
+                when {
+                    escaped -> escaped = false
+                    inString && c == '\\' -> escaped = true
+                    c == '"' -> inString = !inString
+                }
+            }
+            return false
         }
 
         internal fun observedMode(rawStatus: String?): RobotMode? = when (rawStatus?.trim()?.lowercase()) {
