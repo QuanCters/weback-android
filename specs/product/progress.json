@@ -645,7 +645,18 @@
               "preserved": 65
             }
           },
-          "disposition": "REVIEW_HOLD"
+          "disposition": "REVIEW_HOLD",
+          "terminal_geometry_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-terminal-geometry-e2acd72-red-failed-xml",
+          "rail_green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-rail-f0ebd4a.json",
+          "measurements": {
+            "visible_right_target_dp": [
+              28,
+              54
+            ],
+            "portrait_dock_dp": 256,
+            "empty_background_dp": 150,
+            "empty_rotation_dp": 112
+          }
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
