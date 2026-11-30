@@ -87,7 +87,7 @@ class Ux001TruthfulnessTest {
     @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
     @Config(qualifiers = "w360dp-h780dp-port-mdpi")
     fun retainedRasterHasADiagonalPatternThatClearsOnFreshFrames() {
-        val frame = RasterSnapshot(2, 2, ByteArray(4) { 127 })
+        val frame = RasterSnapshot(2, 4, ByteArray(8) { 127 })
         var connection by mutableStateOf(LocalMapConnectionState.STREAMING)
         lateinit var host: View
         ui.setContent {
@@ -96,20 +96,32 @@ class Ux001TruthfulnessTest {
                 connectionState = connection, currentSnapshot = frame, supportsLiveLan = true)
             MapScreen(MapViewModel.mapToUiState(state), {}, {}, {}, {})
         }
+        var freshMargin: List<Int>? = null
         val freshGray = 0xff7f7f7f.toInt()
         for (phase in listOf(LocalMapConnectionState.STREAMING, LocalMapConnectionState.STALE,
             LocalMapConnectionState.DISCONNECTED, LocalMapConnectionState.ERROR, LocalMapConnectionState.STREAMING)) {
             ui.runOnIdle { connection = phase }
-            val center = ui.onNodeWithTag("map_canvas").fetchSemanticsNode().boundsInRoot.center
-            val rows = ui.runOnIdle {
+            val bounds = ui.onNodeWithTag("map_canvas").fetchSemanticsNode().boundsInRoot
+            val center = bounds.center
+            val (rows, margin) = ui.runOnIdle {
                 val bitmap = Bitmap.createBitmap(host.width, host.height, Bitmap.Config.ARGB_8888)
                 try {
                     host.draw(Canvas(bitmap))
-                    List(12) { y -> List(64) { x -> bitmap.getPixel(center.x.toInt() - 32 + x, center.y.toInt() + y) } }
+                    val interior = List(12) { y ->
+                        List(64) { x -> bitmap.getPixel(center.x.toInt() - 32 + x, center.y.toInt() + y) }
+                    }
+                    val margin = List(32) { x -> bitmap.getPixel(bounds.left.toInt() + 8 + x, center.y.toInt()) }
+                    interior to margin
                 } finally {
                     bitmap.recycle()
                 }
             }
+            if (freshMargin == null) {
+                assertEquals(LocalMapConnectionState.STREAMING, phase)
+                assertFalse("Fixture must have a margin beside its raster", freshGray in margin)
+                freshMargin = margin
+            }
+            assertEquals("Hatch leaked into the letterbox at $phase", freshMargin, margin)
             if (phase == LocalMapConnectionState.STREAMING) {
                 assertTrue("Fresh raster must show its uniform fixture", rows.flatten().all { it == freshGray })
             } else {
@@ -130,6 +142,8 @@ class Ux001TruthfulnessTest {
         fun labels(source: String) = literalOrComment.findAll(source).map { it.value }
             .filter { it.startsWith('"') && keyword.containsMatchIn(it) }.toList()
         assertEquals(listOf("\"STREAMING (LIVE)\""), labels("// \"STALE\"\nText(\"STREAMING (LIVE)\")"))
+        val nested = """Text("${'$'}{if (active) "LIVE" else ""}")"""
+        assertEquals(listOf("\"LIVE\""), labels(nested))
         val path = "src/main/java/com/weback/robot/ui/map"
         val folder = listOf(File(path), File("app/$path")).first { it.isDirectory }
         for (file in listOf("MapScreen.kt", "MapCanvas.kt")) {
