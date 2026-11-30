@@ -56,6 +56,7 @@ import com.weback.robot.protocol.pilot.PilotCapabilityRestrictedAuthGateway
 import com.weback.robot.protocol.pilot.PilotCapabilityRestrictedInventoryGateway
 import com.weback.robot.protocol.pilot.PilotReadOnlyFixtureTransport
 import com.weback.robot.protocol.ws.ConnectionConfig
+import com.weback.robot.protocol.ws.OfflineCloudMapFixture
 import com.weback.robot.protocol.ws.OfflineFixtureRealtimeTransport
 import com.weback.robot.protocol.ws.OkHttpWebSocketTransport
 import com.weback.robot.protocol.ws.RealtimeSessionTransport
@@ -89,6 +90,7 @@ import com.weback.robot.ui.pilot.PilotSheetUiState
 import com.weback.robot.ui.theme.WeBackTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -156,7 +158,7 @@ class DefaultPilotContainer(
 ) : PilotAppContainer {
 
     override val pilotCapabilityBridge: PilotCapabilityBridge by lazy {
-        PilotCapabilityBridgeImpl(this)
+        PilotCapabilityBridgeImpl(this, offlineMockFixtureTransport.fixtureMap)
     }
 
     private fun <T> resolveDependency(
@@ -707,8 +709,9 @@ private enum class PilotUiWorkflow {
     LIVE
 }
 
-class PilotCapabilityBridgeImpl(
-    private val container: PilotAppContainer
+internal class PilotCapabilityBridgeImpl(
+    private val container: PilotAppContainer,
+    private val offlineMockMap: StateFlow<OfflineCloudMapFixture?>
 ) : PilotCapabilityBridge {
 
     override suspend fun enforceDeadlinesOnResume() {
@@ -845,6 +848,12 @@ class PilotCapabilityBridgeImpl(
                     Surface(modifier = Modifier.fillMaxSize()) {
                         val targetSummary = (pilotMode as? PilotModeState.InventoryVerified)?.targetSummary
                             ?: lastTargetInventory
+                        val mockGrid = if (activeWorkflow == PilotUiWorkflow.MOCK && !hasUnresolvedLiveSession &&
+                            !showLiveAuthReview && pilotMode is PilotModeState.Observing
+                        ) {
+                            val fixture by offlineMockMap.collectAsStateWithLifecycle()
+                            fixture?.gridFor(selectedDevice, connectionState)
+                        } else null
                         PilotReadinessSheet(
                             state = PilotSheetUiState(
                                 modeState = pilotMode,
@@ -869,6 +878,7 @@ class PilotCapabilityBridgeImpl(
                                 connectionState = connectionState,
                                 inventoryState = inventoryState,
                                 selectedDevice = selectedDevice,
+                                mockLaserGrid = mockGrid,
                                 lastAbortReason = lastAbort,
                                 lastDisconnectResult = lastDisconnect,
                                 isLivePilotSupported = isLivePilotSupported,
