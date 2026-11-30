@@ -191,7 +191,9 @@ class SessionLogoutHttpTest {
             assertTrue(inventory.refreshInventory() is InventoryState.Loaded)
             assertEquals("first", inventory.selectDevice("first", session.currentEpoch())?.thingName)
             val pending = async(Dispatchers.IO) { inventory.refreshInventory() }
-            assertTrue("Second inventory response began delivering bytes", reading.await(5, TimeUnit.SECONDS))
+            val started = reading.await(5, TimeUnit.SECONDS)
+            assertTrue("Second inventory response did not start: ${inventoryCalls.get()} inventory calls, " +
+                "${server.requestCount} requests, refresh complete=${pending.isCompleted}", started)
             val call = requireNotNull(held.get())
             assertFalse(call.isCanceled())
             assertEquals(LogoutResult.DurableSuccess, session.signOut())

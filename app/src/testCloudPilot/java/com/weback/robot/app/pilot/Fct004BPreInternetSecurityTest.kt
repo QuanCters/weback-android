@@ -147,8 +147,9 @@ class Fct004BPreInternetSecurityTest {
                 observed.set(chain.call())
                 chain.proceed(chain.request())
             }.build()
+            val loopback = TestLoopbackTrustPolicy(setOf(UriValidator.NormalizedOrigin("http", "127.0.0.1", server.port)))
             val auth = PilotCapabilityRestrictedAuthGateway(RegionEndpointRouter(globalOverrideUrl = "$origin/prod/oauth"),
-                trust, clock, baseClient = client, admissionGate = gate)
+                loopback, clock, baseClient = client, pilotEndpointTrustPolicy = trust, admissionGate = gate)
             val store = object : TokenStore {
                 override suspend fun clear() = TokenClearResult.Success
                 override suspend fun load() = TokenLoadResult.Empty
