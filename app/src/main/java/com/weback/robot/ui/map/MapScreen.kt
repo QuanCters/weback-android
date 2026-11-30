@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -281,7 +282,8 @@ private fun SourceStateDock(
 ) {
     val fontScale = LocalDensity.current.fontScale
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("source_state_dock")) {
-        val metadataMaxWidth = maxWidth / 3
+        val metadataMaxWidth = maxWidth * 0.40f
+        val metadataFont = FontFamily(androidx.compose.ui.text.font.Font("sans-serif-condensed"))
         val compact = maxWidth <= 320.dp
         val stackStop = compact || fontScale >= 2f
         val stopLabel = stringResource(R.string.action_live_stop)
@@ -302,24 +304,24 @@ private fun SourceStateDock(
         }
         val badge: @Composable (Modifier) -> Unit = { modifier ->
             Text(sourceLabel, modifier.testTag("local_map_source_badge").semantics { traversalIndex = -1f },
-                style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, fontFamily = metadataFont)
         }
         val state: @Composable (Modifier) -> Unit = { modifier ->
             Text(stateLabel, modifier.testTag("local_map_state_label").semantics {
                 traversalIndex = -3f
                 liveRegion = LiveRegionMode.Polite
             },
-                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, fontFamily = metadataFont)
         }
-        val age: @Composable () -> Unit = {
+        val age: @Composable (Modifier) -> Unit = { modifier ->
             if (ageMs != null) {
-                Text(stringResource(R.string.local_map_dock_age, ageMs),
-                    style = MaterialTheme.typography.labelSmall)
+                Text(stringResource(R.string.local_map_dock_age, ageMs), modifier,
+                    style = MaterialTheme.typography.labelSmall, fontFamily = metadataFont, lineHeight = 12.sp)
             }
         }
-        val isolation: @Composable () -> Unit = {
-            if (showStop) Text(stringResource(R.string.local_live_dock_isolation),
-                style = MaterialTheme.typography.labelSmall, lineHeight = 12.sp)
+        val isolation: @Composable (Modifier) -> Unit = { modifier ->
+            if (showStop) Text(stringResource(R.string.local_live_dock_isolation), modifier,
+                style = MaterialTheme.typography.labelSmall, fontFamily = metadataFont, lineHeight = 12.sp)
         }
         val warning: @Composable () -> Unit = {
             Text(
@@ -336,13 +338,13 @@ private fun SourceStateDock(
                     verticalAlignment = Alignment.CenterVertically) {
                     badge(Modifier.weight(1f))
                     state(Modifier.weight(1f))
-                    age()
+                    age(Modifier.weight(0.65f))
                     if (showStop) stop(Modifier)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) { warning() }
-                    isolation()
+                    Column(Modifier.weight(2f)) { warning() }
+                    if (showStop) isolation(Modifier.weight(1f))
                 }
             } else if (showStop && !stackStop && fontScale < 1.3f) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -351,27 +353,39 @@ private fun SourceStateDock(
                             badge(Modifier.weight(1f))
                             state(Modifier.weight(1f))
                         }
-                        warning()
-                        isolation()
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            isolation(Modifier.weight(2f))
+                            age(Modifier.weight(1f))
+                        }
                     }
-                    Column(horizontalAlignment = Alignment.End) {
-                        age()
-                        stop(Modifier)
-                    }
+                    stop(Modifier)
                 }
-            } else {
+                warning()
+            } else if (stackStop) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         badge(Modifier.fillMaxWidth())
                         state(Modifier.fillMaxWidth())
                     }
-                    Column(Modifier.widthIn(max = metadataMaxWidth), horizontalAlignment = Alignment.End) {
-                        age()
-                        isolation()
-                        if (showStop && !stackStop) stop(Modifier)
+                    Column(Modifier.width(metadataMaxWidth)) {
+                        age(Modifier.fillMaxWidth())
+                        isolation(Modifier.fillMaxWidth())
                     }
                 }
-                if (showStop && stackStop) stop(Modifier.fillMaxWidth())
+                if (showStop) stop(Modifier.fillMaxWidth())
+                warning()
+            } else {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        badge(Modifier.fillMaxWidth())
+                        state(Modifier.fillMaxWidth())
+                        isolation(Modifier.fillMaxWidth())
+                    }
+                    Column(Modifier.widthIn(max = metadataMaxWidth), horizontalAlignment = Alignment.End) {
+                        age(Modifier.widthIn(min = stopTextWidth + 16.dp))
+                        if (showStop) stop(Modifier)
+                    }
+                }
                 warning()
             }
         }
