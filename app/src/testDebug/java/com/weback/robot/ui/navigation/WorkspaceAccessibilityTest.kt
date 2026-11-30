@@ -93,8 +93,16 @@ class WorkspaceAccessibilityTest {
         val layouts = mutableListOf<TextLayoutResult>()
         text.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         val layout = layouts.single()
-        assertFalse("$label overflows ${layout.size}, paragraph ${layout.multiParagraph.width} × ${layout.multiParagraph.height}, constraints ${layout.layoutInput.constraints}, lines ${layout.lineCount}", layout.hasVisualOverflow)
         val visible = text.fetchSemanticsNode().boundsInRoot
+        val lines = (0 until layout.lineCount).map { line ->
+            listOf(layout.getLineLeft(line), layout.getLineRight(line),
+                layout.getLineTop(line), layout.getLineBottom(line), layout.isLineEllipsized(line))
+        }
+        val glyphs = label.indices.map { layout.getBoundingBox(it) }
+        val extent = "glyph x=${glyphs.minOf { it.left }}..${glyphs.maxOf { it.right }}"
+        assertFalse("$label overflows ${layout.size}, paragraph ${layout.multiParagraph.width} × " +
+            "${layout.multiParagraph.height}, constraints ${layout.layoutInput.constraints}, " +
+            "lines $lines, $extent, visible=$visible", layout.hasVisualOverflow)
         assertTrue("$label clipped to $visible from ${layout.size}",
             visible.width + 1 >= layout.size.width && visible.height + 1 >= layout.size.height)
     }
