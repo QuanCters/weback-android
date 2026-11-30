@@ -1,10 +1,20 @@
 package com.weback.robot.ui.map
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,21 +36,48 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.HorizontalAlignmentLine
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.DeviceFontFamilyName
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
+import kotlin.math.roundToInt
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.weback.robot.R
+import com.weback.robot.domain.map.RasterSnapshot
 import com.weback.robot.app.local.LocalMapConnectionState
 import com.weback.robot.app.local.SyntheticReplayPlaybackState
 
@@ -104,18 +141,21 @@ fun MapScreen(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val landscape = maxWidth >= 600.dp && maxWidth > maxHeight
+                val compactPortrait = maxWidth < 600.dp && maxWidth <= maxHeight
+                val actionLabelSize = if (compactPortrait) Modifier.width(IntrinsicSize.Max) else Modifier
+                val title: @Composable () -> Unit = {
                     Text(
                         text = stringResource(id = R.string.local_map_viewer_title),
                         style = MaterialTheme.typography.titleLarge
                     )
-                },
-                actions = {
+                }
+                val actions: @Composable () -> Unit = {
                     if (onOpenDiagnostics != null) {
                         OutlinedButton(onClick = onOpenDiagnostics,
                             modifier = Modifier.testTag("btn_open_diagnostic_inspector")) {
-                            Text("Diagnostics")
+                            Text("Diagnostics", modifier = actionLabelSize)
                         }
                     }
                     OutlinedButton(
@@ -123,65 +163,404 @@ fun MapScreen(
                         modifier = Modifier
                             .padding(end = 8.dp)
                             .testTag("btn_back_to_simulator")
+                            .semantics { traversalIndex = -4f }
                     ) {
-                        Text(text = stringResource(id = R.string.action_back_to_simulator))
+                        Text(text = stringResource(id = R.string.action_back_to_simulator), modifier = actionLabelSize)
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            )
+                }
+                if (compactPortrait) {
+                    CompactPortraitMapBar(title, actions)
+                } else {
+                    val barSize = if (landscape) Modifier.height(56.dp) else Modifier
+                    TopAppBar(
+                        modifier = barSize.semantics { isTraversalGroup = false },
+                        title = title,
+                        actions = { actions() },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    )
+                }
+            }
         },
         modifier = modifier.fillMaxSize()
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            StatusTruthfulnessCard(uiState = uiState)
-
-            if (uiState.supportsLiveLan) {
-                LiveLanControlsCard(
-                    uiState = uiState,
-                    onTargetHostChanged = onTargetHostChanged,
-                    onToggleTargetConfirmed = onToggleTargetConfirmed,
-                    onStartLiveSession = onStartLiveSession,
-                    onReconnectLiveSession = onReconnectLiveSession,
-                    onStopLiveSession = onStopLiveSession
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val twoPane = maxWidth >= 600.dp && maxWidth > maxHeight
+            val fontScale = LocalDensity.current.fontScale
+            val enlargedPortrait = !twoPane && fontScale >= 2f
+            val wideDock = twoPane && fontScale >= 1.3f
+            val dockHeight = when {
+                wideDock -> 64.dp
+                fontScale >= 2f -> 184.dp
+                fontScale >= 1.5f -> 128.dp
+                fontScale >= 1.3f -> 96.dp
+                twoPane && maxHeight <= 320.dp -> 56.dp
+                twoPane -> 88.dp
+                else -> 64.dp
+            }
+            val hasReservation = onOpenDiagnostics == null
+            val mapHeight = if (twoPane) {
+                (maxHeight - 56.dp - dockHeight - 56.dp).coerceAtLeast(180.dp)
+            } else {
+                val reserved = if (hasReservation) 48.dp else 0.dp
+                val scrollableHeight = maxHeight - innerPadding.calculateTopPadding() - dockHeight - reserved
+                (scrollableHeight * 0.45f).coerceAtLeast(240.dp)
+            }
+            val mapColumns = when {
+                maxWidth <= 320.dp -> 1
+                twoPane -> 4
+                else -> 2
+            }
+            val dock: @Composable () -> Unit = {
+                SourceStateDock(
+                    sourceLabel = uiState.sourceBadgeLabel,
+                    stateLabel = uiState.connectionStateLabel,
+                    ageMs = uiState.mapAgeMs.takeIf { uiState.currentSnapshot != null },
+                    showStop = uiState.supportsLiveLan,
+                    stopEnabled = uiState.canStopLive,
+                    onStop = onStopLiveSession,
+                    minimumHeight = dockHeight,
+                    wideDock = wideDock
                 )
             }
-
-            SyntheticReplayControlsCard(
-                uiState = uiState,
-                onPlayOrResume = onPlayOrResume,
-                onPauseReplay = onPauseReplay,
-                onRestartReplay = onRestartReplay
-            )
-
-            Card(
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = stringResource(id = R.string.local_map_canvas_title),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    MapCanvas(snapshot = uiState.currentSnapshot)
+            val map: @Composable () -> Unit = {
+                CompositionLocalProvider(LocalControlColumnLimit provides mapColumns) {
+                    val retainedFrame = uiState.currentSnapshot != null && when (uiState.connectionState) {
+                        LocalMapConnectionState.STALE, LocalMapConnectionState.DISCONNECTED,
+                        LocalMapConnectionState.ERROR -> true
+                        else -> false
+                    }
+                    MapRegion(uiState.currentSnapshot, mapHeight, retainedFrame, tightSpacing = twoPane || enlargedPortrait, titleBelow = wideDock)
                 }
             }
+            val details: @Composable () -> Unit = {
+                if (uiState.supportsLiveLan) {
+                    LiveLanControlsCard(
+                        uiState = uiState,
+                        onTargetHostChanged = onTargetHostChanged,
+                        onToggleTargetConfirmed = onToggleTargetConfirmed,
+                        onStartLiveSession = onStartLiveSession,
+                        onReconnectLiveSession = onReconnectLiveSession
+                    )
+                }
+                SyntheticReplayControlsCard(uiState, onPlayOrResume, onPauseReplay, onRestartReplay)
+                StatusTruthfulnessCard(uiState)
+                UnsupportedCapabilitiesCard()
+            }
+            val body = Modifier.fillMaxSize().padding(innerPadding)
+            if (twoPane) {
+                val mapPane: @Composable () -> Unit = {
+                    MapScrollColumn(Modifier.fillMaxSize(), verticalPadding = 0.dp) { map() }
+                }
+                val controlPane: @Composable () -> Unit = {
+                    Column {
+                        MapScrollColumn(Modifier.weight(1f), verticalPadding = if (wideDock) 0.dp else 12.dp) { details() }
+                        if (hasReservation) ObsReservedSlot()
+                    }
+                }
+                if (wideDock) {
+                    EnlargedLandscapePanes(body, dock, mapPane, controlPane)
+                } else {
+                    Row(body) {
+                        Column(Modifier.fillMaxWidth(mapPaneFraction)) {
+                            dock()
+                            mapPane()
+                        }
+                        controlPane()
+                    }
+                }
+            } else {
+                Column(body) {
+                    dock()
+                    MapScrollColumn(Modifier.weight(1f), verticalPadding = if (enlargedPortrait) 0.dp else 12.dp) {
+                        map()
+                        details()
+                    }
+                    if (hasReservation) ObsReservedSlot()
+                }
+            }
+        }
+    }
+}
 
-            UnsupportedCapabilitiesCard()
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CompactPortraitMapBar(title: @Composable () -> Unit, actions: @Composable () -> Unit) {
+    Surface(
+        modifier = Modifier.semantics { isTraversalGroup = false },
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+    ) {
+        Layout(
+            content = { title(); actions() },
+            modifier = Modifier.fillMaxWidth().windowInsetsPadding(TopAppBarDefaults.windowInsets)
+        ) { children, constraints ->
+            val loose = constraints.copy(minWidth = 0, minHeight = 0)
+            val width = constraints.maxWidth
+            val minHeight = 64.dp.roundToPx()
+            val inset = 16.dp.roundToPx()
+            val buttons = children.drop(1).map { it.measure(loose) }
+            val buttonsWidth = buttons.sumOf { it.width }
+            val titleSpace = width - buttonsWidth - inset
+            val titleChild = children.first()
+            val sharedRow = titleSpace > 0 && titleChild.maxIntrinsicHeight(titleSpace) <= minHeight
+            val titleWidth = if (sharedRow) titleSpace else (width - inset * 2).coerceAtLeast(0)
+            val heading = titleChild.measure(loose.copy(maxWidth = titleWidth))
+            val stackButtons = buttonsWidth > width
+            val buttonsHeight = if (stackButtons) buttons.sumOf { it.height } else buttons.maxOf { it.height }
+            val contentHeight = if (sharedRow) maxOf(heading.height, buttonsHeight) else heading.height + buttonsHeight
+            val height = maxOf(minHeight, contentHeight).coerceAtMost(constraints.maxHeight)
+            layout(width, height) {
+                heading.placeRelative(inset, if (sharedRow) (height - heading.height) / 2 else 0)
+                var x = width - buttonsWidth
+                var y = if (sharedRow) 0 else heading.height
+                for (button in buttons) {
+                    if (stackButtons) {
+                        button.placeRelative(width - button.width, y)
+                        y += button.height
+                    } else {
+                        val rowHeight = if (sharedRow) height else buttonsHeight
+                        button.placeRelative(x, y + (rowHeight - button.height) / 2)
+                        x += button.width
+                    }
+                }
+            }
+        }
+    }
+}
 
-            Spacer(modifier = Modifier.height(8.dp))
+private const val mapPaneFraction = 1.6f / 2.6f
+private val mapHeaderBottom = HorizontalAlignmentLine(::maxOf)
+private val controlHeaderBottom = HorizontalAlignmentLine(::maxOf)
+
+private fun Modifier.reportHeaderBottom(line: HorizontalAlignmentLine) = layout { measurable, constraints ->
+    val header = measurable.measure(constraints)
+    layout(header.width, header.height, mapOf(line to header.height)) { header.placeRelative(0, 0) }
+}
+
+@Composable
+private fun EnlargedLandscapePanes(
+    modifier: Modifier,
+    dock: @Composable () -> Unit,
+    map: @Composable () -> Unit,
+    controls: @Composable () -> Unit
+) {
+    Layout(content = { dock(); map(); controls() }, modifier = modifier) { children, constraints ->
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val headers = children[0].measure(constraints.copy(minHeight = 0))
+        val mapTop = headers[mapHeaderBottom]
+        val controlTop = headers[controlHeaderBottom]
+        val mapWidth = (width * mapPaneFraction).roundToInt()
+        val mapPane = children[1].measure(Constraints.fixed(mapWidth, height - mapTop))
+        val controlPane = children[2].measure(Constraints.fixed(width - mapWidth, height - controlTop))
+        layout(width, height) {
+            headers.placeRelative(0, 0)
+            mapPane.placeRelative(0, mapTop)
+            controlPane.placeRelative(mapWidth, controlTop)
+        }
+    }
+}
+
+private val dockMetadataFont = FontFamily(Font(DeviceFontFamilyName("sans-serif-condensed")))
+
+private val LocalControlColumnLimit = staticCompositionLocalOf { Int.MAX_VALUE }
+
+@Composable
+private fun MapScrollColumn(
+    modifier: Modifier,
+    verticalPadding: Dp = 12.dp,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(
+        modifier.fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = verticalPadding)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        content = content
+    )
+}
+
+@Composable
+private fun SourceStateDock(
+    sourceLabel: String,
+    stateLabel: String,
+    ageMs: Long?,
+    showStop: Boolean,
+    stopEnabled: Boolean,
+    onStop: () -> Unit,
+    minimumHeight: Dp,
+    wideDock: Boolean
+) {
+    val fontScale = LocalDensity.current.fontScale
+    BoxWithConstraints(Modifier.fillMaxWidth().testTag("source_state_dock")) {
+        val metadataMaxWidth = maxWidth * 0.36f
+        val compact = maxWidth <= 320.dp
+        val stackStop = compact || fontScale >= 2f
+        val stopLabel = stringResource(R.string.action_live_stop)
+        val stopStyle = MaterialTheme.typography.labelLarge
+        val stopTextWidth = with(LocalDensity.current) {
+            rememberTextMeasurer().measure(stopLabel, stopStyle, softWrap = false).size.width.toDp()
+        }
+        val stopPadding = if (wideDock) 2.dp else 8.dp
+        val stop: @Composable (Modifier) -> Unit = { modifier ->
+            OutlinedButton(
+                onClick = onStop,
+                enabled = stopEnabled,
+                modifier = modifier.heightIn(min = 48.dp).testTag("btn_live_stop")
+                    .semantics { traversalIndex = -2f },
+                contentPadding = PaddingValues(horizontal = stopPadding, vertical = 4.dp)
+            ) {
+                Text(stopLabel, Modifier.width(stopTextWidth + 1.dp), style = stopStyle, softWrap = false)
+            }
+        }
+        val badge: @Composable (Modifier) -> Unit = { modifier ->
+            Text(sourceLabel, modifier.testTag("local_map_source_badge").semantics { traversalIndex = -1f },
+                style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, fontFamily = dockMetadataFont)
+        }
+        val state: @Composable (Modifier) -> Unit = { modifier ->
+            Text(stateLabel, modifier.testTag("local_map_state_label").semantics {
+                traversalIndex = -3f
+                liveRegion = LiveRegionMode.Polite
+            },
+                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, fontFamily = dockMetadataFont)
+        }
+        val age: @Composable (Modifier) -> Unit = { modifier ->
+            if (ageMs != null) {
+                Text(stringResource(R.string.local_map_dock_age, ageMs), modifier,
+                    style = MaterialTheme.typography.labelSmall, fontFamily = dockMetadataFont, lineHeight = 12.sp)
+            }
+        }
+        val isolation: @Composable (Modifier) -> Unit = { modifier ->
+            if (showStop) Text(stringResource(R.string.local_live_dock_isolation), modifier,
+                style = MaterialTheme.typography.labelSmall, fontFamily = dockMetadataFont, lineHeight = 12.sp)
+        }
+        val warning: @Composable () -> Unit = {
+            Text(
+                stringResource(if (showStop) R.string.local_live_dock_warning_short else R.string.local_replay_dock_info),
+                modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall,
+                lineHeight = if (wideDock) 12.sp else 14.sp
+            )
+        }
+        Column(
+            Modifier.fillMaxWidth().heightIn(min = minimumHeight).padding(horizontal = if (wideDock) 0.dp else 8.dp),
+            verticalArrangement = Arrangement.Center
+        ) {
+            if (wideDock) {
+                Row(Modifier.fillMaxWidth()) {
+                    Row(
+                        Modifier.fillMaxWidth(mapPaneFraction).reportHeaderBottom(mapHeaderBottom)
+                            .heightIn(min = minimumHeight).padding(horizontal = 2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        state(Modifier.weight(1f))
+                        if (showStop) stop(Modifier)
+                    }
+                    Column(Modifier.weight(1f).reportHeaderBottom(controlHeaderBottom)
+                        .padding(horizontal = 2.dp)) {
+                        badge(Modifier.fillMaxWidth())
+                        age(Modifier.fillMaxWidth())
+                        warning()
+                        isolation(Modifier.fillMaxWidth())
+                    }
+                }
+            } else if (showStop && !stackStop && fontScale < 1.3f) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        badge(Modifier.fillMaxWidth())
+                        state(Modifier.fillMaxWidth())
+                        age(Modifier.fillMaxWidth())
+                    }
+                    Column(Modifier.weight(1.3f)) {
+                        warning()
+                        isolation(Modifier.fillMaxWidth())
+                    }
+                    stop(Modifier)
+                }
+            } else if (stackStop) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        badge(Modifier.fillMaxWidth())
+                        state(Modifier.fillMaxWidth())
+                    }
+                    Column(Modifier.width(metadataMaxWidth)) {
+                        age(Modifier.fillMaxWidth())
+                        isolation(Modifier.fillMaxWidth())
+                    }
+                }
+                if (showStop) stop(Modifier.fillMaxWidth())
+                warning()
+            } else {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        badge(Modifier.fillMaxWidth())
+                        state(Modifier.fillMaxWidth())
+                        isolation(Modifier.fillMaxWidth())
+                    }
+                    Column(Modifier.width(stopTextWidth + 18.dp), horizontalAlignment = Alignment.End) {
+                        age(Modifier.fillMaxWidth())
+                        if (showStop) stop(Modifier)
+                    }
+                }
+                warning()
+            }
+        }
+    }
+}
+
+@Composable
+private fun ObsReservedSlot() {
+    val unavailable = stringResource(R.string.map_inspector_unavailable)
+    OutlinedButton(
+        enabled = false,
+        onClick = {},
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .testTag("obs_diag_reserved_slot")
+            .semantics {
+                stateDescription = unavailable
+                traversalIndex = 1f
+            }
+    ) {
+        Text(stringResource(R.string.map_inspector_planned), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun MapRegion(snapshot: RasterSnapshot?, mapHeight: Dp, retainedFrame: Boolean, tightSpacing: Boolean, titleBelow: Boolean) {
+    // Keep an explicit gesture selection across rotation, but start in page mode after process death.
+    val interactionSaver = remember {
+        val processStart = android.os.Process.getStartElapsedRealtime()
+        Saver<Boolean, Long>(
+            save = { active -> if (active) processStart else null },
+            restore = { savedStart -> savedStart == processStart }
+        )
+    }
+    var interactionActive by rememberSaveable(stateSaver = interactionSaver) { mutableStateOf(false) }
+    Card(
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = if (tightSpacing) 0.dp else 12.dp),
+            verticalArrangement = Arrangement.spacedBy(if (tightSpacing) 0.dp else 8.dp)
+        ) {
+            val title: @Composable () -> Unit = {
+                Text(stringResource(R.string.local_map_canvas_title), style = MaterialTheme.typography.titleMedium)
+            }
+            if (!titleBelow) title()
+            MapCanvas(
+                snapshot = snapshot,
+                mapHeight = mapHeight,
+                retainedFrame = retainedFrame,
+                interactionActive = interactionActive,
+                onToggleInteraction = { interactionActive = !interactionActive }
+            )
+            if (titleBelow) title()
         }
     }
 }
@@ -206,32 +585,12 @@ private fun StatusTruthfulnessCard(uiState: LocalMapUiState) {
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Surface(
-                    color = MaterialTheme.colorScheme.primary,
-                    shape = RoundedCornerShape(4.dp)
-                ) {
-                    Text(
-                        text = uiState.sourceBadgeLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                            .testTag("local_map_source_badge")
-                    )
-                }
-                Text(
-                    text = uiState.connectionStateLabel,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.testTag("local_map_state_label")
-                )
-            }
-
+            Text(stringResource(R.string.local_map_status_detail_title),
+                modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = uiState.connectionStateLabel,
+                style = MaterialTheme.typography.titleSmall
+            )
             Text(
                 text = uiState.acceptanceStatusLabel,
                 style = MaterialTheme.typography.bodyMedium,
@@ -247,13 +606,22 @@ private fun StatusTruthfulnessCard(uiState: LocalMapUiState) {
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.testTag("local_map_counters_label")
             )
+            val liveFrame = uiState.sourceKind == com.weback.robot.protocol.local.LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY &&
+                uiState.connectionState == LocalMapConnectionState.STREAMING
+            val spokenSummary = stringResource(
+                when (uiState.connectionState) {
+                    LocalMapConnectionState.DISCONNECTED, LocalMapConnectionState.ERROR -> R.string.local_map_spoken_terminal
+                    else -> if (liveFrame) R.string.local_map_spoken_live else R.string.local_map_spoken_not_live
+                },
+                uiState.accessibilitySummary
+            )
             Text(
                 text = uiState.accessibilitySummary,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .testTag("local_map_a11y_summary")
-                    .semantics { contentDescription = uiState.accessibilitySummary }
+                    .semantics { contentDescription = spokenSummary }
             )
         }
     }
@@ -278,45 +646,19 @@ private fun SyntheticReplayControlsCard(
         ) {
             Text(
                 text = stringResource(id = R.string.local_replay_controls_title),
+                modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleMedium
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Button(
-                    onClick = onPlayOrResume,
-                    enabled = uiState.canPlayOrResume,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_replay_play")
-                ) {
-                    val labelId = if (uiState.replayState == SyntheticReplayPlaybackState.PAUSED) {
-                        R.string.action_replay_resume
-                    } else {
-                        R.string.action_replay_play
-                    }
-                    Text(text = stringResource(id = labelId))
-                }
-                OutlinedButton(
-                    onClick = onPauseReplay,
-                    enabled = uiState.canPauseReplay,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_replay_pause")
-                ) {
-                    Text(text = stringResource(id = R.string.action_replay_pause))
-                }
-                OutlinedButton(
-                    onClick = onRestartReplay,
-                    enabled = uiState.canRestartReplay,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_replay_restart")
-                ) {
-                    Text(text = stringResource(id = R.string.action_replay_restart))
-                }
-            }
+            val playLabel = stringResource(if (uiState.replayState == SyntheticReplayPlaybackState.PAUSED) {
+                R.string.action_replay_resume
+            } else {
+                R.string.action_replay_play
+            })
+            FitRow(listOf(
+                MapControl(playLabel, "btn_replay_play", uiState.canPlayOrResume, filled = true, onClick = onPlayOrResume),
+                MapControl(stringResource(R.string.action_replay_pause), "btn_replay_pause", uiState.canPauseReplay, onClick = onPauseReplay),
+                MapControl(stringResource(R.string.action_replay_restart), "btn_replay_restart", uiState.canRestartReplay, onClick = onRestartReplay)
+            ))
         }
     }
 }
@@ -327,8 +669,7 @@ private fun LiveLanControlsCard(
     onTargetHostChanged: (String) -> Unit,
     onToggleTargetConfirmed: (Boolean) -> Unit,
     onStartLiveSession: () -> Unit,
-    onReconnectLiveSession: () -> Unit,
-    onStopLiveSession: () -> Unit
+    onReconnectLiveSession: () -> Unit
 ) {
     Card(
         shape = RoundedCornerShape(12.dp),
@@ -343,6 +684,7 @@ private fun LiveLanControlsCard(
         ) {
             Text(
                 text = "Local LAN Read-Only HOSLAM Stream (Fixed Port ${uiState.targetPort})",
+                modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
@@ -381,50 +723,24 @@ private fun LiveLanControlsCard(
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("checkbox_live_confirm")
+                    .toggleable(value = uiState.isTargetConfirmed, role = Role.Checkbox,
+                        onValueChange = onToggleTargetConfirmed)
             ) {
                 Checkbox(
                     checked = uiState.isTargetConfirmed,
-                    onCheckedChange = onToggleTargetConfirmed,
-                    modifier = Modifier.testTag("checkbox_live_confirm")
+                    onCheckedChange = null,
+                    modifier = Modifier.padding(12.dp)
                 )
                 Text(
                     text = "Confirm manual RFC1918 read-only observation on port ${uiState.targetPort}",
                     style = MaterialTheme.typography.bodySmall
                 )
             }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Button(
-                    onClick = onStartLiveSession,
-                    enabled = uiState.canConnectLive,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_live_connect")
-                ) {
-                    Text(text = "Connect Live")
-                }
-                Button(
-                    onClick = onReconnectLiveSession,
-                    enabled = uiState.canReconnectLive,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_live_reconnect")
-                ) {
-                    Text(text = "Reconnect")
-                }
-                OutlinedButton(
-                    onClick = onStopLiveSession,
-                    enabled = uiState.canStopLive,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_live_stop")
-                ) {
-                    Text(text = "Stop Live")
-                }
-            }
+            FitRow(listOf(
+                MapControl(stringResource(R.string.action_live_connect), "btn_live_connect", uiState.canConnectLive, filled = true, onClick = onStartLiveSession),
+                MapControl(stringResource(R.string.action_live_reconnect), "btn_live_reconnect", uiState.canReconnectLive, filled = true, onClick = onReconnectLiveSession)
+            ))
         }
     }
 }
@@ -444,6 +760,7 @@ private fun UnsupportedCapabilitiesCard() {
         ) {
             Text(
                 text = stringResource(id = R.string.local_unsupported_section_title),
+                modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
@@ -467,59 +784,67 @@ private fun UnsupportedCapabilitiesCard() {
                 modifier = Modifier.testTag("unsupported_firmware_row")
             )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                OutlinedButton(
-                    onClick = {},
-                    enabled = false,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_local_unsupported_clean")
-                ) {
-                    Text(text = stringResource(id = R.string.local_unsupported_btn_clean))
-                }
-                OutlinedButton(
-                    onClick = {},
-                    enabled = false,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_local_unsupported_pause")
-                ) {
-                    Text(text = stringResource(id = R.string.local_unsupported_btn_pause))
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                OutlinedButton(
-                    onClick = {},
-                    enabled = false,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_local_unsupported_resume")
-                ) {
-                    Text(text = stringResource(id = R.string.local_unsupported_btn_resume))
-                }
-                OutlinedButton(
-                    onClick = {},
-                    enabled = false,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_local_unsupported_dock")
-                ) {
-                    Text(text = stringResource(id = R.string.local_unsupported_btn_dock))
-                }
-                OutlinedButton(
-                    onClick = {},
-                    enabled = false,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_local_unsupported_locate")
-                ) {
-                    Text(text = stringResource(id = R.string.local_unsupported_btn_locate))
+            FitRow(listOf(
+                MapControl(stringResource(R.string.local_unsupported_btn_clean), "btn_local_unsupported_clean", enabled = false) {},
+                MapControl(stringResource(R.string.local_unsupported_btn_pause), "btn_local_unsupported_pause", enabled = false) {},
+                MapControl(stringResource(R.string.local_unsupported_btn_resume), "btn_local_unsupported_resume", enabled = false) {},
+                MapControl(stringResource(R.string.local_unsupported_btn_dock), "btn_local_unsupported_dock", enabled = false) {},
+                MapControl(stringResource(R.string.local_unsupported_btn_locate), "btn_local_unsupported_locate", enabled = false) {}
+            ))
+        }
+    }
+}
+
+internal data class MapControl(
+    val label: String,
+    val tag: String,
+    val enabled: Boolean = true,
+    val filled: Boolean = false,
+    val onClick: () -> Unit
+)
+
+@Composable
+internal fun FitRow(controls: List<MapControl>) {
+    val spacing = 8.dp
+    val horizontalPadding = 24.dp
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val style = MaterialTheme.typography.labelLarge
+    val labels = controls.map { it.label }
+    val labelWidth = remember(labels, measurer, density, style) {
+        val pixels = labels.maxOf { measurer.measure(it, style, softWrap = false).size.width }
+        with(density) { pixels.toDp() }
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val measuredWidth = labelWidth + horizontalPadding * 2
+        val padding = with(density) {
+            val spare = (constraints.maxWidth - labelWidth.roundToPx())
+                .coerceIn(0, horizontalPadding.roundToPx() * 2)
+            PaddingValues(start = (spare / 2).toDp(), end = (spare - spare / 2).toDp(),
+                top = 8.dp, bottom = 8.dp)
+        }
+        val maxColumns = minOf(controls.size, LocalControlColumnLimit.current)
+        val columns = (maxColumns downTo 1).firstOrNull { count ->
+            measuredWidth * count + spacing * (count - 1) <= maxWidth
+        } ?: 1
+        val minWidth = measuredWidth.coerceAtMost(maxWidth)
+        Column(
+            modifier = Modifier.fillMaxWidth().testTag("fit_row_columns_$columns"),
+            verticalArrangement = Arrangement.spacedBy(spacing)
+        ) {
+            for (row in controls.chunked(columns)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing)) {
+                    for (control in row) {
+                        val modifier = Modifier.weight(1f).widthIn(min = minWidth)
+                            .heightIn(min = 48.dp).testTag(control.tag)
+                        if (control.filled) {
+                            Button(onClick = control.onClick, enabled = control.enabled,
+                                modifier = modifier, contentPadding = padding) { Text(control.label) }
+                        } else {
+                            OutlinedButton(onClick = control.onClick, enabled = control.enabled,
+                                modifier = modifier, contentPadding = padding) { Text(control.label) }
+                        }
+                    }
                 }
             }
         }

@@ -64,4 +64,21 @@
     <string name="diagnostic_reset_notice">Counters are session-scoped and reset on Stop. Copy the summary before stopping the session.</string>
     <string name="diagnostic_stale_notice">The session changed while this summary was open. Reopen Diagnostics to read the current session.</string>
     <string name="diagnostic_footer_text">NOT A PROTOCOL ANALYZER · NOT A CAPTURE TOOL · DOES NOT DIAGNOSE OR FIX THE ROBOT</string>
+    <string name="map_interaction_toggle">Interact with map</string>
+    <string name="map_interaction_off">Off — map gestures move the page</string>
+    <string name="map_interaction_on">On — map gestures pan and zoom the map</string>
+    <string name="map_inspector_unavailable">Not available</string>
+    <string name="map_inspector_planned">Diagnostics — PLANNED (OBS-001)</string>
+    <string name="action_live_stop">Stop Live</string>
+    <string name="action_live_connect">Connect Live</string>
+    <string name="action_live_reconnect">Reconnect</string>
+    <string name="local_map_dock_age">age %1$d ms</string>
+    <string name="local_live_dock_isolation">App-level controls only</string>
+    <string name="local_live_dock_warning_short">⚠ unauthenticated • unencrypted • receive-only</string>
+    <string name="local_replay_dock_info">ⓘ No network socket is open during replay</string>
+    <string name="map_retained_frame_notice">STALE — last received frame retained</string>
+    <string name="local_map_status_detail_title">Map Status Detail</string>
+    <string name="local_map_spoken_live">LIVE map observation. %1$s</string>
+    <string name="local_map_spoken_not_live">NOT LIVE. %1$s</string>
+    <string name="local_map_spoken_terminal">Map status. %1$s</string>
 </resources>
