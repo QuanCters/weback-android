@@ -23,6 +23,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.assertTextEquals
@@ -372,6 +373,87 @@ class Ux001LayoutTest {
     fun compactLandscapeKeepsSessionLimitAndRetainedRasterVisible() =
         checkCompactLandscapeFrame(LocalMapConnectionState.DISCONNECTED, LocalMapTerminalReason.SESSION_LIMIT_REACHED,
             2_000L, "DISCONNECTED / STALE (180s session limit)", false)
+
+    @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun rightPaneCanExposeTheFullScrolledActionAtDoubleScale() {
+        val state = MapViewModel.mapToUiState(LocalMapRepositoryState(
+            connectionState = LocalMapConnectionState.STREAMING,
+            sourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY, supportsLiveLan = true,
+            currentSnapshot = RasterSnapshot(2, 2, byteArrayOf(0, 1, 2, 3))
+        ))
+        var inspector by mutableStateOf(false)
+        ui.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, 2f)) {
+                Box(Modifier.requiredSize(640.dp, 320.dp)) {
+                    MapScreen(state, {}, {}, {}, {}, onOpenDiagnostics = if (inspector) ({}) else null)
+                }
+            }
+        }
+        val heights = listOf(false, true).map {
+            ui.runOnIdle { inspector = it }
+            ui.onNodeWithTag("btn_replay_restart").performScrollTo().assertIsDisplayed()
+                .fetchSemanticsNode().boundsInRoot.height
+        }
+        assertTrue("Visible scrolled targets (inspector off/on): $heights", heights.all { it >= 48f })
+    }
+
+    @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun reconnectReasonsKeepTheEmptyLandscapeMapVisible() {
+        var reason by mutableStateOf(LocalMapTerminalReason.BACKGROUNDED)
+        var inspector by mutableStateOf(false)
+        ui.setContent {
+            val state = MapViewModel.mapToUiState(LocalMapRepositoryState(
+                connectionState = LocalMapConnectionState.DISCONNECTED, terminalReason = reason,
+                sourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY, supportsLiveLan = true
+            ))
+            CompositionLocalProvider(LocalDensity provides Density(1f, 2f)) {
+                Box(Modifier.requiredSize(640.dp, 320.dp)) {
+                    MapScreen(state, {}, {}, {}, {}, onOpenDiagnostics = if (inspector) ({}) else null)
+                }
+            }
+        }
+        val sizes = mutableMapOf<String, Float>()
+        for (terminal in listOf(LocalMapTerminalReason.BACKGROUNDED, LocalMapTerminalReason.CONFIG_CHANGE_RECONNECT_REQUIRED)) {
+            for (available in listOf(false, true)) {
+                ui.runOnIdle { reason = terminal; inspector = available }
+                ui.onNodeWithTag("btn_live_stop").assertIsDisplayed().assertIsNotEnabled()
+                sizes["$terminal inspector=$available"] = ui.onNodeWithTag("map_empty_placeholder")
+                    .assertIsDisplayed().fetchSemanticsNode().boundsInRoot.height
+            }
+        }
+        assertTrue("Visible empty map heights: $sizes", sizes.values.all { it >= 180f })
+    }
+
+    @Test @Config(qualifiers = "w360dp-h780dp-port-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun retainedSessionLimitFitsThePortraitDockAtDoubleScale() {
+        val state = MapViewModel.mapToUiState(LocalMapRepositoryState(
+            connectionState = LocalMapConnectionState.DISCONNECTED,
+            terminalReason = LocalMapTerminalReason.SESSION_LIMIT_REACHED, mapAgeMs = 2_000,
+            sourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY, supportsLiveLan = true,
+            currentSnapshot = RasterSnapshot(2, 2, byteArrayOf(0, 1, 2, 3))
+        ))
+        ui.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, 2f)) {
+                Box(Modifier.requiredSize(360.dp, 780.dp)) { MapScreen(state, {}, {}, {}, {}) }
+            }
+        }
+        val dock = ui.onNodeWithTag("source_state_dock").fetchSemanticsNode().boundsInRoot
+        val facts = listOf("LOCAL READ-ONLY", "DISCONNECTED / STALE (180s session limit)", "age 2000 ms",
+            "Stop Live", "⚠ unauthenticated • unencrypted • receive-only", "App-level controls only")
+        for (label in facts) {
+            val node = ui.onNode(hasText(label) and hasAnyAncestor(hasTestTag("source_state_dock")),
+                useUnmergedTree = true).assertIsDisplayed()
+            val layouts = mutableListOf<TextLayoutResult>()
+            node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            assertTrue("$label overflows its text layout", !layouts.single().hasVisualOverflow)
+            val bounds = node.fetchSemanticsNode().boundsInRoot
+            assertTrue("$label extends outside the dock", bounds.top >= dock.top && bounds.bottom <= dock.bottom)
+        }
+        assertEquals("Retained-frame dock height", 184f, dock.height, 0f)
+    }
 
     private fun checkCompactLandscapeFrame(
         connection: LocalMapConnectionState,
