@@ -398,6 +398,7 @@ class Ux001LayoutTest {
             ui.runOnIdle { diagnostics = available }
             val dock = ui.onNodeWithTag("source_state_dock").fetchSemanticsNode().boundsInRoot
             val raster = ui.onNodeWithTag("map_canvas").fetchSemanticsNode().boundsInRoot
+            val rail = ui.onNodeWithTag("local_live_controls_card").fetchSemanticsNode().boundsInRoot
             val stopNode = ui.onNodeWithTag("btn_live_stop").assertIsDisplayed()
             if (stopEnabled) stopNode.assertIsEnabled() else stopNode.assertIsNotEnabled()
             val stop = stopNode.fetchSemanticsNode().boundsInRoot
@@ -416,6 +417,12 @@ class Ux001LayoutTest {
                     bounds.left < dock.left || bounds.right > dock.right ||
                     bounds.top < dock.top || bounds.bottom > dock.bottom) {
                     problems += label
+                }
+                val pane = if (label == expectedState || label == "Stop Live") raster else rail
+                val leftHeader = label == expectedState || label == "Stop Live"
+                if (bounds.bottom > pane.top || (leftHeader && bounds.right > rail.left) ||
+                    (!leftHeader && bounds.left < raster.right)) {
+                    problems += "$label overlaps the wrong pane or scrolled content"
                 }
                 "$label ${text.size} intrinsic ${text.multiParagraph.maxIntrinsicWidth} at $bounds"
             }
