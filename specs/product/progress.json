@@ -205,26 +205,37 @@
     },
     {
       "id": "WB-008",
-      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
-      "tests": [],
+      "candidate_sha": "63e504de030124c8b9338d06947bec69f5b2b01e",
+      "tests": [
+        {
+          "requirement": "WB-008-REQ-01",
+          "validation_id": "WB-008-VAL-01",
+          "case": "Fct004CInventoryValidationTest.missingMismatchedUnsupportedOrMalformedTargetTerminatesRunSafely",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "oracle": "Both orders of conflicting duplicate identities and two identical rows reject the summary and revoke the run. Each case sends exactly the permitted POST login and inventory calls with no upgrade."
+        }
+      ],
       "blockers": [],
-      "next_action": "Reconcile existing implementation and applicable evidence",
-      "integration": "NOT_RUN",
+      "next_action": "Run combined candidate checks. Reconcile remaining list, selection and unsupported management criteria.",
+      "integration": "LOCAL_CHERRY_PICK_4d6752d_AWAITING_COMBINED_TESTS",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED"
     },
     {
       "id": "WB-009",
-      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
       "blockers": [],
-      "next_action": "Reconcile existing implementation and applicable evidence",
+      "next_action": "Finish independent review of invalid partial and over-budget status handling against corrected baseline and exact boundary tests. Pilot activation remains closed.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED"
@@ -293,13 +304,13 @@
     },
     {
       "id": "WB-012",
-      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
       "blockers": [],
-      "next_action": "Reconcile existing implementation and applicable evidence",
+      "next_action": "Verify transport-scoped command ownership and post-acceptance uncertainty in the simulator. Two behavioral REDs reproduced.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED"
@@ -631,13 +642,13 @@
     },
     {
       "id": "WB-034",
-      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "implementation": "RECONCILING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
       "blockers": [],
-      "next_action": "Reconcile existing implementation and applicable evidence",
+      "next_action": "Complete final focused documentary review on omitted target identity evidence, then integrate assessment.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED"
@@ -702,6 +713,60 @@
       ],
       "review": "Independent static review and focused delta review on 11fd714. Distinct error values and selected-row protection added.",
       "candidate_pr": 28
+    },
+    {
+      "id": "WB-008-DEF-01",
+      "feature": "WB-008",
+      "requirement": "WB-008-REQ-01/02",
+      "status": "FIXED_VERIFIED_ON_CANDIDATE",
+      "baseline": "0aada41",
+      "symptom": "Multiple raw rows for the same target were treated as a unique supported robot.",
+      "cause": "Strict controller chose first matching identity before capability classification.",
+      "red": "wb008-red.log and wb008-final-verifier.xml. Final suite on unfixed 0aada41 failed case 0 at assertNull.",
+      "fix": "b3e05677d827317fa5ef711b5a791a06879ed43a",
+      "regression": "63e504de030124c8b9338d06947bec69f5b2b01e",
+      "green": "6/6 targeted debug tests, no skips, errors or failures; wb008-reviewed-green.log",
+      "review": "Independent delta review cleared the identity check and exact paired request oracle."
+    },
+    {
+      "id": "WB-009-DEF-01",
+      "feature": "WB-009",
+      "requirement": "WB-009-REQ-02",
+      "status": "IN_REVIEW",
+      "symptom": "Invalid partial battery replaced 64 with 0.",
+      "red": "wb009-corrected-red.log; fixture initialization error excluded."
+    },
+    {
+      "id": "WB-009-DEF-02",
+      "feature": "WB-009",
+      "requirement": "WB-009-REQ-02",
+      "status": "IN_REVIEW",
+      "symptom": "Oversized fixture replaced 46 with 9.",
+      "red": "wb009-corrected-red.log; fixture initialization error excluded."
+    },
+    {
+      "id": "WB-010-DEF-02",
+      "feature": "WB-010",
+      "requirement": "WB-010-REQ-02",
+      "status": "VERIFYING",
+      "symptom": "Stale receipt cleanup revoked a newly activated authorization before controller publication.",
+      "red": "wb010-cleanup-red.xml, expected replacement context, actual null."
+    },
+    {
+      "id": "WB-012-DEF-01",
+      "feature": "WB-012",
+      "requirement": "WB-012-REQ-03",
+      "status": "VERIFYING",
+      "symptom": "Dismissal after an accepted Clean timed out allowed another Clean.",
+      "red": "wb012-def-red.xml, expected one send, actual two different IDs."
+    },
+    {
+      "id": "WB-012-DEF-02",
+      "feature": "WB-012",
+      "requirement": "WB-012-REQ-02",
+      "status": "VERIFYING",
+      "symptom": "Two dashboards using the same simulator transport could each admit command 1.",
+      "red": "wb012-def-red.xml, expected one send, actual two identical IDs."
     }
   ],
   "approval_register": "approval-register.md",
