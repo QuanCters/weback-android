@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
@@ -44,6 +45,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -146,6 +149,9 @@ fun MapScreen(
                 )
             )
         },
+        bottomBar = {
+            if (onOpenDiagnostics == null) ObsReservedSlot()
+        },
         modifier = modifier.fillMaxSize()
     ) { innerPadding ->
         BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -195,6 +201,26 @@ fun MapScreen(
                 Spacer(modifier = Modifier.height(8.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun ObsReservedSlot() {
+    val unavailable = stringResource(R.string.map_inspector_unavailable)
+    OutlinedButton(
+        enabled = false,
+        onClick = {},
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .height(48.dp)
+            .testTag("obs_diag_reserved_slot")
+            .semantics {
+                stateDescription = unavailable
+                traversalIndex = 1f
+            }
+    ) {
+        Text(stringResource(R.string.map_inspector_planned))
     }
 }
 

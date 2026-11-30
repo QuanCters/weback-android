@@ -67,4 +67,6 @@
     <string name="map_interaction_toggle">Interact with map</string>
     <string name="map_interaction_off">Off — map gestures move the page</string>
     <string name="map_interaction_on">On — map gestures pan and zoom the map</string>
+    <string name="map_inspector_unavailable">Not available</string>
+    <string name="map_inspector_planned">Diagnostics — PLANNED (OBS-001)</string>
 </resources>
