@@ -22,6 +22,20 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
     private val _robotState = MutableStateFlow(RobotState())
     override val robotState: StateFlow<RobotState> = _robotState.asStateFlow()
 
+    private val _fixtureMap = MutableStateFlow<OfflineCloudMapFixture?>(null)
+    internal val fixtureMap = _fixtureMap.asStateFlow()
+    private var selectedEpoch: Long? = null
+
+    private fun refreshFixtureMap() {
+        val connection = _connectionState.value as? ConnectionState.Connected
+        val item = selectedDevice
+        _fixtureMap.value = if (connection != null && connection.epoch == selectedEpoch &&
+            item?.subType == "xs-x8-eu" && item.canObservePilotTelemetry
+        ) {
+            OfflineCloudMapFixture.decode(OfflineCloudMapFixture.SAMPLE, item.thingName, connection.epoch, connection.generation)
+        } else null
+    }
+
     private var activeEpoch: Long = 0L
     private var generation: Long = 0L
     private var selectionGeneration: Long = 0L
@@ -31,9 +45,11 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
     override fun connect(session: SessionCredentials, epoch: Long) {
         synchronized(lock) {
             if (closed) return
+            if (epoch != selectedEpoch) selectedEpoch = null
             activeEpoch = epoch
             generation++
             _connectionState.value = ConnectionState.Connected(epoch, generation)
+            refreshFixtureMap()
         }
     }
 
@@ -50,6 +66,8 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
             }
             selectionGeneration++
             selectedDevice = item
+            selectedEpoch = epoch
+            refreshFixtureMap()
             _robotState.value = item?.initialState ?: RobotState()
         }
     }
@@ -71,6 +89,7 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
             activeEpoch++
             generation++
             selectedDevice = null
+            _fixtureMap.value = null
             _robotState.value = RobotState()
             _connectionState.value = ConnectionState.Disconnected(reason)
         }
@@ -83,6 +102,7 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
             activeEpoch++
             generation++
             selectedDevice = null
+            _fixtureMap.value = null
             _robotState.value = RobotState()
             _connectionState.value = ConnectionState.Disconnected(reason)
         }
@@ -97,6 +117,7 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
             activeEpoch++
             generation++
             selectedDevice = null
+            _fixtureMap.value = null
             _connectionState.value = ConnectionState.Closed
         }
     }
