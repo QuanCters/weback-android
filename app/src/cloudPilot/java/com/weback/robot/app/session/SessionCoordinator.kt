@@ -133,16 +133,11 @@ class SessionCoordinator(
         }
 
         // Notify listeners strictly OUTSIDE commitLock to avoid AB-BA deadlocks
-        if (listenersToNotify.isNotEmpty()) {
-            notifyEpochListeners(attemptEpoch, listenersToNotify)
-        }
+        if (joinExisting != null) return joinExisting.await()
+        notifyEpochListeners(attemptEpoch, listenersToNotify)
         if (previousEpochToInvalidate != null) {
             val invListeners = synchronized(commitLock) { invalidationListeners.toList() }
             notifyInvalidationListeners(previousEpochToInvalidate, AuthFailureReason.TokenExpiredOrRevoked, invListeners)
-        }
-
-        if (joinExisting != null) {
-            return joinExisting.await()
         }
 
         val deferred = myDeferred!!
@@ -433,7 +428,7 @@ class SessionCoordinator(
                 )
             }
 
-            if (epochListenersSnap.isNotEmpty()) {
+            if (advanceEpochOnCommit) {
                 notifyEpochListeners(finalEpoch, epochListenersSnap)
             }
 

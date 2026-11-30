@@ -625,7 +625,11 @@ object PilotClientFactory {
                 try {
                     chain.proceed(req)
                 } finally {
-                    activeCallRegistry?.unregister(chain.call())
+                    // HTTP callEnd/callFailed owns cleanup through the response body. The
+                    // WebSocket transport takes ownership after its upgrade handshake.
+                    if (ticket.operation == PilotOperation.WS_TELEMETRY_OBSERVE) {
+                        activeCallRegistry?.unregister(chain.call())
+                    }
                 }
             }
         }
