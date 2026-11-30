@@ -78,13 +78,12 @@ class SessionCoordinator(
 
     private val startup = tokenStore as? SessionStartupInspection
 
-    init {
-        val initialEpoch = activeEpoch
-        startup?.observe { reason ->
-            synchronized(commitLock) {
-                if (activeEpoch == initialEpoch) {
-                    _sessionState.value = stateMachine.toReauthenticationRequired(initialEpoch, reason)
-                }
+    private val startupEpoch = activeEpoch
+    private var lastInvalidationEpoch = 0L
+    private val startupObservation = startup?.observe { reason ->
+        synchronized(commitLock) {
+            if (activeEpoch == startupEpoch) {
+                _sessionState.value = stateMachine.toReauthenticationRequired(startupEpoch, reason)
             }
         }
     }
@@ -122,12 +121,28 @@ class SessionCoordinator(
      */
     suspend fun switchAccount(credentials: AuthCredentials): AuthResult = signIn(credentials)
 
-    suspend fun signIn(credentials: AuthCredentials): AuthResult {
+    suspend fun signIn(credentials: AuthCredentials): AuthResult = try {
+        admitSignIn(credentials)
+    } finally {
+        credentials.wipeSecret()
+    }
+
+    private suspend fun admitSignIn(credentials: AuthCredentials): AuthResult {
+        val invalidationAtEntry = synchronized(commitLock) { lastInvalidationEpoch }
+        if (startupObservation != null) {
+            val freshSubmission = startupObservation.isCompleted
+            if (startupObservation.await() == AuthFailureReason.StorageFailure &&
+                (!freshSubmission || !startup.retryCleanup())
+            ) return AuthResult.Failure(AuthFailureReason.StorageFailure, "Prior session cleanup failed")
+        }
         val accountKey = "${credentials.regionCallingCode.trim()}|${credentials.account.trim()}"
 
         // Collapse concurrent signIn calls for the exact same account into one dispatch,
         // while allowing a different account (Account A -> B replacement) to supersede cleanly.
         val (joinExisting, attemptEpoch, myDeferred, listenersToNotify, previousEpochToInvalidate) = synchronized(commitLock) {
+            if (lastInvalidationEpoch != invalidationAtEntry) {
+                return AuthResult.Failure(AuthFailureReason.TokenExpiredOrRevoked, "Session changed during admission")
+            }
             val existing = inFlightSignInDeferred
             if (existing != null && !existing.isCompleted && inFlightSignInKey == accountKey) {
                 SignInAdmission(existing, inFlightSignInEpoch, null, emptyList(), null)
@@ -213,16 +228,6 @@ class SessionCoordinator(
     private suspend fun clearPriorStorageBeforeReplacement(attemptEpoch: Long): AuthResult.Failure? {
         return withContext(NonCancellable) {
             persistenceMutex.withLock {
-                if (startup?.readyForSignIn() == false) {
-                    synchronized(commitLock) {
-                        if (activeEpoch == attemptEpoch) {
-                            _sessionState.value = stateMachine.toReauthenticationRequired(
-                                attemptEpoch, AuthFailureReason.StorageFailure
-                            )
-                        }
-                    }
-                    return@withLock AuthResult.Failure(AuthFailureReason.StorageFailure, "Prior session cleanup failed")
-                }
                 val (stillCurrent, mustWipe) = synchronized(commitLock) {
                     val current = activeEpoch == attemptEpoch
                     val dirtyOrCommitted = requiresPriorStorageClearBeforeActivation || committedStorageEpoch in 1 until attemptEpoch
@@ -475,6 +480,7 @@ class SessionCoordinator(
             } else {
                 val prev = activeEpoch
                 val newEpoch = ++activeEpoch
+                lastInvalidationEpoch = newEpoch
                 _sessionState.value = SessionState.SignedOut
                 inFlightSignInDeferred = null
                 inFlightSignInKey = null
@@ -541,6 +547,7 @@ class SessionCoordinator(
         return persistenceMutex.withLock {
             val (restoreEpoch, epochListenersSnap) = synchronized(commitLock) {
                 val e = ++activeEpoch
+                lastInvalidationEpoch = e
                 e to epochListeners.toList()
             }
             notifyEpochListeners(restoreEpoch, epochListenersSnap)
@@ -709,6 +716,7 @@ class SessionCoordinator(
                 InvalidationSnap(false, activeEpoch, emptyList(), emptyList())
             } else {
                 val advanced = ++activeEpoch
+                lastInvalidationEpoch = advanced
                 _sessionState.value = stateMachine.toReauthenticationRequired(advanced, reason)
                 inFlightSignInDeferred = null
                 inFlightSignInKey = null

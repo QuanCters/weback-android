@@ -90,6 +90,8 @@ import com.weback.robot.ui.pilot.EphemeralPasswordBuffer
 import com.weback.robot.ui.pilot.PilotReadinessSheet
 import com.weback.robot.ui.pilot.PilotSheetUiState
 import com.weback.robot.ui.theme.WeBackTheme
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
@@ -162,7 +164,7 @@ class DefaultPilotContainer(
 ) : PilotAppContainer {
 
     override val pilotCapabilityBridge: PilotCapabilityBridge by lazy {
-        PilotCapabilityBridgeImpl(this, offlineMockFixtureTransport.fixtureMap)
+        PilotCapabilityBridgeImpl(this, offlineMockFixtureTransport.fixtureMap, liveController)
     }
 
     private fun <T> resolveDependency(
@@ -416,6 +418,9 @@ class DefaultPilotContainer(
         pilotBuildEnabled = BuildConfig.PILOT_INTERNET_CAPABLE
     )
 
+    private val liveController = MutableStateFlow<PilotSessionController?>(null)
+    private val pilotSimulatorTransport by lazy { robotTransport }
+
     override val pilotSessionController: PilotSessionController by lazy {
         PilotSessionController(
             gate = pilotAuthorizationGate,
@@ -425,7 +430,7 @@ class DefaultPilotContainer(
             inventoryRepository = pilotInventoryRepository,
             pilotAuthGateway = restrictedPilotAuth,
             pilotWsDelegate = pilotWsDelegate,
-            simulatorTransport = robotTransport,
+            simulatorTransport = pilotSimulatorTransport,
             authClock = authClock,
             dispatchers = dispatcherProvider,
             logger = diagnosticLogger,
@@ -439,7 +444,7 @@ class DefaultPilotContainer(
             },
             enableUiCountdownTicker = pilotTestHooks?.enableUiCountdownTicker ?: true,
             runtimeAppIdentity = pilotTestHooks?.runtimeAppIdentityOverride ?: runtimeLiveIdentity
-        )
+        ).also { liveController.value = it }
     }
 
     // Separate in-process offline mock workflow (`FIX-404`) incapable of authorizing live cloud access
@@ -505,7 +510,9 @@ class DefaultPilotContainer(
         )
     }
 
-    override val offlineMockPilotController: PilotSessionController by lazy {
+    override val offlineMockPilotController: PilotSessionController get() = mockController.value
+
+    private val mockController = lazy {
         PilotSessionController(
             gate = offlineMockAuthorizationGate,
             expectedRuntimeIdentity = mockIdentity,
@@ -514,7 +521,7 @@ class DefaultPilotContainer(
             inventoryRepository = offlineMockInventoryRepository,
             pilotAuthGateway = null,
             pilotWsDelegate = null,
-            simulatorTransport = robotTransport,
+            simulatorTransport = pilotSimulatorTransport,
             authClock = authClock,
             dispatchers = dispatcherProvider,
             logger = diagnosticLogger,
@@ -704,8 +711,9 @@ class DefaultPilotContainer(
         if (realtimeTransportDelegate.isInitialized()) {
             realtimeTransportDelegate.value.close()
         }
-        offlineMockPilotController.close()
-        pilotSessionController.close()
+        if (mockController.isInitialized()) mockController.value.close()
+        liveController.value?.close()
+        pilotScope.cancel()
         if (localMapRepositoryDelegate.isInitialized()) {
             localMapRepositoryDelegate.value.close()
         }
@@ -719,11 +727,12 @@ private enum class PilotUiWorkflow {
 
 internal class PilotCapabilityBridgeImpl(
     private val container: PilotAppContainer,
-    private val offlineMockMap: StateFlow<OfflineCloudMapFixture?>
+    private val offlineMockMap: StateFlow<OfflineCloudMapFixture?>,
+    private val liveController: StateFlow<PilotSessionController?>
 ) : PilotCapabilityBridge {
 
     override suspend fun enforceDeadlinesOnResume() {
-        container.pilotSessionController.enforceDeadlineIfExpired()
+        liveController.value?.enforceDeadlineIfExpired()
         container.offlineMockPilotController.enforceDeadlineIfExpired()
     }
 
@@ -740,12 +749,12 @@ internal class PilotCapabilityBridgeImpl(
         ) -> Unit
     ) {
         val mockPilotController = container.offlineMockPilotController
-        val livePilotController = container.pilotSessionController
+        val livePilotController by liveController.collectAsStateWithLifecycle()
         val isLivePilotSupported = container.isLivePilotSupported
 
-        val livePilotMode by livePilotController.pilotModeState.collectAsStateWithLifecycle()
-        val liveOperationInFlight by livePilotController.isOperationInFlight.collectAsStateWithLifecycle()
-        val liveLastDisconnect by livePilotController.lastDisconnectResult.collectAsStateWithLifecycle()
+        val livePilotMode = livePilotController?.pilotModeState?.collectAsStateWithLifecycle()?.value ?: PilotModeState.OfflineDefault
+        val liveOperationInFlight = livePilotController?.isOperationInFlight?.collectAsStateWithLifecycle()?.value == true
+        val liveLastDisconnect = livePilotController?.lastDisconnectResult?.collectAsStateWithLifecycle()?.value
         val liveCleanupInFlightOrIncomplete = isLivePilotSupported && (
             container.pilotAuthorizationGate.hasInFlightOrIncompleteCleanup() ||
                 liveLastDisconnect?.storageCleared == false
@@ -780,7 +789,7 @@ internal class PilotCapabilityBridgeImpl(
         }
 
         val activeController = if (isLivePilotSupported && activeWorkflow == PilotUiWorkflow.LIVE) {
-            livePilotController
+            container.pilotSessionController
         } else {
             mockPilotController
         }
@@ -954,7 +963,7 @@ internal class PilotCapabilityBridgeImpl(
                             onDismissSheet = {
                                 if (isLivePilotSupported && activeWorkflow == PilotUiWorkflow.LIVE) {
                                     if (liveSessionActive) {
-                                        livePilotController.revokeAndBeginCleanupAsync(PilotAbortReason.UserEmergencyDisconnect)
+                                        activeController.revokeAndBeginCleanupAsync(PilotAbortReason.UserEmergencyDisconnect)
                                     }
                                     if (container.pilotAuthorizationGate.hasIncompleteCleanup() ||
                                         liveLastDisconnect?.storageCleared == false
@@ -1041,7 +1050,7 @@ internal class PilotCapabilityBridgeImpl(
                             onFetchTargetInventory = if (isLivePilotSupported) {
                                 {
                                     coroutineScope.launch {
-                                        livePilotController.fetchAndValidateTargetInventory()
+                                        container.pilotSessionController.fetchAndValidateTargetInventory()
                                     }
                                 }
                             } else {

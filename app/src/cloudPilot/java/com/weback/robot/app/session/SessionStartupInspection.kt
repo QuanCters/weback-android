@@ -12,7 +12,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -47,13 +46,11 @@ internal class SessionStartupInspection(
         }
     }
 
-    fun observe(onInspection: (AuthFailureReason) -> Unit) {
-        scope.launch(start = CoroutineStart.UNDISPATCHED) { inspected.await()?.let(onInspection) }
-    }
+    fun observe(onInspection: (AuthFailureReason) -> Unit) =
+        scope.async(start = CoroutineStart.UNDISPATCHED) { inspected.await()?.also(onInspection) }
 
-    suspend fun readyForSignIn(): Boolean {
-        inspected.await()
-        return writes.withLock { !needsCleanup || withContext(io) { clearStore() } is TokenClearResult.Success }
+    suspend fun retryCleanup(): Boolean = writes.withLock {
+        !needsCleanup || withContext(io) { clearStore() } is TokenClearResult.Success
     }
 
     override suspend fun load(): TokenLoadResult {
