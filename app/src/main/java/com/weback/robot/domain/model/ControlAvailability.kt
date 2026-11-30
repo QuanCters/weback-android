@@ -24,7 +24,7 @@ data class ControlAvailability(
             commandState: CommandExecutionState = CommandExecutionState.Idle
         ): ControlAvailability {
             if (commandState is CommandExecutionState.InFlight ||
-                commandState is CommandExecutionState.UnknownOutcome || robotState.isFault
+                (commandState is CommandExecutionState.UnknownOutcome && !commandState.statusReconciled) || robotState.isFault
             ) {
                 return ALL_DISABLED
             }

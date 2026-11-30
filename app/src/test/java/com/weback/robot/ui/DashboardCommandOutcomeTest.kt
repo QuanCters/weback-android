@@ -389,7 +389,11 @@ class DashboardCommandOutcomeTest {
         assertEquals(listOf(1L to RobotCommand.DOCK), fixture.calls)
     }
 
-    @Test fun closingSimulatorWithdrawsCleanAndDockBeforeDispatch() {
+    @Test fun closingSimulatorWithdrawsCleanAndDockBeforeDispatch() = assertClosedSimulatorCannotDispatch(closeBeforeIntent = true)
+
+    @Test fun closingAfterIntentButBeforeWorkerRunsWithdrawsDispatch() = assertClosedSimulatorCannotDispatch(closeBeforeIntent = false)
+
+    private fun assertClosedSimulatorCannotDispatch(closeBeforeIntent: Boolean) {
         for ((mode, intent) in listOf(RobotMode.DOCK to DashboardIntent.Clean, RobotMode.CLEAN to DashboardIntent.Dock)) {
             val real = SimulatorRobotTransport(RobotState(mode = mode), TestDispatcherProvider(dispatcher))
             var sends = 0
@@ -402,9 +406,9 @@ class DashboardCommandOutcomeTest {
             val screen = DashboardViewModel(counted, TestDispatcherProvider(dispatcher), scope)
             try {
                 assertTrue(if (mode == RobotMode.DOCK) screen.uiState.value.controls.canClean else screen.uiState.value.controls.canDock)
-                real.close()
-                // Submit before the screen collector has had a chance to process the close.
+                if (closeBeforeIntent) real.close()
                 screen.onIntent(intent)
+                if (!closeBeforeIntent) real.close()
                 scheduler.runCurrent()
                 assertEquals("Closed simulator accepted $intent for dispatch", 0, sends)
                 assertFalse(screen.uiState.value.hasCurrentStatus)
@@ -428,6 +432,10 @@ class DashboardCommandOutcomeTest {
         assertEquals(listOf(1L to RobotCommand.DOCK), fixture.calls)
         scheduler.advanceTimeBy(100)
         scheduler.runCurrent()
+        val outcome = state.commandState
+        assertTrue("A dock status report cannot acknowledge command 1", outcome is CommandExecutionState.UnknownOutcome)
+        assertEquals(1L, (outcome as CommandExecutionState.UnknownOutcome).commandId)
+        assertEquals(RobotCommand.DOCK, outcome.command)
         assertTrue(state.controls.canClean)
         assertEquals(listOf(1L to RobotCommand.DOCK), fixture.calls)
     }
@@ -444,6 +452,10 @@ class DashboardCommandOutcomeTest {
         assertEquals(expired, state.commandState)
         fixture.robotState.value = RobotState(mode = RobotMode.CHARGING)
         scheduler.runCurrent()
+        val outcome = state.commandState
+        assertTrue("A dock status report cannot acknowledge command 1", outcome is CommandExecutionState.UnknownOutcome)
+        assertEquals(1L, (outcome as CommandExecutionState.UnknownOutcome).commandId)
+        assertEquals(RobotCommand.DOCK, outcome.command)
         assertTrue(state.controls.canClean)
         assertEquals(listOf(1L to RobotCommand.DOCK), fixture.calls)
         vm.onIntent(DashboardIntent.Clean)
@@ -453,6 +465,18 @@ class DashboardCommandOutcomeTest {
         assertEquals(pending, state.commandState)
         assertEquals(RobotMode.CHARGING, state.mode)
         assertEquals(listOf(1L to RobotCommand.DOCK, 2L to RobotCommand.CLEAN), fixture.calls)
+    }
+
+    @Test fun unavailableReportCannotExplainRejectionUsingOldBatteryOrFault() {
+        for (report in listOf(RobotState(batteryPercentage = 4), RobotState(mode = RobotMode.FAULT, errorCode = 42))) {
+            fixture.robotState.value = report.copy(hasCurrentStatus = false)
+            vm.onIntent(DashboardIntent.Clean)
+            scheduler.runCurrent()
+            val rejection = state.commandState as CommandExecutionState.Rejected
+            assertEquals(CommandRejectionReason.INVALID_TRANSITION, rejection.reason)
+            assertEquals("Current simulator status is unavailable.", rejection.message)
+        }
+        assertTrue(fixture.calls.isEmpty())
     }
 
     @Test fun refusedDockCanBeRequestedAgainOnlyByExplicitIntent() {

@@ -119,6 +119,10 @@ class DashboardViewModel(
         val commandSession = session
         val submittingOwner = worker
         val job = scope.launch(dispatchers.main) {
+            if (!commandSession.prepareDispatch(submittingOwner, command, commandId, clock.elapsedMs()) { robotTransport.robotState.value }) {
+                refresh()
+                return@launch
+            }
             try {
                 val result = withTimeout(commandTimeoutMs) {
                     robotTransport.sendCommand(command, commandId) { commandSession.accept(submittingOwner, commandId) }

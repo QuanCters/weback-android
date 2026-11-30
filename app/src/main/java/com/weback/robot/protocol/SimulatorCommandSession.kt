@@ -36,7 +36,7 @@ internal class SimulatorCommandSession(initial: RobotState) {
             val snapshot = current.value
             val unknown = snapshot.command as? CommandExecutionState.UnknownOutcome
             current.value = if (unknown != null && hasDockReadback(unknown.command)) {
-                Snapshot(latest)
+                snapshot.copy(robot = latest, command = unknown.copy(statusReconciled = true))
             } else snapshot.copy(robot = latest)
         }
     }
@@ -50,7 +50,7 @@ internal class SimulatorCommandSession(initial: RobotState) {
         observe(read)
         val snapshot = current.value
         when (val active = snapshot.command) {
-            is CommandExecutionState.UnknownOutcome -> return null
+            is CommandExecutionState.UnknownOutcome -> if (!active.statusReconciled) return null
             is CommandExecutionState.InFlight -> {
                 if (active.command != command) {
                     current.value = snapshot.copy(notice =
@@ -76,6 +76,22 @@ internal class SimulatorCommandSession(initial: RobotState) {
                 id
             }
         }
+    }
+
+    // A queued intent can lose its eligibility before the dispatch worker starts.
+    @Synchronized
+    fun prepareDispatch(worker: Any, command: RobotCommand, id: Long, now: Long, read: () -> RobotState): Boolean {
+        observe(read)
+        val snapshot = current.value
+        val pending = snapshot.command as? CommandExecutionState.Pending ?: return false
+        if (owner !== worker || pending.command != command || pending.commandId != id) return false
+        val transition = RobotStateMachine.evaluateTransition(snapshot.robot, command)
+        if (transition is TransitionDecision.Rejected) {
+            owner = null
+            current.value = Snapshot(snapshot.robot, CommandExecutionState.Rejected(command, id, transition.reason, transition.message, now))
+            return false
+        }
+        return true
     }
 
     @Synchronized
@@ -105,8 +121,7 @@ internal class SimulatorCommandSession(initial: RobotState) {
             (result == null || result is CommandResult.Rejected &&
                 (result.reason == CommandRejectionReason.TIMEOUT || result.reason == CommandRejectionReason.TRANSPORT_ERROR))
         val outcome = when {
-            uncertain && hasDockReadback(command) -> CommandExecutionState.Idle
-            uncertain -> CommandExecutionState.UnknownOutcome(command, id, now)
+            uncertain -> CommandExecutionState.UnknownOutcome(command, id, now, statusReconciled = hasDockReadback(command))
             result is CommandResult.Acknowledged -> CommandExecutionState.Acknowledged(command, id, now)
             result is CommandResult.Rejected -> CommandExecutionState.Rejected(command, id, result.reason, result.message, now)
             else -> CommandExecutionState.Idle // Cancelled before acceptance.
