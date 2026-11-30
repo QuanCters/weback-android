@@ -26,8 +26,14 @@ internal class SyntheticCalibration private constructor(
     private val xPerPixelX: Double,
     private val xPerPixelY: Double,
     private val yPerPixelX: Double,
-    private val yPerPixelY: Double
+    private val yPerPixelY: Double,
+    val toleranceCm: Double,
+    heldOut: Landmark
 ) {
+    val heldOutErrorCm: Double = project(scope, heldOut.pixel)?.let {
+        hypot(it.x - heldOut.world.x, it.y - heldOut.world.y)
+    } ?: Double.POSITIVE_INFINITY
+
     fun project(current: SyntheticMapScope, pixel: RasterPoint): CentimetrePoint? {
         if (current != scope || !scope.contains(pixel)) return null
         val x = pixel.x - anchor.pixel.x
@@ -48,10 +54,12 @@ internal class SyntheticCalibration private constructor(
         ): SyntheticCalibration? {
             if (anchors.size != 3 || !toleranceCm.isFinite() || toleranceCm < 0 ||
                 !scope.origin.x.isFinite() || !scope.origin.y.isFinite() ||
-                anchors.any { !scope.contains(it.pixel) || it.pixel == heldOut.pixel }
+                anchors.any {
+                    !scope.contains(it.pixel) || (it.pixel.x == heldOut.pixel.x && it.pixel.y == heldOut.pixel.y)
+                }
             ) return null
 
-            val (origin, first, second) = anchors
+            val (origin, first, second) = anchors.sortedWith(compareBy({ it.pixel.x }, { it.pixel.y }))
             val pixelX1 = first.pixel.x - origin.pixel.x
             val pixelY1 = first.pixel.y - origin.pixel.y
             val pixelX2 = second.pixel.x - origin.pixel.x
@@ -68,17 +76,17 @@ internal class SyntheticCalibration private constructor(
                 (worldX1 * pixelY2 - worldX2 * pixelY1) / pixelDet,
                 (pixelX1 * worldX2 - pixelX2 * worldX1) / pixelDet,
                 (worldY1 * pixelY2 - worldY2 * pixelY1) / pixelDet,
-                (pixelX1 * worldY2 - pixelX2 * worldY1) / pixelDet
+                (pixelX1 * worldY2 - pixelX2 * worldY1) / pixelDet,
+                toleranceCm, heldOut
             )
-            val prediction = fit.project(scope, heldOut.pixel) ?: return null
-            val errorCm = hypot(prediction.x - heldOut.world.x, prediction.y - heldOut.world.y)
-            return fit.takeIf { errorCm <= toleranceCm }
+            return fit.takeIf { it.heldOutErrorCm <= toleranceCm }
         }
 
         private fun determinant(x1: Double, y1: Double, x2: Double, y2: Double): Double? {
             val det = x1 * y2 - x2 * y1
-            val scale = hypot(x1, y1) * hypot(x2, y2)
-            return det.takeIf { det.isFinite() && abs(det) > scale * 1e-12 }
+            // Normalize double area by the longest side squared, independent of the chosen vertex.
+            val longestSide = maxOf(hypot(x1, y1), hypot(x2, y2), hypot(x1 - x2, y1 - y2))
+            return det.takeIf { det.isFinite() && abs(det) / longestSide / longestSide > 1e-12 }
         }
     }
 }
