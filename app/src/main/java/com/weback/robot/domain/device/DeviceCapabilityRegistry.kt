@@ -7,6 +7,12 @@ enum class CapabilitySource { SIMULATOR, LOCAL_READ_ONLY, CLOUD_PILOT }
 enum class CapabilitySupport { SUPPORTED, UNSUPPORTED, UNKNOWN }
 enum class ProductOperation { READ_LOCAL_MAP, OBSERVE_PILOT_TELEMETRY, CLEANING_CONTROL }
 
+enum class SimulatorModeModel { STANDARD, AUTOMATIC_ONLY, UNKNOWN }
+
+enum class SimulatorCleaningMode(val key: Int, val requiresDock: Boolean) {
+    AUTOMATIC(11, false), SPOT(31, true)
+}
+
 data class CapabilityDescriptor(
     val operation: ProductOperation,
     val source: CapabilitySource,
@@ -23,6 +29,15 @@ class DeviceCapabilityRegistry private constructor(
     private val rapidoR8s: Boolean
 ) {
     fun allows(operation: ProductOperation): Boolean = describe(operation).support == CapabilitySupport.SUPPORTED
+
+    fun modeChoices(model: SimulatorModeModel): List<SimulatorCleaningMode> {
+        if (source != CapabilitySource.SIMULATOR) return emptyList()
+        return when (model) {
+            SimulatorModeModel.STANDARD -> SimulatorCleaningMode.entries
+            SimulatorModeModel.AUTOMATIC_ONLY -> listOf(SimulatorCleaningMode.AUTOMATIC)
+            SimulatorModeModel.UNKNOWN -> emptyList()
+        }
+    }
 
     fun describe(operation: ProductOperation): CapabilityDescriptor {
         val support = when (source) {

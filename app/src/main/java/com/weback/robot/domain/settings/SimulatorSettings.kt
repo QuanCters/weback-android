@@ -1,5 +1,8 @@
 package com.weback.robot.domain.settings
 
+import com.weback.robot.domain.device.DeviceCapabilityRegistry
+import com.weback.robot.domain.device.SimulatorCleaningMode
+import com.weback.robot.domain.device.SimulatorModeModel
 import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.domain.model.RobotState
 
@@ -18,8 +21,17 @@ data class SimulatorSettingsProfile(
     val supportsWater: Boolean = false,
     val tankPresent: Boolean? = null,
     val supportsModes: Boolean = true,
-    val spotLabel: String = "Spot"
+    val spotLabel: String = "Spot",
+    val modeModel: SimulatorModeModel = SimulatorModeModel.STANDARD
 ) {
+    private val modes = if (supportsModes) DeviceCapabilityRegistry.simulator.modeChoices(modeModel) else emptyList()
+
+    internal fun canApply(setting: SimulatorSetting, key: Int, state: RobotState): Boolean {
+        if (!state.allowsSettings()) return false
+        if (setting != SimulatorSetting.MODE) return choices(setting).any { it.key == key }
+        return modes.any { it.key == key && (!it.requiresDock || (state.mode == RobotMode.DOCK && state.isDocked)) }
+    }
+
     internal fun choices(setting: SimulatorSetting): List<SettingChoice> = when (setting) {
         SimulatorSetting.SUCTION -> if (supportsSuction) {
             listOf(SettingChoice(4, "Quiet"), SettingChoice(19, "Strong"))
@@ -27,9 +39,12 @@ data class SimulatorSettingsProfile(
         SimulatorSetting.WATER -> if (supportsWater && tankPresent == true) {
             listOf(SettingChoice(7, "Low"), SettingChoice(23, "High"))
         } else emptyList()
-        SimulatorSetting.MODE -> if (supportsModes) {
-            listOf(SettingChoice(11, "Automatic"), SettingChoice(31, spotLabel))
-        } else emptyList()
+        SimulatorSetting.MODE -> modes.map { mode ->
+            SettingChoice(mode.key, when (mode) {
+                SimulatorCleaningMode.AUTOMATIC -> "Automatic"
+                SimulatorCleaningMode.SPOT -> spotLabel
+            })
+        }
     }
 }
 

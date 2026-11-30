@@ -17,7 +17,6 @@ import com.weback.robot.domain.settings.SettingRequest
 import com.weback.robot.domain.settings.SettingStatus
 import com.weback.robot.domain.settings.SimulatorSetting
 import com.weback.robot.domain.settings.SimulatorSettingsProfile
-import com.weback.robot.domain.settings.allowsSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -105,8 +104,7 @@ class SimulatorRobotTransport internal constructor(
 
     internal fun submitSetting(setting: SimulatorSetting, key: Int): SettingRequest? {
         val request = synchronized(commitLock) {
-            if (closed || !robotState.value.allowsSettings() ||
-                settingsProfile.choices(setting).none { it.key == key }) return null
+            if (closed || !settingsProfile.canApply(setting, key, robotState.value)) return null
             val id = commandSession.reserve(settingOwner) ?: return null
             SettingRequest(id, setting, key).also {
                 feedback.value = feedback.value.copy(request = it, status = SettingStatus.Pending)
@@ -117,7 +115,7 @@ class SimulatorRobotTransport internal constructor(
             synchronized(commitLock) {
                 if (!closed && feedback.value.request === request &&
                     feedback.value.status in setOf(SettingStatus.Pending, SettingStatus.Uncertain)) {
-                    if (!robotState.value.allowsSettings()) {
+                    if (!settingsProfile.canApply(setting, key, robotState.value)) {
                         rejectSetting(request)
                         return@synchronized
                     }

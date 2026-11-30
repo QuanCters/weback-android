@@ -41,9 +41,10 @@ fun SimulatorSettingsPanel(transport: RobotTransport) {
         DisposableEffect(Unit) { onDispose { mounted = false } }
         Column {
             for (setting in SimulatorSetting.entries) {
-                var draft by remember { mutableStateOf<SettingChoice?>(null) }
                 val choices = transport.settingsProfile.choices(setting)
                 if (choices.isEmpty()) continue
+                val eligible = choices.filter { transport.settingsProfile.canApply(setting, it.key, robot) }
+                var draft by remember(eligible) { mutableStateOf<SettingChoice?>(null) }
                 Text(setting.title)
                 val reported = choices.firstOrNull { it.key == feedback.reported[setting] }
                 Text("${setting.title} reported: ${reported?.label ?: "Unknown"}")
@@ -51,7 +52,7 @@ fun SimulatorSettingsPanel(transport: RobotTransport) {
                 for (choice in choices) {
                     Button(
                         onClick = { draft = choice },
-                        enabled = available,
+                        enabled = available && choice in eligible,
                         modifier = Modifier.testTag("settings_${setting.name}_${choice.key}")
                     ) { Text(choice.label) }
                 }
