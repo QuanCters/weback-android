@@ -1002,6 +1002,13 @@
           "writer": 530417,
           "reader": 530814,
           "scope": "Two Robolectric JVMs using the normal Pilot application and a synthetic host key. Android hardware assurance pending."
+        },
+        "startup_process_4533cab": {
+          "candidate": "4533cab239bdb93dae73685f66b630b0dd2d67b9",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-process-probe/data/run-b66Iko2w/reader.tsv",
+          "writer": 547164,
+          "reader": 547619,
+          "scope": "Independent host JVMs with a synthetic Keystore provider."
         }
       },
       "integrated_validation": {
@@ -1368,6 +1375,11 @@
           "result": "HOLD",
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-4591fc5-review.md",
           "sha256": "c7336532f8902a1c6b29e06266b24f77f5d350c5fa0bce2693311a65e952e8f7"
+        },
+        "interrupted_pilot_7240359": {
+          "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-depth-7240359-Pilot.log",
+          "classification": "FAIL",
+          "observed": "UncompletedCoroutinesError in expiredTargetAuthorizationCannotDispatchMovement. Worker lost before final XML archive."
         }
       },
       "integration_sha": "3a0a71b0e04d6db28f58e64bd9178638ee4f4d82"

@@ -107,3 +107,5 @@ On 2026-11-30 QuanCters approved applying the existing pilot JSON limits to WB-0
 On 2026-11-30 QuanCters approved process-local credential write ownership for WB-007. A delayed cleanup must preserve a newer owner’s saved record. An unresolved clear blocks dispatch until cleanup succeeds. The latest account submission wins. Cover these cases with offline regressions and preserve the signed encrypted format and authorization gate.
 
 On 2026-11-30 QuanCters approved counting empty arrays and empty objects in the 32-level container limit for inventory HTTP responses and pilot HTTP request envelopes. Other parser consumers retain their existing contracts.
+
+QuanCters approved diagnosis of the interrupted WB-010 Pilot timeout at 7240359, an unchanged clean-checkout rerun of expiredTargetAuthorizationCannotDispatchMovement, and the affected matrix.
