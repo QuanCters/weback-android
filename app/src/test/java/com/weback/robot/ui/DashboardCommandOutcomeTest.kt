@@ -1,5 +1,6 @@
 package com.weback.robot.ui
 
+import com.weback.robot.core.DispatcherProvider
 import com.weback.robot.core.MonotonicClock
 import com.weback.robot.domain.model.CommandExecutionState
 import com.weback.robot.domain.model.CommandRejectionReason
@@ -14,10 +15,17 @@ import com.weback.robot.protocol.SimulatorRobotTransport
 import com.weback.robot.testutils.TestDispatcherProvider
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.DisposableHandle
+import kotlinx.coroutines.Delay
+import kotlinx.coroutines.ExperimentalForInheritanceCoroutinesApi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.InternalCoroutinesApi
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import java.util.concurrent.CyclicBarrier
@@ -387,6 +395,104 @@ class DashboardCommandOutcomeTest {
         assertEquals(uncertain, state.commandState)
         assertEquals(RobotMode.CLEAN, state.mode)
         assertEquals(listOf(1L to RobotCommand.DOCK), fixture.calls)
+    }
+
+    @OptIn(InternalCoroutinesApi::class)
+    @Test fun closeAtWorkerTimeoutRegistrationPreventsSimulatorSend() {
+        var sendSettlements = 0
+        val providers = TestDispatcherProvider(dispatcher)
+        val simulator = SimulatorRobotTransport(RobotState(mode = RobotMode.DOCK), providers,
+            clock = MonotonicClock { sendSettlements++; scheduler.currentTime })
+        var registrations = 0
+        // withTimeout registers this deadline after prepareDispatch has sampled eligible status.
+        val workerDispatcher = object : CoroutineDispatcher(), Delay by dispatcher {
+            override fun dispatch(context: CoroutineContext, block: Runnable) = dispatcher.dispatch(context, block)
+            override fun invokeOnTimeout(timeMillis: Long, block: Runnable, context: CoroutineContext): DisposableHandle {
+                registrations++
+                simulator.close()
+                return dispatcher.invokeOnTimeout(timeMillis, block, context)
+            }
+        }
+        val workerProviders = object : DispatcherProvider by providers {
+            override val main = workerDispatcher
+        }
+        try {
+            val dashboard = DashboardViewModel(simulator, workerProviders, scope)
+            dashboard.onIntent(DashboardIntent.Clean)
+            assertTrue(dashboard.uiState.value.commandState is CommandExecutionState.Pending)
+            scheduler.runCurrent()
+            assertEquals(1, registrations)
+            assertFalse(simulator.robotState.value.hasCurrentStatus)
+            assertEquals(RobotMode.DOCK, simulator.robotState.value.mode)
+            assertTrue(dashboard.uiState.value.commandState is CommandExecutionState.Rejected)
+            assertEquals("Simulator send settled after close won handoff", 0, sendSettlements)
+            assertEquals(CommandRejectionReason.INVALID_TRANSITION,
+                (dashboard.uiState.value.commandState as CommandExecutionState.Rejected).reason)
+        } finally {
+            simulator.close()
+        }
+    }
+
+    @Test fun closeAfterSimulatorHandoffRejectsPendingCommandBeforeMutation() {
+        val providers = TestDispatcherProvider(dispatcher)
+        val simulator = SimulatorRobotTransport(RobotState(mode = RobotMode.DOCK), providers,
+            config = SimulatorConfig(ackDelayMs = 20))
+        val dashboard = DashboardViewModel(simulator, providers, scope)
+        try {
+            dashboard.onIntent(DashboardIntent.Clean)
+            scheduler.runCurrent()
+            val pending = dashboard.uiState.value.commandState as CommandExecutionState.Pending
+            simulator.close()
+            scheduler.advanceTimeBy(20)
+            scheduler.runCurrent()
+            val rejected = dashboard.uiState.value.commandState as CommandExecutionState.Rejected
+            assertEquals(pending.commandId, rejected.commandId)
+            assertEquals(CommandRejectionReason.TRANSPORT_ERROR, rejected.reason)
+            assertEquals(RobotMode.DOCK, simulator.robotState.value.mode)
+            assertFalse(simulator.robotState.value.hasCurrentStatus)
+        } finally {
+            simulator.close()
+        }
+    }
+
+    @OptIn(ExperimentalForInheritanceCoroutinesApi::class)
+    @Test fun legacyDecoratorReturningPreCloseSnapshotCountsEntryDespiteSimulatorRejection() {
+        val providers = TestDispatcherProvider(dispatcher)
+        val simulator = SimulatorRobotTransport(RobotState(mode = RobotMode.DOCK), providers)
+        var closeOnRead = false
+        var wrapperEntries = 0
+        val legacy = object : RobotTransport by simulator {
+            override val robotState = object : StateFlow<RobotState> by simulator.robotState {
+                override val value: RobotState
+                    get() {
+                        val snapshot = simulator.robotState.value
+                        if (closeOnRead) {
+                            closeOnRead = false
+                            simulator.close()
+                        }
+                        return snapshot
+                    }
+            }
+            override suspend fun sendCommand(command: RobotCommand, commandId: Long, onAccepted: () -> Unit): CommandResult {
+                wrapperEntries++
+                return simulator.sendCommand(command, commandId, onAccepted)
+            }
+        }
+        try {
+            val dashboard = DashboardViewModel(legacy, providers, scope)
+            scheduler.runCurrent()
+            dashboard.onIntent(DashboardIntent.Clean)
+            closeOnRead = true
+            scheduler.runCurrent()
+            assertFalse(closeOnRead)
+            assertEquals(1, wrapperEntries)
+            assertEquals(CommandRejectionReason.TRANSPORT_ERROR,
+                (dashboard.uiState.value.commandState as CommandExecutionState.Rejected).reason)
+            assertEquals(RobotMode.DOCK, simulator.robotState.value.mode)
+            assertFalse(simulator.robotState.value.hasCurrentStatus)
+        } finally {
+            simulator.close()
+        }
     }
 
     @Test fun closingSimulatorWithdrawsCleanAndDockBeforeDispatch() = assertClosedSimulatorCannotDispatch(closeBeforeIntent = true)

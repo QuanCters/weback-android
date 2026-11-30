@@ -13,9 +13,12 @@ import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.domain.model.SimulatorErrorCodes
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -61,14 +64,26 @@ class SimulatorRobotTransport(
         }
     }
 
-    override suspend fun sendCommand(command: RobotCommand): CommandResult {
-        if (synchronized(commitLock) { closed }) {
-            return CommandResult.Rejected(
-                reason = CommandRejectionReason.TRANSPORT_ERROR,
-                message = "Simulator transport has been closed.",
-                settledAtMs = clock.elapsedMs()
-            )
+    /**
+     * Register one simulator command with its submitting coroutine while the simulator is open.
+     * Registration and close are ordered by commitLock. Starting the lazy child outside the
+     * monitor keeps dispatchers, suspension and stateMutex acquisition out of the handoff.
+     */
+    internal suspend fun submitIfOpen(command: RobotCommand): CommandResult? = coroutineScope {
+        val submitted = synchronized(commitLock) {
+            if (closed) null else async(start = CoroutineStart.LAZY) { completeSubmittedCommand(command) }
         }
+        submitted?.await()
+    }
+
+    override suspend fun sendCommand(command: RobotCommand): CommandResult =
+        submitIfOpen(command) ?: CommandResult.Rejected(
+            reason = CommandRejectionReason.TRANSPORT_ERROR,
+            message = "Simulator transport has been closed.",
+            settledAtMs = clock.elapsedMs()
+        )
+
+    private suspend fun completeSubmittedCommand(command: RobotCommand): CommandResult {
         if (config.ackDelayMs > 0L) {
             delay(config.ackDelayMs)
         }

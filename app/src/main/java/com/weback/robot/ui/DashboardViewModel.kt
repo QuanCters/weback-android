@@ -14,6 +14,7 @@ import com.weback.robot.domain.model.RobotCommand
 import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.protocol.RobotTransport
+import com.weback.robot.protocol.SimulatorRobotTransport
 import com.weback.robot.protocol.dashboardCommandSession
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -125,7 +126,13 @@ class DashboardViewModel(
             }
             try {
                 val result = withTimeout(commandTimeoutMs) {
-                    robotTransport.sendCommand(command, commandId) { commandSession.accept(submittingOwner, commandId) }
+                    if (robotTransport is SimulatorRobotTransport) {
+                        robotTransport.submitIfOpen(command) ?: CommandResult.Rejected(
+                            CommandRejectionReason.INVALID_TRANSITION, "Current simulator status is unavailable."
+                        )
+                    } else {
+                        robotTransport.sendCommand(command, commandId) { commandSession.accept(submittingOwner, commandId) }
+                    }
                 }
                 settleCommandResult(command, commandId, result)
             } catch (timeout: TimeoutCancellationException) {
