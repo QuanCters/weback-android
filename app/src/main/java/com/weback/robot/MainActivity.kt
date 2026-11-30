@@ -18,6 +18,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.weback.robot.ui.DashboardViewModel
 import com.weback.robot.schedule.scheduleContent
+import com.weback.robot.ui.map.DiagnosticInspectorScreen
+import com.weback.robot.ui.map.DiagnosticInspectorViewModel
 import com.weback.robot.ui.map.MapScreen
 import com.weback.robot.ui.map.MapViewModel
 import com.weback.robot.ui.screens.SimulatorSettingsPanel
@@ -48,6 +50,10 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    private val inspectorViewModel: DiagnosticInspectorViewModel by viewModels {
+        DiagnosticInspectorViewModel.Factory((application as WeBackApplication).container.localMapRepository)
+    }
+
     override fun onResume() {
         super.onResume()
         val bridge = (application as? WeBackApplication)?.container?.pilotCapabilityBridge ?: return
@@ -75,6 +81,8 @@ class MainActivity : ComponentActivity() {
             val mapUiState by mapViewModel.uiState.collectAsStateWithLifecycle()
             var showLocalMapViewer by rememberSaveable { mutableStateOf(false) }
 
+            var showInspector by rememberSaveable { mutableStateOf(false) }
+
             val renderWorkspace: @Composable (
                 onOpenPilotSheet: (() -> Unit)?,
                 pilotButtonLabel: String,
@@ -86,10 +94,13 @@ class MainActivity : ComponentActivity() {
                     showLocalMapViewer = false
                 }
 
-                if (showLocalMapViewer && !hideLocalMapForPilotSheet) {
+                if (showInspector && showLocalMapViewer && !hideLocalMapForPilotSheet) {
+                    DiagnosticInspectorScreen(inspectorViewModel, onBack = { showInspector = false })
+                } else if (showLocalMapViewer && !hideLocalMapForPilotSheet) {
                     Surface(modifier = Modifier.fillMaxSize()) {
                         MapScreen(
                             viewModel = mapViewModel,
+                            onOpenDiagnostics = { showInspector = true },
                             onNavigateBack = { showLocalMapViewer = false }
                         )
                     }
@@ -116,7 +127,7 @@ class MainActivity : ComponentActivity() {
             if (bridge != null) {
                 bridge.Content(
                     showLocalMapViewer = showLocalMapViewer,
-                    onDismissLocalMapViewer = { showLocalMapViewer = false }
+                    onDismissLocalMapViewer = { showInspector = false; showLocalMapViewer = false }
                 ) { onOpenPilotSheet, pilotButtonLabel, unresolvedCleanupNotice, hideLocalMapForPilotSheet, selectedDeviceId ->
                     renderWorkspace(
                         onOpenPilotSheet,
