@@ -22,6 +22,13 @@ import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import okio.ByteString
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import java.net.InetAddress
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -84,6 +91,55 @@ class TelemetryOwnershipTest {
             sockets.last().open()
         }
         override fun close() = transport.close()
+    }
+
+    @Test fun rejectedUpgradeTargetsNeverReceiveTokenHeaders() = runTest {
+        val attempts = mutableListOf<Request>()
+        val client = object : OkHttpClient() {
+            override fun newWebSocket(request: Request, listener: WebSocketListener): WebSocket {
+                attempts += request
+                return FixtureSocket(request, listener)
+            }
+        }
+        val policy = TestLoopbackTrustPolicy(setOf(UriValidator.NormalizedOrigin("wss", "127.0.0.1", 443)))
+        val session = SessionCredentials("fixture-token", "", "wss://127.0.0.1/events", "fixture", 3600L, 0L)
+        OkHttpWebSocketTransport(policy, AuthMonotonicClock { 1000L },
+            TestDispatcherProvider(StandardTestDispatcher(testScheduler)), client = client).use { transport ->
+            for (url in listOf("wss://127.0.0.1:/events", "wss://127.0.0.1:0/events",
+                "wss://127.0.0.1:65536/events", "wss://127.0.0.1:bad/events",
+                "wss://127.0.0.1:-1/events", "ws://127.0.0.1/events")) {
+                transport.connect(session.copy(wssUrl = url), 1)
+                assertEquals(url, ConnectionState.Disconnected(ConnectivityError.UntrustedEndpoint), transport.connectionState.value)
+                assertEquals(url, emptyList<Request>(), attempts)
+            }
+            transport.connect(session, 1)
+            assertEquals("fixture-token", attempts.single().header("token"))
+        }
+    }
+
+    @Test fun redirectDuringUpgradeNeverDeliversATokenToTheSecondPeer() = runBlocking {
+        MockWebServer().use { origin ->
+            MockWebServer().use { target ->
+                val loopback = InetAddress.getByName("127.0.0.1")
+                origin.start(loopback, 0)
+                target.start(loopback, 0)
+                origin.enqueue(MockResponse().setResponseCode(302)
+                    .addHeader("Location", "http://127.0.0.1:${target.port}/target"))
+                target.enqueue(MockResponse().setResponseCode(403))
+                val policy = TestLoopbackTrustPolicy(setOf(UriValidator.NormalizedOrigin("ws", "127.0.0.1", origin.port)))
+                val session = SessionCredentials("fixture-token", "", "ws://127.0.0.1:${origin.port}/events", "fixture", 3600L, 0L)
+                OkHttpWebSocketTransport(policy, AuthMonotonicClock { 1000L }).use { transport ->
+                    transport.connect(session, 1)
+                    val state = withTimeout(5000L) { transport.connectionState.first { it is ConnectionState.Disconnected } }
+                    assertEquals(ConnectionState.Disconnected(ConnectivityError.RedirectRejected), state)
+                    val request = origin.takeRequest(1, TimeUnit.SECONDS)
+                    assertEquals("websocket", request?.getHeader("Upgrade"))
+                    assertEquals("fixture-token", request?.getHeader("token"))
+                    assertEquals(1, origin.requestCount)
+                    assertEquals(0, target.requestCount)
+                }
+            }
+        }
     }
 
     @Test fun initialAdmissionRejectsWrongOriginAndExpiredSessionBeforeOpeningASocket() = runTest {
