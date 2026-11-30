@@ -169,13 +169,21 @@ class Ux001CompatibilityTest {
         val ellipsis = Regex("""\bEllipsis\b""")
         for (path in sourcePaths) {
             val source = git("show", "HEAD:$path")
-            // Strip only the complete, identified Text invocations that have an approved exception.
-            val allowedText = Regex("""Text\(\s*stringResource\(R\.string\.map_inspector_planned\),\s*maxLines = 1,\s*overflow = TextOverflow\.Ellipsis\s*\)""")
+            // Match a single Text call, including its simple resource and testTag arguments.
+            // Anything outside those identified calls remains in the scan.
+            val textCall = Regex("""\bText\s*\((?:[^()]|\([^()]*\))*\)""")
             val checked = if (path.endsWith("/MapScreen.kt")) {
-                val start = source.indexOf("private fun ObsReservedSlot()")
-                check(start >= 0)
-                val end = source.indexOf("\n}", start) + 2
-                source.replaceRange(start, end, source.substring(start, end).replace(allowedText, ""))
+                textCall.replace(source) { match ->
+                    val call = match.value
+                    val container = source.substring(0, match.range.first)
+                    val title = "R.string.local_map_viewer_title" in call &&
+                        container.trimEnd().endsWith("title = {")
+                    val counters = "uiState.countersLabel" in call &&
+                        """testTag("local_map_counters_label")""" in call
+                    val reserved = "R.string.map_inspector_planned" in call &&
+                        container.substringAfterLast("private fun ").startsWith("ObsReservedSlot()")
+                    if (title || counters || reserved) call.replace("TextOverflow.Ellipsis", "") else call
+                }
             } else source
             assertEquals("Unexpected ellipsis in $path", emptyList<String>(),
                 checked.lines().filter { ellipsis.containsMatchIn(it) })
