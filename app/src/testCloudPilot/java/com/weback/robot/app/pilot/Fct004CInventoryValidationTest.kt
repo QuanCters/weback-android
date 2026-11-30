@@ -44,6 +44,9 @@ import com.weback.robot.testutils.TestDispatcherProvider
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals
@@ -328,6 +331,15 @@ class Fct004CInventoryValidationTest {
                 )
                 server.enqueue(MockResponse().setResponseCode(200).setBody(invBody))
                 val summary = controller.fetchAndValidateTargetInventory()
+                for (expectedOperation in listOf("login", "user_thing_list_get")) {
+                    val request = requireNotNull(server.takeRequest(1, java.util.concurrent.TimeUnit.SECONDS))
+                    assertEquals("POST", request.method)
+                    assertNull("Read-only inventory cannot upgrade to WS", request.getHeader("Upgrade"))
+                    val body = Json.parseToJsonElement(request.body.readUtf8()).jsonObject
+                    val operation = if (expectedOperation == "login") body.getValue("payload").jsonObject else body
+                    assertEquals(expectedOperation, operation.getValue("opt").jsonPrimitive.content)
+                }
+                testScheduler.runCurrent()
                 assertEquals("One login and one inventory request each", 2 * (idx + 1), server.requestCount)
                 assertNull("Invalid inventory case $idx must return null", summary)
                 assertFalse("Invalid inventory case $idx must revoke authorization", gate.isAuthorized)
