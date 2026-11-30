@@ -1132,7 +1132,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Obtain exact-SHA independent review of 63526ac before local integration.",
+      "next_action": "Reject invalid envelope syntax and enforce the approved pilot duplicate-key and depth limits. Verify target summary suppression and cleanup for malformed inventory.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -1275,6 +1275,11 @@
           "result": "HOLD",
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-0ac87b6-review.md",
           "sha256": "85dcecb3f8f3d2f5fb78e1407ed41ee43b028891d2871065c023aad1b4cfe299"
+        },
+        "review_63526ac": {
+          "revision": "63526ac6a8d0224a7d21f896e8229564bdb7b25a",
+          "result": "HOLD",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-63526ac-review.md"
         }
       },
       "integration_sha": "3a0a71b0e04d6db28f58e64bd9178638ee4f4d82"
@@ -2030,7 +2035,12 @@
         "errors": 0,
         "skipped": 0,
         "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-validation.log",
-        "criteria_96a7a5e": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb016-018-96a7a5e-criteria.md"
+        "criteria_96a7a5e": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb016-018-96a7a5e-criteria.md",
+        "simulator_criteria_9008e9a": {
+          "candidate": "9008e9af8ff5cf18a3c055bccd1edb21168fdcbe",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb017-admission-9008e9a.json",
+          "disposition": "REVIEW_PENDING"
+        }
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-defdb66-verification.json",
@@ -2096,7 +2106,12 @@
         "errors": 0,
         "skipped": 0,
         "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-validation.log",
-        "criteria_96a7a5e": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb016-018-96a7a5e-criteria.md"
+        "criteria_96a7a5e": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb016-018-96a7a5e-criteria.md",
+        "simulator_criteria_9ffc229": {
+          "candidate": "9ffc229c199af68032f57c0d40dac167cf8909b4",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-9ffc229.json",
+          "disposition": "REVIEW_PENDING"
+        }
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-defdb66-verification.json",
