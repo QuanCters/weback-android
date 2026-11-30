@@ -21,6 +21,7 @@ import com.weback.robot.domain.model.ConnectionState
 import com.weback.robot.domain.model.DeviceInventoryItem
 import com.weback.robot.domain.model.InventoryState
 import com.weback.robot.domain.model.RobotState
+import com.weback.robot.domain.pilot.ReadOnlyTelemetrySnapshot
 import com.weback.robot.domain.pilot.PilotModeState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -38,12 +39,17 @@ class ReadOnlyInventoryManagementTest {
             capability = DeviceCapabilityClassifier.classify("unknown"))
         val calls = mutableListOf<String>()
         var selected by mutableStateOf<DeviceInventoryItem?>(null)
+        val observed = ReadOnlyTelemetrySnapshot(
+            thingNameRedacted = "Fixture A", nickname = "Fixture laser", normalizedSubType = "xs-x8-eu",
+            isAdmin = true, compatibility = laser.capability.compatibility,
+            batteryPercentage = null, mode = null, errorCode = null
+        )
         ui.setContent {
             PilotReadinessSheet(state = PilotSheetUiState(
-                modeState = PilotModeState.AuthenticatedInventoryReady("fixture", 90_000L, "Fixture account"),
+                modeState = PilotModeState.Observing("fixture", 90_000L, selected?.let { observed }),
                 authorizationId = "fixture", modeLabel = "Mock", approvedAuthOrigin = "",
                 pinnedApiOrigin = null, pinnedWssOrigin = null, remainingObservationMs = 90_000L,
-                connectionState = ConnectionState.Disconnected(),
+                connectionState = if (selected == null) ConnectionState.Disconnected() else ConnectionState.Connected(1L, 1L),
                 inventoryState = InventoryState.Loaded(listOf(laser, unknown), epoch = 1L),
                 selectedDevice = selected, lastAbortReason = null, lastDisconnectResult = null),
                 onSubmitCredentials = { error("Unexpected sign-in") },
