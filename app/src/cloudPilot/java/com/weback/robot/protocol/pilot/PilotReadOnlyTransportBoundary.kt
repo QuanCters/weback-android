@@ -57,6 +57,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
+import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
 import java.util.Arrays
 import javax.net.ssl.SSLHandshakeException
@@ -620,8 +621,13 @@ class PilotCapabilityRestrictedAuthGateway(
                 throw ce
             } catch (_: SSLHandshakeException) {
                 PilotAuthProbeOutcome.Failed(AuthFailureReason.UntrustedEndpoint, "TLS handshake failed", isTlsFailure = true)
-            } catch (_: SocketTimeoutException) {
-                PilotAuthProbeOutcome.Failed(AuthFailureReason.Timeout, "Authentication request timed out")
+            } catch (e: InterruptedIOException) {
+                // OkHttp reports its whole-call deadline as InterruptedIOException("timeout").
+                if (e is SocketTimeoutException || e.message == "timeout") {
+                    PilotAuthProbeOutcome.Failed(AuthFailureReason.Timeout, "Authentication request timed out")
+                } else {
+                    PilotAuthProbeOutcome.Failed(AuthFailureReason.NetworkUnavailable, "Authentication network error")
+                }
             } catch (_: IOException) {
                 PilotAuthProbeOutcome.Failed(AuthFailureReason.NetworkUnavailable, "Authentication network error")
             } catch (_: Throwable) {
@@ -670,33 +676,32 @@ class PilotCapabilityRestrictedAuthGateway(
             return PilotAuthProbeOutcome.Failed(AuthFailureReason.MalformedResponse, "Invalid expired_time")
         }
 
-        // Check explicit trust policy first; if unapproved, evaluate via pilot quarantine policy
-        val directlyTrusted = trustPolicy.authorize(apiUrl) is EndpointTrustDecision.Trusted &&
+        // The pilot policy assigns different roles to its pinned HTTPS and WSS origins.
+        val pilotTrust = trustPolicy as? AuthorizedPilotEndpointTrustPolicy ?: pilotEndpointTrustPolicy
+        val directlyTrusted = trustPolicy !is AuthorizedPilotEndpointTrustPolicy &&
+            trustPolicy.authorize(apiUrl) is EndpointTrustDecision.Trusted &&
             trustPolicy.authorize(wssUrl) is EndpointTrustDecision.Trusted
-        if (!directlyTrusted) {
-            val pilotTrust = pilotEndpointTrustPolicy
-            if (pilotTrust != null) {
-                when (val dyn = pilotTrust.evaluateDynamicEndpoints(apiUrl, wssUrl)) {
-                    is DynamicOriginEvaluation.Rejected -> {
-                        return PilotAuthProbeOutcome.Failed(AuthFailureReason.UntrustedEndpoint, "Dynamic endpoint rejected (${dyn.safeCategory})")
-                    }
-                    is DynamicOriginEvaluation.Quarantined -> {
-                        val apiOriginStr = "${dyn.apiOrigin.scheme}://${dyn.apiOrigin.host}:${dyn.apiOrigin.port}"
-                        val wssOriginStr = "${dyn.wssOrigin.scheme}://${dyn.wssOrigin.host}:${dyn.wssOrigin.port}"
-                        return PilotAuthProbeOutcome.QuarantinedDynamicOrigins(
-                            ObservedOriginSummary(
-                                apiOrigin = apiOriginStr,
-                                wssOrigin = wssOriginStr,
-                                provenanceVerified = false,
-                                quarantineReason = dyn.reason
-                            )
-                        )
-                    }
-                    is DynamicOriginEvaluation.Approved -> Unit
+        if (!directlyTrusted && pilotTrust != null) {
+            when (val dyn = pilotTrust.evaluateDynamicEndpoints(apiUrl, wssUrl)) {
+                is DynamicOriginEvaluation.Rejected -> {
+                    return PilotAuthProbeOutcome.Failed(AuthFailureReason.UntrustedEndpoint, "Dynamic endpoint rejected (${dyn.safeCategory})")
                 }
-            } else {
-                return PilotAuthProbeOutcome.Failed(AuthFailureReason.UntrustedEndpoint, "Returned endpoint failed trust policy")
+                is DynamicOriginEvaluation.Quarantined -> {
+                    val apiOriginStr = "${dyn.apiOrigin.scheme}://${dyn.apiOrigin.host}:${dyn.apiOrigin.port}"
+                    val wssOriginStr = "${dyn.wssOrigin.scheme}://${dyn.wssOrigin.host}:${dyn.wssOrigin.port}"
+                    return PilotAuthProbeOutcome.QuarantinedDynamicOrigins(
+                        ObservedOriginSummary(
+                            apiOrigin = apiOriginStr,
+                            wssOrigin = wssOriginStr,
+                            provenanceVerified = false,
+                            quarantineReason = dyn.reason
+                        )
+                    )
+                }
+                is DynamicOriginEvaluation.Approved -> Unit
             }
+        } else if (!directlyTrusted) {
+            return PilotAuthProbeOutcome.Failed(AuthFailureReason.UntrustedEndpoint, "Returned endpoint failed trust policy")
         }
 
         val trimmedAccount = account.trim()

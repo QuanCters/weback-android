@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.weback.robot.domain.model.PersistedSessionRecord
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -58,6 +59,21 @@ class KeystoreAeadTokenStoreTest {
 
         val iv1 = rawBytes1.copyOfRange(1, 13)
         assertEquals(12, iv1.size)
+        val plaintext = fakeProvider.decrypt(iv1, rawBytes1.copyOfRange(13, rawBytes1.size), fakeProvider.lastUsedAad!!)
+        // Inspect the authenticated payload itself. Ciphertext searches cannot exclude stored passwords or digests.
+        val expectedSession = Json.parseToJsonElement(
+            """
+            {
+              "jwtToken":"jwt-secret-token-value-111","apiUrl":"https://loopback.invalid:8443/api",
+              "wssUrl":"wss://loopback.invalid:8443/ws","regionName":"us-east-1","expiresInSeconds":3600,
+              "issuedAtEpochMs":1700000000000,"lastSeenEpochMs":1700000000000,"issuedAtElapsedRealtimeMs":10000,
+              "bootGenerationId":"boot_1","accountAliasRedacted":"u***@example.invalid",
+              "syntheticRefreshToken":null,"priorElapsedMs":0
+            }
+            """.trimIndent()
+        )
+        assertEquals(expectedSession, Json.parseToJsonElement(plaintext.decodeToString()))
+
 
         // Second save must yield a distinct cipher-generated 12B IV
         val record2 = testRecord("jwt-secret-token-value-222")

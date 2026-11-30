@@ -84,6 +84,7 @@ object UriValidator {
         }
 
         val port = when {
+            uri.rawAuthority.endsWith(':') -> return UriValidationResult.Rejected("Empty port", "MALFORMED_URI")
             uri.port > 0 -> uri.port
             uri.port == -1 -> if (scheme == "https" || scheme == "wss") 443 else 80
             else -> return UriValidationResult.Rejected("Invalid port", "MALFORMED_URI")
