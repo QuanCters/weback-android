@@ -47,7 +47,8 @@ class UncalibratedCleaningMetricsTest {
     )
 
     private fun showsEstimate(labels: List<String>): Boolean {
-        val text = labels.joinToString(" ").replace(zoomPercent, "")
+        val text = labels.joinToString(" ").map { if (it.isWhitespace()) ' ' else it }.joinToString("")
+            .replace(zoomPercent, "")
         return cleaningEstimate.containsMatchIn(text)
     }
 
@@ -67,18 +68,18 @@ class UncalibratedCleaningMetricsTest {
                 SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo),
             useUnmergedTree = true
         ).fetchSemanticsNodes()
-        val texts = nodes.flatMap { node ->
-            node.config.getOrElse(SemanticsProperties.Text) { emptyList() }.map { it.text }
+        val labelsByNode = nodes.map { node ->
+            buildList {
+                addAll(node.config.getOrElse(SemanticsProperties.Text) { emptyList() }.map { it.text })
+                addAll(node.config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() })
+                node.config.getOrElseNullable(SemanticsProperties.StateDescription) { null }?.let(::add)
+            }
         }
-        val descriptions = nodes.flatMap { node ->
-            node.config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
-        }
-        val states = nodes.mapNotNull { it.config.getOrElseNullable(SemanticsProperties.StateDescription) { null } }
         val determinate = nodes.any { node ->
             val progress = node.config.getOrElseNullable(SemanticsProperties.ProgressBarRangeInfo) { null }
             progress != null && progress != ProgressBarRangeInfo.Indeterminate
         }
-        return determinate || showsEstimate(texts) || showsEstimate(descriptions) || showsEstimate(states)
+        return determinate || labelsByNode.any(::showsEstimate) || showsEstimate(labelsByNode.flatten())
     }
 
     @Test fun detectsUnitsBeforeTheirValues() {
