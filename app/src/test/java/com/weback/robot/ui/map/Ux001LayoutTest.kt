@@ -121,7 +121,16 @@ class Ux001LayoutTest {
         val source = ui.onNodeWithTag("local_map_source_badge")
         val dock = ui.onNodeWithTag("source_state_dock")
         val bounds = dock.getUnclippedBoundsInRoot()
-        assertEquals("Dock height at scale $fontScale", expectedHeight.dp, bounds.bottom - bounds.top)
+        fun metrics(node: androidx.compose.ui.test.SemanticsNodeInteraction): String {
+            val results = mutableListOf<TextLayoutResult>()
+            node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+            val t = results.single()
+            return "box=${t.size}, text=${t.multiParagraph.width}×${t.multiParagraph.height}, " +
+                "lines=${t.lineCount}, widthOverflow=${t.didOverflowWidth}, heightOverflow=${t.didOverflowHeight}"
+        }
+        val textMetrics = "source ${metrics(source)}, state ${metrics(ui.onNodeWithTag("local_map_state_label"))}, " +
+            "stop ${metrics(stop)}, warning ${metrics(warning)}"
+        assertEquals("Dock height at scale $fontScale ($textMetrics)", expectedHeight.dp, bounds.bottom - bounds.top)
         assertFloor(height("map_canvas"), 240)
         stop.assertIsDisplayed().assertIsEnabled().assertTextEquals("Stop Live")
         val stopBounds = stop.getUnclippedBoundsInRoot()
@@ -129,7 +138,7 @@ class Ux001LayoutTest {
         val stopLayouts = mutableListOf<TextLayoutResult>()
         stop.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(stopLayouts) }
         assertEquals(1, stopLayouts.single().lineCount)
-        assertTrue("Stop label overflow at $fontScale", !stopLayouts.single().hasVisualOverflow)
+        assertTrue("Stop label overflow at $fontScale ($textMetrics)", !stopLayouts.single().hasVisualOverflow)
         val warningLayouts = mutableListOf<TextLayoutResult>()
         warning.assertIsDisplayed().performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(warningLayouts) }
         val layout = warningLayouts.single()
