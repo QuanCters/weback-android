@@ -28,14 +28,11 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
-import kotlinx.serialization.builtins.nullable
-import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.JsonTransformingSerializer
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -85,8 +82,7 @@ class OkHttpDeviceInventoryGateway(
         data class ThingStatusDto(
             val connected: Boolean? = null,
             @SerialName("working_status") val workingStatus: String? = null,
-            @SerialName("battery_level") @Serializable(with = InventoryBatterySerializer::class)
-            val batteryLevel: Int? = null,
+            @SerialName("battery_level") val batteryLevel: JsonElement? = null,
             @SerialName("error_info") val errorInfo: Int? = null
         )
     }
@@ -202,9 +198,10 @@ class OkHttpDeviceInventoryGateway(
             val subType = dto.subType.orEmpty()
             val nickname = dto.thingNickname?.takeIf { it.isNotBlank() } ?: thingName
             val capability = DeviceCapabilityClassifier.classify(subType)
+            val battery = decodeBattery(dto.thingStatus?.batteryLevel)
             val observation = dto.thingStatus?.let { status ->
                 InventoryObservation(
-                    batteryPercentage = status.batteryLevel?.takeIf { it in 0..100 },
+                    batteryPercentage = battery?.takeIf { it in 0..100 },
                     mode = observedMode(status.workingStatus),
                     errorCode = status.errorInfo
                 )
@@ -212,7 +209,7 @@ class OkHttpDeviceInventoryGateway(
             val initialState = dto.thingStatus?.let { status ->
                 RobotState(
                     name = nickname,
-                    batteryPercentage = (status.batteryLevel ?: 100).coerceIn(0, 100),
+                    batteryPercentage = (battery ?: 100).coerceIn(0, 100),
                     mode = observation?.mode ?: RobotMode.IDLE,
                     isDustbinClean = true,
                     errorCode = status.errorInfo ?: 0
@@ -237,6 +234,19 @@ class OkHttpDeviceInventoryGateway(
     companion object {
         private const val MAX_RESPONSE_BYTES = 2_097_152
 
+        private val jsonInteger = Regex("-?(?:0|[1-9][0-9]*)")
+
+        private fun decodeBattery(element: JsonElement?): Int? {
+            if (element == null || element == JsonNull) return null
+            val token = element as? JsonPrimitive
+            val value = token?.content?.toIntOrNull()
+            if (token == null || value == null || !jsonInteger.matches(token.content)) {
+                throw SerializationException("Malformed inventory battery field")
+            }
+            // A quoted numeral carries no battery measurement. Keep the other reported fields.
+            return value.takeUnless { token.isString }
+        }
+
         internal fun observedMode(rawStatus: String?): RobotMode? = when (rawStatus?.trim()?.lowercase()) {
             "autoclean", "clean", "cleaning", "spotclean", "edgeclean", "mopping" -> RobotMode.CLEAN
             "pause", "paused" -> RobotMode.PAUSED
@@ -247,19 +257,5 @@ class OkHttpDeviceInventoryGateway(
             "fault", "error" -> RobotMode.FAULT
             else -> null
         }
-    }
-}
-
-private object InventoryBatterySerializer : JsonTransformingSerializer<Int?>(Int.serializer().nullable) {
-    private val integer = Regex("-?(?:0|[1-9][0-9]*)")
-
-    override fun transformDeserialize(element: JsonElement): JsonElement {
-        if (element == JsonNull) return JsonNull
-        val literal = element as? JsonPrimitive
-        if (literal == null || !integer.matches(literal.content) || literal.content.toIntOrNull() == null) {
-            throw SerializationException("Malformed inventory battery field")
-        }
-        // A quoted numeral carries no battery measurement. Keep the other reported fields.
-        return if (literal.isString) JsonNull else literal
     }
 }
