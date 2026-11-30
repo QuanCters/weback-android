@@ -64,13 +64,28 @@ internal class SimulatorDeviceCommandSession(
         val pending = CommandExecutionState.Pending(command, ++requestId, now)
         state.value = pending
         try {
-            writerFor(target).send(command) { reply -> complete(selection, pending, reply) }
+            if (!canDispatch(binding, pending)) return false
+            val writer = writerFor(target)
+            if (!canDispatch(binding, pending)) return false
+            writer.send(command) { reply -> complete(selection, pending, reply) }
         } catch (failure: Exception) {
             complete(selection, pending, CommandResult.Rejected(
                 CommandRejectionReason.TRANSPORT_ERROR, "Simulator writer failed"
             ))
         }
         return true
+    }
+
+    // Publishing Pending and constructing the writer can synchronously revoke this binding.
+    private fun canDispatch(binding: FixtureIdentityBinding, pending: CommandExecutionState.Pending): Boolean {
+        val now = elapsedMs()
+        if (active !== binding.selection || state.value !== pending) return false
+        if (now >= binding.issuedAtMs && now < binding.expiresAtMs) return true
+        state.value = CommandExecutionState.Rejected(
+            pending.command, pending.commandId, CommandRejectionReason.TRANSPORT_REJECTED,
+            "Simulator binding is no longer fresh", now
+        )
+        return false
     }
 
     @Synchronized
