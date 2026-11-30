@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.weback.robot.map.fixture.SimulatorMapContent
 import com.weback.robot.ui.DashboardViewModel
 import com.weback.robot.schedule.scheduleContent
 import com.weback.robot.ui.map.DiagnosticInspectorScreen
@@ -142,7 +143,10 @@ class MainActivity : ComponentActivity() {
                         onOpenLocalMap = { showLocalMapViewer = true },
                         settings = {
                             if (BuildConfig.BUILD_TYPE == "debug" && !hideLocalMapForPilotSheet) {
-                                viewModel.simulatorSettingsSource?.let { SimulatorSettingsPanel(it) }
+                                viewModel.simulatorSettingsSource?.let { simulator ->
+                                    SimulatorSettingsPanel(simulator)
+                                    SimulatorMapContent(simulator)
+                                }
                             }
                         }
                     )
