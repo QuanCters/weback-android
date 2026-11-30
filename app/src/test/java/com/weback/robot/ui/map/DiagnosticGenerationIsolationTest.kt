@@ -5,6 +5,9 @@ import com.weback.robot.app.local.ReplayClockFixture
 import com.weback.robot.app.local.diagnostics.DiagnosticSummary
 import com.weback.robot.protocol.local.LocalStreamFailureCode
 import com.weback.robot.protocol.local.LocalTelemetryEvent
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicLong
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -15,6 +18,34 @@ class DiagnosticGenerationIsolationTest {
         assertEquals(7L, DiagnosticSummary.from(old).sessionGeneration)
         assertEquals(8L, DiagnosticSummary.from(next).sessionGeneration)
         assertEquals(DiagnosticSummary.from(old).copy(sessionGeneration = 8), DiagnosticSummary.from(next))
+    }
+
+    @Test fun synchronousDeliveryFinishesUnderTheGenerationItClaims() {
+        ReplayClockFixture().use { fixture ->
+            val vm = DiagnosticInspectorViewModel(fixture.repo)
+            val displayed = vm.currentSummary()
+            val starting = CountDownLatch(1)
+            val deliveredAt = AtomicLong(-1)
+            val transition = Thread {
+                starting.countDown()
+                fixture.repo.stopSession()
+            }
+            assertNull(vm.copy(displayed, false, null) {
+                transition.start()
+                assertTrue(starting.await(5, TimeUnit.SECONDS))
+                // Wait for the attempted transition to finish or contend for the repository monitor.
+                val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+                while (transition.isAlive && transition.state != Thread.State.BLOCKED && System.nanoTime() < deadline) {
+                    Thread.yield()
+                }
+                assertTrue(!transition.isAlive || transition.state == Thread.State.BLOCKED)
+                deliveredAt.set(fixture.repo.state.value.sessionGeneration)
+            })
+            transition.join(5000)
+            assertFalse(transition.isAlive)
+            assertEquals(displayed.sessionGeneration, deliveredAt.get())
+            assertTrue(fixture.repo.state.value.sessionGeneration > deliveredAt.get())
+        }
     }
 
     @Test fun previousGenerationCannotBeCopiedAndItsFailureIsOnlyHistorical() {

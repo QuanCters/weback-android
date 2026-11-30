@@ -9,6 +9,12 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.lifecycle.Lifecycle
+import com.weback.robot.protocol.local.LocalTelemetryEvent
+import com.weback.robot.protocol.local.LocalTelemetrySourceKind
+import com.weback.robot.protocol.local.LocalTelemetryStreamSource
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.flow
 import com.weback.robot.MainActivity
 import com.weback.robot.WeBackApplication
 import com.weback.robot.app.local.*
@@ -68,6 +74,51 @@ class DiagnosticInspectorScreenTest {
 @RunWith(AndroidJUnit4::class)
 class DiagnosticInspectorNavigationTest {
     @get:Rule val ui = createEmptyComposeRule()
+
+    @Test fun backgroundOnInspectorRevokesIdleConsentAndNavigationPreservesAnActiveSession() {
+        val app = ApplicationProvider.getApplicationContext<WeBackApplication>()
+        val source = object : LocalTelemetryStreamSource {
+            override val sourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY
+            override fun openStream() = flow {
+                emit(LocalTelemetryEvent.Connected())
+                awaitCancellation()
+            }
+            override fun close() = Unit
+        }
+        val offline = OfflineAppContainer(context = app, localStreamSourceOverride = source)
+        app.replaceContainerForTesting(offline)
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { activity ->
+                ui.onNodeWithTag("btn_open_local_map").performScrollTo().performClick()
+                ui.onNodeWithTag("input_live_target_ip").performScrollTo().performTextInput("10.0.0.42")
+                val confirm = ui.onNodeWithTag("checkbox_live_confirm")
+                val connect = ui.onNodeWithTag("btn_live_connect")
+                confirm.performScrollTo().performClick()
+                connect.assertIsEnabled()
+                val diagnostics = ui.onNodeWithTag("btn_open_diagnostic_inspector")
+                diagnostics.performClick()
+                activity.moveToState(Lifecycle.State.CREATED)
+                activity.moveToState(Lifecycle.State.RESUMED)
+                ui.onNodeWithText("Back to Map").performClick()
+                connect.assertIsNotEnabled()
+                confirm.performScrollTo().performClick()
+                // Drive a real repository generation with the injected, in-process stream.
+                offline.localMapRepository.startSession()
+                ui.waitUntil(5000) { offline.localMapRepository.state.value.connectionState ==
+                    LocalMapConnectionState.WAITING_FOR_MAP }
+                val before = offline.localMapRepository.state.value
+                diagnostics.performClick()
+                ui.onNodeWithTag("diagnostic_terminal_reason", useUnmergedTree = true).assertTextEquals("NONE")
+                ui.onNodeWithText("Back to Map").performClick()
+                val after = offline.localMapRepository.state.value
+                assertEquals(before.sessionGeneration, after.sessionGeneration)
+                assertEquals(LocalMapConnectionState.WAITING_FOR_MAP, after.connectionState)
+                assertEquals(LocalMapTerminalReason.NONE, after.terminalReason)
+            }
+        } finally {
+            app.replaceContainerForTesting(com.weback.robot.core.VariantAppContainerFactory.create(app))
+        }
+    }
 
     @Test fun mapEntrySurvivesRecreationAndBackReturnsToTheSameSession() {
         val app = ApplicationProvider.getApplicationContext<WeBackApplication>()
