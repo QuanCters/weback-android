@@ -96,6 +96,60 @@ class Ux001CompatibilityTest {
             "local_live_security_warning" to 1, "local_live_isolation_disclosure" to 1, "btn_live_stop" to 1), counts)
     }
 
+    private fun git(vararg args: String): String {
+        val process = ProcessBuilder(listOf("git") + args).redirectErrorStream(true).start()
+        val output = process.inputStream.bufferedReader().use { it.readText() }
+        check(process.waitFor() == 0) { output }
+        return output.trimEnd()
+    }
+
+    private fun assertionDelta(diff: String): Int {
+        val assertion = Regex("""\bassert[A-Z]\w*\s*\(""")
+        return diff.lineSequence().sumOf { line ->
+            val count = assertion.findAll(line).count()
+            when (line.firstOrNull()) {
+                '+' -> count
+                '-' -> -count
+                else -> 0
+            }
+        }
+    }
+
+    @Test fun deletedAssertionProducesNegativeDelta() {
+        assertEquals(-1, assertionDelta("-    button.assertIsDisplayed().assertIsEnabled()\n+    button.assertIsDisplayed()"))
+    }
+
+    @Test fun viewerDeltaContainsOnlyApprovedPathsAndStrongerStopInteractions() {
+        val base = "4ce01135b365fc10005f5070609a823eb4a6f172"
+        // Continue auditing this isolated feature after unrelated features land on integration.
+        val candidate = System.getenv("WB005_AUDIT_HEAD") ?: if (git("branch", "--show-current") ==
+            "feat/wb-005-map-layout") "HEAD" else "b47588cedc9b5aa5d5d0144d1f886f691f2a7106"
+        val range = "$base..$candidate"
+        val approved = org.json.JSONObject(git("show", "$base:docs/engineering/UX-001/UX001_ALLOWED_PATHS.json"))
+            .getJSONArray("modify")
+        val local = "app/src/testLocal/java/com/weback/robot/"
+        val existing = setOf(local + "app/local/LocalLifecycleTeardownTest.kt",
+            local + "core/MapSnapshotRetentionTest.kt", local + "core/UnsupportedCleaningStopTest.kt")
+        val allowed = (0 until approved.length()).map { approved.getJSONObject(it).getString("path") }.toSet() + existing
+        assertEquals(allowed, git("diff", "--name-only", range).lines().toSet())
+        val oldClick = """.onNodeWithTag("btn_live_stop").performScrollTo().performClick()"""
+        val newClick = """.onNodeWithTag("btn_live_stop").assertIsDisplayed().assertIsEnabled().performClick()"""
+        for (path in existing) {
+            val diff = git("diff", "--unified=0", range, "--", path)
+            assertEquals(path, 2, assertionDelta(diff))
+            val removed = diff.lines().filter { it.startsWith("-") && !it.startsWith("---") }
+            val added = diff.lines().filter { it.startsWith("+") && !it.startsWith("+++") }
+            val old = removed.single().drop(1)
+            check(old.endsWith(oldClick)) { path }
+            val expected = mutableListOf("+" + old.replace(oldClick, newClick))
+            if (path.endsWith("/MapSnapshotRetentionTest.kt")) {
+                expected += "+import androidx.compose.ui.test.assertIsDisplayed"
+                expected += "+import androidx.compose.ui.test.assertIsEnabled"
+            }
+            assertEquals(path, expected.sorted(), added.sorted())
+        }
+    }
+
     @Test fun mapWithoutAnInspectorHasOneDisabledReservation() {
         val state = MapViewModel.mapToUiState(LocalMapRepositoryState())
         compose.setContent { MapScreen(state, {}, {}, {}, {}) }
