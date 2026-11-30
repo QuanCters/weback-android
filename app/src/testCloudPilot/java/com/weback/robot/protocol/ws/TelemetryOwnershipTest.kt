@@ -3,6 +3,7 @@ package com.weback.robot.protocol.ws
 import com.weback.robot.core.AuthMonotonicClock
 import com.weback.robot.domain.device.DeviceCapabilityClassifier
 import com.weback.robot.domain.model.ConnectionState
+import com.weback.robot.domain.model.ConnectivityError
 import com.weback.robot.domain.model.DeviceInventoryItem
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.domain.model.RobotMode
@@ -23,6 +24,7 @@ import okhttp3.WebSocketListener
 import okio.ByteString
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -82,6 +84,46 @@ class TelemetryOwnershipTest {
             sockets.last().open()
         }
         override fun close() = transport.close()
+    }
+
+    @Test fun initialAdmissionRejectsWrongOriginAndExpiredSessionBeforeOpeningASocket() = runTest {
+        val sockets = mutableListOf<FixtureSocket>()
+        val client = object : OkHttpClient() {
+            override fun newWebSocket(request: Request, listener: WebSocketListener) =
+                FixtureSocket(request, listener).also { sockets += it }
+        }
+        val trusted = TestLoopbackTrustPolicy(setOf(UriValidator.NormalizedOrigin("wss", "127.0.0.1", 8443)))
+        val valid = SessionCredentials("fixture", "https://127.0.0.1:8443", "wss://127.0.0.1:8443",
+            "fixture", expiresInSeconds = 3600L, issuedAtElapsedMs = 0L)
+        val selected = DeviceInventoryItem("fixture", "xs-x8-eu", "Selected", true,
+            capability = DeviceCapabilityClassifier.classify("xs-x8-eu"))
+        OkHttpWebSocketTransport(
+            trustPolicy = trusted, client = client, authClock = AuthMonotonicClock { 1_000L },
+            dispatchers = TestDispatcherProvider(StandardTestDispatcher(testScheduler))
+        ).use { transport ->
+            transport.selectDevice(selected, 1L)
+            fun assertRefused(session: SessionCredentials, reason: ConnectivityError) {
+                transport.connect(session, 1L)
+                assertEquals(ConnectionState.Disconnected(reason), transport.connectionState.value)
+                assertFalse(transport.sendOutbound("fixture probe", 1L))
+                testScheduler.advanceTimeBy(60_000L)
+                testScheduler.runCurrent()
+                assertEquals(0, sockets.size)
+            }
+            assertRefused(valid.copy(wssUrl = "wss://127.0.0.1:8444"), ConnectivityError.UntrustedEndpoint)
+            assertRefused(valid.copy(expiresInSeconds = 1L), ConnectivityError.TokenExpired)
+
+            transport.connect(valid, 1L)
+            val socket = sockets.single()
+            socket.open()
+            socket.receive(""" "battery_level":73 """)
+            assertEquals(73, transport.robotState.value.batteryPercentage)
+            socket.listener.onMessage(socket,
+                """{"notify_info":"thing_status_update","thing_name":"other","battery_level":11}""")
+            assertEquals(73, transport.robotState.value.batteryPercentage)
+            assertEquals(73, transport.pilotObservation.value?.battery?.value)
+            assertEquals(1, sockets.size)
+        }
     }
 
     @Test fun peerCloseWithoutStatusReceivesNormalAcknowledgement() = runTest {
