@@ -825,6 +825,14 @@ fun PilotReadinessSheet(
                     Text("Robot: ${snapshot.nickname} (${snapshot.thingNameRedacted})")
                     val battery = snapshot.batteryPercentage?.let { "$it%" } ?: "Unknown"
                     Text("Battery: $battery | Mode: ${snapshot.mode?.name ?: "Unknown"} | Error: ${snapshot.errorCode ?: "Unknown"}")
+                    if (snapshot.source == PilotTelemetrySource.OFFLINE_FIXTURE) {
+                        snapshot.cleaning?.let { metrics ->
+                            Text("Cleaning source: training-cleaning-v1 (offline fixture)")
+                            Text("Cleaning duration: " + (metrics.durationSeconds?.let { "$it s" } ?: "Unknown"))
+                            Text("Cleaned area: " + (metrics.squareMetres?.let { "$it m²" } ?: "Unknown"))
+                            Text("Cleaning progress: " + (metrics.progressPercent?.let { "$it%" } ?: "Unknown"))
+                        }
+                    }
                     sourceLabel?.let { label ->
                         Text(label)
                         if (snapshot.batteryPercentage != null) Text(fieldAge("Battery", snapshot.batteryReceiptMs, state.observationNowMs))
