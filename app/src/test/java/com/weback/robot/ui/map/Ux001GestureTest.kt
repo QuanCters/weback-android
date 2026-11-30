@@ -4,6 +4,21 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import com.weback.robot.MainActivity
+import com.weback.robot.WeBackApplication
+import com.weback.robot.core.OfflineAppContainer
+import com.weback.robot.core.VariantAppContainerFactory
+import com.weback.robot.domain.model.CommandResult
+import com.weback.robot.domain.model.RobotCommand
+import com.weback.robot.domain.model.RobotState
+import com.weback.robot.protocol.RobotTransport
+import kotlinx.coroutines.flow.MutableStateFlow
+import java.util.concurrent.CopyOnWriteArrayList
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyDescendant
@@ -143,6 +158,60 @@ class Ux001GestureTest {
         } finally {
             repository.close()
             scope.cancel()
+        }
+    }
+}
+
+@RunWith(AndroidJUnit4::class)
+@Config(qualifiers = "w360dp-h780dp-port-mdpi")
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+class Ux001GestureCommandTest {
+    @get:Rule val ui = createEmptyComposeRule()
+
+    @Test fun viewingAndMovingTheFixtureRasterSendsNoRobotCommands() {
+        val app = ApplicationProvider.getApplicationContext<WeBackApplication>()
+        val commands = CopyOnWriteArrayList<RobotCommand>()
+        val transport = object : RobotTransport {
+            override val robotState = MutableStateFlow(RobotState())
+            override suspend fun sendCommand(command: RobotCommand): CommandResult {
+                commands += command
+                return CommandResult.Acknowledged(robotState.value)
+            }
+        }
+        val scheduler = TestCoroutineScheduler()
+        val container = OfflineAppContainer(context = app, robotTransportOverride = transport,
+            dispatcherProvider = TestDispatcherProvider(StandardTestDispatcher(scheduler)))
+        app.replaceContainerForTesting(container)
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use {
+                ui.onNodeWithTag("btn_open_local_map").performScrollTo().performClick()
+                ui.onNodeWithTag("btn_replay_play").performScrollTo().performClick()
+                ui.runOnIdle { scheduler.advanceTimeBy(2_000); scheduler.runCurrent() }
+                val raster = ui.onNodeWithTag("map_canvas")
+                val viewport = ui.onNodeWithTag("map_viewport_label")
+                fun drag() {
+                    raster.performScrollTo().assertIsDisplayed().performTouchInput {
+                        swipeDown(startY = centerY - 40f, endY = centerY + 40f, durationMillis = 400)
+                    }
+                }
+                drag()
+                viewport.assertTextEquals("Zoom: 1.0x | Pan: (0, 0)")
+                ui.onNodeWithTag("btn_map_interact_toggle").performScrollTo().performClick()
+                drag()
+                assertNotEquals("Zoom: 1.0x | Pan: (0, 0)",
+                    viewport.fetchSemanticsNode().config[SemanticsProperties.Text].single().text)
+                for (tag in listOf("btn_map_zoom_in", "btn_map_zoom_out", "btn_map_pan_right", "btn_map_reset_view")) {
+                    ui.onNodeWithTag(tag).performScrollTo().performClick()
+                }
+                viewport.assertTextEquals("Zoom: 1.0x | Pan: (0, 0)")
+                ui.runOnIdle { scheduler.runCurrent(); assertTrue(commands.isEmpty()) }
+
+                ui.onNodeWithTag("btn_back_to_simulator").performClick()
+                ui.onNodeWithTag("btn_clean").performScrollTo().assertIsEnabled().performClick()
+                ui.runOnIdle { scheduler.runCurrent(); assertEquals(listOf(RobotCommand.CLEAN), commands.toList()) }
+            }
+        } finally {
+            app.replaceContainerForTesting(VariantAppContainerFactory.create(app))
         }
     }
 }

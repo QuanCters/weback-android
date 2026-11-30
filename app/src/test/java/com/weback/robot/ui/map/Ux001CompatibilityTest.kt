@@ -13,6 +13,8 @@ import com.weback.robot.app.local.LocalMapConnectionState
 import com.weback.robot.app.local.LocalMapRepositoryState
 import com.weback.robot.domain.map.RasterSnapshot
 import com.weback.robot.protocol.local.LocalTelemetrySourceKind
+import java.io.File
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -188,6 +190,61 @@ class Ux001CompatibilityTest {
             assertEquals("Unexpected ellipsis in $path", emptyList<String>(),
                 checked.lines().filter { ellipsis.containsMatchIn(it) })
         }
+    }
+
+    @Test fun signedSafetyRowsRetainTheirRegressionDetectors() {
+        val root = File(git("rev-parse", "--show-toplevel"))
+        val local = "app/src/testLocal/java/com/weback/robot/"
+        val common = "app/src/test/java/com/weback/robot/ui/map/"
+        val lifecycle = local + "app/local/LocalLifecycleTeardownTest.kt"
+        val truth = common + "LocalMapTruthfulnessUiTest.kt"
+        val detectors = mapOf(
+            "SAFE-01" to (local + "security/LocalLanTrustPolicyTest.kt" to "acceptsCanonicalRfc1918LiteralIpv4WithLastOctet1To254OnPort9999"),
+            "SAFE-02" to (lifecycle to "connectingTeardownWithin1000msConsentResetsOnIdleOrDisconnectedTransitionsAndReplayPlayDisabledWhilePlaying"),
+            "SAFE-03" to (lifecycle to """onNodeWithTag("local_live_security_warning").performScrollTo().assertIsDisplayed()"""),
+            "SAFE-04" to (lifecycle to """onNodeWithTag("local_live_isolation_disclosure").performScrollTo().assertIsDisplayed()"""),
+            "SAFE-05" to (local + "protocol/local/ReceiveOnlyTcpBoundaryTest.kt" to "loopbackServerReceivesZeroApplicationBytesAcrossValidStreamEofAndCodecErrors"),
+            "SAFE-06" to (lifecycle to "blockedLoopbackReadTearsDownWithin1000msAcrossStopTargetExitBackgroundRotationAndPreventsStaleCodecTags"),
+            "SAFE-07" to (truth to "errorAfterValidMapDisplaysErrorStaleWithoutLiveClaim"),
+            "SAFE-08" to (common + "LocalReplayViewerTest.kt" to "syntheticAssetReplaySupportsPlayPauseRestartAndVisualPanZoomReset"),
+            "SAFE-09" to (truth to "unsupportedCapabilitiesDisabledAndVisiblyLabeledUnsupported"),
+            "SAFE-10" to (common + "OfflineLocalMapActivityNavigationTest.kt" to "offlineReplaySurvivesRecreateAndExplicitNavigationHasZeroFallbackOnEmptyAndErrorStreams")
+        )
+        val audit = File(root, "docs/engineering/UX-001/UX001_CURRENT_UI_AUDIT.md").readText()
+        for ((id, detector) in detectors) {
+            val (path, symbol) = detector
+            assertTrue("Missing signed guarantee $id", "| `$id` |" in audit)
+            val before = git("show", "4ce0113:$path")
+            val stopBefore = """onNodeWithTag("btn_live_stop").performScrollTo().performClick()"""
+            val stopAfter = """onNodeWithTag("btn_live_stop").assertIsDisplayed().assertIsEnabled().performClick()"""
+            val approved = if (path == lifecycle) before.replace(stopBefore, stopAfter) else before
+            assertEquals("$id detector changed", approved, File(root, path).readText().trimEnd())
+            assertTrue("$id missing detector $symbol", symbol in approved)
+        }
+    }
+
+    @Test fun privateLanAddressPatternsStayWithTheTrustPolicy() {
+        val root = File(git("rev-parse", "--show-toplevel"))
+        val patternApi = Regex("""\b(?:Regex|toRegex|Pattern\.compile)\s*\(""")
+        val dottedAddress = Regex("""(?:192(?:\\+\.|\[\.\])168|(?:10|172)(?:\\+\.|\[\.\])|(?:\\+d|\[0-9\]).{0,55}(?:\\+\.|\[\.\]).{0,55}(?:\\+d|\[0-9\]|\{3\}))""")
+        fun hasAddressPattern(source: String) = patternApi.containsMatchIn(source) && dottedAddress.containsMatchIn(source)
+        assertTrue(hasAddressPattern("""val duplicate = Regex("192\\.168\\.[0-9]+")"""))
+        assertTrue(hasAddressPattern("""val copy = "10[.][0-9]+".toRegex()"""))
+        val policy = "app/src/local/java/com/weback/robot/security/LocalLanTrustPolicy.kt"
+        assertTrue("Missing positive control", hasAddressPattern(File(root, policy).readText()))
+        val formatter = "app/src/main/java/com/weback/robot/app/local/diagnostics/DiagnosticSummaryFormatter.kt"
+        // The approved diagnostic privacy filter removes address literals from exported text.
+        val redactor = """val address = Regex(""" + "\"\"\"(?:[0-9]{1,3}\\.){3}[0-9]{1,3}\"\"\")"
+        val files = File(root, "app/src").walkTopDown().filter {
+            it.isFile && it.extension in setOf("kt", "java") && !it.relativeTo(File(root, "app/src")).path.startsWith("test") &&
+                !it.relativeTo(File(root, "app/src")).path.startsWith("androidTest")
+        }
+        val unexpected = files.filter { file ->
+            val path = file.relativeTo(root).path
+            val source = file.readText()
+            path != policy && hasAddressPattern(if (path == formatter) source.replace(redactor, "") else source)
+        }.map { it.relativeTo(root).path }.toList()
+        assertEquals("Parallel address pattern outside trust policy", emptyList<String>(), unexpected)
     }
 
     @Test fun mapWithoutAnInspectorHasOneDisabledReservation() {

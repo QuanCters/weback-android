@@ -376,6 +376,82 @@ class Ux001LayoutTest {
 
     @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun compactLandscapeKeepsErrorAndRetainedRasterVisible() =
+        checkCompactLandscapeFrame(LocalMapConnectionState.ERROR, LocalMapTerminalReason.STREAM_IO_ERROR,
+            2_000L, "ERROR / STALE (STREAM_IO_ERROR)", false)
+
+    @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun compactLandscapeDisclosuresFitAtIntermediateScales() = checkIntermediateDisclosures()
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun referenceLandscapeDisclosuresFitAtIntermediateScales() = checkIntermediateDisclosures()
+
+    private fun checkIntermediateDisclosures() {
+        var scale by mutableStateOf(1.3f)
+        val state = MapViewModel.mapToUiState(LocalMapRepositoryState(
+            connectionState = LocalMapConnectionState.STREAMING, supportsLiveLan = true,
+            sourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY,
+            currentSnapshot = RasterSnapshot(2, 2, ByteArray(4))
+        )).copy(canStopLive = true)
+        ui.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, scale)) {
+                MapScreen(state, {}, {}, {}, {})
+            }
+        }
+        for (fontScale in listOf(1.3f, 1.5f)) {
+            ui.runOnIdle { scale = fontScale }
+            for (fact in listOf("⚠ unauthenticated • unencrypted • receive-only", "App-level controls only")) {
+                val label = ui.onNode(hasText(fact) and hasAnyAncestor(hasTestTag("source_state_dock")),
+                    useUnmergedTree = true).assertIsDisplayed()
+                val results = mutableListOf<TextLayoutResult>()
+                label.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+                val text = results.single()
+                val visible = label.fetchSemanticsNode().boundsInRoot
+                assertTrue("$fact at ${fontScale}× exceeds $visible",
+                    !text.hasVisualOverflow && visible.width >= text.size.width && visible.height >= text.size.height)
+            }
+        }
+    }
+
+    @Test @Config(qualifiers = "w320dp-h640dp-port-mdpi")
+    fun stopWorksAfterPanningInCompactPortrait() = checkStopAfterPan(1f)
+
+    @Test @Config(qualifiers = "w320dp-h640dp-port-mdpi")
+    fun stopWorksAfterPanningInEnlargedPortrait() = checkStopAfterPan(2f)
+
+    @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")
+    fun stopWorksAfterPanningInCompactLandscape() = checkStopAfterPan(1f)
+
+    @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")
+    fun stopWorksAfterPanningInEnlargedLandscape() = checkStopAfterPan(2f)
+
+    private fun checkStopAfterPan(fontScale: Float) {
+        val state = MapViewModel.mapToUiState(LocalMapRepositoryState(
+            connectionState = LocalMapConnectionState.STREAMING, supportsLiveLan = true,
+            sourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY,
+            currentSnapshot = RasterSnapshot(2, 2, ByteArray(4))
+        )).copy(canStopLive = true)
+        var stops = 0
+        ui.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, fontScale)) {
+                MapScreen(state, {}, {}, {}, {}, onStopLiveSession = { stops++ })
+            }
+        }
+        ui.onNodeWithTag("btn_map_interact_toggle").performScrollTo().performClick()
+        val viewport = ui.onNodeWithTag("map_viewport_label")
+        viewport.assertTextEquals("Zoom: 1.0x | Pan: (0, 0)")
+        ui.onNodeWithTag("map_canvas").performScrollTo().performTouchInput { swipeUp() }
+        val result = viewport.fetchSemanticsNode().config[SemanticsProperties.Text].single().text
+        assertTrue("Gesture must pan the raster: $result", result != "Zoom: 1.0x | Pan: (0, 0)")
+        ui.onNodeWithTag("btn_live_stop").assertIsDisplayed().assertIsEnabled()
+            .assert(!hasAnyAncestor(hasScrollAction())).performClick()
+        ui.runOnIdle { assertEquals(1, stops) }
+    }
+
+    @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun rightPaneCanExposeTheFullScrolledActionAtDoubleScale() {
         val state = MapViewModel.mapToUiState(LocalMapRepositoryState(
             connectionState = LocalMapConnectionState.STREAMING,
