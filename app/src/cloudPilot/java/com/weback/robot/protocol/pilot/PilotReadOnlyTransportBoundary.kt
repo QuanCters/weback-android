@@ -286,8 +286,12 @@ internal object StrictJsonKeyUniquenessValidator {
                             var code = 0
                             repeat(4) {
                                 val hex = c.next() ?: return null
-                                val digit = Character.digit(hex, 16)
-                                if (digit < 0) return null
+                                val digit = when (hex) {
+                                    in '0'..'9' -> hex - '0'
+                                    in 'a'..'f' -> hex - 'a' + 10
+                                    in 'A'..'F' -> hex - 'A' + 10
+                                    else -> return null
+                                }
                                 code = (code shl 4) or digit
                             }
                             sb.append(code.toChar())

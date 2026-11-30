@@ -117,6 +117,14 @@ class OfflineCloudMapFixtureTest {
         assertNull(decode(envelope(encoded(compressed((exact + " ").toByteArray())))))
     }
 
+    @Test fun unicodeEscapesRequireAsciiHexDigitsInCompressedDescriptors() {
+        val valid = """{"x":"\uFf09"}"""
+        assertEquals(valid, decode(envelope(encoded(compressed(valid.toByteArray()))))?.descriptorJson)
+        for (invalid in listOf("""{"x":"\uＦf09"}""", """{"x":"\uFf０9"}""")) {
+            assertNull(decode(envelope(encoded(compressed(invalid.toByteArray())))))
+        }
+    }
+
     @Test fun rejectsInvalidUtf8AndNonDescriptorJson() {
         for (bad in listOf(byteArrayOf(123, 34, -1, 34, 58, 48, 125), "[]".toByteArray(),
             "{bad}".toByteArray(), "{}{}".toByteArray(), """{"x":false,"x":true}""".toByteArray()
