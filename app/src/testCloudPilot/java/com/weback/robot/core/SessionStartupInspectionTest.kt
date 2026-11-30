@@ -291,6 +291,23 @@ class SessionStartupInspectionTest {
         assertEquals(listOf("old", "new"), sent)
     }
 
+    @Test fun registeredStartupWaiterPreservesChallengeAfterFreshSubmission() = runTest {
+        val disk = RecordingStore()
+        val shared = SessionStartupInspection(disk, backgroundScope, StandardTestDispatcher(testScheduler))
+        var sends = 0
+        val owner = coordinator(shared) { sends++ }
+        val first = async(start = CoroutineStart.UNDISPATCHED) { owner.signIn(credentials("same")) }
+        val held = PausedCaller()
+        val waiter = async(held, start = CoroutineStart.UNDISPATCHED) { owner.signIn(credentials("same")) }
+        disk.start.complete(TokenLoadResult.Empty)
+        assertEquals(AuthFailureReason.ChallengeRequired, (first.await() as AuthResult.Failure).reason)
+        assertEquals(AuthFailureReason.ChallengeRequired, (owner.signIn(credentials("fresh")) as AuthResult.Failure).reason)
+        held.resume()
+        assertEquals(AuthFailureReason.ChallengeRequired, (waiter.await() as AuthResult.Failure).reason)
+        assertEquals(2, sends)
+        assertEquals(null, disk.record)
+    }
+
     @Test fun delayedSameAccountWaiterReusesTheCompletedSubmission() = runTest {
         val disk = RecordingStore()
         val shared = SessionStartupInspection(disk, backgroundScope, StandardTestDispatcher(testScheduler))
@@ -412,7 +429,9 @@ class SessionStartupInspectionTest {
             disk.clearFails = true
             assertTrue(ordinary.signOut() is LogoutResult.IncompleteStorageClear)
             admit.complete(Unit)
-            assertTrue(first.await() is AuthResult.Failure)
+            val denied = first.await()
+            assertTrue(denied is AuthResult.Failure)
+            assertEquals(AuthFailureReason.StorageFailure, (denied as AuthResult.Failure).reason)
             assertEquals(0, server.requestCount)
             disk.clearFails = false
             assertTrue(restricted.signIn(credentials("retry")) is AuthResult.Failure)
