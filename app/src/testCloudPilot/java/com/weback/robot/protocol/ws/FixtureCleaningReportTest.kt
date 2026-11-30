@@ -19,6 +19,36 @@ class FixtureCleaningReportTest {
     private val totals = CleaningMetrics(60L, 2.5, 25)
     private val empty = CleaningMetrics(null, null, null)
 
+    @Test fun decimalAboveTheLargestFiniteAreaIsUnavailableEvenWhenRoundedDown() {
+        val overflow = first.copy(area = FixtureMetric("1.7976931348623158e308", "m²", source))
+        assertEquals(CleaningMetrics(60, null, 25), overflow.metrics())
+    }
+
+    @Test fun reconnectAfterReselectingPackagedDeviceRetainsLatestRunUntilEpochRetires() {
+        val laser = a.copy(thingName = "offline_laser_01", subType = "xs-x8-eu",
+            capability = DeviceCapabilityClassifier.classify("xs-x8-eu"))
+        OfflineFixtureRealtimeTransport(emitPackagedPilotReport = true).use { transport ->
+            transport.selectDevice(laser, 7)
+            transport.connect(credentials, 7)
+            assertEquals(totals, transport.pilotObservation.value?.cleaning)
+            assertTrue(transport.bindCleaningStart(laser.thingName, 7)(2))
+            val deliver = transport.bindCleaningReport(laser.thingName, 7)
+            assertTrue(deliver(first.copy(run = 2, duration = FixtureMetric("5", "s", source))))
+            transport.selectDevice(b, 7)
+            assertNull(transport.pilotObservation.value?.cleaning)
+            transport.selectDevice(laser, 7)
+            transport.connect(credentials, 7)
+            assertFalse(deliver(first))
+            assertFalse(transport.bindCleaningStart(laser.thingName, 7)(1))
+            assertEquals(CleaningMetrics(5, 2.5, 25), transport.pilotObservation.value?.cleaning)
+            transport.invalidateForEpoch(7, ConnectivityError.NetworkUnavailable)
+            assertNull(transport.pilotObservation.value)
+            transport.selectDevice(laser, 8)
+            transport.connect(credentials, 8)
+            assertEquals(totals, transport.pilotObservation.value?.cleaning)
+        }
+    }
+
     @Test fun reportsRequireKnownUnitsRangesAndProvenanceForEachField() {
         OfflineFixtureRealtimeTransport().use { transport ->
             transport.selectDevice(a, 7)
