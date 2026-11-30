@@ -61,6 +61,11 @@ class MainActivityMockPilotFlowTest {
         activityRule.onNodeWithTag("pilot_selected_status").performScrollTo().assertTextContains("100%", substring = true)
         activityRule.onNodeWithTag("pilot_observation_timer").performScrollTo().assertIsDisplayed()
 
+        activityRule.onNodeWithText("Device information").performScrollTo().performClick()
+        activityRule.onNodeWithText("Source: offline pilot fixture").assertIsDisplayed()
+        activityRule.onNodeWithText("Model: Unknown").assertIsDisplayed()
+        activityRule.onNodeWithText("Done").performClick()
+
         activityRule.onNodeWithText("Synthetic cloud fixture").performScrollTo().assertIsDisplayed()
         activityRule.onNodeWithText("Physical geometry unverified").performScrollTo().assertIsDisplayed()
         activityRule.onNodeWithTag("mock_laser_grid").performScrollTo().assertIsDisplayed()
@@ -72,6 +77,7 @@ class MainActivityMockPilotFlowTest {
         activityRule.onNodeWithTag("pilot_auth_summary").performScrollTo().assertTextContains("OFFLINE_DEFAULT", substring = true)
 
         activityRule.onNodeWithTag("mock_laser_grid").assertDoesNotExist()
+        activityRule.onNodeWithText("Device information").assertDoesNotExist()
         activityRule.onNodeWithTag("btn_pilot_close_sheet").performClick()
         activityRule.waitForIdle()
         activityRule.onNodeWithTag("simulator_badge").assertIsDisplayed()

@@ -29,6 +29,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -831,7 +832,14 @@ fun PilotReadinessSheet(
         }
         }
 
+        if (state.isLiveWorkflowActive && state.modeState is PilotModeState.InventoryVerified) {
+            val selected = state.modeState.targetSummary
+            DeviceInformation(selected.thingNameRedacted, selected.normalizedSubType, "read-only cloud inventory")
+        }
         if (!state.isLiveWorkflowActive && state.modeState is PilotModeState.Observing) {
+            state.modeState.selectedSnapshot?.let { selected ->
+                DeviceInformation(selected.thingNameRedacted, selected.normalizedSubType, "offline pilot fixture")
+            }
             state.mockLaserGrid?.let { grid ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("Synthetic cloud fixture", style = MaterialTheme.typography.titleMedium)
@@ -910,6 +918,29 @@ private fun formatModeState(mode: PilotModeState): String = when (mode) {
     is PilotModeState.AwaitingOriginConfirmation -> "AWAITING_ORIGIN_CONFIRMATION (QUARANTINED)"
     is PilotModeState.Observing -> "OBSERVING_READ_ONLY"
     is PilotModeState.Aborted -> "ABORTED (${mode.reason.safeCode})"
+}
+
+@Composable
+private fun DeviceInformation(selection: String, normalizedSubType: String, source: String) {
+    var open by remember(selection, normalizedSubType) { mutableStateOf(false) }
+    TextButton(onClick = { open = true }) { Text("Device information") }
+    if (open) {
+        AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text("Device information") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Source: $source")
+                    val model = if (normalizedSubType == "rapido-r8s-") "Rapido R8S" else "Unknown"
+                    Text("Model: $model")
+                    Text("Installed firmware: Unknown")
+                    Text("Hardware board: Unknown")
+                    Text("Device settings unavailable")
+                }
+            },
+            confirmButton = { TextButton(onClick = { open = false }) { Text("Done") } }
+        )
+    }
 }
 
 private fun formatConnectionState(state: ConnectionState): String = when (state) {
