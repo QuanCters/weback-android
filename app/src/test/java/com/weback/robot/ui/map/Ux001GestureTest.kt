@@ -164,6 +164,7 @@ class Ux001GestureTest {
 
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w360dp-h780dp-port-mdpi")
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class Ux001GestureCommandTest {
     @get:Rule val ui = createEmptyComposeRule()
 
