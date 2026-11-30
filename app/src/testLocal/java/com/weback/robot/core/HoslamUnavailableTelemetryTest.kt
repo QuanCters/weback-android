@@ -115,9 +115,13 @@ class HoslamUnavailableTelemetryTest {
         }
     }
 
+    private val robotModeValue = "DOCK|CLEAN|PAUSED|RETURNING_DOCK|CHARGING|DORMANT|IDLE|FAULT"
+    private val standaloneMode = Regex(robotModeValue, RegexOption.IGNORE_CASE)
+    private val labeledMode = Regex("""\b(?:mode|status)\s*[:=,]?\s*(?:$robotModeValue)\b""", RegexOption.IGNORE_CASE)
+
     private fun assertsRobotReading(text: String): Boolean =
-        text in setOf("Docked", "Undocked", "Returning to dock", "Docked and charging",
-            "Simulator Fault Code", "CHARGING", "FAULT", "CLEAN", "DOCK") ||
+        standaloneMode.matches(text.trim()) || labeledMode.containsMatchIn(text) ||
+            text in setOf("Docked", "Undocked", "Returning to dock", "Docked and charging", "Simulator Fault Code") ||
             Regex("""\d+\s*%|Synthetic Error #\d+|(?:fault|error) code\s*[:=]?\s*\d+""",
                 RegexOption.IGNORE_CASE).containsMatchIn(text)
 
