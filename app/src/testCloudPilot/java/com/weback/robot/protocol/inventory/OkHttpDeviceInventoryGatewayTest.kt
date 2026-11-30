@@ -190,16 +190,17 @@ class OkHttpDeviceInventoryGatewayTest {
     @Test
     fun onlyExactBatteryIntegersAreReported() = runTest {
         withBatteryInventory { fetch, _ ->
-            val expected = mapOf("-1e-400" to null, "18446744073709551616" to null,
-                "99.00000000000000001" to null, "1000e-1" to 100)
+            val expected = mapOf("-1e-400" to "unknown", "18446744073709551616" to "unknown",
+                "99.00000000000000001" to "unknown", "1000e-1" to "100")
             val actual = expected.keys.associateWith { literal ->
-                val inventory = fetch(literal) as InventoryFetchResult.Success
+                val inventory = fetch(literal) as? InventoryFetchResult.Success
+                    ?: return@associateWith "inventory rejected"
                 assertEquals(listOf("fixture-a", "fixture-b"), inventory.items.map { it.thingName })
                 val reading = requireNotNull(inventory.items.first().observation)
                 assertEquals(RobotMode.PAUSED, reading.mode)
                 assertEquals(71, reading.errorCode)
                 assertEquals(63, inventory.items.last().observation?.batteryPercentage)
-                reading.batteryPercentage
+                reading.batteryPercentage?.toString() ?: "unknown"
             }
             assertEquals(expected, actual)
         }
