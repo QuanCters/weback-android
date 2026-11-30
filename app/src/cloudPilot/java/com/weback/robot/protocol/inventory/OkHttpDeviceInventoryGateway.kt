@@ -9,6 +9,7 @@ import com.weback.robot.domain.auth.TokenExpiryPolicy
 import com.weback.robot.domain.device.DeviceCapabilityClassifier
 import com.weback.robot.domain.model.ConnectivityError
 import com.weback.robot.domain.model.DeviceInventoryItem
+import com.weback.robot.domain.model.InventoryObservation
 import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.domain.model.SessionCredentials
@@ -189,11 +190,18 @@ class OkHttpDeviceInventoryGateway(
             val subType = dto.subType.orEmpty()
             val nickname = dto.thingNickname?.takeIf { it.isNotBlank() } ?: thingName
             val capability = DeviceCapabilityClassifier.classify(subType)
+            val observation = dto.thingStatus?.let { status ->
+                InventoryObservation(
+                    batteryPercentage = status.batteryLevel?.takeIf { it in 0..100 },
+                    mode = observedMode(status.workingStatus),
+                    errorCode = status.errorInfo
+                )
+            }
             val initialState = dto.thingStatus?.let { status ->
                 RobotState(
                     name = nickname,
                     batteryPercentage = (status.batteryLevel ?: 100).coerceIn(0, 100),
-                    mode = mapWorkingStatus(status.workingStatus),
+                    mode = observation?.mode ?: RobotMode.IDLE,
                     isDustbinClean = true,
                     errorCode = status.errorInfo ?: 0
                 )
@@ -206,7 +214,8 @@ class OkHttpDeviceInventoryGateway(
                     isAdmin = dto.isAdmin,
                     brandIcon = dto.brandIcon,
                     capability = capability,
-                    initialState = initialState
+                    initialState = initialState,
+                    observation = observation
                 )
             )
         }
@@ -216,7 +225,9 @@ class OkHttpDeviceInventoryGateway(
     companion object {
         private const val MAX_RESPONSE_BYTES = 2_097_152
 
-        internal fun mapWorkingStatus(rawStatus: String?): RobotMode = when (rawStatus?.trim()?.lowercase()) {
+        internal fun mapWorkingStatus(rawStatus: String?): RobotMode = observedMode(rawStatus) ?: RobotMode.IDLE
+
+        private fun observedMode(rawStatus: String?): RobotMode? = when (rawStatus?.trim()?.lowercase()) {
             "autoclean", "clean", "cleaning", "spotclean", "edgeclean", "mopping" -> RobotMode.CLEAN
             "pause", "paused" -> RobotMode.PAUSED
             "back", "docking", "returning", "returning_dock" -> RobotMode.RETURNING_DOCK
@@ -224,7 +235,7 @@ class OkHttpDeviceInventoryGateway(
             "dock", "standby_dock" -> RobotMode.DOCK
             "sleep", "dormant" -> RobotMode.DORMANT
             "fault", "error" -> RobotMode.FAULT
-            else -> RobotMode.IDLE
+            else -> null
         }
     }
 }

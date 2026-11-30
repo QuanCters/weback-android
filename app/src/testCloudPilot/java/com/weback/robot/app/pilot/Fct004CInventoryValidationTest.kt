@@ -7,6 +7,7 @@ import com.weback.robot.core.BootSessionTimeProvider
 import com.weback.robot.core.BootTimeSnapshot
 import com.weback.robot.domain.model.AuthCredentials
 import com.weback.robot.domain.model.AuthResult
+import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.domain.model.ControlCompatibility
 import com.weback.robot.domain.model.PersistedSessionRecord
 import com.weback.robot.domain.model.SessionState
@@ -55,6 +56,55 @@ import java.net.InetAddress
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class Fct004CInventoryValidationTest {
+
+    /** WB-010-DEF-01: the user-visible read-only result must preserve missing telemetry fields. */
+    @Test
+    fun inventoryReportsOnlyValidatedValuesInTheAuthorizedTargetSummary() = runTest {
+        data class Case(val status: String, val battery: Int?, val mode: RobotMode?, val error: Int? = null)
+        val cases = listOf(
+            Case("""{"battery_level":-1,"working_status":"new-mode"}""", null, null),
+            Case("""{"battery_level":-37}""", null, null),
+            Case("""{"battery_level":null}""", null, null),
+            Case("""{}""", null, null),
+            Case("""null""", null, null),
+            Case("""{"battery_level":1}""", 1, null),
+            Case("""{"battery_level":99}""", 99, null),
+            Case("""{"battery_level":240}""", null, null),
+            Case("""{"battery_level":101}""", null, null),
+            Case("""{"working_status":"charging"}""", null, RobotMode.CHARGING),
+            Case("""{"battery_level":0}""", 0, null),
+            Case("""{"battery_level":100,"working_status":"Pause"}""", 100, RobotMode.PAUSED),
+            Case("""{"working_status":"fault","error_info":71}""", null, RobotMode.FAULT, 71),
+            Case("""{"battery_level":0,"error_info":0}""", 0, null, 0)
+        )
+        for ((status, expectedBattery, expectedMode, expectedError) in cases) {
+            val server = MockWebServer()
+            server.start(InetAddress.getByName("127.0.0.1"), 0)
+            try {
+                val now = 5000L
+                val (controller, _, _) = setupHarness(server, now, backgroundScope, testScheduler)
+                val origin = "http://127.0.0.1:${server.port}"
+                assertTrue(controller.activatePilot(strictContext("FCT004C-INV-STATUS", server.port, now)) is GateActivationResult.Activated)
+                server.enqueue(MockResponse().setBody(
+                    """{"code":1,"data":{"api_url":"$origin/api","wss_url":"ws://127.0.0.1:${server.port}/ws","region_name":"us","jwt_token":"fixture","expired_time":3600}}"""
+                ))
+                assertTrue(controller.submitCredentials(AuthCredentials("+1", "pilot@test.invalid", charArrayOf('x'))) is AuthResult.Success)
+                server.enqueue(MockResponse().setBody(
+                    """{"code":1,"data":{"thing_list":[
+                        {"thing_name":"other","sub_type":"xs-x8-eu","thing_status":{"battery_level":85,"error_info":23}},
+                        {"thing_name":"laser_target_01","sub_type":"xs-x8-eu","thing_status":$status}
+                    ]}}"""
+                ))
+                val summary = requireNotNull(controller.fetchAndValidateTargetInventory())
+                assertEquals("Battery from $status", expectedBattery, summary.batteryPercentage)
+                assertEquals("Mode from $status", expectedMode, summary.mode)
+                assertEquals("Error from authorized target $status", expectedError, summary.errorCode)
+                assertEquals(2, server.requestCount)
+            } finally {
+                server.shutdown()
+            }
+        }
+    }
 
     private val runtimeId = ExpectedCandidateIdentity(
         candidateCommitSha = "bc7f6d6589b4962c092574d998f6dfce532b17c7",
