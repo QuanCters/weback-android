@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
@@ -138,6 +139,8 @@ fun MapScreen(
         topBar = {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val landscape = maxWidth >= 600.dp && maxWidth > maxHeight
+                val compactPortrait = maxWidth < 600.dp && maxWidth <= maxHeight
+                val actionLabelSize = if (compactPortrait) Modifier.width(IntrinsicSize.Max) else Modifier
                 val title: @Composable () -> Unit = {
                     Text(
                         text = stringResource(id = R.string.local_map_viewer_title),
@@ -148,7 +151,7 @@ fun MapScreen(
                     if (onOpenDiagnostics != null) {
                         OutlinedButton(onClick = onOpenDiagnostics,
                             modifier = Modifier.testTag("btn_open_diagnostic_inspector")) {
-                            Text("Diagnostics")
+                            Text("Diagnostics", modifier = actionLabelSize)
                         }
                     }
                     OutlinedButton(
@@ -158,10 +161,10 @@ fun MapScreen(
                             .testTag("btn_back_to_simulator")
                             .semantics { traversalIndex = -4f }
                     ) {
-                        Text(text = stringResource(id = R.string.action_back_to_simulator))
+                        Text(text = stringResource(id = R.string.action_back_to_simulator), modifier = actionLabelSize)
                     }
                 }
-                if (maxWidth < 600.dp && maxWidth <= maxHeight) {
+                if (compactPortrait) {
                     CompactPortraitMapBar(title, actions)
                 } else {
                     val barSize = if (landscape) Modifier.height(56.dp) else Modifier
