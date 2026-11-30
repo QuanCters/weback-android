@@ -132,7 +132,11 @@ class SessionCoordinator(
      */
     suspend fun switchAccount(credentials: AuthCredentials): AuthResult = signIn(credentials)
 
-    suspend fun signIn(credentials: AuthCredentials): AuthResult {
+    suspend fun signIn(credentials: AuthCredentials): AuthResult = signInWithEpoch(credentials).result
+
+    internal data class SignInCompletion(val result: AuthResult, val attemptEpoch: Long? = null)
+
+    internal suspend fun signInWithEpoch(credentials: AuthCredentials): SignInCompletion {
         val accountKey = "${credentials.regionCallingCode.trim()}|${credentials.account.trim()}"
         val (invalidationAtEntry, submission) = synchronized(commitLock) {
             val current = startup?.let { store ->
@@ -159,11 +163,11 @@ class SessionCoordinator(
         accountKey: String,
         invalidationAtEntry: Long,
         submission: Submission?
-    ): AuthResult {
+    ): SignInCompletion {
         if (startupObservation != null) {
             val freshSubmission = startupObservation.isCompleted
             if (startupObservation.await() == AuthFailureReason.StorageFailure && !freshSubmission) {
-                return AuthResult.Failure(AuthFailureReason.StorageFailure, "Prior session cleanup failed")
+                return SignInCompletion(AuthResult.Failure(AuthFailureReason.StorageFailure, "Prior session cleanup failed"))
             }
         }
 
@@ -171,7 +175,7 @@ class SessionCoordinator(
         // while allowing a different account (Account A -> B replacement) to supersede cleanly.
         val (joinExisting, attemptEpoch, myDeferred, listenersToNotify, previousEpochToInvalidate) = synchronized(commitLock) {
             if (lastInvalidationEpoch != invalidationAtEntry || pendingSubmission !== submission) {
-                return AuthResult.Failure(AuthFailureReason.TokenExpiredOrRevoked, "Session changed during admission")
+                return SignInCompletion(AuthResult.Failure(AuthFailureReason.TokenExpiredOrRevoked, "Session changed during admission"))
             }
             val sharedResult = submission?.result
             val existing = inFlightSignInDeferred
@@ -201,10 +205,11 @@ class SessionCoordinator(
         // Notify listeners strictly OUTSIDE commitLock to avoid AB-BA deadlocks
         if (joinExisting != null) {
             val result = joinExisting.await()
-            return synchronized(commitLock) {
+            val joinedResult = synchronized(commitLock) {
                 if (result is AuthResult.Failure || activeEpoch == attemptEpoch) result
                 else AuthResult.Failure(AuthFailureReason.TokenExpiredOrRevoked, "Session changed before sign-in completed")
             }
+            return SignInCompletion(joinedResult, attemptEpoch)
         }
         notifyEpochListeners(attemptEpoch, listenersToNotify)
         if (previousEpochToInvalidate != null) {
@@ -219,7 +224,7 @@ class SessionCoordinator(
             if (preAuthClearError != null) {
                 credentials.wipeSecret()
                 deferred.complete(preAuthClearError)
-                return preAuthClearError
+                return SignInCompletion(preAuthClearError, attemptEpoch)
             }
 
             val gatewayResult = try {
@@ -246,7 +251,7 @@ class SessionCoordinator(
                 )
             }
             deferred.complete(finalResult)
-            finalResult
+            SignInCompletion(finalResult, attemptEpoch)
         } catch (t: Throwable) {
             val err = AuthResult.Failure(AuthFailureReason.MalformedResponse, "Sign-in interrupted")
             synchronized(commitLock) {
@@ -259,7 +264,7 @@ class SessionCoordinator(
             }
             deferred.complete(err)
             if (t is kotlinx.coroutines.CancellationException) throw t
-            err
+            SignInCompletion(err, attemptEpoch)
         } finally {
             synchronized(commitLock) {
                 if (inFlightSignInDeferred === deferred) {
