@@ -352,18 +352,16 @@ private fun SourceStateDock(
             } else if (showStop && !stackStop && fontScale < 1.3f) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            badge(Modifier.weight(1f))
-                            state(Modifier.weight(1f))
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            isolation(Modifier.weight(2f))
-                            age(Modifier.weight(1f))
-                        }
+                        badge(Modifier.fillMaxWidth())
+                        state(Modifier.fillMaxWidth())
+                        age(Modifier.fillMaxWidth())
+                    }
+                    Column(Modifier.weight(1.3f)) {
+                        warning()
+                        isolation(Modifier.fillMaxWidth())
                     }
                     stop(Modifier)
                 }
-                warning()
             } else if (stackStop) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
