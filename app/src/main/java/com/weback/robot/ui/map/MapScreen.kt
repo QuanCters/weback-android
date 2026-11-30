@@ -189,6 +189,7 @@ fun MapScreen(
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val twoPane = maxWidth >= 600.dp && maxWidth > maxHeight
             val fontScale = LocalDensity.current.fontScale
+            val enlargedPortrait = !twoPane && fontScale >= 2f
             val wideDock = twoPane && fontScale >= 1.3f
             val dockHeight = when {
                 wideDock -> 64.dp
@@ -231,7 +232,7 @@ fun MapScreen(
                         LocalMapConnectionState.ERROR -> true
                         else -> false
                     }
-                    MapRegion(uiState.currentSnapshot, mapHeight, retainedFrame, twoPane, titleBelow = wideDock)
+                    MapRegion(uiState.currentSnapshot, mapHeight, retainedFrame, tightSpacing = twoPane || enlargedPortrait, titleBelow = wideDock)
                 }
             }
             val details: @Composable () -> Unit = {
@@ -273,7 +274,7 @@ fun MapScreen(
             } else {
                 Column(body) {
                     dock()
-                    MapScrollColumn(Modifier.weight(1f)) {
+                    MapScrollColumn(Modifier.weight(1f), verticalPadding = if (enlargedPortrait) 0.dp else 12.dp) {
                         map()
                         details()
                     }
@@ -530,7 +531,7 @@ private fun ObsReservedSlot() {
 }
 
 @Composable
-private fun MapRegion(snapshot: RasterSnapshot?, mapHeight: Dp, retainedFrame: Boolean, twoPane: Boolean, titleBelow: Boolean) {
+private fun MapRegion(snapshot: RasterSnapshot?, mapHeight: Dp, retainedFrame: Boolean, tightSpacing: Boolean, titleBelow: Boolean) {
     // Keep an explicit gesture selection across rotation, but start in page mode after process death.
     val interactionSaver = remember {
         val processStart = android.os.Process.getStartElapsedRealtime()
@@ -545,8 +546,8 @@ private fun MapRegion(snapshot: RasterSnapshot?, mapHeight: Dp, retainedFrame: B
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = if (twoPane) 0.dp else 12.dp),
-            verticalArrangement = Arrangement.spacedBy(if (twoPane) 0.dp else 8.dp)
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = if (tightSpacing) 0.dp else 12.dp),
+            verticalArrangement = Arrangement.spacedBy(if (tightSpacing) 0.dp else 8.dp)
         ) {
             val title: @Composable () -> Unit = {
                 Text(stringResource(R.string.local_map_canvas_title), style = MaterialTheme.typography.titleMedium)
