@@ -2830,7 +2830,7 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [],
-      "next_action": "Reproduce missing direct Stop on active Diagnostics. Confirm opening and returning preserve the source and leaving for the dashboard tears it down.",
+      "next_action": "Pin a visible 48 dp Stop using the existing string and onStopSession callback in the Activity Diagnostics host. Show only during active live observation. Inspector retains its existing navigation and read-only view model.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -3554,6 +3554,15 @@
         "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-syntax-63526ac-Pilot.json"
       ],
       "status": "FIXED_BRANCH_REVIEW_PENDING"
+    },
+    {
+      "id": "WB-033-DEF-DIAGNOSTICS-STOP",
+      "feature": "WB-033",
+      "requirement": "WB-033-VAL-03",
+      "root_cause": "The Activity replaces MapScreen with Diagnostics and drops its Stop control during an active observer.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-stop-df9cac1-red-failed-xml",
+      "regression": "ActiveObservationNavigationTest.diagnosticsKeepsOneTapStopReachableDuringActiveObservation",
+      "status": "RED_CONFIRMED"
     }
   ],
   "approval_register": "approval-register.md",
