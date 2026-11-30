@@ -208,10 +208,10 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "487e418099c3b8acb242fc2bbc782d62377b1374",
+      "candidate_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
       "tests": [],
       "blockers": [],
-      "next_action": "Complete state/terminal privacy, navigation, bounds and gesture tests, candidate harness and independent review.",
+      "next_action": "Collect 0fdd2ce full harness and independent delta review, complete both approved Task 7 documents, verify all variants after local integration.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -236,8 +236,26 @@
           "errors": 0,
           "failures": 0,
           "skipped": 0
+        },
+        "candidate_before_review": {
+          "sha": "55751af",
+          "focused_local": 43,
+          "candidate_harness_pass": 15,
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-candidate-runs/obs-55751af/report.json"
+        },
+        "review_repair": {
+          "revision": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+          "focused_local": 48,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-review-focus-0fdd2ce-xml",
+          "reproduced_on": "22257c8",
+          "red_junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-review-races-red-xml",
+          "initial_mixed_result": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-review-initial-1513471-xml"
         }
-      }
+      },
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-inspector-review.md"
     },
     {
       "id": "WB-005",
@@ -2035,6 +2053,32 @@
       "fix_sha": "253de73",
       "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-handoff-green.log",
       "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0"
+    },
+    {
+      "id": "WB-004-DEF-GENERATION",
+      "feature": "WB-004",
+      "severity": "HIGH",
+      "requirement": "AC-605.2",
+      "symptom": "Copy for generation 1 delivered under generation 2.",
+      "root_cause": "The final generation check released ownership before synchronous clipboard delivery.",
+      "regression": "DiagnosticGenerationIsolationTest.synchronousDeliveryFinishesUnderTheGenerationItClaims",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-review-races-red-xml",
+      "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-review-focus-0fdd2ce-xml",
+      "fix": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "status": "FIX_IN_VERIFICATION"
+    },
+    {
+      "id": "WB-004-DEF-CONSENT",
+      "feature": "WB-004",
+      "severity": "HIGH",
+      "requirement": "AC-610.2 / WB-002 manual consent",
+      "symptom": "Connect Live stayed enabled after background and return from Diagnostics.",
+      "root_cause": "The mounted inspector replaced the map lifecycle observer while the activity retained its idle confirmation.",
+      "regression": "DiagnosticInspectorNavigationTest.backgroundOnInspectorRevokesIdleConsentAndNavigationPreservesAnActiveSession",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-review-races-red-xml",
+      "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-review-focus-0fdd2ce-xml",
+      "fix": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "status": "FIX_IN_VERIFICATION"
     }
   ],
   "approval_register": "approval-register.md",
