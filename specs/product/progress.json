@@ -1864,7 +1864,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Keep the verified fixture or read-only scope. Real model contracts and activation require separate evidence.",
+      "next_action": "Run the three signed suction scenarios against the debug panel and a counting simulator writer.",
       "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2590,16 +2590,19 @@
     },
     {
       "id": "WB-033",
-      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "implementation": "RECONCILING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
       "blockers": [],
-      "next_action": "Reconcile existing implementation and applicable evidence",
+      "next_action": "Reproduce loss of direct Stop at the Diagnostics host while a local observation is active. Preserve read-only inspector and existing map consent.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "validation": {
+        "criteria_96a7a5e": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-96a7a5e-criteria.md"
+      }
     },
     {
       "id": "WB-034",
