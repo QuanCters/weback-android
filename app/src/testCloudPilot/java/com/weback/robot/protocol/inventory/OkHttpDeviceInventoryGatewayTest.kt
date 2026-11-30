@@ -177,13 +177,21 @@ class OkHttpDeviceInventoryGatewayTest {
             suspend fun fetch(rawBattery: String): InventoryFetchResult {
                 val status = """{"battery_level":$rawBattery,"working_status":"Pause","error_info":71}"""
                 val row = """{"thing_name":"fixture-a","sub_type":"xs-x8-eu","thing_status":$status}"""
-                server.enqueue(MockResponse().setBody("""{"code":1,"data":{"thing_list":[$row]}}"""))
+                val other = """{"thing_name":"fixture-b","sub_type":"xs-x8-eu","thing_status":{"battery_level":63}}"""
+                server.enqueue(MockResponse().setBody("""{"code":1,"data":{"thing_list":[$row,$other]}}"""))
                 return gateway.fetchThings(session)
             }
 
-            for ((literal, expected) in listOf("0" to 0, "\"0\"" to null, "100" to 100, "\"100\"" to null)) {
-                val inventory = fetch(literal) as InventoryFetchResult.Success
-                val item = inventory.items.single()
+            val expectedReadings = mapOf("0" to 0, "\"0\"" to null, "100" to 100, "\"100\"" to null,
+                "1e2" to 100, "\"01\"" to null)
+            val responses = expectedReadings.keys.associateWith { fetch(it) }
+            assertEquals("Inventory refused valid JSON", emptyList<String>(),
+                responses.filterValues { it !is InventoryFetchResult.Success }.keys.toList())
+            for ((literal, expected) in expectedReadings) {
+                val inventory = responses.getValue(literal) as InventoryFetchResult.Success
+                assertEquals(listOf("fixture-a", "fixture-b"), inventory.items.map { it.thingName })
+                assertEquals(63, inventory.items.last().observation?.batteryPercentage)
+                val item = inventory.items.first()
                 assertEquals("fixture-a", item.thingName)
                 val observation = requireNotNull(item.observation)
                 assertEquals("Battery from $literal", expected, observation.batteryPercentage)
@@ -193,7 +201,7 @@ class OkHttpDeviceInventoryGatewayTest {
             for (malformed in listOf("00", "01", "+0")) {
                 assertEquals(InventoryFetchResult.Failure(ConnectivityError.MalformedPayload), fetch(malformed))
             }
-            assertEquals(7, server.requestCount)
+            assertEquals(expectedReadings.size + 3, server.requestCount)
         } finally {
             server.shutdown()
         }
