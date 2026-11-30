@@ -208,10 +208,10 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+      "candidate_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
       "tests": [],
       "blockers": [],
-      "next_action": "Collect 0fdd2ce full harness and independent delta review, complete both approved Task 7 documents, verify all variants after local integration.",
+      "next_action": "Collect independent final review and required clean candidate harness for the 28 paths at 6b5ee6c; verify the merge parents and integrated variants.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -253,6 +253,20 @@
           "reproduced_on": "22257c8",
           "red_junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-review-races-red-xml",
           "initial_mixed_result": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-review-initial-1513471-xml"
+        },
+        "reviewed_repair_harness": {
+          "sha": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
+          "checks_passed": 15,
+          "debug": 446,
+          "local": 328,
+          "pilot": 427,
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-candidate-runs/obs-0fdd2ce/report.json"
+        },
+        "oracle_supplement": {
+          "rev": "59a64884db51fe9bc854c37ad0358d3be65b1c59",
+          "local": 6,
+          "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-59a6488-Local-focused-xml",
+          "source_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-delta-review-0fdd2ce.md"
         }
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-inspector-review.md"
@@ -265,17 +279,26 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [],
-      "next_action": "Apply the signed detailed contract, path allocation and dependencies in the approval register.",
+      "next_action": "Use the confirmed missing-slot RED and frozen composition tests after the WB-004 path handoff.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "validation": {
+        "baseline_sha": "674ea86447d3b4d8bfa9def5c1bdf8d422526f3c",
+        "frozen_tags": 32,
+        "baseline_tests": 2,
+        "passed": 1,
+        "failed": 1,
+        "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-baseline-674ea86-xml",
+        "historical_scroll_inventory": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-canonical-scroll-inventory.json"
+      }
     },
     {
       "id": "WB-006",
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "43044503b4d9cb4e435f14a94473445bdc1c3cad",
+      "candidate_sha": "d691613a5c7cd0a5b226d5f24dad5ca6234d1f18",
       "tests": [
         {
           "requirement": "WB-006-REQ-01/04",
@@ -283,21 +306,46 @@
           "oracle": "Same target, reader consent enables Connect while identity stays unverified and five physical controls stay disabled.",
           "variant": "local",
           "result": "PASS"
+        },
+        {
+          "requirement": "WB-006-REQ-03",
+          "validation_id": "WB-006-VAL-03",
+          "case": "OfflineSelectionTelemetryTest",
+          "oracle": "Reject disconnected, preselection and obsolete callbacks after A/B/A. Accept a fresh binding and preserve the connection generation.",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Offline fixture only"
         }
       ],
       "blockers": [
         "MODEL-EVIDENCE"
       ],
-      "next_action": "Retain U01/U11 for real binding. Verify synthetic target switch and stale completion with WB-012.",
-      "integration": "LOCAL_BATCH_63dffd0",
+      "next_action": "Keep U01/U11 physical binding gated. Verify the combined integration and reconcile remaining fresh/expired command identity cases.",
+      "integration": "LOCAL_BATCH_7cd694c",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "review": "Independent review found no blocking change in disclosure; identity mismatch, freshness and delayed completion are separate obligations.",
       "validation": {
         "targeted_local": 20,
         "failures": 0,
-        "skipped": 0
-      }
+        "skipped": 0,
+        "fixture_selection": {
+          "rev": "d691613a5c7cd0a5b226d5f24dad5ca6234d1f18",
+          "start": "8b2d774a1698df6ba3406d2049580bb9373e3fe8",
+          "debug": 415,
+          "pilot": 396,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-d691613.json",
+          "initial_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-5cc70b7-review.md",
+          "independent_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-d691613-review.md"
+        }
+      },
+      "integration_sha": "7cd694c69b32eb6e2dc063d168edeb074ea2b37c"
     },
     {
       "id": "WB-007",
@@ -2079,6 +2127,48 @@
       "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-review-focus-0fdd2ce-xml",
       "fix": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
       "status": "FIX_IN_VERIFICATION"
+    },
+    {
+      "id": "WB-006-DEF-ABA",
+      "feature": "WB-006",
+      "severity": "MEDIUM",
+      "requirement": "WB-006-REQ-03 (offline fixture)",
+      "symptom": "A delayed reading overwrote A after switching to B and back.",
+      "root_cause": "Delivery checked only connection generation and the current name.",
+      "regression": "OfflineSelectionTelemetryTest.delayedReadingCannotOverwriteAReopenedDeviceSelection",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-selection-red-50841a5-xml",
+      "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-d691613.json",
+      "fix": "5cc70b793d21f93816098177eeaf1e7c653b096c",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-d691613-review.md",
+      "status": "LOCALLY_INTEGRATED"
+    },
+    {
+      "id": "WB-006-DEF-DISCONNECTED",
+      "feature": "WB-006",
+      "severity": "MEDIUM",
+      "requirement": "WB-006-REQ-03 (offline fixture)",
+      "symptom": "The fixture accepted a selected-device reading without an active connection.",
+      "root_cause": "Delivery omitted the active connected epoch check.",
+      "regression": "OfflineSelectionTelemetryTest.selectingAnItemWithoutAnActiveConnectionCannotPublishReadings",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-selection-red-50841a5-xml",
+      "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-d691613.json",
+      "fix": "5cc70b793d21f93816098177eeaf1e7c653b096c",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-d691613-review.md",
+      "status": "LOCALLY_INTEGRATED"
+    },
+    {
+      "id": "WB-006-DEF-FIRST-SELECTION",
+      "feature": "WB-006",
+      "severity": "MEDIUM",
+      "requirement": "WB-006-REQ-03 (offline fixture)",
+      "symptom": "A queued connection-only reading could target a device first selected after capture.",
+      "root_cause": "Connect reserved the following selection generation when no device was selected.",
+      "regression": "OfflineSelectionTelemetryTest.aConnectionCannotReserveTelemetryForAFutureSelection",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-5da6ad9-red-xml",
+      "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-d691613.json",
+      "fix": "d691613a5c7cd0a5b226d5f24dad5ca6234d1f18",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-d691613-review.md",
+      "status": "LOCALLY_INTEGRATED"
     }
   ],
   "approval_register": "approval-register.md",
