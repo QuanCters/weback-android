@@ -1,5 +1,6 @@
 package com.weback.robot.app.local
 
+import com.weback.robot.core.DispatcherProvider
 import com.weback.robot.core.MonotonicClock
 import com.weback.robot.core.OfflineAppContainer
 import com.weback.robot.core.AppContainerDependency
@@ -12,7 +13,16 @@ import com.weback.robot.protocol.local.LocalTelemetryStreamSource
 import com.weback.robot.protocol.local.codec.HoslamTestFixtures
 import com.weback.robot.testutils.TestDispatcherProvider
 import com.weback.robot.ui.map.MapViewModel
+import kotlin.coroutines.CoroutineContext
+import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Delay
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.InternalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
@@ -119,6 +129,127 @@ class ReplayClockRepositoryTest {
         assertEquals(LocalMapTerminalReason.NONE, it.state.terminalReason)
         assertEquals(SyntheticReplayPlaybackState.PAUSED, it.state.replayState)
         assertEquals(1L, it.state.mapCount)
+    }
+
+    @OptIn(InternalCoroutinesApi::class)
+    @Test fun rep005_pausedSchedulerDoesNotPoll() = runTest {
+        val testDispatcher = StandardTestDispatcher(testScheduler)
+        var scheduledDelays = 0
+        val observed = object : CoroutineDispatcher(), Delay by testDispatcher {
+            override fun dispatch(context: CoroutineContext, block: Runnable) {
+                testDispatcher.dispatch(context, block)
+            }
+            override fun scheduleResumeAfterDelay(timeMillis: Long, continuation: CancellableContinuation<Unit>) {
+                scheduledDelays++
+                testDispatcher.scheduleResumeAfterDelay(timeMillis, continuation)
+            }
+        }
+        val provider = object : DispatcherProvider {
+            override val main = observed
+            override val io = observed
+            override val default = observed
+        }
+        val stream = MutableSharedFlow<LocalTelemetryEvent>()
+        val source = object : LocalTelemetryStreamSource {
+            override val sourceKind = LocalTelemetrySourceKind.SYNTHETIC_REPLAY
+            override fun openStream() = stream
+            override fun close() = Unit
+        }
+        LocalMapRepository(source, provider, MonotonicClock { 0L }).use { repo ->
+            repo.startSession()
+            testScheduler.runCurrent()
+            stream.emit(LocalTelemetryEvent.Connected())
+            stream.emit(LocalTelemetryEvent.BytesChunk(HoslamTestFixtures.buildMapFrameBytes(1, 1, byteArrayOf(1))))
+            testScheduler.runCurrent()
+            assertEquals(1L, repo.state.value.mapCount)
+            assertTrue(scheduledDelays > 0)
+            repo.pauseReplay()
+            testScheduler.runCurrent()
+            val delaysAtPause = scheduledDelays
+            testScheduler.advanceTimeBy(60000)
+            testScheduler.runCurrent()
+            assertEquals(SyntheticReplayPlaybackState.PAUSED, repo.state.value.replayState)
+            assertEquals(delaysAtPause, scheduledDelays)
+        }
+    }
+
+    @Test fun rep040_alreadyDispatchedCallbackCannotEnterRestartedGeneration() = runTest {
+        val callbacks = mutableListOf<FlowCollector<LocalTelemetryEvent>>()
+        val source = object : LocalTelemetryStreamSource {
+            override val sourceKind = LocalTelemetrySourceKind.SYNTHETIC_REPLAY
+            override fun openStream() = object : Flow<LocalTelemetryEvent> {
+                override suspend fun collect(collector: FlowCollector<LocalTelemetryEvent>) {
+                    callbacks.add(collector)
+                    awaitCancellation()
+                }
+            }
+            override fun close() = Unit
+        }
+        val provider = TestDispatcherProvider(StandardTestDispatcher(testScheduler))
+        LocalMapRepository(source, provider, MonotonicClock { 0L }).use { repo ->
+            repo.startSession()
+            testScheduler.runCurrent()
+            callbacks.single().emit(LocalTelemetryEvent.Connected())
+            repo.restartReplay()
+            testScheduler.runCurrent()
+            assertEquals(2, callbacks.size)
+            val restarted = repo.state.value
+            callbacks.first().emit(LocalTelemetryEvent.Connected())
+            assertEquals(restarted, repo.state.value)
+            callbacks.last().emit(LocalTelemetryEvent.Connected())
+            assertEquals(LocalMapConnectionState.WAITING_FOR_MAP, repo.state.value.connectionState)
+        }
+    }
+
+    @Test fun concreteReplayResumesWithQueuedMapAndEof() {
+        verifyPausedConcreteDelivery(loadFails = false)
+    }
+
+    @Test fun concreteReplayResumesWithTypedLoadFailure() {
+        verifyPausedConcreteDelivery(loadFails = true)
+    }
+
+    private fun verifyPausedConcreteDelivery(loadFails: Boolean) {
+        val producer = TestCoroutineScheduler()
+        val consumer = TestCoroutineScheduler()
+        val frame = HoslamTestFixtures.buildMapFrameBytes(1, 1, byteArrayOf(13))
+        var reads = 0
+        val source = SyntheticReplayTelemetrySource(
+            fixtureBytesProvider = {
+                reads++
+                if (loadFails) throw java.io.IOException()
+                frame
+            },
+            expectedSha256Hex = null,
+            ioDispatcher = StandardTestDispatcher(producer),
+            stepDelayMs = 0
+        )
+        val provider = TestDispatcherProvider(StandardTestDispatcher(consumer))
+        LocalMapRepository(source, provider, MonotonicClock { 0L }).use { repo ->
+            repo.startSession()
+            consumer.runCurrent()
+            producer.runCurrent()
+            repo.pauseReplay()
+            consumer.runCurrent()
+            assertEquals(1, reads)
+            assertEquals(SyntheticReplayPlaybackState.PAUSED, repo.state.value.replayState)
+            assertEquals(0L, repo.state.value.mapCount)
+            repo.playOrResumeReplay()
+            repeat(4) {
+                producer.runCurrent()
+                consumer.runCurrent()
+            }
+            assertEquals(1, reads)
+            val state = repo.state.value
+            if (loadFails) {
+                assertEquals(LocalMapTerminalReason.ASSET_LOAD_FAILED, state.terminalReason)
+                assertEquals(SyntheticReplayPlaybackState.FAILED, state.replayState)
+            } else {
+                assertEquals(1L, state.mapCount)
+                assertEquals(LocalMapTerminalReason.REMOTE_EOF, state.terminalReason)
+                assertEquals(SyntheticReplayPlaybackState.COMPLETED, state.replayState)
+            }
+        }
     }
 
     @Test fun rep007p_strictStaleBoundaryAfterPause() = ReplayClockFixture().use {

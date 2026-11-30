@@ -25,6 +25,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.buffer
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -206,8 +208,11 @@ class LocalMapRepository(
             }
         }
         collectionJob = scope.launch {
-            sourceToCollect.openStream().collect { event ->
-                handleStreamEvent(startedGen, event)
+            val stream = sourceToCollect.openStream()
+            if (sourceToCollect is SyntheticReplayTelemetrySource) {
+                stream.buffer(0).collect { event -> deliverFixtureEvent(startedGen, event) }
+            } else {
+                stream.collect { event -> handleStreamEvent(startedGen, event) }
             }
         }
     }
@@ -379,6 +384,21 @@ class LocalMapRepository(
     private fun closeActiveLiveSourceLocked() {
         if (activeSource.sourceKind != LocalTelemetrySourceKind.SYNTHETIC_REPLAY) {
             activeSource.close()
+        }
+    }
+
+    private suspend fun deliverFixtureEvent(generation: Long, event: LocalTelemetryEvent) {
+        while (true) {
+            synchronized(stateLock) {
+                if (closed || generation != activeGenerationId) return
+                if (event is LocalTelemetryEvent.Connected ||
+                    _state.value.replayState != SyntheticReplayPlaybackState.PAUSED
+                ) {
+                    handleStreamEvent(generation, event)
+                    return
+                }
+            }
+            state.first { it.sessionGeneration != generation || it.replayState != SyntheticReplayPlaybackState.PAUSED }
         }
     }
 
