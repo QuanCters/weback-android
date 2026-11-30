@@ -1,21 +1,28 @@
 package com.weback.robot.ui.history
 
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.weback.robot.MainActivity
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class CleaningHistoryPanelTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    private fun showPanel(content: @Composable () -> Unit) {
+        compose.activityRule.scenario.onActivity { activity -> activity.setContent(content = content) }
+    }
 
     @Test fun sampleDetailsPagingAndConfirmedRemoval() {
-        compose.setContent { CleaningHistoryPanel("selected") }
+        showPanel { CleaningHistoryPanel("selected") }
         compose.onNodeWithText("Cleaning history is not available for this device.").assertIsDisplayed()
         compose.onNodeWithText("View sample history").performClick()
         compose.onNodeWithText("Source: in-memory fixture · Sample robot").assertIsDisplayed()
@@ -37,7 +44,7 @@ class CleaningHistoryPanelTest {
 
     @Test fun changingDeviceInvalidatesPendingConfirmation() {
         val device = mutableStateOf("first")
-        compose.setContent { CleaningHistoryPanel(device.value) }
+        showPanel { CleaningHistoryPanel(device.value) }
         compose.onNodeWithText("View sample history").performClick()
         compose.onNodeWithText("Run A · 2026-01-01T10:00:00Z").performClick()
         compose.onNodeWithText("Remove sample run").performClick()
