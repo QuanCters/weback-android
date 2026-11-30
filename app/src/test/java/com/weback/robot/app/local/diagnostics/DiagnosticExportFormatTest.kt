@@ -40,6 +40,21 @@ class DiagnosticExportFormatTest {
         }
     }
 
+    @Test fun scalarFieldsAndHistoryEnvelopeFollowTheirRespectiveGrammars() {
+        val scalar = Regex("""[a-z][a-z0-9_]*=(-?[0-9]+|[A-Z][A-Z0-9_]*|NULL)""")
+        val keys = listOf("source_kind", "connection_state", "terminal_reason", "codec_error_code",
+            "stream_error_code", "session_generation", "map_count", "aux_count", "traj_count",
+            "last_frame_width", "last_frame_height", "session_elapsed_ms")
+        val historyLine = "cat=SESSION_START state=CONNECTING gen=8 t=0 map=0 aux=0 traj=0"
+        val lines = DiagnosticSummaryFormatter("Desk 7").format(summary, listOf(historyLine, "invalid")).lines()
+        assertEquals("OBS001-EXPORT-V1", lines.first())
+        val fields = lines.drop(1).take(12)
+        assertEquals(keys, fields.map { it.substringBefore('=') })
+        for (field in fields) assertTrue(field, scalar.matches(field))
+        assertEquals(listOf("operator_label=Desk 7", "history_begin", historyLine, "history_end",
+            "truncated=true", "truncated_reason=HISTORY_LIMIT_OR_INVALID_ENTRY"), lines.drop(13))
+    }
+
     @Test fun newestBoundedWholeHistoryLinesSurviveAndInvalidEntriesAreExcluded() {
         val history = (1..260).map(::event)
         val text = DiagnosticSummaryFormatter().format(summary, history)

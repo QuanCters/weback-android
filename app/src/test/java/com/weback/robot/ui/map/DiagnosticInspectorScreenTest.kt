@@ -67,8 +67,17 @@ class DiagnosticInspectorScreenTest {
             }
         }
         ui.onNodeWithTag("diagnostic_io_failure_notice").assertTextContains("IO_FAILURE does not identify a cause.", substring = true)
+        ui.onNodeWithTag("diagnostic_counters_row_aux_count").assertTextContains("opaque counts only", substring = true)
         ui.onNodeWithTag("diagnostic_counters_row_traj_count").assertTextContains("opaque counts only", substring = true)
         ui.onNodeWithText("Frame counts (session-scoped)").assertExists()
+        for (index in 0..1) {
+            ui.onNodeWithTag("diagnostic_history_list").performScrollToIndex(index)
+            for (word in listOf("pose", "heading", "freshness")) {
+                val claim = hasText(word, substring = true, ignoreCase = true) or
+                    hasContentDescription(word, substring = true, ignoreCase = true)
+                ui.onAllNodes(claim, useUnmergedTree = true).assertCountEquals(0)
+            }
+        }
         assertTrue(copies.isEmpty())
         ui.onNodeWithTag("btn_diagnostic_copy_summary").performClick()
         ui.onNodeWithTag("btn_diagnostic_export_details").performClick()

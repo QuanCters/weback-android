@@ -1,5 +1,12 @@
 package com.weback.robot.app.local.diagnostics
 
+import android.content.Context
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.ClipboardManager
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.test.core.app.ApplicationProvider
+import java.security.MessageDigest
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
@@ -26,7 +33,8 @@ import org.junit.runner.RunWith
 class DiagnosticInspectorSensitiveDataExclusionTest {
     @get:Rule val ui = createComposeRule()
     private val probes = listOf("192.168.51.42", "10.0.0.7:9999", "ab:bc:cd:de:ef",
-        "SSID_TEST_GARAGE", "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJUZXN0In0.TEST", "password=fixture_only_123")
+        "SSID_TEST_GARAGE", "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJUZXN0In0.TEST", "password=fixture_only_123",
+        "2001:db8:1::cafe", "秘密_診断_δοκιμή", "java.io.IOException: fixture-private-detail-927")
     private val scheduler = TestCoroutineScheduler()
     private val events = MutableSharedFlow<LocalTelemetryEvent>(extraBufferCapacity = 8)
     private var elapsed = 1000L
@@ -47,7 +55,21 @@ class DiagnosticInspectorSensitiveDataExclusionTest {
         LocalMapRepository(source, TestDispatcherProvider(StandardTestDispatcher(scheduler)),
             MonotonicClock { elapsed }, sink).use { repo ->
             val inspector = DiagnosticInspectorViewModel(repo)
-            ui.setContent { DiagnosticInspectorScreen(inspector) {} }
+            val root = ApplicationProvider.getApplicationContext<Context>().dataDir
+            fun sandboxFiles() = root.walkTopDown().filter { it.isFile }.associate { file ->
+                file.relativeTo(root).path to MessageDigest.getInstance("SHA-256").digest(file.readBytes()).toList()
+            }
+            val before = sandboxFiles()
+            val writes = mutableListOf<String>()
+            val clipboard = object : ClipboardManager {
+                override fun setText(annotatedString: AnnotatedString) { writes.add(annotatedString.text) }
+                override fun getText(): AnnotatedString? = null
+            }
+            ui.setContent {
+                CompositionLocalProvider(LocalClipboardManager provides clipboard) {
+                    DiagnosticInspectorScreen(inspector) {}
+                }
+            }
 
             fun checkSurfaces() {
                 val state = repo.state.value
@@ -101,6 +123,15 @@ class DiagnosticInspectorSensitiveDataExclusionTest {
                 connect(); event(LocalTelemetryEvent.StreamFailure(failure)); checkSurfaces()
             }
             connect(); repo.stopSession(); checkSurfaces()
+            assertTrue(writes.isEmpty())
+            for (tag in listOf("btn_diagnostic_copy_summary", "btn_diagnostic_export_details")) {
+                ui.onNodeWithTag(tag).performClick()
+                ui.waitForIdle()
+                assertEquals(before, sandboxFiles())
+            }
+            assertEquals(2, writes.size)
+            assertTrue(writes.all { it.startsWith("OBS001-EXPORT-V1\n") })
+            for (probe in probes) assertTrue(writes.none { probe in it })
             assertEquals(LocalMapConnectionState.entries.toSet(), seenStates)
             assertEquals(LocalMapTerminalReason.entries.toSet(), seenReasons)
         }
