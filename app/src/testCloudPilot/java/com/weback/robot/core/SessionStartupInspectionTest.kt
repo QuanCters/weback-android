@@ -265,6 +265,110 @@ class SessionStartupInspectionTest {
         assertEquals("new", disk.record?.jwtToken)
     }
 
+    @Test fun newerChallengeSupersedesOlderSuccessfulReplyAcrossOwners() = runTest {
+        val disk = RecordingStore()
+        val shared = SessionStartupInspection(disk, backgroundScope, StandardTestDispatcher(testScheduler))
+        val reply = CompletableDeferred<Unit>()
+        val sent = mutableListOf<String>()
+        val ordinary = signingOwner(shared, sent) { reply.await() }
+        val restricted = coordinator(shared) { sent += "new" }
+        disk.start.complete(TokenLoadResult.Empty)
+        testScheduler.runCurrent()
+        val old = async(start = CoroutineStart.UNDISPATCHED) { ordinary.signIn(credentials("old")) }
+        assertEquals(AuthFailureReason.ChallengeRequired,
+            (restricted.signIn(credentials("new")) as AuthResult.Failure).reason)
+        reply.complete(Unit)
+        assertTrue(old.await() is AuthResult.Failure)
+        assertEquals(null, disk.record)
+        assertFalse(ordinary.sessionState.value is SessionState.Authenticated)
+        assertEquals(listOf("old", "new"), sent)
+    }
+
+    @Test fun delayedSameAccountWaiterReusesTheCompletedSubmission() = runTest {
+        val disk = RecordingStore()
+        val shared = SessionStartupInspection(disk, backgroundScope, StandardTestDispatcher(testScheduler))
+        val sent = mutableListOf<String>()
+        val owner = signingOwner(shared, sent)
+        val first = async(start = CoroutineStart.UNDISPATCHED) { owner.signIn(credentials("same")) }
+        val held = PausedCaller()
+        val second = async(held, start = CoroutineStart.UNDISPATCHED) { owner.signIn(credentials("same")) }
+        disk.start.complete(TokenLoadResult.Empty)
+        assertTrue(first.await() is AuthResult.Success)
+        val epoch = owner.currentEpoch()
+        held.resume()
+        assertTrue(second.await() is AuthResult.Success)
+        assertEquals(epoch, owner.currentEpoch())
+        assertEquals(listOf("same"), sent)
+        assertEquals(0, disk.clears)
+    }
+
+    @Test fun delayedSameAccountWaiterCannotReturnDurableSuccessAfterLogout() = runTest {
+        val disk = RecordingStore()
+        val shared = SessionStartupInspection(disk, backgroundScope, StandardTestDispatcher(testScheduler))
+        val reply = CompletableDeferred<Unit>()
+        val sent = mutableListOf<String>()
+        val owner = signingOwner(shared, sent) { reply.await() }
+        disk.start.complete(TokenLoadResult.Empty)
+        testScheduler.runCurrent()
+        val first = async(start = CoroutineStart.UNDISPATCHED) { owner.signIn(credentials("same")) }
+        val held = PausedCaller()
+        val second = async(held, start = CoroutineStart.UNDISPATCHED) { owner.signIn(credentials("same")) }
+        reply.complete(Unit)
+        assertTrue(first.await() is AuthResult.Success)
+        assertEquals(LogoutResult.DurableSuccess, owner.signOut())
+        held.resume()
+        assertTrue(second.await() is AuthResult.Failure)
+        assertEquals(SessionState.SignedOut, owner.sessionState.value)
+        assertEquals(listOf("same"), sent)
+        assertEquals(null, disk.record)
+    }
+
+    @Test fun publicRestoreReturnsTheConsumedStartupResult() = runTest {
+        var diskRecord: TokenLoadResult = retained
+        val disk = object : TokenStore {
+            override suspend fun load() = diskRecord
+            override suspend fun clear(): TokenClearResult {
+                diskRecord = TokenLoadResult.Empty
+                return TokenClearResult.Success
+            }
+            override suspend fun save(record: PersistedSessionRecord) = error("Unexpected credential write")
+        }
+        val owner = coordinator(SessionStartupInspection(disk, backgroundScope, StandardTestDispatcher(testScheduler)))
+        testScheduler.runCurrent()
+        assertEquals(TokenLoadResult.Empty, diskRecord)
+        val restored = owner.restoreSession() as? SessionState.ReauthenticationRequired
+        assertEquals(AuthFailureReason.TokenExpiredOrRevoked, restored?.reason)
+    }
+
+    @Test fun closingRestrictedControllerDoesNotCancelOrdinaryStartupInspection() = runTest {
+        val disk = HeldStore()
+        var sends = 0
+        val gateway = object : AuthGateway {
+            override suspend fun signIn(credentials: AuthCredentials): AuthResult {
+                sends++
+                return AuthResult.Failure(AuthFailureReason.ChallengeRequired, "fixture")
+            }
+        }
+        DefaultPilotContainer(
+            context = ApplicationProvider.getApplicationContext<Context>(),
+            dispatcherProvider = TestDispatcherProvider(StandardTestDispatcher(testScheduler)),
+            tokenStoreOverride = disk, authGatewayOverride = gateway
+        ).use { container ->
+            val ordinary = container.sessionCoordinator
+            testScheduler.runCurrent()
+            assertEquals(1, disk.loads)
+            container.pilotSessionController.close()
+            disk.response.complete(retained)
+            testScheduler.runCurrent()
+            assertEquals(AuthFailureReason.TokenExpiredOrRevoked,
+                (ordinary.sessionState.value as? SessionState.ReauthenticationRequired)?.reason)
+            val result = ordinary.signIn(credentials("ordinary"))
+            assertEquals(AuthFailureReason.ChallengeRequired, (result as AuthResult.Failure).reason)
+            assertEquals(1, sends)
+            assertEquals(1, disk.clears)
+        }
+    }
+
     private class RecordingStore : TokenStore {
         val start = CompletableDeferred<TokenLoadResult>()
         var record: PersistedSessionRecord? = null
