@@ -220,8 +220,52 @@ class OkHttpDeviceInventoryGatewayTest {
         }
     }
 
+    @Test
+    fun validatesEachBatteryOccurrenceBeforeProjectingAReading() = runTest {
+        withInventoryServer { server, fetch ->
+            val readings = listOf("7", "1.")
+            for (order in listOf(readings, readings.reversed())) {
+                val fields = order.joinToString(",") { """"battery_level":$it""" }
+                val row = """{"thing_name":"fixture","thing_status":{$fields}}"""
+                server.enqueue(MockResponse().setBody("""{"code":1,"data":{"thing_list":[$row]}}"""))
+                assertEquals(InventoryFetchResult.Failure(ConnectivityError.MalformedPayload), fetch())
+            }
+        }
+    }
+
+    @Test
+    fun quotedBatteryRequiresWellFormedUtf8() = runTest {
+        withInventoryServer { server, fetch ->
+            val prefix = """{"code":1,"data":{"thing_list":[{"thing_name":"fixture","thing_status":{"battery_level":""""
+            val suffix = """"}}]}}"""
+            val invalid = okio.Buffer().writeUtf8(prefix).writeByte(0xff).writeUtf8(suffix)
+            server.enqueue(MockResponse().setBody(invalid))
+            assertEquals(InventoryFetchResult.Failure(ConnectivityError.MalformedPayload), fetch())
+
+            server.enqueue(MockResponse().setBody(prefix + "\uFFFD" + suffix))
+            val valid = fetch() as InventoryFetchResult.Success
+            assertEquals(null, valid.items.single().observation?.batteryPercentage)
+        }
+    }
+
     private suspend fun withBatteryInventory(
         check: suspend (suspend (String) -> InventoryFetchResult, MockWebServer) -> Unit
+    ) {
+        withInventoryServer { server, fetchQueued ->
+            suspend fun fetch(rawBattery: String): InventoryFetchResult {
+                val status = """{"battery_level":$rawBattery,"working_status":"Pause","error_info":71}"""
+                val row = """{"thing_name":"fixture-a","sub_type":"xs-x8-eu","thing_status":$status}"""
+                val other = """{"thing_name":"fixture-b","sub_type":"xs-x8-eu","thing_status":{"battery_level":63}}"""
+                server.enqueue(MockResponse().setBody("""{"code":1,"data":{"thing_list":[$row,$other]}}"""))
+                return fetchQueued()
+            }
+
+            check(::fetch, server)
+        }
+    }
+
+    private suspend fun withInventoryServer(
+        check: suspend (MockWebServer, suspend () -> InventoryFetchResult) -> Unit
     ) {
         val server = MockWebServer()
         server.start(InetAddress.getByName("127.0.0.1"), 0)
@@ -234,15 +278,7 @@ class OkHttpDeviceInventoryGatewayTest {
             )
             val session = SessionCredentials("fixture", "http://127.0.0.1:$port/api",
                 "ws://127.0.0.1:$port/ws", "fixture", 3600L, 0L)
-            suspend fun fetch(rawBattery: String): InventoryFetchResult {
-                val status = """{"battery_level":$rawBattery,"working_status":"Pause","error_info":71}"""
-                val row = """{"thing_name":"fixture-a","sub_type":"xs-x8-eu","thing_status":$status}"""
-                val other = """{"thing_name":"fixture-b","sub_type":"xs-x8-eu","thing_status":{"battery_level":63}}"""
-                server.enqueue(MockResponse().setBody("""{"code":1,"data":{"thing_list":[$row,$other]}}"""))
-                return gateway.fetchThings(session)
-            }
-
-            check(::fetch, server)
+            check(server) { gateway.fetchThings(session) }
         } finally {
             server.shutdown()
         }
