@@ -186,7 +186,7 @@ class OkHttpDeviceInventoryGateway(
     }
 
     private fun parseBody(rawBody: String, receivedAtElapsedMs: Long): InventoryFetchResult {
-        if (!StrictJsonKeyUniquenessValidator.hasUniqueObjectKeys(rawBody)) {
+        if (!StrictJsonKeyUniquenessValidator.hasUniqueObjectKeys(rawBody, countEmptyContainers = true)) {
             return InventoryFetchResult.Failure(ConnectivityError.MalformedPayload)
         }
         val parsed = try {
