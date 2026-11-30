@@ -363,11 +363,11 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "c60182a816d1af7bce46bf543753a8f75cc39d03",
+      "candidate_sha": "eae82748e6b38ed5aa18b4b48a580d6273857115",
       "tests": [],
       "blockers": [],
-      "next_action": "Measure scrollable control target, empty map on background and rotation, and the session-limit portrait dock. Keep bb628dd outside integration.",
-      "integration": "NOT_RUN",
+      "next_action": "Reconcile signed UX task acceptance with integrated geometry and accessibility cases; record human TalkBack and screenshot assurance separately.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
@@ -676,11 +676,15 @@
               "passed": 70,
               "preserved": 67
             }
-          }
+          },
+          "terminal_disposition": "LOCALLY_VERIFIED",
+          "terminal_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-eae8274-review.md",
+          "terminal_integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-96a7a5e.json"
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-f3bf213-review.md"
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-eae8274-review.md",
+      "integration_sha": "96a7a5e9c883119b92724f20f0903a703e2770a3"
     },
     {
       "id": "WB-006",
@@ -1088,7 +1092,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Verify the inventory representation against numeric, quoted and malformed battery fields using loopback responses.",
+      "next_action": "Reproduce and fix underflow, integer wraparound and raw control syntax in read-only inventory telemetry.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -1176,7 +1180,17 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-inventory-e2f8a9e-Pilot.json"
           ],
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-e2f8a9e-review.md",
-          "disposition": "REVIEW_HOLD"
+          "disposition": "REVIEW_HOLD",
+          "two_row_repair": {
+            "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-numbers-8169fc7-red-failed-xml",
+            "candidate": "b9407050686d01373a18db1f9f4317ad23b5af32",
+            "reports": [
+              "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-inventory-b940705-Debug.json",
+              "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-inventory-b940705-Pilot.json"
+            ],
+            "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-b940705-review.md",
+            "disposition": "REVIEW_HOLD"
+          }
         }
       },
       "integration_sha": "3a0a71b0e04d6db28f58e64bd9178638ee4f4d82"
@@ -3262,6 +3276,6 @@
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
   "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
-  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-beac112.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-96a7a5e.json",
   "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }
