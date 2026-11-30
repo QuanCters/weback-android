@@ -263,6 +263,22 @@ class Ux001LayoutTest {
         assertTrue("Restart Replay overflows its text box", !label.hasVisualOverflow)
     }
 
+    @Test @Config(qualifiers = "w780dp-h360dp-land-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun enlargedDockKeepsBothSecurityFactsPinnedAboveBothPanes() {
+        renderLandscape(780, 360, 2f)
+        val dock = ui.onNodeWithTag("source_state_dock").getUnclippedBoundsInRoot()
+        val rail = ui.onNodeWithTag("local_live_controls_card").getUnclippedBoundsInRoot()
+        assertTrue("Dock must span the right rail", dock.right >= rail.right)
+        for (text in listOf("⚠ unauthenticated • unencrypted • receive-only", "App-level controls only")) {
+            val node = ui.onNodeWithText(text).assertIsDisplayed()
+                .assert(hasAnyAncestor(hasTestTag("source_state_dock")))
+            val layouts = mutableListOf<TextLayoutResult>()
+            node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            assertTrue("Clipped dock text: $text", !layouts.single().hasVisualOverflow)
+        }
+    }
+
     private fun renderLandscape(width: Int, height: Int, scale: Float) {
         val state = MapViewModel.mapToUiState(LocalMapRepositoryState(
             connectionState = LocalMapConnectionState.STREAMING,
