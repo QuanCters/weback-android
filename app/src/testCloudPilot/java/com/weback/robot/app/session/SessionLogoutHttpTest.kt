@@ -168,7 +168,10 @@ class SessionLogoutHttpTest {
             server.enqueue(MockResponse().setBody("""{"code":1,"data":{"api_url":"$base/api","wss_url":"$ws/ws","region_name":"us","jwt_token":"fixture","expired_time":3600}}"""))
             val first = """{"code":1,"data":{"thing_list":[{"thing_name":"first","sub_type":"xs-x8-eu"}]}}"""
             server.enqueue(MockResponse().setBody(first))
-            server.enqueue(MockResponse().setBody(first.replace("first", "late")).throttleBody(1, 200, TimeUnit.MILLISECONDS))
+            // MockWebServer throttles request and response bodies. The inventory request fits
+            // in one burst. Trailing JSON whitespace keeps the response open after its first burst.
+            val late = first.replace("first", "late") + " ".repeat(4096)
+            server.enqueue(MockResponse().setBody(late).throttleBody(64, 250, TimeUnit.MILLISECONDS))
             val auth = OkHttpAuthGateway(RegionEndpointRouter(globalOverrideUrl = "$base/prod/oauth"), trust, authClock = clock)
             val store = RecordingStore()
             val session = SessionCoordinator(auth, store,
