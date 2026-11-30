@@ -223,7 +223,8 @@ class SessionCoordinator(
             }
 
             val gatewayResult = try {
-                withContext(callsForEpoch(attemptEpoch)) { authGateway.signIn(credentials) }
+                val calls = SessionHttpCalls(httpCalls, attemptEpoch, startup?.let { it::admitLoginCall })
+                withContext(calls) { authGateway.signIn(credentials) }
             } finally {
                 credentials.wipeSecret()
             }

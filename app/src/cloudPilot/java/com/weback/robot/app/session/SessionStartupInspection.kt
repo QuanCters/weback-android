@@ -56,6 +56,10 @@ internal class SessionStartupInspection(
         !needsCleanup || withContext(io) { clearStore() } is TokenClearResult.Success
     }
 
+    suspend fun admitLoginCall(register: () -> Boolean): Boolean = writes.withLock {
+        !needsCleanup && register()
+    }
+
     fun nextSubmission() = synchronized(submissionLock) { ++latestSubmission }
 
     fun <T> withCurrentSubmission(submission: Long, action: () -> T): T? =
