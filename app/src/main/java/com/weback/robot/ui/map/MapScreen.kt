@@ -46,6 +46,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.traversalIndex
@@ -286,7 +289,7 @@ private fun SourceStateDock(
                 style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
         }
         val state: @Composable (Modifier) -> Unit = { modifier ->
-            Text(stateLabel, modifier.testTag("local_map_state_label"),
+            Text(stateLabel, modifier.testTag("local_map_state_label").semantics { liveRegion = LiveRegionMode.Polite },
                 style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         }
         val age: @Composable () -> Unit = {
@@ -410,6 +413,8 @@ private fun StatusTruthfulnessCard(uiState: LocalMapUiState) {
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
+            Text(stringResource(R.string.local_map_status_detail_title),
+                modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
             Text(
                 text = uiState.connectionStateLabel,
                 style = MaterialTheme.typography.titleSmall
@@ -429,13 +434,19 @@ private fun StatusTruthfulnessCard(uiState: LocalMapUiState) {
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.testTag("local_map_counters_label")
             )
+            val liveFrame = uiState.sourceKind == com.weback.robot.protocol.local.LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY &&
+                uiState.connectionState == LocalMapConnectionState.STREAMING
+            val spokenSummary = stringResource(
+                if (liveFrame) R.string.local_map_spoken_live else R.string.local_map_spoken_not_live,
+                uiState.accessibilitySummary
+            )
             Text(
                 text = uiState.accessibilitySummary,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .testTag("local_map_a11y_summary")
-                    .semantics { contentDescription = uiState.accessibilitySummary }
+                    .semantics { contentDescription = spokenSummary }
             )
         }
     }
@@ -460,6 +471,7 @@ private fun SyntheticReplayControlsCard(
         ) {
             Text(
                 text = stringResource(id = R.string.local_replay_controls_title),
+                modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleMedium
             )
             val playLabel = stringResource(if (uiState.replayState == SyntheticReplayPlaybackState.PAUSED) {
@@ -497,6 +509,7 @@ private fun LiveLanControlsCard(
         ) {
             Text(
                 text = "Local LAN Read-Only HOSLAM Stream (Fixed Port ${uiState.targetPort})",
+                modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
@@ -570,6 +583,7 @@ private fun UnsupportedCapabilitiesCard() {
         ) {
             Text(
                 text = stringResource(id = R.string.local_unsupported_section_title),
+                modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleMedium
             )
             Text(

@@ -76,4 +76,7 @@
     <string name="local_live_dock_warning_short">⚠ unauthenticated • unencrypted • receive-only</string>
     <string name="local_replay_dock_info">ⓘ No network socket is open during replay</string>
     <string name="map_retained_frame_notice">STALE — last received frame retained</string>
+    <string name="local_map_status_detail_title">Map Status Detail</string>
+    <string name="local_map_spoken_live">LIVE map observation. %1$s</string>
+    <string name="local_map_spoken_not_live">NOT LIVE. %1$s</string>
 </resources>
