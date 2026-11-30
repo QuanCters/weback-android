@@ -363,7 +363,7 @@
       "candidate_sha": "44aa70a1c21df5e0518376cbddd1d53fb9565330",
       "tests": [],
       "blockers": [],
-      "next_action": "Verify visible landscape raster height and Restart Replay text layout. Re-review the exact repaired candidate.",
+      "next_action": "Resolve enlarged landscape, pinned isolation disclosure, pixel rounding and conformance audit before re-review.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -471,6 +471,12 @@
           "worker": 51185,
           "exit": 1,
           "result": "HTTP 429 before final disposition; landscape raster and compact Restart Replay findings require reproduction."
+        },
+        "review_55c9ba1": {
+          "disposition": "HOLD",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-55c9ba1-review.md",
+          "landscape_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-enlarged-2a44d63-failed-xml",
+          "local": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-conformance-55c9ba1-Local.json"
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
@@ -695,7 +701,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "63e504de030124c8b9338d06947bec69f5b2b01e",
+      "candidate_sha": "7f46e28bb5d6d84e08029467943b2687d43b19ed",
       "tests": [
         {
           "requirement": "WB-008-REQ-01",
@@ -709,10 +715,24 @@
         }
       ],
       "blockers": [],
-      "next_action": "Run combined candidate checks. Reconcile remaining list, selection and unsupported management criteria.",
-      "integration": "LOCAL_INTEGRATION_dd6188b_DEBUG_LOCAL_PILOT_PASS",
+      "next_action": "Continue unsupported management and delayed-selection validation.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "integration_sha": "8ddb370334c1788efdbd60ef5f6638dd06e9af69",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-7f46e28-wb012-683cdc4-review.md",
+      "validation": {
+        "reviewed_batch_8ddb370": {
+          "candidate": "7f46e28",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-7f46e28-wb012-683cdc4-review.md",
+          "validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-fields-7f46e28-Debug.json",
+          "branch_pass_utc": "2026-11-30T10:48:59.230217+00:00",
+          "review_utc": "2026-11-30T10:53:52.506377+00:00",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8ddb370.json",
+          "verified_utc": "2026-11-30T10:59:07.914264+00:00",
+          "elapsed_branch_pass_to_integration_seconds": 609
+        }
+      }
     },
     {
       "id": "WB-009",
@@ -754,7 +774,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "fccf462f16b20a9938cdac024be2326e08780dd4",
+      "candidate_sha": "d0e79432421c3516236c711a9af848da0ad680a5",
       "tests": [
         {
           "requirement": "WB-010-REQ-01",
@@ -806,11 +826,11 @@
         }
       ],
       "blockers": [],
-      "next_action": "Collect independent re-review at 4eaed3c before local integration.",
+      "next_action": "Reconcile HOSLAM-only unavailability and remaining catalog acceptance against this verified telemetry delivery.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-fccf462-review.md",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-receipt-d0e7943-review.md",
       "validation": {
         "targetedDebug": {
           "tests": 38,
@@ -836,10 +856,10 @@
           "apks": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-b53ab33-recovered-apks.sha256"
         },
         "field_observations": {
-          "candidate": "230d44d384cdc5aedc80ad2c8a2534ff246c61ad",
+          "candidate": "d0e79432421c3516236c711a9af848da0ad680a5",
           "pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-observation-230d44d-Pilot.json",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-fields-230d44d-review.md",
-          "disposition": "REPAIR_REQUIRED",
+          "disposition": "LOCALLY_VERIFIED",
           "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-observation-cbbd11c-failed-xml",
           "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-observation-230d44d-Debug.json",
           "previous_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-fields-39e990e-review.md",
@@ -852,10 +872,28 @@
               "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-binding-4eaed3c-Debug.json"
             },
             "branch_pass_utc": "2026-11-30T10:30:55.645692+00:00"
-          }
+          },
+          "prior_holds": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-fields-230d44d-review.md",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-binding-4eaed3c-review.md"
+          ],
+          "final_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-receipt-d0e7943-review.md",
+          "receipt_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-receipt-f511691-failed-xml",
+          "receipt_green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-receipt-d0e7943-Pilot.json",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8ddb370.json"
+        },
+        "reviewed_batch_8ddb370": {
+          "candidate": "d0e7943",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-receipt-d0e7943-review.md",
+          "validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-receipt-d0e7943-Debug.json",
+          "branch_pass_utc": "2026-11-30T10:45:20.785453+00:00",
+          "review_utc": "2026-11-30T10:52:16.190411+00:00",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8ddb370.json",
+          "verified_utc": "2026-11-30T10:59:07.914264+00:00",
+          "elapsed_branch_pass_to_integration_seconds": 827
         }
       },
-      "integration_sha": "b53ab338a26169f87dfc2da9de70a47dacc414e4"
+      "integration_sha": "8ddb370334c1788efdbd60ef5f6638dd06e9af69"
     },
     {
       "id": "WB-011",
@@ -897,7 +935,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "3fa361ca753748abdd7304ed3f1e3272218deedc",
+      "candidate_sha": "683cdc43763a103ab78b042bce2d0ee0f6c2aae5",
       "tests": [
         {
           "requirement": "WB-012-REQ-02",
@@ -947,11 +985,11 @@
         }
       ],
       "blockers": [],
-      "next_action": "Add a positive pilot transport call counter. Four fixture setups currently reach two command-time states.",
+      "next_action": "Continue outstanding dispatch criteria under the signed command and simulator contracts.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb012-3fa361c-review.md",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-7f46e28-wb012-683cdc4-review.md",
       "validation": {
         "targetedDebug": {
           "tests": 48,
@@ -970,6 +1008,16 @@
           "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb012-gates-b46bb8c-Debug.json",
           "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb012-gates-b46bb8c-Pilot.json",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb012-b46bb8c-review.md"
+        },
+        "reviewed_batch_8ddb370": {
+          "candidate": "683cdc4",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-7f46e28-wb012-683cdc4-review.md",
+          "validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb012-selected-683cdc4-Debug.json",
+          "branch_pass_utc": "2026-11-30T10:49:15.693320+00:00",
+          "review_utc": "2026-11-30T10:53:52.506377+00:00",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8ddb370.json",
+          "verified_utc": "2026-11-30T10:59:07.914264+00:00",
+          "elapsed_branch_pass_to_integration_seconds": 592
         }
       },
       "integrated_validation": {
@@ -1012,7 +1060,7 @@
         "policy_changed": false,
         "evidence": "wb-012-purity/artifacts/verification/wb012-dd6188b/report.json"
       },
-      "integration_sha": "ebfdcdc3ea114ce2a0928c8618ef73fd57e110a4"
+      "integration_sha": "8ddb370334c1788efdbd60ef5f6638dd06e9af69"
     },
     {
       "id": "WB-013",
@@ -1401,16 +1449,28 @@
       "candidate_sha": "a007b5b464885a7a78223e815c2c2dee662bf807",
       "tests": [],
       "blockers": [],
-      "next_action": "Complete original local regression selection and obtain independent review.",
-      "integration": "NOT_RUN",
+      "next_action": "VAL-01 verified on the receive-only map. Protocol evidence required for positive Locate and its VAL-02/03 outcomes.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
         "receive_only_locate": {
           "setup_failure": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-unavailable-0aba5f2-failed-xml",
           "focused": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-consent-a007b5b.json"
+        },
+        "reviewed_batch_8ddb370": {
+          "candidate": "a007b5b",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-a007b5b-review.md",
+          "validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-consent-original-a007b5b.json",
+          "branch_pass_utc": "2026-11-30T10:35:56.646413+00:00",
+          "review_utc": "2026-11-30T10:43:11.534605+00:00",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8ddb370.json",
+          "verified_utc": "2026-11-30T10:59:07.914264+00:00",
+          "elapsed_branch_pass_to_integration_seconds": 1391
         }
-      }
+      },
+      "integration_sha": "8ddb370334c1788efdbd60ef5f6638dd06e9af69",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-a007b5b-review.md"
     },
     {
       "id": "WB-016",
@@ -2774,6 +2834,28 @@
       "fix": "89e936e47ee2f2e5001449eb22ce4fa127679275",
       "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-03245c2-fresh.json",
       "status": "FIXED_REVIEWED_LOCAL"
+    },
+    {
+      "id": "WB-010-DEF-FIRST-SELECTION",
+      "feature": "WB-010",
+      "requirement": "WB-010-VAL-02",
+      "root_cause": "Generation capture dropped the first same-epoch selection or inherited an earlier epoch.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-late-selection-230d44d-failed-xml",
+      "fix": "4eaed3c3761f39369b84c83433c926301d4540f2",
+      "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-binding-4eaed3c-Pilot.json",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8ddb370.json",
+      "status": "FIXED_REVIEWED_LOCAL"
+    },
+    {
+      "id": "WB-010-DEF-RECEIPT-BINDING",
+      "feature": "WB-010",
+      "requirement": "WB-010-VAL-02",
+      "root_cause": "Predicted first selection could claim an earlier report, consume an empty selection, and skip ordinary socket activity.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-receipt-f511691-failed-xml",
+      "fix": "d0e79432421c3516236c711a9af848da0ad680a5",
+      "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-receipt-d0e7943-Pilot.json",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8ddb370.json",
+      "status": "FIXED_REVIEWED_LOCAL"
     }
   ],
   "approval_register": "approval-register.md",
@@ -2794,6 +2876,6 @@
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
   "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
-  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-b53ab33-recovered.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8ddb370.json",
   "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }
