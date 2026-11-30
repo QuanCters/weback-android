@@ -13,7 +13,7 @@
     {
       "id": "WB-002",
       "transport": "LOCAL_READ_ONLY",
-      "basis": "Manual LAN observation receives raster frames. Historical reception used an available WAN."
+      "basis": "Raster frames were received over LAN while WAN was available."
     },
     {
       "id": "WB-003",
@@ -113,7 +113,7 @@
     {
       "id": "WB-022",
       "transport": "CLOUD_REQUIRED",
-      "basis": "The cloud map feature consumes an approved cloud source. LAN raster observation is tracked separately in WB-002."
+      "basis": "The mock viewer displays a packaged fixture. Live cloud ingestion requires a verified cloud source."
     },
     {
       "id": "WB-023",
