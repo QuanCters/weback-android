@@ -1,19 +1,33 @@
 package com.weback.robot.protocol.ws
 
+import com.weback.robot.core.AuthMonotonicClock
 import com.weback.robot.domain.model.ConnectionState
 import com.weback.robot.domain.model.ConnectivityError
 import com.weback.robot.domain.model.DeviceInventoryItem
+import com.weback.robot.domain.pilot.PilotFieldObservation
+import com.weback.robot.domain.pilot.ReceivedPilotField
+import com.weback.robot.domain.pilot.PilotTelemetrySource
+import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.domain.model.SessionCredentials
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+internal data class OfflineTelemetryFields(
+    val battery: Int? = null,
+    val mode: RobotMode? = null,
+    val error: Int? = null
+)
+
 /**
  * Deterministic in-process fixture WebSocket transport used by offline mode (`DefaultAppContainer`)
  * without live sockets or network permissions.
  */
-class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
+class OfflineFixtureRealtimeTransport(
+    private val clock: AuthMonotonicClock = AuthMonotonicClock { System.nanoTime() / 1_000_000L },
+    private val emitPackagedPilotReport: Boolean = false
+) : RealtimeSessionTransport {
 
     private val lock = Any()
     private val _connectionState = MutableStateFlow<ConnectionState>(ConnectionState.Disconnected())
@@ -21,6 +35,9 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
 
     private val _robotState = MutableStateFlow(RobotState())
     override val robotState: StateFlow<RobotState> = _robotState.asStateFlow()
+
+    private val _pilotObservation = MutableStateFlow<PilotFieldObservation?>(null)
+    internal val pilotObservation = _pilotObservation.asStateFlow()
 
     private val _fixtureMap = MutableStateFlow<OfflineCloudMapFixture?>(null)
     internal val fixtureMap = _fixtureMap.asStateFlow()
@@ -48,11 +65,17 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
             if (closed || epoch < activeEpoch) return
             if (epoch != selectedEpoch) selectedEpoch = null
             activeEpoch = epoch
+            _pilotObservation.value = null
             generation++
             // A connection-only delivery can identify its initial selection unambiguously.
             initialSelectionGeneration = selectionGeneration
             _connectionState.value = ConnectionState.Connected(epoch, generation)
             refreshFixtureMap()
+            val item = selectedDevice
+            if (emitPackagedPilotReport && item?.thingName == "offline_laser_01" && item.subType == "xs-x8-eu") {
+                deliverFields(item.thingName, OfflineTelemetryFields(100, RobotMode.DOCK, 0),
+                    epoch, generation, initialSelectionGeneration)
+            }
         }
     }
 
@@ -67,6 +90,7 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
             if (activeEpoch == 0L || epoch > activeEpoch) {
                 activeEpoch = epoch
             }
+            _pilotObservation.value = null
             selectionGeneration++
             selectedDevice = item
             selectedEpoch = epoch
@@ -88,15 +112,45 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
             { reading -> synchronized(lock) { deliverTelemetry(thingName, reading, epoch, connection, selection) } }
         }
 
+    internal fun bindPilotTelemetry(thingName: String, epoch: Long): (OfflineTelemetryFields) -> Boolean =
+        synchronized(lock) {
+            val connection = generation
+            val selection = selectionGeneration
+            { fields -> synchronized(lock) { deliverFields(thingName, fields, epoch, connection, selection) } }
+        }
+
+    private fun ownsDelivery(thingName: String, epoch: Long, gen: Long, selection: Long): Boolean {
+        val connection = _connectionState.value as? ConnectionState.Connected ?: return false
+        val item = selectedDevice ?: return false
+        return connection.epoch == epoch && connection.generation == gen && selectedEpoch == epoch &&
+            selectionGeneration == selection && item.thingName == thingName && item.canObservePilotTelemetry
+    }
+
     private fun deliverTelemetry(
         thingName: String, reading: RobotState, epoch: Long, gen: Long, selection: Long
     ): Boolean {
-        val connection = _connectionState.value as? ConnectionState.Connected ?: return false
-        if (connection.epoch != epoch || connection.generation != gen || selectedEpoch != epoch ||
-            selectionGeneration != selection) return false
-        val current = selectedDevice ?: return false
-        if (!current.canObservePilotTelemetry || current.thingName != thingName) return false
+        if (!ownsDelivery(thingName, epoch, gen, selection)) return false
+        // RobotState is a full simulator snapshot. Its constructor defaults carry no receipt evidence.
         _robotState.value = reading
+        return true
+    }
+
+    private fun deliverFields(
+        thingName: String, fields: OfflineTelemetryFields, epoch: Long, gen: Long, selection: Long
+    ): Boolean {
+        if (!ownsDelivery(thingName, epoch, gen, selection)) return false
+        val battery = fields.battery?.takeIf { it in 0..100 }
+        if (battery == null && fields.mode == null && fields.error == null) return false
+        val now = clock.elapsedRealtimeMs()
+        val last = _pilotObservation.value ?: PilotFieldObservation(thingName, epoch, PilotTelemetrySource.OFFLINE_FIXTURE)
+        _pilotObservation.value = last.copy(
+            battery = battery?.let { ReceivedPilotField(it, now) } ?: last.battery,
+            mode = fields.mode?.let { ReceivedPilotField(it, now) } ?: last.mode,
+            error = fields.error?.let { ReceivedPilotField(it, now) } ?: last.error
+        )
+        val robot = _robotState.value
+        _robotState.value = robot.copy(batteryPercentage = battery ?: robot.batteryPercentage,
+            mode = fields.mode ?: robot.mode, errorCode = fields.error ?: robot.errorCode)
         return true
     }
 
@@ -105,6 +159,7 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
             if (closed || expectedEpoch != activeEpoch) return
             activeEpoch++
             generation++
+            _pilotObservation.value = null
             selectedDevice = null
             _fixtureMap.value = null
             _robotState.value = RobotState()
@@ -118,6 +173,7 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
             if (expectedEpoch != null && expectedEpoch != activeEpoch) return
             activeEpoch++
             generation++
+            _pilotObservation.value = null
             selectedDevice = null
             _fixtureMap.value = null
             _robotState.value = RobotState()
@@ -133,6 +189,7 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
             closed = true
             activeEpoch++
             generation++
+            _pilotObservation.value = null
             selectedDevice = null
             _fixtureMap.value = null
             _connectionState.value = ConnectionState.Closed

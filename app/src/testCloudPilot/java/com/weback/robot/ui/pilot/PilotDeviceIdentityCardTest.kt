@@ -35,6 +35,38 @@ class PilotDeviceIdentityCardTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    @Test fun partialPilotReportsAgeEachObservedFieldIndependently() {
+        val clock = mutableStateOf(35_000L)
+        val report = ReadOnlyTelemetrySnapshot("TARGET", "Fixture", "xs-x8-eu", true,
+            ControlCompatibility.MvpSupportedShadowWs, batteryPercentage = 0, mode = null, errorCode = 0,
+            source = com.weback.robot.domain.pilot.PilotTelemetrySource.WEBSOCKET,
+            batteryReceiptMs = 5_000L, errorReceiptMs = 35_000L)
+        composeTestRule.setContent {
+            PilotReadinessSheet(
+                state = PilotSheetUiState(
+                    modeState = PilotModeState.Observing("fixture", 90_000L, report),
+                    authorizationId = "fixture", modeLabel = "Loopback", approvedAuthOrigin = "",
+                    pinnedApiOrigin = null, pinnedWssOrigin = null, remainingObservationMs = 90_000L,
+                    connectionState = ConnectionState.Connected(1, 1), inventoryState = InventoryState.Idle,
+                    selectedDevice = null, lastAbortReason = null, lastDisconnectResult = null,
+                    observationNowMs = clock.value
+                ),
+                onSubmitCredentials = {}, onCancelCredentialEntry = {}, onRefreshInventory = {},
+                onSelectDevice = {}, onEmergencyDisconnect = {}, onDismissSheet = {}
+            )
+        }
+        val card = composeTestRule.onNodeWithTag("pilot_selected_status").performScrollTo()
+        card.assertTextContains("Source: read-only WebSocket")
+        card.assertTextContains("Battery: 0% | Mode: Unknown | Error: 0")
+        card.assertTextContains("Battery receipt age: 30000 ms")
+        composeTestRule.runOnIdle { clock.value = 35_001L }
+        card.assertTextContains("Battery receipt age: 30001 ms (stale)")
+        card.assertTextContains("Error receipt age: 1 ms")
+        composeTestRule.runOnIdle { clock.value = 4_999L }
+        card.assertTextContains("Battery receipt age unknown")
+        card.assertTextContains("Error receipt age unknown")
+    }
+
     @Test fun historicalInventoryBecomesStaleOnlyPastThirtySecondsOfReceiptAge() {
         val receipt = 10_000L
         val now = mutableStateOf(receipt)

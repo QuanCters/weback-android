@@ -10,6 +10,7 @@ import com.weback.robot.domain.model.AuthResult
 import com.weback.robot.domain.model.ConnectionState
 import com.weback.robot.domain.model.ConnectivityError
 import com.weback.robot.domain.model.DeviceInventoryItem
+import com.weback.robot.domain.pilot.PilotFieldObservation
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.domain.model.SessionCredentials
 import com.weback.robot.domain.pilot.AdmissionResult
@@ -81,6 +82,7 @@ class PilotAdmissionContextElement(
 interface PilotReadOnlyTelemetryTransport : AutoCloseable {
     val connectionState: StateFlow<ConnectionState>
     val robotState: StateFlow<RobotState>
+    val pilotObservation: StateFlow<PilotFieldObservation?>
 
     fun connect(session: SessionCredentials, epoch: Long)
     fun selectDevice(item: DeviceInventoryItem?, epoch: Long)
@@ -835,6 +837,7 @@ class PilotReadOnlyWebSocketTransport(
 ) : PilotReadOnlyTelemetryTransport, RealtimeSessionTransport {
 
     override val connectionState: StateFlow<ConnectionState> = delegate.connectionState
+    override val pilotObservation = delegate.pilotObservation
     override val robotState: StateFlow<RobotState> = delegate.robotState
 
     override fun connect(session: SessionCredentials, epoch: Long) {
@@ -881,6 +884,7 @@ class PilotReadOnlyFixtureTransport(
 ) : PilotReadOnlyTelemetryTransport, RealtimeSessionTransport {
 
     override val connectionState: StateFlow<ConnectionState> = delegate.connectionState
+    override val pilotObservation = delegate.pilotObservation
     override val robotState: StateFlow<RobotState> = delegate.robotState
 
     override fun connect(session: SessionCredentials, epoch: Long) {

@@ -45,6 +45,7 @@ import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -60,7 +61,8 @@ class PilotInventoryCapabilityTest {
         try {
             val dispatcher = StandardTestDispatcher(testScheduler)
             val dispatchers = TestDispatcherProvider(dispatcher)
-            val authClock = AuthMonotonicClock { 5_000L }
+            var nowMs = 5_000L
+            val authClock = AuthMonotonicClock { nowMs }
             val timeProvider = BootSessionTimeProvider { BootTimeSnapshot("boot_1", 5_000L, 1_700_000_000_000L) }
             val runtimeId = ExpectedCandidateIdentity(
                 "b0ce6ff1b3f65da67673d1e0cf7959b4266250ca",
@@ -182,6 +184,37 @@ class PilotInventoryCapabilityTest {
             assertFalse(controller.selectAndObserveDevice("gyro_other"))
             assertFalse(controller.selectAndObserveDevice("laser_other"))
             assertTrue(controller.selectAndObserveDevice("laser_target_01"))
+            val selected = requireNotNull((controller.pilotModeState.value as PilotModeState.Observing).selectedSnapshot)
+            assertEquals("LASER_TARGET", selected.thingNameRedacted)
+            assertNull("No battery percentage has arrived from the selected target", selected.batteryPercentage)
+            assertNull("No operating mode has arrived from the selected target", selected.mode)
+            assertNull("No fault code has arrived from the selected target", selected.errorCode)
+
+            fun deliver(fields: String, target: String = "laser_target_01") {
+                wsDelegate.onInboundFrameForTest(coordinator.currentEpoch(), wsDelegate.currentGeneration(),
+                    """{"notify_info":"thing_status_update","thing_name":"$target",$fields}""")
+                testScheduler.runCurrent()
+            }
+            fun snapshot() = requireNotNull((controller.pilotModeState.value as PilotModeState.Observing).selectedSnapshot)
+
+            nowMs = 7_000L
+            deliver(""" "battery_level":0 """)
+            assertEquals(0, snapshot().batteryPercentage)
+            assertEquals(7_000L, snapshot().batteryReceiptMs)
+            assertNull(snapshot().mode)
+            assertNull(snapshot().errorReceiptMs)
+            assertEquals(com.weback.robot.domain.pilot.PilotTelemetrySource.WEBSOCKET, snapshot().source)
+            nowMs = 37_001L
+            deliver(""" "battery_level":101,"working_status":"Pause","error_info":0 """)
+            assertEquals(0, snapshot().batteryPercentage)
+            assertEquals(7_000L, snapshot().batteryReceiptMs)
+            assertEquals(com.weback.robot.domain.model.RobotMode.PAUSED, snapshot().mode)
+            assertEquals(37_001L, snapshot().modeReceiptMs)
+            assertEquals(0, snapshot().errorCode)
+            assertEquals(37_001L, snapshot().errorReceiptMs)
+            val beforeOther = snapshot()
+            deliver(""" "battery_level":71 """, "laser_other")
+            assertEquals(beforeOther, snapshot())
             wsDelegate.close()
         } finally {
             server.shutdown()

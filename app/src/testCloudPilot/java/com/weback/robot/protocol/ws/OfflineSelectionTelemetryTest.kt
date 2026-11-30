@@ -1,6 +1,9 @@
 package com.weback.robot.protocol.ws
 
+import com.weback.robot.core.AuthMonotonicClock
 import com.weback.robot.domain.device.DeviceCapabilityClassifier
+import com.weback.robot.domain.model.RobotMode
+import com.weback.robot.domain.pilot.ReceivedPilotField
 import com.weback.robot.domain.model.ConnectivityError
 import com.weback.robot.domain.model.DeviceInventoryItem
 import com.weback.robot.domain.model.RobotState
@@ -17,6 +20,60 @@ class OfflineSelectionTelemetryTest {
         initialState = RobotState(name = "A", batteryPercentage = 61))
     private val second = first.copy(thingName = "fixture-B", nickname = "B",
         initialState = RobotState(name = "B", batteryPercentage = 82))
+
+    @Test fun generalOfflineReconnectRetainsCommittedStateForPackagedTarget() {
+        val item = first.copy(thingName = "offline_laser_01", subType = "xs-x8-eu")
+        OfflineFixtureRealtimeTransport().use { transport ->
+            transport.selectDevice(item, 7)
+            transport.connect(session, 7)
+            val committed = RobotState(batteryPercentage = 72, mode = RobotMode.CLEAN)
+            assertTrue(transport.bindTelemetry(item.thingName, 7)(committed))
+            transport.connect(session, 7)
+            assertEquals(committed, transport.robotState.value)
+            assertEquals(null, transport.pilotObservation.value)
+        }
+    }
+
+    @Test fun partialFixtureReportsKeepIndependentReceiptsAndSelectionOwnership() {
+        var now = 10L
+        OfflineFixtureRealtimeTransport(AuthMonotonicClock { now }).use { transport ->
+            transport.selectDevice(first, 7)
+            transport.connect(session, 7)
+            val report = transport.bindPilotTelemetry(first.thingName, 7)
+            assertTrue(report(OfflineTelemetryFields(mode = RobotMode.PAUSED, error = 9)))
+            val partial = requireNotNull(transport.pilotObservation.value)
+            assertEquals(null, partial.battery)
+            assertEquals(ReceivedPilotField(RobotMode.PAUSED, 10L), partial.mode)
+            assertEquals(ReceivedPilotField(9, 10L), partial.error)
+
+            now = 30_011L
+            assertTrue(report(OfflineTelemetryFields(battery = 0)))
+            val current = requireNotNull(transport.pilotObservation.value)
+            assertEquals(ReceivedPilotField(0, 30_011L), current.battery)
+            assertEquals(partial.mode, current.mode)
+            assertEquals(partial.error, current.error)
+            assertFalse(report(OfflineTelemetryFields(battery = 101)))
+            assertEquals(current, transport.pilotObservation.value)
+
+            transport.selectDevice(second, 7)
+            transport.selectDevice(first, 7)
+            val reset = transport.robotState.value
+            assertFalse(report(OfflineTelemetryFields(battery = 18)))
+            assertEquals(null, transport.pilotObservation.value)
+            assertEquals(reset, transport.robotState.value)
+        }
+    }
+
+    @Test fun snapshotDefaultsCannotBecomeReceivedFixtureFields() {
+        OfflineFixtureRealtimeTransport().use { transport ->
+            transport.selectDevice(first, 7)
+            transport.connect(session, 7)
+            assertTrue(transport.bindTelemetry(first.thingName, 7)(RobotState(batteryPercentage = 18)))
+            assertEquals(18, transport.robotState.value.batteryPercentage)
+            assertEquals(null, transport.pilotObservation.value?.mode)
+            assertEquals(null, transport.pilotObservation.value?.error)
+        }
+    }
 
     @Test fun delayedReadingCannotOverwriteAReopenedDeviceSelection() {
         OfflineFixtureRealtimeTransport().use { transport ->

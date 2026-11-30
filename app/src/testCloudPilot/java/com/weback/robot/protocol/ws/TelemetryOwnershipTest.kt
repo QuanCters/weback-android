@@ -3,6 +3,7 @@ package com.weback.robot.protocol.ws
 import com.weback.robot.core.AuthMonotonicClock
 import com.weback.robot.domain.device.DeviceCapabilityClassifier
 import com.weback.robot.domain.model.DeviceInventoryItem
+import com.weback.robot.domain.model.RobotState
 import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.security.TestLoopbackTrustPolicy
 import com.weback.robot.security.UriValidator
@@ -10,11 +11,173 @@ import com.weback.robot.testutils.TestDispatcherProvider
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
+import com.weback.robot.domain.model.SessionCredentials
+import kotlinx.coroutines.test.TestCoroutineScheduler
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
+import okio.ByteString
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TelemetryOwnershipTest {
+
+    private class FixtureSocket(val handshake: Request, val listener: WebSocketListener) : WebSocket {
+        override fun request() = handshake
+        override fun queueSize() = 0L
+        override fun close(code: Int, reason: String?) = true
+        override fun cancel() = Unit
+        var allowedTestMessage: String? = null
+        override fun send(text: String): Boolean {
+            check(text == allowedTestMessage) { "Unexpected outbound text" }
+            return true
+        }
+        override fun send(bytes: ByteString): Boolean = error("Unexpected outbound bytes")
+
+        fun open() {
+            val response = Response.Builder().request(handshake).protocol(Protocol.HTTP_1_1)
+                .code(101).message("Switching Protocols").build()
+            listener.onOpen(this, response)
+        }
+
+        fun receive(fields: String) {
+            listener.onMessage(this, """{"notify_info":"thing_status_update","thing_name":"fixture",$fields}""")
+        }
+    }
+
+    private class ListenerFixture(
+        scheduler: TestCoroutineScheduler,
+        clock: AuthMonotonicClock = AuthMonotonicClock { 1_000L + scheduler.currentTime }
+    ) : AutoCloseable {
+        val sockets = mutableListOf<FixtureSocket>()
+        val item = DeviceInventoryItem(thingName = "fixture", subType = "xs-x8-eu", nickname = "A",
+            isAdmin = true, capability = DeviceCapabilityClassifier.classify("xs-x8-eu"))
+        val transport = OkHttpWebSocketTransport(
+            trustPolicy = TestLoopbackTrustPolicy(setOf(UriValidator.NormalizedOrigin("ws", "127.0.0.1", 8080))),
+            authClock = clock,
+            dispatchers = TestDispatcherProvider(StandardTestDispatcher(scheduler)),
+            connectionConfig = ConnectionConfig(reconnectDelayMs = 100L),
+            client = object : OkHttpClient() {
+                override fun newWebSocket(request: Request, listener: WebSocketListener) =
+                    FixtureSocket(request, listener).also { sockets += it }
+            }
+        )
+        init {
+            transport.selectDevice(item, 1L)
+            connect(1L)
+        }
+        fun connect(epoch: Long) {
+            transport.connect(SessionCredentials("fixture", "http://127.0.0.1:8080", "ws://127.0.0.1:8080",
+                "fixture", 3600L, 0L), epoch)
+            sockets.last().open()
+        }
+        override fun close() = transport.close()
+    }
+
+    @Test fun selectionDuringReceiptCannotClaimAnEarlierReport() = runTest {
+        var onReceipt: (() -> Unit)? = null
+        val clock = AuthMonotonicClock {
+            val action = onReceipt
+            onReceipt = null
+            action?.invoke()
+            1_000L
+        }
+        ListenerFixture(testScheduler, clock).use { f ->
+            f.connect(2L)
+            val first = f.item.copy(initialState = RobotState(batteryPercentage = 82))
+            onReceipt = { f.transport.selectDevice(first, 2L) }
+            f.sockets.last().receive(""""battery_level":11""")
+            assertNull(f.transport.pilotObservation.value)
+            assertEquals(first.initialState, f.transport.robotState.value)
+            f.sockets.last().receive(""""battery_level":55""")
+            assertEquals(55, f.transport.pilotObservation.value?.battery?.value)
+        }
+    }
+
+    @Test fun trafficBeforeSelectionKeepsTheConnectionActive() = runTest {
+        ListenerFixture(testScheduler).use { f ->
+            f.connect(2L)
+            val socket = f.sockets.last()
+            testScheduler.advanceTimeBy(19_000L)
+            socket.receive(""""battery_level":11""")
+            assertNull(f.transport.pilotObservation.value)
+            f.transport.selectDevice(f.item, 2L)
+            testScheduler.advanceTimeBy(1_001L)
+            socket.allowedTestMessage = "fixture"
+            assertEquals(true, f.transport.sendOutbound("fixture", 2L))
+        }
+    }
+
+    @Test fun clearingAnEmptySelectionPreservesFirstBinding() = runTest {
+        ListenerFixture(testScheduler).use { f ->
+            f.connect(2L)
+            f.transport.selectDevice(null, 2L)
+            f.transport.selectDevice(f.item, 2L)
+            f.sockets.last().receive(""""battery_level":55""")
+            assertEquals(55, f.transport.robotState.value.batteryPercentage)
+            assertEquals(55, f.transport.pilotObservation.value?.battery?.value)
+        }
+    }
+
+    @Test fun newEpochWaitsForItsOwnFirstSelectionAndRejectsLaterReselection() = runTest {
+        ListenerFixture(testScheduler).use { f ->
+            f.sockets.single().receive(""""battery_level":73""")
+            f.connect(2L)
+            val next = f.sockets.last()
+            val unselected = f.transport.robotState.value
+            next.receive(""""battery_level":11""")
+            assertNull("Selection from the previous epoch cannot own this reading", f.transport.pilotObservation.value)
+            assertEquals(unselected, f.transport.robotState.value)
+            f.transport.selectDevice(f.item, 2L)
+            next.receive(""""battery_level":55""")
+            assertEquals(55, f.transport.robotState.value.batteryPercentage)
+            assertEquals(55, f.transport.pilotObservation.value?.battery?.value)
+            f.transport.selectDevice(f.item.copy(thingName = "B"), 2L)
+            f.transport.selectDevice(f.item, 2L)
+            val reselected = f.transport.robotState.value
+            next.receive(""""battery_level":12""")
+            assertNull(f.transport.pilotObservation.value)
+            assertEquals(reselected, f.transport.robotState.value)
+        }
+    }
+
+    @Test fun reconnectDropsPriorConnectionFieldsBeforeAnyNewReport() = runTest {
+        ListenerFixture(testScheduler).use { f ->
+            val original = f.sockets.single()
+            original.receive(""""battery_level":73""")
+            assertEquals(73, f.transport.pilotObservation.value?.battery?.value)
+            original.listener.onFailure(original, java.io.IOException("fixture disconnect"), null)
+            testScheduler.advanceTimeBy(100)
+            testScheduler.runCurrent()
+            assertEquals(2, f.sockets.size)
+            val next = f.sockets.last()
+            next.open()
+            assertNull(f.transport.pilotObservation.value)
+            next.receive(""""working_status":"Pause" """)
+            val report = requireNotNull(f.transport.pilotObservation.value)
+            assertNull(report.battery)
+            assertEquals(RobotMode.PAUSED, report.mode?.value)
+        }
+    }
+
+    @Test fun oldListenerAfterReselectionCannotWriteEitherProjection() = runTest {
+        ListenerFixture(testScheduler).use { f ->
+            val socket = f.sockets.single()
+            socket.receive(""""battery_level":73""")
+            assertEquals(73, f.transport.robotState.value.batteryPercentage)
+            f.transport.selectDevice(f.item.copy(thingName = "other"), 1L)
+            f.transport.selectDevice(f.item, 1L)
+            val previous = f.transport.robotState.value
+            socket.receive(""""battery_level":11""")
+            assertNull(f.transport.pilotObservation.value)
+            assertEquals(previous, f.transport.robotState.value)
+        }
+    }
 
     private fun selectedTransport(): OkHttpWebSocketTransport {
         val transport = OkHttpWebSocketTransport(

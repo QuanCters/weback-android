@@ -39,6 +39,7 @@ import com.weback.robot.protocol.inventory.InventoryFetchResult
 import com.weback.robot.protocol.inventory.OkHttpDeviceInventoryGateway
 import com.weback.robot.protocol.pilot.PilotCapabilityRestrictedAuthGateway
 import com.weback.robot.protocol.pilot.PilotCapabilityRestrictedInventoryGateway
+import com.weback.robot.protocol.pilot.PilotReadOnlyWebSocketTransport
 import com.weback.robot.protocol.ws.ConnectionConfig
 import com.weback.robot.protocol.ws.OkHttpWebSocketTransport
 import com.weback.robot.security.DiagnosticEvent
@@ -106,6 +107,110 @@ class Fct004CInventoryValidationTest {
                 controller.close()
             }
         } finally {
+            server.shutdown()
+        }
+    }
+
+    @Test fun unknownCapabilityCannotDispatchMovement() =
+        assertNoMovementAfterInventory(subtype = "unknown-fixture", inventoryAccepted = false)
+
+    @Test fun wrongDeviceCannotDispatchMovement() =
+        assertNoMovementAfterInventory(thing = "other_laser", inventoryAccepted = false)
+
+    @Test fun expiredTargetAuthorizationCannotDispatchMovement() =
+        assertNoMovementAfterInventory(expire = true)
+
+    @Test fun validReadOnlyTargetCannotDispatchMovement() = assertNoMovementAfterInventory()
+
+    @Test fun activeAuthorizationWithChangedSelectionCannotDispatchMovement() =
+        assertNoMovementAfterInventory(changeSelection = true)
+
+    private fun assertNoMovementAfterInventory(
+        thing: String = "laser_target_01",
+        subtype: String = "xs-x8-eu",
+        inventoryAccepted: Boolean = true,
+        expire: Boolean = false,
+        changeSelection: Boolean = false
+    ) = runTest {
+        val server = MockWebServer()
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
+        val sends = AtomicInteger()
+        val recorder = object : RobotTransport {
+            override val robotState = MutableStateFlow(RobotState())
+            override suspend fun sendCommand(command: RobotCommand): CommandResult {
+                sends.incrementAndGet()
+                return CommandResult.Rejected(CommandRejectionReason.TRANSPORT_REJECTED, "fixture")
+            }
+        }
+        val start = 10_000L
+        val clock = AuthMonotonicClock { start + testScheduler.currentTime }
+        val pilotAttempts = AtomicInteger()
+        val logger = object : DiagnosticLogger {
+            override fun log(event: DiagnosticEvent) {
+                if (event.category == "PILOT_OUTBOUND_BLOCKED") pilotAttempts.incrementAndGet()
+            }
+        }
+        lateinit var repository: DeviceInventoryRepository
+        val (controller, gate, coordinator) = setupHarness(server, start, backgroundScope, testScheduler,
+            authClock = clock, simulatorTransport = recorder, controllerLogger = logger) { session, gateway ->
+            DeviceInventoryRepository(session, gateway).also { repository = it }
+        }
+        try {
+            val ctx = strictContext("WB012-FIXTURE", server.port, start)
+            assertTrue(controller.activatePilot(ctx) is GateActivationResult.Activated)
+            val host = "127.0.0.1:${server.port}"
+            server.enqueue(MockResponse().setBody(
+                """{"code":1,"data":{"api_url":"http://$host/api","wss_url":"ws://$host/ws","region_name":"us","jwt_token":"fixture","expired_time":3600}}"""))
+            val login = controller.submitCredentials(AuthCredentials("+1", "pilot@test.invalid", "Secret1!".toCharArray()))
+            assertTrue(login is AuthResult.Success)
+            val otherItem = if (changeSelection) {
+                """,{"thing_name":"second_fixture","sub_type":"xs-x8-eu","is_admin":true}"""
+            } else ""
+            server.enqueue(MockResponse().setBody(
+                """{"code":1,"data":{"thing_list":[{"thing_name":"$thing","sub_type":"$subtype","thing_nickname":"Fixture","is_admin":true}$otherItem]}}"""))
+            val inventory = controller.fetchAndValidateTargetInventory()
+            assertEquals(inventoryAccepted, inventory != null)
+            testScheduler.runCurrent()
+            assertEquals(inventoryAccepted, gate.isAuthorized)
+            val epoch = coordinator.currentEpoch()
+            if (inventoryAccepted) {
+                assertNotNull(repository.selectDevice(thing, epoch))
+                assertEquals(thing, controller.selectedDevice.value?.thingName)
+                assertEquals(thing, gate.currentContext?.targetDevice?.expectedTargetThingName)
+            }
+            if (changeSelection) {
+                assertNotNull(repository.selectDevice("second_fixture", epoch))
+                assertEquals("second_fixture", controller.selectedDevice.value?.thingName)
+                assertEquals(thing, gate.currentContext?.targetDevice?.expectedTargetThingName)
+                assertTrue(gate.isAuthorized)
+            }
+            if (expire) {
+                testScheduler.advanceTimeBy(ctx.observationDeadlineElapsedMs - clock.elapsedRealtimeMs() + 1)
+                testScheduler.runCurrent()
+                assertFalse("Expired target authorization", gate.isAuthorized)
+            }
+            for (operation in listOf("login", "user_thing_list_get")) {
+                val request = requireNotNull(server.takeRequest(1, java.util.concurrent.TimeUnit.SECONDS))
+                val body = Json.parseToJsonElement(request.body.readUtf8()).jsonObject
+                val payload = if (operation == "login") body.getValue("payload").jsonObject else body
+                assertEquals(operation, payload.getValue("opt").jsonPrimitive.content)
+                assertNull(request.getHeader("Upgrade"))
+            }
+            val result = controller.dispatchPhysicalCommandInPilot(RobotCommand.CLEAN)
+            assertTrue(result is CommandResult.Rejected)
+            testScheduler.runCurrent()
+            assertEquals(0, sends.get())
+            assertEquals("No outbound call at the pilot boundary", 0, pilotAttempts.get())
+            assertEquals(2, server.requestCount)
+            val boundary = controller.pilotTelemetryTransport as PilotReadOnlyWebSocketTransport
+            assertFalse(boundary.sendOutbound("fixture", coordinator.currentEpoch()))
+            assertEquals("Blocked pilot call must reach the recorder", 1, pilotAttempts.get())
+            assertEquals(2, server.requestCount)
+            // Exercise the same recorder independently to detect a disconnected send counter.
+            recorder.sendCommand(RobotCommand.CLEAN)
+            assertEquals(1, sends.get())
+        } finally {
+            controller.close()
             server.shutdown()
         }
     }
@@ -325,6 +430,7 @@ class Fct004CInventoryValidationTest {
         authClock: AuthMonotonicClock = AuthMonotonicClock { nowMs },
         inventoryLogger: DiagnosticLogger = NoOpDiagnosticLogger,
         simulatorTransport: RobotTransport? = null,
+        controllerLogger: DiagnosticLogger = NoOpDiagnosticLogger,
         repositoryFactory: (SessionCoordinator, DeviceInventoryGateway) -> DeviceInventoryRepository = ::DeviceInventoryRepository
     ): Triple<PilotSessionController, PilotAuthorizationGate, SessionCoordinator> {
         val dispatchers = TestDispatcherProvider(StandardTestDispatcher(scheduler))
@@ -393,6 +499,7 @@ class Fct004CInventoryValidationTest {
             pilotAuthGateway = pilotAuth,
             pilotWsDelegate = wsDelegate,
             simulatorTransport = simulatorTransport ?: SimulatorRobotTransport(dispatcherProvider = dispatchers),
+            logger = controllerLogger,
             authClock = authClock,
             dispatchers = dispatchers,
             activeCallRegistry = activeCalls,
