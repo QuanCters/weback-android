@@ -308,6 +308,71 @@ class SessionStartupInspectionTest {
         assertEquals(null, disk.record)
     }
 
+    @Test fun startupWaiterJoinsItsOutstandingChallengeAfterReplacement() = runTest {
+        val disk = RecordingStore()
+        val shared = SessionStartupInspection(disk, backgroundScope, StandardTestDispatcher(testScheduler))
+        val release = CompletableDeferred<Unit>()
+        val sent = mutableListOf<String>()
+        val gateway = object : AuthGateway {
+            override suspend fun signIn(credentials: AuthCredentials): AuthResult {
+                sent += credentials.account
+                if (credentials.account == "first") release.await()
+                return AuthResult.Failure(AuthFailureReason.ChallengeRequired, "fixture")
+            }
+        }
+        val owner = SessionCoordinator(gateway, shared, BootSessionTimeProvider { BootTimeSnapshot("fixture", 0, 1000) })
+        val first = async(start = CoroutineStart.UNDISPATCHED) { owner.signIn(credentials("first")) }
+        val held = PausedCaller()
+        val waiter = async(held, start = CoroutineStart.UNDISPATCHED) { owner.signIn(credentials("first")) }
+        disk.start.complete(TokenLoadResult.Empty)
+        testScheduler.runCurrent()
+        assertEquals(listOf("first"), sent)
+        assertEquals(AuthFailureReason.ChallengeRequired, (owner.signIn(credentials("second")) as AuthResult.Failure).reason)
+        held.resume()
+        release.complete(Unit)
+        assertEquals(AuthFailureReason.ChallengeRequired, (first.await() as AuthResult.Failure).reason)
+        held.resume()
+        assertEquals(AuthFailureReason.ChallengeRequired, (waiter.await() as AuthResult.Failure).reason)
+        assertEquals(listOf("first", "second"), sent)
+    }
+
+    @Test fun delayedJoinCannotDeliverSuccessAfterTheOtherOwnerReplacesTheRecord() = runTest {
+        val disk = RecordingStore()
+        val shared = SessionStartupInspection(disk, backgroundScope, StandardTestDispatcher(testScheduler))
+        val sent = mutableListOf<String>()
+        val firstOwner = signingOwner(shared, sent)
+        val secondOwner = signingOwner(shared, sent)
+        val first = async(start = CoroutineStart.UNDISPATCHED) { firstOwner.signIn(credentials("A")) }
+        val held = PausedCaller()
+        val join = async(held, start = CoroutineStart.UNDISPATCHED) { firstOwner.signIn(credentials("A")) }
+        disk.start.complete(TokenLoadResult.Empty)
+        assertTrue(first.await() is AuthResult.Success)
+        assertTrue(secondOwner.signIn(credentials("B")) is AuthResult.Success)
+        held.resume()
+        val outcome = join.await()
+        assertTrue("Superseded waiter returned a durable result", outcome is AuthResult.Failure)
+        assertEquals(AuthFailureReason.TokenExpiredOrRevoked, (outcome as AuthResult.Failure).reason)
+        assertEquals("B", disk.record?.jwtToken)
+        assertEquals(listOf("A", "B"), sent)
+    }
+
+    @Test fun supersededWriteReportsRevocationWhileNewerRecordRemainsReadable() = runTest {
+        val disk = RecordingStore()
+        val shared = SessionStartupInspection(disk, backgroundScope, StandardTestDispatcher(testScheduler))
+        val release = CompletableDeferred<Unit>()
+        val sent = mutableListOf<String>()
+        val older = signingOwner(shared, sent) { release.await() }
+        val newer = signingOwner(shared, sent)
+        disk.start.complete(TokenLoadResult.Empty)
+        testScheduler.runCurrent()
+        val delayed = async(start = CoroutineStart.UNDISPATCHED) { older.signIn(credentials("older")) }
+        assertTrue(newer.signIn(credentials("newer")) is AuthResult.Success)
+        release.complete(Unit)
+        assertEquals(AuthFailureReason.TokenExpiredOrRevoked, (delayed.await() as AuthResult.Failure).reason)
+        assertEquals("newer", disk.record?.jwtToken)
+        assertEquals(listOf("older", "newer"), sent)
+    }
+
     @Test fun delayedSameAccountWaiterReusesTheCompletedSubmission() = runTest {
         val disk = RecordingStore()
         val shared = SessionStartupInspection(disk, backgroundScope, StandardTestDispatcher(testScheduler))
