@@ -80,7 +80,7 @@ class OkHttpWebSocketTransport(
     private var activeEpoch: Long = 0L
     private var activeGeneration: Long = 0L
     private var selectionGeneration: Long = 0L
-    private var connectionSelectionGeneration: Long = 0L
+    private var connectionSelectionGeneration: Long? = null
     private var isClosed: Boolean = false
     private var activeSession: SessionCredentials? = null
     private var activeSelectedDevice: DeviceInventoryItem? = null
@@ -126,6 +126,9 @@ class OkHttpWebSocketTransport(
             _pilotObservation.value = null
             selectionGeneration++
             activeSelectedDevice = item
+            if (connectionSelectionGeneration == null && item != null) {
+                connectionSelectionGeneration = selectionGeneration
+            }
             _robotState.value = item?.initialState ?: RobotState()
         }
     }
@@ -326,9 +329,8 @@ class OkHttpWebSocketTransport(
         generation: Long,
         admissionTicket: PilotAdmissionTicket? = null
     ) {
-        val listenerSelection = synchronized(commitLock) {
+        synchronized(commitLock) {
             if (isClosed || epoch != activeEpoch || generation != activeGeneration) return
-            connectionSelectionGeneration
         }
         val requestBuilder = Request.Builder()
             .url(session.wssUrl)
@@ -380,7 +382,11 @@ class OkHttpWebSocketTransport(
             }
 
             override fun onMessage(webSocket: WebSocket, text: String) {
-                handleInboundMessage(epoch, generation, text, listenerSelection)
+                val bindingAtReceipt = synchronized(commitLock) {
+                    if (isClosed || epoch != activeEpoch || generation != activeGeneration) return
+                    connectionSelectionGeneration
+                }
+                handleInboundMessage(epoch, generation, text, bindingAtReceipt)
             }
 
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
@@ -471,7 +477,7 @@ class OkHttpWebSocketTransport(
 
     private fun handleInboundMessage(
         frameEpoch: Long, frameGeneration: Long, rawText: String,
-        receivedSelection: Long = synchronized(commitLock) { selectionGeneration }
+        receivedSelection: Long? = synchronized(commitLock) { selectionGeneration }
     ) {
         val nowMs = authClock.elapsedRealtimeMs()
         if (rawText.length > MAX_STATUS_BYTES || rawText.utf8Size() > MAX_STATUS_BYTES) return
@@ -481,13 +487,13 @@ class OkHttpWebSocketTransport(
 
         var expiredNow = false
         synchronized(commitLock) {
-            if (isClosed || frameEpoch != activeEpoch || frameGeneration != activeGeneration ||
-                receivedSelection != selectionGeneration) return
+            if (isClosed || frameEpoch != activeEpoch || frameGeneration != activeGeneration) return
             val s = activeSession
             if (s != null && TokenExpiryPolicy.evaluateInProcess(s, nowMs) == LifetimeEvaluation.EXPIRED_OR_INVALID) {
                 expiredNow = true
             } else {
                 lastActivityElapsedMs = nowMs
+                if (receivedSelection != selectionGeneration) return
                 val selected = activeSelectedDevice ?: return
                 if (!selected.canObservePilotTelemetry) return
                 val frameThing = parsed.thingName?.takeIf { it.isNotBlank() } ?: return
@@ -647,7 +653,7 @@ class OkHttpWebSocketTransport(
 
     private fun advanceGenerationLocked(): Long {
         // An unselected connection may receive its first selection once. Any reselection invalidates it.
-        connectionSelectionGeneration = if (activeSelectedDevice == null) selectionGeneration + 1 else selectionGeneration
+        connectionSelectionGeneration = activeSelectedDevice?.let { selectionGeneration }
         _pilotObservation.value = null
         return ++activeGeneration
     }
