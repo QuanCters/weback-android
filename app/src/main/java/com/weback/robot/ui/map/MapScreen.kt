@@ -338,7 +338,8 @@ private fun LiveLanControlsCard(
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
-                text = "Warning: HOSLAM TCP port ${uiState.targetPort} is unauthenticated and unencrypted on your local LAN. This client is strictly receive-only (0 outbound command bytes).",
+                text = "Warning: HOSLAM TCP port ${uiState.targetPort} is unauthenticated and unencrypted on your local LAN. This client is strictly receive-only (0 outbound command bytes). " +
+                    "Confirming the IP address allows map observation only. The robot's identity is unverified. Physical commands are blocked.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.testTag("local_live_security_warning")
