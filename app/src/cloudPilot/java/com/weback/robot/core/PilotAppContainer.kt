@@ -727,7 +727,8 @@ internal class PilotCapabilityBridgeImpl(
             onOpenPilotSheet: () -> Unit,
             pilotButtonLabel: String,
             unresolvedCleanupNotice: String?,
-            hideLocalMapForPilotSheet: Boolean
+            hideLocalMapForPilotSheet: Boolean,
+            selectedDeviceId: String?
         ) -> Unit
     ) {
         val mockPilotController = container.offlineMockPilotController
@@ -841,7 +842,8 @@ internal class PilotCapabilityBridgeImpl(
                         "Pilot Readiness (Offline / Mock)"
                     },
                     cleanupFailureNotice,
-                    showPilotSheet
+                    showPilotSheet,
+                    selectedDevice?.thingName
                 )
 
                 if (showPilotSheet) {
