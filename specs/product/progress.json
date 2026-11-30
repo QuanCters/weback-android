@@ -771,8 +771,8 @@
     },
     {
       "id": "WB-006",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "779bcf736e58aac9ee368c1040364ead34c039f8",
       "tests": [
@@ -799,7 +799,7 @@
       "blockers": [
         "MODEL-EVIDENCE"
       ],
-      "next_action": "Reconcile the reviewed Debug binding and prior read-only R8S selection evidence against all signed criteria. U01/U11 physical binding remain open.",
+      "next_action": "U01/U11 model and authenticated identity evidence and separate operator authority are required for physical command binding.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -865,6 +865,21 @@
           ],
           "landing": "1cdd541",
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
+        },
+        "criteria_3fb5d17": {
+          "sha": "3fb5d17bf031f717b09b14a75e84f6136dd889f2",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json",
+          "reviews": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-779bcf7-review.md",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-d691613-review.md",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-b0797aa-criteria.md"
+          ],
+          "criteria": {
+            "VAL-01": "Same endpoint with a different binding fails closed in Debug. Local consent enables receive-only observation.",
+            "VAL-02": "Fixture validates profile, target, identity, authorization and freshness immediately before obtaining the writer. The accepted control sends once.",
+            "VAL-03": "Selection changes, reopening A, and disconnect fence stale request completion. Selected inventory and telemetry remain source and epoch scoped.",
+            "VAL-04": "Local HOSLAM exposes MAP only. Loopback and structural tests show zero application writes or fallback."
+          }
         }
       },
       "integration_sha": "3fb5d17bf031f717b09b14a75e84f6136dd889f2"
@@ -945,7 +960,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Reproduce and fix loss of a registered waiter challenge and incorrect failure reason when shared storage blocks HTTP admission.",
+      "next_action": "Verify maintained registration-order regression and restricted response/token-delivery tests. Obtain exact independent reviews.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -1094,6 +1109,17 @@
           ],
           "process": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-process-probe/data/run-bktH2Pz1/reader.tsv",
           "review": "PENDING"
+        },
+        "registration_ordering": {
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-registration-race/run-5fd243e-AOiaVjEL/result.xml",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-registration-race/run-5fd243e-WlQaIGp1/result.xml",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-registration-race/run-e253113-71ULHDmD/result.xml",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-registration-race/run-e253113-VmmfvlRt/result.xml"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-registration-e253113-review.md",
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-registration-b531de2-red-failed-xml",
+          "candidate": "d3d345f"
         }
       },
       "integrated_validation": {
@@ -2937,7 +2963,7 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [],
-      "next_action": "Repair simulator lifetime ownership, retained Confirm, reentrant eligibility and busy-state presentation. Repeat the scoped suite and review.",
+      "next_action": "Resolve Debug readback scheduling after three UI timeouts, including the previously passing dashboard spot assertion. Owner clarification requested.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2953,6 +2979,12 @@
           "revision": "6480330a3e0b7c7f318edb8e0b6fe7194e8e1c4a",
           "result": "HOLD",
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md"
+        },
+        "aaf641c": {
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-review-3d59c50-red-failed-xml",
+          "rerun": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-retirement-aaf641c-Debug-failed-xml",
+          "tests": 18,
+          "failures": 3
         }
       }
     },
@@ -4213,6 +4245,50 @@
       "status": "INTEGRATED_REGRESSION_VERIFIED",
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-3864929-review.md",
       "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
+    },
+    {
+      "id": "WB025-REGION-LIFETIME",
+      "feature": "WB-025",
+      "requirement": "WB-025-REQ-01/02/03",
+      "root_cause": "UI-owned pending region and timed report could be released on dismissal or survive simulator closure.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-review-3d59c50-red-failed-xml",
+      "test_commit": "3d59c50",
+      "candidate": "aaf641c",
+      "status": "REPAIR_VALIDATION_INCOMPLETE",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md"
+    },
+    {
+      "id": "WB025-REGION-PREVIEW",
+      "feature": "WB-025",
+      "requirement": "WB-025-REQ-01/02/03",
+      "root_cause": "Retained Confirm resolved the current draft in place of the reviewed geometry.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-review-3d59c50-red-failed-xml",
+      "test_commit": "3d59c50",
+      "candidate": "aaf641c",
+      "status": "REPAIR_VALIDATION_INCOMPLETE",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md"
+    },
+    {
+      "id": "WB025-REGION-REENTRANT",
+      "feature": "WB-025",
+      "requirement": "WB-025-REQ-01/02/03",
+      "root_cause": "Reentrant target change during final eligibility could retire ownership before a write.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-review-3d59c50-red-failed-xml",
+      "test_commit": "3d59c50",
+      "candidate": "aaf641c",
+      "status": "REPAIR_VALIDATION_INCOMPLETE",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md"
+    },
+    {
+      "id": "WB025-REGION-BUSY",
+      "feature": "WB-025",
+      "requirement": "WB-025-REQ-01/02/03",
+      "root_cause": "Confirm presentation omitted in-flight and unresolved command admission.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-review-3d59c50-red-failed-xml",
+      "test_commit": "3d59c50",
+      "candidate": "aaf641c",
+      "status": "REPAIR_VALIDATION_INCOMPLETE",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md"
     }
   ],
   "approval_register": "approval-register.md",
