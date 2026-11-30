@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.weback.robot.app.local.LocalMapConnectionState
+import com.weback.robot.app.local.LocalMapTerminalReason
 import com.weback.robot.app.local.LocalMapRepositoryState
 import com.weback.robot.domain.map.RasterSnapshot
 import com.weback.robot.protocol.local.LocalTelemetrySourceKind
@@ -356,12 +357,34 @@ class Ux001LayoutTest {
 
     @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun compactLandscapeAtDoubleScaleKeepsRasterAndDockFullyVisible() {
+    fun compactLandscapeAtDoubleScaleKeepsRasterAndDockFullyVisible() =
+        checkCompactLandscapeFrame(LocalMapConnectionState.STREAMING, LocalMapTerminalReason.NONE,
+            0L, "STREAMING (LIVE)", true)
+
+    @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun compactLandscapeKeepsStaleAgeAndRetainedRasterVisible() =
+        checkCompactLandscapeFrame(LocalMapConnectionState.STALE, LocalMapTerminalReason.NONE,
+            10_001L, "STALE", true)
+
+    @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun compactLandscapeKeepsSessionLimitAndRetainedRasterVisible() =
+        checkCompactLandscapeFrame(LocalMapConnectionState.DISCONNECTED, LocalMapTerminalReason.SESSION_LIMIT_REACHED,
+            2_000L, "DISCONNECTED / STALE (180s session limit)", false)
+
+    private fun checkCompactLandscapeFrame(
+        connection: LocalMapConnectionState,
+        terminalReason: LocalMapTerminalReason,
+        ageMs: Long,
+        expectedState: String,
+        stopEnabled: Boolean
+    ) {
         val state = MapViewModel.mapToUiState(LocalMapRepositoryState(
-            connectionState = LocalMapConnectionState.STREAMING, supportsLiveLan = true,
-            sourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY,
+            connectionState = connection, terminalReason = terminalReason, mapAgeMs = ageMs,
+            supportsLiveLan = true, sourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY,
             currentSnapshot = RasterSnapshot(2, 2, byteArrayOf(0, 1, 2, 3))
-        )).copy(canStopLive = true)
+        )).copy(canStopLive = stopEnabled)
         var diagnostics by mutableStateOf(false)
         ui.setContent {
             CompositionLocalProvider(LocalDensity provides Density(1f, 2f)) {
@@ -370,14 +393,16 @@ class Ux001LayoutTest {
                 }
             }
         }
+        val failures = mutableListOf<String>()
         for (available in listOf(false, true)) {
             ui.runOnIdle { diagnostics = available }
             val dock = ui.onNodeWithTag("source_state_dock").fetchSemanticsNode().boundsInRoot
             val raster = ui.onNodeWithTag("map_canvas").fetchSemanticsNode().boundsInRoot
-            val stop = ui.onNodeWithTag("btn_live_stop").assertIsDisplayed().assertIsEnabled()
-                .fetchSemanticsNode().boundsInRoot
+            val stopNode = ui.onNodeWithTag("btn_live_stop").assertIsDisplayed()
+            if (stopEnabled) stopNode.assertIsEnabled() else stopNode.assertIsNotEnabled()
+            val stop = stopNode.fetchSemanticsNode().boundsInRoot
             assertTrue("Stop target $stop", stop.width >= 48f && stop.height >= 48f)
-            val facts = listOf("LOCAL READ-ONLY", "STREAMING (LIVE)", "age 0 ms", "Stop Live",
+            val facts = listOf("LOCAL READ-ONLY", expectedState, "age $ageMs ms", "Stop Live",
                 "⚠ unauthenticated • unencrypted • receive-only", "App-level controls only")
             val problems = mutableListOf<String>()
             val sizes = facts.map { label ->
@@ -394,9 +419,11 @@ class Ux001LayoutTest {
                 }
                 "$label ${text.size} intrinsic ${text.multiParagraph.maxIntrinsicWidth} at $bounds"
             }
-            assertTrue("Raster $raster with diagnostics=$available, dock $dock, clipped $problems, labels $sizes",
-                problems.isEmpty() && raster.height >= 180f)
+            if (problems.isNotEmpty() || raster.height < 180f) {
+                failures += "Raster $raster with diagnostics=$available, dock $dock, clipped $problems, labels $sizes"
+            }
         }
+        assertTrue(failures.joinToString("\n"), failures.isEmpty())
     }
 
     @Test @Config(qualifiers = "w320dp-h640dp-port-mdpi")
