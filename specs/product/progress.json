@@ -587,6 +587,13 @@
           "human_screenshot": "NOT_RUN",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-f3bf213-review.md",
           "disposition": "HOLD_COMPACT_LANDSCAPE"
+        },
+        "compact_landscape_double": {
+          "candidate": "c60182a816d1af7bce46bf543753a8f75cc39d03",
+          "hold": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-f3bf213-review.md",
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-double-480f00f-red-failed-xml",
+          "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-double-c60182a.json",
+          "review": "PENDING"
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
@@ -622,7 +629,7 @@
       "blockers": [
         "MODEL-EVIDENCE"
       ],
-      "next_action": "Keep U01/U11 physical binding gated. Verify the combined integration and reconcile remaining fresh/expired command identity cases.",
+      "next_action": "Retain the read-only identity boundary. Same-endpoint identity mismatch, identity expiry at command admission and late command completion require a device-bound command contract and fixture; U01/U11 remain open.",
       "integration": "LOCAL_BATCH_7cd694c",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -642,6 +649,16 @@
           "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-d691613.json",
           "initial_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-5cc70b7-review.md",
           "independent_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-d691613-review.md"
+        },
+        "criteria_b0797aa": {
+          "sha": "b0797aaec35478c5c0bd3afa9fc04506c9a4a976",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-b0797aa-criteria.md",
+          "criteria": {
+            "VAL-01": "PARTIAL",
+            "VAL-02": "PARTIAL",
+            "VAL-03": "PARTIAL",
+            "VAL-04": "PASS_LOCAL_READ_ONLY"
+          }
         }
       },
       "integration_sha": "7cd694c69b32eb6e2dc063d168edeb074ea2b37c"
@@ -880,7 +897,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Reconcile remaining WB-009 criteria against the verified session transport.",
+      "next_action": "Verify first connection rejects wrong WSS origin and already expired session before creating a socket. VAL-03 real shadow fields require model evidence.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -906,6 +923,16 @@
           "disposition": "LOCALLY_VERIFIED",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb009-e94c510-review.md",
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-b0797aa.json"
+        },
+        "criteria_b0797aa": {
+          "sha": "b0797aaec35478c5c0bd3afa9fc04506c9a4a976",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb009-b0797aa-criteria.md",
+          "criteria": {
+            "VAL-01": "PARTIAL",
+            "VAL-02": "PASS_OFFLINE",
+            "VAL-03": "PARTIAL",
+            "VAL-04": "PASS_OFFLINE"
+          }
         }
       },
       "integration_sha": "b0797aaec35478c5c0bd3afa9fc04506c9a4a976"
@@ -3085,6 +3112,18 @@
       "fix": "a9d9e9d64d39fe3074c06b1ad4f22d1e5ee00d25",
       "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-control-bounds-a9d9e9d.json",
       "status": "FIXED_BRANCH_REVIEWED_NOT_INTEGRATED"
+    },
+    {
+      "id": "WB-005-DEF-COMPACT-DOUBLE-RASTER",
+      "feature": "WB-005",
+      "severity": "P1",
+      "requirement": "TEST-UX-506, WM-05",
+      "root_cause": "In the 640 × 320 dp enlarged landscape window, the two dock rows wrapped to 138 dp and left only 126 dp of visible raster.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-double-480f00f-red-failed-xml",
+      "regression": "Ux001LayoutTest.compactLandscapeAtDoubleScaleKeepsRasterAndDockFullyVisible",
+      "fix": "c60182a816d1af7bce46bf543753a8f75cc39d03",
+      "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-double-c60182a.json",
+      "status": "FOCUSED_PASS_REVIEW_PENDING"
     }
   ],
   "approval_register": "approval-register.md",
