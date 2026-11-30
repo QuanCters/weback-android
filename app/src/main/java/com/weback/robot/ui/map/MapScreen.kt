@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
@@ -610,7 +611,7 @@ private fun LiveLanControlsCard(
                 Checkbox(
                     checked = uiState.isTargetConfirmed,
                     onCheckedChange = onToggleTargetConfirmed,
-                    modifier = Modifier.testTag("checkbox_live_confirm")
+                    modifier = Modifier.size(48.dp).testTag("checkbox_live_confirm")
                 )
                 Text(
                     text = "Confirm manual RFC1918 read-only observation on port ${uiState.targetPort}",
@@ -697,7 +698,12 @@ internal fun FitRow(controls: List<MapControl>) {
     }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val measuredWidth = labelWidth + horizontalPadding * 2
-        val fittedPadding = ((maxWidth - labelWidth) / 2).coerceIn(0.dp, horizontalPadding)
+        val padding = with(density) {
+            val spare = (constraints.maxWidth - labelWidth.roundToPx())
+                .coerceIn(0, horizontalPadding.roundToPx() * 2)
+            PaddingValues(start = (spare / 2).toDp(), end = (spare - spare / 2).toDp(),
+                top = 8.dp, bottom = 8.dp)
+        }
         val maxColumns = minOf(controls.size, LocalControlColumnLimit.current)
         val columns = (maxColumns downTo 1).firstOrNull { count ->
             measuredWidth * count + spacing * (count - 1) <= maxWidth
@@ -712,7 +718,6 @@ internal fun FitRow(controls: List<MapControl>) {
                     for (control in row) {
                         val modifier = Modifier.weight(1f).widthIn(min = minWidth)
                             .heightIn(min = 48.dp).testTag(control.tag)
-                        val padding = PaddingValues(horizontal = fittedPadding, vertical = 8.dp)
                         if (control.filled) {
                             Button(onClick = control.onClick, enabled = control.enabled,
                                 modifier = modifier, contentPadding = padding) { Text(control.label) }
