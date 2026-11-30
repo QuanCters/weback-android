@@ -1,5 +1,11 @@
 package com.weback.robot.core
 
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.test.core.app.ActivityScenario
+import com.weback.robot.MainActivity
+import com.weback.robot.WeBackApplication
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import android.content.Context
@@ -10,6 +16,8 @@ import com.weback.robot.security.InMemoryJcaAeadCipherProvider
 import com.weback.robot.security.KeystoreAeadTokenStore
 import java.io.File
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Rule
@@ -101,7 +109,72 @@ class SessionStartupInspectionTest {
         requests.forEach { assertTrue(it.await() is AuthResult.Failure) }
     }
 
+    private fun coordinator(store: TokenStore, onSend: () -> Unit = {}): SessionCoordinator =
+        SessionCoordinator(object : AuthGateway {
+            override suspend fun signIn(credentials: AuthCredentials): AuthResult {
+                onSend()
+                return AuthResult.Failure(AuthFailureReason.ChallengeRequired, "fixture")
+            }
+        }, store, BootSessionTimeProvider { BootTimeSnapshot("fixture", 0L, 1L) })
+
+    @Test fun aWaitingSubmissionObservesStartupBeforeAdvancingItsEpoch() = runTest {
+        val store = HeldStore()
+        val owner = coordinator(SessionStartupInspection(store, backgroundScope, StandardTestDispatcher(testScheduler)))
+        val initial = owner.currentEpoch()
+        val states = mutableListOf<SessionState>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { owner.sessionState.collect(states::add) }
+        val login = async { owner.signIn(AuthCredentials("+1", "test", charArrayOf('x'))) }
+        testScheduler.runCurrent()
+        try {
+            assertEquals(initial, owner.currentEpoch())
+            assertEquals(SessionState.SignedOut, owner.sessionState.value)
+        } finally {
+            store.response.complete(retained)
+        }
+        login.await()
+        val required = SessionState.ReauthenticationRequired(AuthFailureReason.TokenExpiredOrRevoked, initial)
+        assertTrue("Apply retained state before admission: $states", required in states &&
+            states.indexOf(required) < states.indexOf(SessionState.Authenticating))
+    }
+
+    @Test fun cancellingAWaitingSubmissionWipesItBeforeStorageResumes() = runTest {
+        val store = HeldStore()
+        var sends = 0
+        val owner = coordinator(SessionStartupInspection(store, backgroundScope, StandardTestDispatcher(testScheduler))) { sends++ }
+        val credentials = AuthCredentials("+1", "test", charArrayOf('x'))
+        val login = async { owner.signIn(credentials) }
+        testScheduler.runCurrent()
+        login.cancel()
+        testScheduler.runCurrent()
+        try {
+            assertTrue("Secret still held after caller cancellation", credentials.copySecretChars().all { it == '\u0000' })
+            assertTrue(login.isCompleted)
+        } finally {
+            store.response.complete(retained)
+        }
+        testScheduler.runCurrent()
+        assertEquals(1, store.clears)
+        assertEquals(0, sends)
+    }
+
+    @Test fun aWaitingSubmissionCannotRetryATransientCleanupFailure() = runTest {
+        val store = HeldStore().apply { failFirstClear = true }
+        var sends = 0
+        val owner = coordinator(SessionStartupInspection(store, backgroundScope, StandardTestDispatcher(testScheduler))) { sends++ }
+        val login = async { owner.signIn(AuthCredentials("+1", "test", charArrayOf('x'))) }
+        testScheduler.runCurrent()
+        store.response.complete(retained)
+        assertEquals(AuthFailureReason.StorageFailure, (login.await() as AuthResult.Failure).reason)
+        assertEquals(1, store.clears)
+        assertEquals(0, sends)
+        val retry = owner.signIn(AuthCredentials("+1", "test", charArrayOf('y')))
+        assertEquals(AuthFailureReason.ChallengeRequired, (retry as AuthResult.Failure).reason)
+        assertEquals(1, sends)
+        assertEquals(2, store.clears)
+    }
+
     private class HeldStore : TokenStore {
+        var failFirstClear = false
         var loads = 0
         var clears = 0
         val response = CompletableDeferred<TokenLoadResult>()
@@ -112,6 +185,7 @@ class SessionStartupInspectionTest {
         }
         override suspend fun clear(): TokenClearResult {
             clears++
+            if (failFirstClear && clears == 1) return TokenClearResult.Failure("fixture")
             return clearResult
         }
         override suspend fun save(record: PersistedSessionRecord) = error("Unexpected credential save")
@@ -181,6 +255,48 @@ class SessionStartupInspectionTest {
             assertEquals(1, sends)
             assertEquals(AuthFailureReason.TokenExpiredOrRevoked, (retry as AuthResult.Failure).reason)
             assertEquals(1, store.loads)
+        }
+    }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(AndroidJUnit4::class)
+class HeldStartupActivityTest {
+    @get:Rule val compose = createEmptyComposeRule()
+
+    @Test fun dashboardResumeAndCompositionLeaveRestrictedProvidersUnopened() = runTest {
+        val app = ApplicationProvider.getApplicationContext<WeBackApplication>()
+        val read = CompletableDeferred<TokenLoadResult>()
+        val store = object : TokenStore {
+            override suspend fun load() = read.await()
+            override suspend fun clear() = TokenClearResult.Success
+            override suspend fun save(record: PersistedSessionRecord) = error("Unexpected startup write")
+        }
+        val container = DefaultPilotContainer(context = app, tokenStoreOverride = store,
+            dispatcherProvider = TestDispatcherProvider(StandardTestDispatcher(testScheduler)))
+        val providers = listOf("restrictedPilotAuth", "restrictedPilotInventory", "pilotWsDelegate", "pilotHttpClient")
+        fun opened() = providers.filter { name ->
+            val field = container.javaClass.getDeclaredField(name + "\$delegate").apply { isAccessible = true }
+            (field.get(container) as Lazy<*>).isInitialized()
+        }
+        app.replaceContainerForTesting(container)
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use {
+                compose.waitForIdle()
+                compose.onNodeWithTag("simulator_badge").assertIsDisplayed()
+                assertEquals(emptyList<String>(), opened())
+                read.complete(TokenLoadResult.Empty)
+                testScheduler.runCurrent()
+                compose.waitForIdle()
+                assertEquals(emptyList<String>(), opened())
+                assertFalse(container.pilotAuthorizationGate.isAuthorized)
+                assertEquals(PilotModeState.OfflineDefault, container.pilotSessionController.pilotModeState.value)
+                assertEquals(providers, opened())
+            }
+        } finally {
+            read.complete(TokenLoadResult.Empty)
+            testScheduler.runCurrent()
+            container.close()
         }
     }
 }
