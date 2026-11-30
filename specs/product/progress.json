@@ -1227,6 +1227,14 @@
               "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-zero-0ac87b6-Pilot.json"
             ],
             "disposition": "GREEN_PENDING_REVIEW"
+          },
+          "syntax_red": {
+            "candidate": "e7b656f1939124778a53d3d5f6bea304b98c11c8",
+            "archive": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-syntax-e7b656f-red-failed-xml",
+            "failures": {
+              "validatesEachBatteryOccurrenceBeforeProjectingAReading": "java.lang.AssertionError: expected:<Failure(error=MalformedPayload)> but was:<Success(itemCount=1)>",
+              "quotedBatteryRequiresWellFormedUtf8": "java.lang.AssertionError: expected:<Failure(error=MalformedPayload)> but was:<Success(itemCount=1)>"
+            }
           }
         },
         "review_0ac87b6": {
@@ -1852,9 +1860,9 @@
     {
       "id": "WB-016",
       "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "590dd84e94b3fec40f2092f64f67a191265c20db",
+      "candidate_sha": "8c6ab9d308888863a713b21a631d9fd0292187ab",
       "tests": [
         {
           "requirement": "WB-016-REQ-01",
@@ -1897,8 +1905,8 @@
         }
       ],
       "blockers": [],
-      "next_action": "Integrate reviewed simulator criteria and run the full offline batch. Retain the physical suction evidence gate.",
-      "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0",
+      "next_action": "Simulator criteria passed. Physical suction level and command/readback semantics require model-specific evidence and authorization.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
@@ -1914,7 +1922,10 @@
           "candidate": "8c6ab9d308888863a713b21a631d9fd0292187ab",
           "reports": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb016-suction-8c6ab9d.json"
-          ]
+          ],
+          "disposition": "LOCALLY_VERIFIED",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-924f9f7.json",
+          "catalog": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-924f9f7-catalog.log"
         },
         "review_8c6ab9d": {
           "revision": "8c6ab9d308888863a713b21a631d9fd0292187ab",
@@ -1923,9 +1934,10 @@
           "sha256": "bcec8ca952794bdd5c2bb07f08377547fefcdebfac707b48209517c91ee5562d"
         }
       },
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/settings-review.md",
-      "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-defdb66-verification.json",
-      "host_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/combined-host-review.md"
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb016-8c6ab9d-review.md",
+      "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-924f9f7.json",
+      "host_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/combined-host-review.md",
+      "integration_sha": "924f9f783e4e4845985ec5ce4e5b15e2626180ea"
     },
     {
       "id": "WB-017",
@@ -3357,6 +3369,6 @@
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
   "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
-  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-96a7a5e.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-924f9f7.json",
   "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }
