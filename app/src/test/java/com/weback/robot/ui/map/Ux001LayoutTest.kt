@@ -405,7 +405,7 @@ class Ux001LayoutTest {
             val boxes = actions.map { tag ->
                 val button = ui.onNodeWithTag(tag).assertIsDisplayed().assertIsEnabled()
                 val bounds = button.getUnclippedBoundsInRoot()
-                assertTrue("$tag target: $bounds", bounds.width >= 48.dp && bounds.height >= 48.dp)
+                assertTrue("$tag target: $bounds", bounds.right - bounds.left >= 48.dp && bounds.bottom - bounds.top >= 48.dp)
                 assertTrue("$tag below app bar", bounds.bottom <= dock.getUnclippedBoundsInRoot().top)
                 bounds
             }
