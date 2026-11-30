@@ -7,6 +7,10 @@ import com.weback.robot.core.BootSessionTimeProvider
 import com.weback.robot.core.BootTimeSnapshot
 import com.weback.robot.domain.model.AuthCredentials
 import com.weback.robot.domain.model.AuthResult
+import com.weback.robot.domain.model.CommandRejectionReason
+import com.weback.robot.domain.model.CommandResult
+import com.weback.robot.domain.model.RobotCommand
+import com.weback.robot.domain.model.RobotState
 import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.domain.model.ControlCompatibility
 import com.weback.robot.domain.model.PersistedSessionRecord
@@ -28,6 +32,7 @@ import com.weback.robot.domain.pilot.PilotOperation
 import com.weback.robot.domain.pilot.PilotRequestBudgets
 import com.weback.robot.domain.pilot.PilotTargetDevice
 import com.weback.robot.protocol.SimulatorRobotTransport
+import com.weback.robot.protocol.RobotTransport
 import com.weback.robot.protocol.auth.RegionEndpointRouter
 import com.weback.robot.protocol.inventory.DeviceInventoryGateway
 import com.weback.robot.protocol.inventory.InventoryFetchResult
@@ -50,6 +55,7 @@ import com.weback.robot.security.TokenStore
 import com.weback.robot.security.UriValidator
 import com.weback.robot.testutils.TestDispatcherProvider
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -64,9 +70,45 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.net.InetAddress
+import java.util.concurrent.atomic.AtomicInteger
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class Fct004CInventoryValidationTest {
+
+    @Test
+    fun movementWithoutPilotAuthorizationIsRejectedWithoutAnyOutboundRequest() = runTest {
+        val server = MockWebServer()
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
+        try {
+            val sends = AtomicInteger()
+            val recorder = object : RobotTransport {
+                override val robotState = MutableStateFlow(RobotState())
+                override suspend fun sendCommand(command: RobotCommand): CommandResult {
+                    sends.incrementAndGet()
+                    return CommandResult.Rejected(CommandRejectionReason.TRANSPORT_REJECTED, "fixture")
+                }
+            }
+            val (controller, gate, _) = setupHarness(
+                server, 10_000L, backgroundScope, testScheduler, simulatorTransport = recorder
+            )
+            try {
+                assertFalse(gate.isAuthorized)
+                for (command in listOf(RobotCommand.CLEAN, RobotCommand.DOCK, RobotCommand.RESUME)) {
+                    val result = controller.dispatchPhysicalCommandInPilot(command)
+                    assertTrue(result is CommandResult.Rejected)
+                    assertEquals(CommandRejectionReason.TRANSPORT_REJECTED, (result as CommandResult.Rejected).reason)
+                    testScheduler.runCurrent()
+                    assertEquals("Simulator sends after rejected $command", 0, sends.get())
+                    assertEquals(0, server.requestCount)
+                    assertEquals(PilotModeState.OfflineDefault, controller.pilotModeState.value)
+                }
+            } finally {
+                controller.close()
+            }
+        } finally {
+            server.shutdown()
+        }
+    }
 
     /** WB-010-DEF-01: the user-visible read-only result must preserve missing telemetry fields. */
     @Test
@@ -282,6 +324,7 @@ class Fct004CInventoryValidationTest {
         scheduler: kotlinx.coroutines.test.TestCoroutineScheduler,
         authClock: AuthMonotonicClock = AuthMonotonicClock { nowMs },
         inventoryLogger: DiagnosticLogger = NoOpDiagnosticLogger,
+        simulatorTransport: RobotTransport? = null,
         repositoryFactory: (SessionCoordinator, DeviceInventoryGateway) -> DeviceInventoryRepository = ::DeviceInventoryRepository
     ): Triple<PilotSessionController, PilotAuthorizationGate, SessionCoordinator> {
         val dispatchers = TestDispatcherProvider(StandardTestDispatcher(scheduler))
@@ -349,7 +392,7 @@ class Fct004CInventoryValidationTest {
             inventoryRepository = invRepo,
             pilotAuthGateway = pilotAuth,
             pilotWsDelegate = wsDelegate,
-            simulatorTransport = SimulatorRobotTransport(dispatcherProvider = dispatchers),
+            simulatorTransport = simulatorTransport ?: SimulatorRobotTransport(dispatcherProvider = dispatchers),
             authClock = authClock,
             dispatchers = dispatchers,
             activeCallRegistry = activeCalls,

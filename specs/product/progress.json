@@ -205,14 +205,90 @@
     },
     {
       "id": "WB-004",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
-      "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
-      "tests": [],
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
+      "activation": "LOCAL_ONLY",
+      "candidate_sha": "a02bd9ecbc91200d602a2754d0ec4a416aa1e5a0",
+      "tests": [
+        {
+          "requirement": "WB-004-REQ-01",
+          "validation_id": "WB-004-VAL-01",
+          "case": "com.weback.robot.app.local.diagnostics.DiagnosticSummaryTerminalCoverageTest.eachOriginalTerminalReasonIsProjectedVerbatim",
+          "oracle": "Every signed terminal reason has its exact diagnostic representation.",
+          "scope": "Offline inspector",
+          "variants": [
+            "local",
+            "debug",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
+        },
+        {
+          "requirement": "WB-004-REQ-01",
+          "validation_id": "WB-004-VAL-01",
+          "case": "com.weback.robot.app.local.diagnostics.DiagnosticInspectorNoInventedMetricsTest.cannotInventReceivedBytesOrAbsoluteTime",
+          "oracle": "Unavailable received-byte and absolute-time metrics stay unavailable.",
+          "scope": "Offline inspector",
+          "variants": [
+            "local",
+            "debug",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
+        },
+        {
+          "requirement": "WB-004-REQ-02",
+          "validation_id": "WB-004-VAL-02",
+          "case": "com.weback.robot.app.local.diagnostics.DiagnosticMemoryBoundsTest.repeatedRefreshAndCopyLeaveOnlyTheBoundedSessionHistory",
+          "oracle": "Repeated copy and refresh retain bounded in-memory history.",
+          "scope": "Offline inspector",
+          "variants": [
+            "local",
+            "debug",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
+        },
+        {
+          "requirement": "WB-004-REQ-03",
+          "validation_id": "WB-004-VAL-03",
+          "case": "com.weback.robot.ui.map.DiagnosticClipboardDeliveryTest.onlyTheTwoExplicitActionsWriteTheirExactPayloadToTheClipboard",
+          "oracle": "Only explicit copy gestures deliver the exact allowlisted payload.",
+          "scope": "Offline inspector",
+          "variants": [
+            "local",
+            "debug",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
+        },
+        {
+          "requirement": "WB-004-REQ-04",
+          "validation_id": "WB-004-VAL-04",
+          "case": "com.weback.robot.app.local.diagnostics.DiagnosticInspectorSensitiveDataExclusionTest.everyStateAndTerminalRejectsSessionInputProbesInUiAndExport",
+          "oracle": "UI and export exclude sensitive session probes across states and terminal reasons.",
+          "scope": "Offline inspector",
+          "variants": [
+            "local",
+            "debug",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
+        }
+      ],
       "blockers": [],
-      "next_action": "Collect independent final review and required clean candidate harness for the 28 paths at 6b5ee6c; verify the merge parents and integrated variants.",
-      "integration": "NOT_RUN",
+      "next_action": "MapScreen ownership handed to WB-005 on 0d4b288. Preserve the inspector entry and signed unavailable composition. TEST-OBS-605 awaits separate EOF instrumentation authority.",
+      "integration": "LOCAL_BATCH_0d4b288",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "feature_start": "8cbb918fb574cdd4d776bacde550892a97abb4c0",
@@ -267,19 +343,27 @@
           "local": 6,
           "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-59a6488-Local-focused-xml",
           "source_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-delta-review-0fdd2ce.md"
-        }
+        },
+        "candidate": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-candidate-runs/obs-a02bd9e/report.json",
+        "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0d4b288-assurance.json",
+        "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0d4b288.json",
+        "conditional": [
+          "TEST-OBS-605"
+        ],
+        "native_oracles_verified": 34
       },
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-inspector-review.md"
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-final-a02bd9e-review.md",
+      "integration_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
     },
     {
       "id": "WB-005",
-      "implementation": "RECONCILING",
+      "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
+      "candidate_sha": "04dd4264138147de50d601c12021d1e1ad4917ad",
       "tests": [],
       "blockers": [],
-      "next_action": "Use the confirmed missing-slot RED and frozen composition tests after the WB-004 path handoff.",
+      "next_action": "Apply signed retained-frame wording, conditional reservation ellipsis and protected Stop interactions. Finish font geometry and accessibility.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -290,8 +374,81 @@
         "passed": 1,
         "failed": 1,
         "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-baseline-674ea86-xml",
-        "historical_scroll_inventory": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-canonical-scroll-inventory.json"
-      }
+        "historical_scroll_inventory": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-canonical-scroll-inventory.json",
+        "canonical_inventory": {
+          "sha": "c02cc07442a49b1321f54db4384f840df5ff71e9",
+          "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-baseline-c02cc07-xml",
+          "frozen": 32,
+          "scroll_calls": 58,
+          "scroll_tags": 15,
+          "unasserted_tags": 6,
+          "passed": 2,
+          "failed": 1,
+          "expected_missing_slot": true
+        },
+        "t2_geometry": {
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t2-980bf09-red-xml",
+          "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t2-3a2a6e9.json"
+        },
+        "t3_control_sizing": {
+          "legacy": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t3-2b1dda3-legacy-xml",
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t3-d6287e4-native-red-xml",
+          "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t3-34b1dab.json",
+          "worker": 36340,
+          "exit_code": 0
+        },
+        "t4_pinned_stop": {
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t4-7434f90-red-xml",
+          "compile_failure": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t4-8c94a66.log",
+          "targeted": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t4-59a124d.json"
+        },
+        "t5_gestures": {
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t5-dfb43c6-red-xml",
+          "targeted": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t5-c812cc4.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t5-38416ce-review.md",
+          "final_run": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t5-38416ce.json"
+        },
+        "t11_conditional_inspector": {
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t11-d737492-red-xml",
+          "mixed": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t11-b8b60b1-mixed-xml",
+          "targeted": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t11-97ffd2c.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t11-97ffd2c-review.md",
+          "large_font_failure": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t11-683c87b-red-xml"
+        },
+        "t6_window_layout": {
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t6-ec7dc74-red-xml",
+          "independent_window_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t6-ff8d7c7-red-xml",
+          "targeted": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t6-8c974eb.json",
+          "worker": 51673,
+          "exit_code": 0,
+          "remaining": "Pressure behavior, large-font geometry, independent review and integration."
+        },
+        "t7_retained_frame": {
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-e8a1013-red-xml",
+          "hatch": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-10707c8.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-10707c8-review.md",
+          "nested_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-28bb6fe-mixed-xml",
+          "nested_green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-9f78729.json",
+          "clip_mutant": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-clip-mutant-red-xml",
+          "delta_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-9f78729-review.md",
+          "escape_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-a2d9927-red-xml",
+          "escape_green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-da6d2d8.json",
+          "worker": 46780,
+          "exit_code": 0,
+          "passed": 12,
+          "notice": "Prior RED preserved. Exact wording approved on 2026-11-30.",
+          "adjacent_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-e2cd2e1-red-xml",
+          "adjacent_green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-6c4ab1f.json",
+          "adjacent_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-6c4ab1f-review.md",
+          "discovery_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-e1619f6-red-xml",
+          "discovery_green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-04dd426.json"
+        },
+        "t10_dock_fonts": {
+          "first_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t10-041e892-red-xml",
+          "partial": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t10-cbef0e1-mixed-xml"
+        }
+      },
+      "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
     },
     {
       "id": "WB-006",
@@ -352,7 +509,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "2f7543af6d7a7562a303d80af9acd46bfbf30eb4",
+      "candidate_sha": "cd30f671a05993ad16547b193ca759a831a9238f",
       "tests": [
         {
           "requirement": "WB-007-REQ-04",
@@ -423,7 +580,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Offline sign-in and recovery integrated. Production account access and release remain separate.",
+      "next_action": "Collect independent re-review and run integrated validation after clearance.",
       "integration": "LOCAL_INTEGRATION_af08b4a_DEBUG_LOCAL_PILOT_PASS",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -439,7 +596,35 @@
           "debug",
           "pilot"
         ],
-        "log": "wb007-audit-android.log"
+        "log": "wb007-audit-android.log",
+        "ordinary_logout": {
+          "setup_failure": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-f393473-red-xml",
+          "held_login_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-a748791-red-xml",
+          "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-a05e85d-Debug.json",
+          "pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-a05e85d-Pilot.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-a05e85d-review.md",
+          "replacement_and_pilot_body_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-1770ae8-red-xml",
+          "candidate": "e1af839dca2daee94bb7d4302cb3a79b7cb94778",
+          "debug_mixed": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-e1af839-debug-mixed-xml",
+          "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-e1af839.log",
+          "worker": 76688,
+          "exit_code": 1,
+          "passed": 17,
+          "failed": 1,
+          "errors": 0,
+          "skipped": 0,
+          "failure": "fix405_staleCleanupAndUnresolvedOldCleanupNeverCorruptOrSignOutNewerPilotRun",
+          "isolated_failure": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-fix405-e1af839-1",
+          "fixture_repair": "89e936e47ee2f2e5001449eb22ce4fa127679275",
+          "setup_runs": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-4c244a9-mixed-xml",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-efc91d1-mixed-xml"
+          ],
+          "focused": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-cd30f67-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-cd30f67-Pilot.json"
+          ]
+        }
       },
       "integrated_validation": {
         "revision": "af08b4a9952ec6da4b461bbc20bc1122124ed8cc",
@@ -534,7 +719,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "e0009b2639ab6a6d2578d8c563464df3f8d43fa2",
+      "candidate_sha": "fccf462f16b20a9938cdac024be2326e08780dd4",
       "tests": [
         {
           "requirement": "WB-010-REQ-01",
@@ -568,14 +753,29 @@
           ],
           "result": "PASS",
           "scope": "Offline tested slice"
+        },
+        {
+          "requirement": "WB-010-REQ-04",
+          "validation_id": "WB-010-VAL-04",
+          "case": "com.weback.robot.ui.screens.OfflineFaultRecoveryTest.unknownFaultAndRecoveryAreReportedWithoutSendingACommand",
+          "oracle": "The dashboard displays unknown fault 7139, then PAUSED after recovery. Zero command sends.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "scope": "Offline fixture"
         }
       ],
       "blockers": [],
-      "next_action": "Validate remaining telemetry sources and unknown faults.",
-      "integration": "LOCAL_INTEGRATION_dd6188b_DEBUG_LOCAL_PILOT_PASS",
+      "next_action": "Resolve nullable partial pilot observations and the proposed stale cutoff with PO/Lead. Cover the remaining source and age cases.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "Receipt ownership, revocation and atomic cleanup delta reviews cleared.",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-fccf462-review.md",
       "validation": {
         "targetedDebug": {
           "tests": 38,
@@ -583,8 +783,15 @@
           "errors": 0,
           "skipped": 0
         },
-        "tested_revision": "e0009b2639ab6a6d2578d8c563464df3f8d43fa2"
-      }
+        "tested_revision": "e0009b2639ab6a6d2578d8c563464df3f8d43fa2",
+        "integrated_boundary_scenarios": {
+          "candidate": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-fccf462-impacted.json",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-1132e70.json",
+          "apks": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-1132e70-apks.sha256"
+        }
+      },
+      "integration_sha": "74bcd5dd6208f203f7729da139e92d57f504d4fb"
     },
     {
       "id": "WB-011",
@@ -626,7 +833,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "dd6188b5533d31b0698716659894c721e8454fa4",
+      "candidate_sha": "3fa361ca753748abdd7304ed3f1e3272218deedc",
       "tests": [
         {
           "requirement": "WB-012-REQ-02",
@@ -660,14 +867,27 @@
           ],
           "result": "PASS",
           "scope": "Offline tested slice"
+        },
+        {
+          "requirement": "WB-012-REQ-04",
+          "validation_id": "WB-012-VAL-04",
+          "case": "com.weback.robot.app.pilot.Fct004CInventoryValidationTest.movementWithoutPilotAuthorizationIsRejectedWithoutAnyOutboundRequest",
+          "oracle": "Inactive pilot rejects movement, with zero HTTP requests and zero command transport calls.",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "scope": "Offline fixture"
         }
       ],
       "blockers": [],
-      "next_action": "Resolve remaining real dispatch contracts before activation.",
-      "integration": "LOCAL_INTEGRATION_dd6188b_DEBUG_LOCAL_PILOT_PASS",
+      "next_action": "Cover pre-dispatch identity, capability, binding and read-only channel rejections with separate zero-send oracles.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "Command ownership, projection and domain-purity delta reviews cleared.",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb012-3fa361c-review.md",
       "validation": {
         "targetedDebug": {
           "tests": 48,
@@ -675,7 +895,13 @@
           "errors": 0,
           "skipped": 0
         },
-        "tested_revision": "dd6188b5533d31b0698716659894c721e8454fa4"
+        "tested_revision": "dd6188b5533d31b0698716659894c721e8454fa4",
+        "integrated_boundary_scenarios": {
+          "candidate": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb012-3fa361c.json",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-1132e70.json",
+          "apks": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-1132e70-apks.sha256"
+        }
       },
       "integrated_validation": {
         "revision": "dd6188b5533d31b0698716659894c721e8454fa4",
@@ -716,14 +942,15 @@
         "local_unit_duration_seconds": 66.46,
         "policy_changed": false,
         "evidence": "wb-012-purity/artifacts/verification/wb012-dd6188b/report.json"
-      }
+      },
+      "integration_sha": "ebfdcdc3ea114ce2a0928c8618ef73fd57e110a4"
     },
     {
       "id": "WB-013",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
-      "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "67629159a18de2f754b95cf783bcfb2112b4f688",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
+      "activation": "SIMULATOR_ONLY",
+      "candidate_sha": "ce52d6e893b9fb45dc9452f103169efcf178228d",
       "tests": [
         {
           "requirement": "WB-013-REQ-01",
@@ -746,10 +973,139 @@
           ],
           "result": "PASS",
           "scope": "Offline software"
+        },
+        {
+          "requirement": "WB-013-REQ-01",
+          "validation_id": "WB-013-VAL-01",
+          "case": "com.weback.robot.ui.DashboardCommandOutcomeTest.startAndResumeRequireCurrentEligibleTelemetry",
+          "oracle": "Withdrawn, low-battery and fault reports reject Start and Resume with zero sends.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "scope": "Offline fixture"
+        },
+        {
+          "requirement": "WB-013-REQ-02",
+          "validation_id": "WB-013-VAL-02",
+          "case": "com.weback.robot.domain.RobotCommandTest.testCanonicalWireStatusTokens",
+          "oracle": "Four documented commands have their exact independently specified wire tokens.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "scope": "Offline fixture"
+        },
+        {
+          "requirement": "WB-013-REQ-02",
+          "validation_id": "WB-013-VAL-02",
+          "case": "com.weback.robot.core.UnsupportedCleaningStopTest.stoppingTheMapObserverLeavesTheCleaningCommandAndReportedModeIntact",
+          "oracle": "Stopping observation closes the collector with USER_STOPPED and leaves CLEAN telemetry and the one-command history intact.",
+          "variants": [
+            "local"
+          ],
+          "result": "PASS",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "scope": "Offline fixture"
+        },
+        {
+          "requirement": "WB-013-REQ-03",
+          "validation_id": "WB-013-VAL-03",
+          "case": "com.weback.robot.ui.DashboardCommandOutcomeTest.cleaningLifecycleWaitsForEachCorrelatedReply",
+          "oracle": "Start, Pause and Resume each retain the previous mode until their numbered acknowledgment.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "scope": "Offline fixture"
+        },
+        {
+          "requirement": "WB-013-REQ-03",
+          "validation_id": "WB-013-VAL-03",
+          "case": "com.weback.robot.ui.screens.DashboardCommandOutcomeScreenTest.cleanClickShowsAcceptanceThenUncertaintyAtDeadline",
+          "oracle": "The dashboard distinguishes transport acceptance from an uncertain outcome on timeout.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "scope": "Offline fixture"
+        },
+        {
+          "requirement": "WB-013-REQ-03",
+          "validation_id": "WB-013-VAL-03",
+          "case": "com.weback.robot.ui.DashboardCommandOutcomeTest.cancellationAfterAcceptancePreservesTelemetryAndNeverDispatchesAgain",
+          "oracle": "Late acknowledgment after cancellation leaves the uncertain outcome and the original telemetry unchanged.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "scope": "Offline fixture"
+        },
+        {
+          "requirement": "WB-013-REQ-04",
+          "validation_id": "WB-013-VAL-04",
+          "case": "com.weback.robot.core.UnsupportedCleaningStopTest.stoppingTheMapObserverLeavesTheCleaningCommandAndReportedModeIntact",
+          "oracle": "A physical tap on disabled Stop Cleaning in the activity produces no second command on the in-memory transport.",
+          "variants": [
+            "local"
+          ],
+          "result": "PASS",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "scope": "Offline fixture"
+        },
+        {
+          "requirement": "WB-013-REQ-04",
+          "validation_id": "WB-013-VAL-04",
+          "case": "com.weback.robot.ui.screens.DashboardScreenControlTest.testEndToEndViewModelAndSimulatorInteractionViaComposeClicks",
+          "oracle": "Dashboard Start and Pause clicks exercise the simulator and render CLEAN and PAUSED. Resume is enabled.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "scope": "Offline fixture"
+        },
+        {
+          "requirement": "WB-013-REQ-04",
+          "validation_id": "WB-013-VAL-04",
+          "case": "com.weback.robot.ui.screens.DashboardCommandOutcomeScreenTest.cleaningControlsSendOneCorrelatedCommandPerTapThroughResume",
+          "scope": "Offline simulator",
+          "oracle": "Each enabled dashboard button sends exactly its numbered Clean, Pause or Resume. The previous mode stays displayed until the corresponding fake acknowledgment.",
+          "result": "PASS",
+          "tested_sha": "525cf65d30bce1c57256dca79d9646dee5928de2",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ]
         }
       ],
       "blockers": [],
-      "next_action": "Verify shared admission with subsequent simulator setting changes. Device-backed command transport remains unapproved.",
+      "next_action": "Physical cleaning and Stop semantics await model-specific evidence, trusted binding, a known safe stop method and separate owner authorization.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -759,10 +1115,25 @@
         "errors": 0,
         "failures": 0,
         "skipped": 0,
-        "scope": "Simulator close-handoff and control neighbors"
+        "scope": "Simulator close-handoff and control neighbors",
+        "integrated_boundary_scenarios": {
+          "candidate": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb013-e08056c.json",
+          "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
+          "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-1132e70.json",
+          "apks": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-1132e70-apks.sha256"
+        },
+        "simulator_final": {
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb013-ce52d6e-review.md",
+          "candidate": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb013-ce52d6e.json",
+          "prior_stop_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb013-e08056c-local-review.md",
+          "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-525cf65.json",
+          "apks": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-525cf65-apks.sha256",
+          "hardware": "NOT_RUN",
+          "tested_sha": "525cf65d30bce1c57256dca79d9646dee5928de2"
+        }
       },
-      "integration_sha": "6979d3bac3d994002f6040169c37480493548469",
-      "review": "Independent wb013-atomic-review-result.md cleared the close-ordering delta at 6762915.",
+      "integration_sha": "525cf65d30bce1c57256dca79d9646dee5928de2",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb013-ce52d6e-review.md",
       "integrated_validation": {
         "revision": "6979d3bac3d994002f6040169c37480493548469",
         "log": "integrated-6979d3b-full.log",
@@ -781,9 +1152,9 @@
     },
     {
       "id": "WB-014",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
-      "activation": "NOT_AUTHORIZED",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
+      "activation": "SIMULATOR_ONLY",
       "candidate_sha": "67629159a18de2f754b95cf783bcfb2112b4f688",
       "tests": [
         {
@@ -840,10 +1211,85 @@
           ],
           "result": "PASS",
           "scope": "Offline software"
+        },
+        {
+          "requirement": "WB-014-REQ-01",
+          "validation_id": "WB-014-VAL-01",
+          "case": "com.weback.robot.ui.DashboardCommandOutcomeTest.dockAdmissionUsesCurrentReportAndDockCapability",
+          "oracle": "Docked, charging, unavailable and unsupported reports produce zero dispatch.",
+          "scope": "Simulator",
+          "variants": [
+            "local",
+            "debug",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
+        },
+        {
+          "requirement": "WB-014-REQ-01",
+          "validation_id": "WB-014-VAL-01",
+          "case": "com.weback.robot.ui.DashboardCommandOutcomeTest.acceptedDockTimeoutIgnoresDuplicateIntentAndLateConfirmation",
+          "oracle": "Duplicate intent during a pending dock produces one send.",
+          "scope": "Simulator",
+          "variants": [
+            "local",
+            "debug",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
+        },
+        {
+          "requirement": "WB-014-REQ-02",
+          "validation_id": "WB-014-VAL-02",
+          "case": "com.weback.robot.ui.screens.DashboardCommandOutcomeScreenTest.dockClickSeparatesAcceptanceReturningChargingAndDocked",
+          "oracle": "The dashboard distinguishes request acceptance, returning, charging and docked telemetry.",
+          "scope": "Simulator",
+          "variants": [
+            "local",
+            "debug",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
+        },
+        {
+          "requirement": "WB-014-REQ-03",
+          "validation_id": "WB-014-VAL-03",
+          "case": "com.weback.robot.ui.DashboardCommandOutcomeTest.refusedDockCanBeRequestedAgainOnlyByExplicitIntent",
+          "oracle": "Rejection causes no automatic retry.",
+          "scope": "Simulator",
+          "variants": [
+            "local",
+            "debug",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
+        },
+        {
+          "requirement": "WB-014-REQ-03",
+          "validation_id": "WB-014-VAL-03",
+          "case": "com.weback.robot.ui.DashboardCommandOutcomeTest.cancelledAcceptedDockStaysUncertainOnReplacementDashboard",
+          "oracle": "Cancellation preserves uncertain outcome across dashboards.",
+          "scope": "Simulator",
+          "variants": [
+            "local",
+            "debug",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
         }
       ],
       "blockers": [],
-      "next_action": "Verify shared admission with subsequent simulator setting changes. Device-backed command transport remains unapproved.",
+      "next_action": "Real docking awaits a model-scoped command contract, trusted binding and supervised owner authorization.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -853,7 +1299,12 @@
         "errors": 0,
         "failures": 0,
         "skipped": 0,
-        "scope": "Simulator close-handoff and control neighbors"
+        "scope": "Simulator close-handoff and control neighbors",
+        "simulator_scenarios": {
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/control-oracle-audit-8be607c-review.md",
+          "tested_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
+          "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0d4b288.json"
+        }
       },
       "integration_sha": "6979d3bac3d994002f6040169c37480493548469",
       "review": "Independent wb013-atomic-review-result.md cleared the close-ordering delta at 6762915.",
@@ -2113,7 +2564,9 @@
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-review-races-red-xml",
       "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-review-focus-0fdd2ce-xml",
       "fix": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
-      "status": "FIX_IN_VERIFICATION"
+      "status": "LOCALLY_INTEGRATED",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-final-a02bd9e-review.md",
+      "integration_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
     },
     {
       "id": "WB-004-DEF-CONSENT",
@@ -2126,7 +2579,9 @@
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-review-races-red-xml",
       "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-review-focus-0fdd2ce-xml",
       "fix": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
-      "status": "FIX_IN_VERIFICATION"
+      "status": "LOCALLY_INTEGRATED",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-final-a02bd9e-review.md",
+      "integration_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
     },
     {
       "id": "WB-006-DEF-ABA",
@@ -2169,6 +2624,55 @@
       "fix": "d691613a5c7cd0a5b226d5f24dad5ca6234d1f18",
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-d691613-review.md",
       "status": "LOCALLY_INTEGRATED"
+    },
+    {
+      "id": "WB-004-DEF-PERSISTENCE-ORACLE",
+      "feature": "WB-004",
+      "severity": "MEDIUM",
+      "requirement": "TEST-OBS-620",
+      "symptom": "The scan accepted an injected diagnostic serialization into a store.",
+      "root_cause": "The persistence scan omitted the signed encodeToString token.",
+      "regression": "DiagnosticNoPersistenceScanTest.inspectorCannotPersistOrScheduleWork",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-store-mutant-6b5ee6c.log",
+      "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-store-mutant-2fd7c57.log",
+      "clean": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-store-2fd7c57.json",
+      "fix": "2fd7c57d1619e84dcc59f1fe9c83650afbb46edb",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-final-a02bd9e-review.md",
+      "integration_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
+      "status": "LOCALLY_INTEGRATED"
+    },
+    {
+      "id": "WB-007-DEF-ACCOUNT-HTTP",
+      "feature": "WB-007",
+      "requirement": "WB-007-VAL-03",
+      "symptom": "Logout left an owned login on the wire.",
+      "root_cause": "HTTP lifetime was not registered against the account epoch.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-a748791-red-xml",
+      "fix": "a05e85db6e7ab67f6b5fa4603ba90de0e6c9f534",
+      "candidate_evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-e1af839-debug-mixed-xml",
+      "status": "CANDIDATE_MIXED"
+    },
+    {
+      "id": "WB-007-DEF-REPLACEMENT-HTTP",
+      "feature": "WB-007",
+      "requirement": "WB-007-VAL-03",
+      "symptom": "Replacing the account could leave the prior login active.",
+      "root_cause": "Cleanup was guarded by external listener count.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-1770ae8-red-xml",
+      "fix": "e1af839dca2daee94bb7d4302cb3a79b7cb94778",
+      "candidate_evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-e1af839-debug-mixed-xml",
+      "status": "CANDIDATE_MIXED"
+    },
+    {
+      "id": "WB-007-DEF-PILOT-RESPONSE",
+      "feature": "WB-007",
+      "requirement": "WB-007-VAL-03",
+      "symptom": "Pilot cancellation missed an ongoing response body.",
+      "root_cause": "Call registration ended at headers.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-1770ae8-red-xml",
+      "fix": "e1af839dca2daee94bb7d4302cb3a79b7cb94778",
+      "candidate_evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-e1af839-debug-mixed-xml",
+      "status": "CANDIDATE_MIXED"
     }
   ],
   "approval_register": "approval-register.md",
@@ -2180,7 +2684,8 @@
     "U03-U06-CALIBRATION": "No externally labelled metric landmarks, units, orientation or occupancy labels for the observed R8S LAN raster. Require held-out evidence before physical interpretation.",
     "U04-TRAJECTORY": "Opaque eight-byte slots have no confirmed coordinate encoding or order. Require time-aligned observations from distinct runs.",
     "REPLAY-PAUSE-TEST-TIMING": "LocalReplayViewerTest synthetic asset replay uses an 80 ms wall-clock step. At 3a99703 the test observed terminal DISCONNECTED / STALE before Pause. Evidence: wb020-neighbor-intermittent.xml. Preserve assertions and investigate deterministic scheduling with the replay owner. Open after the later green integrated run.",
-    "SNAPSHOT-STORAGE-AND-MAP-IDS": "No opt-in household-map storage policy or device map revision/mutation contract. Memory-only viewing remains the approved subset."
+    "SNAPSHOT-STORAGE-AND-MAP-IDS": "No opt-in household-map storage policy or device map revision/mutation contract. Memory-only viewing remains the approved subset.",
+    "WB007-PROTECTED-FIX405": "RESOLVED on candidate 89e936e. The delayed fixture read the port while shutdown held the server monitor. Owner-approved port capture. Both Debug and Pilot passed fix405."
   },
   "status_dimensions": "Approved specifications are identified by approved_package and approval_register; tests and assurance describe this batch, and baseline_assessment records historical reuse separately. Extended obligations use deferred-assurance.md.",
   "landings": {

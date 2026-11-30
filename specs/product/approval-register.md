@@ -73,3 +73,11 @@ On 2026-11-30 QuanCters approved two WB-004 review corrections against inspector
 On 2026-11-30 QuanCters, as PO and Lead, approved a 28-file total for WB-004. The two additional Task 7 documents are limited to `specs/changes/OBS-001/traceability.json` and `specs/changes/OBS-001/OBS001_IMPLEMENTATION_REPORT.md`, alongside the 26 application and test paths on candidate `0fdd2ce`.
 
 On 2026-11-30 QuanCters, as PO and Lead, approved the scoped interpretation of AC-609.1 and TEST-OBS-628. Apply the signed scalar-line regex to the twelve scalar summary lines. Verify the optional operator label, history delimiters, event rows, truncation flag and conditional reason against their separate design §6 grammar. The export format and AC-609.2 bounds stay in effect.
+
+On 2026-11-30 QuanCters approved capturing the loopback port before installing the mock dispatcher in the protected WB-007 FIX-405 test. Use that port in its two response URLs. The assertions and response timing retain their original meaning. The thread dump at candidate e1af839 shows the delayed handler waiting for the monitor held by MockWebServer.shutdown.
+
+On 2026-11-30 QuanCters approved three bounded WB-005 resolutions.
+
+- In STALE, DISCONNECTED and ERROR with a retained frame, show the exact resource text “STALE — last received frame retained” in the sibling indicator. The ViewModel continues to supply the separate connection-state label.
+- In MapSnapshotRetentionTest.kt at line 73 and UnsupportedCleaningStopTest.kt at line 101, replace only the pinned Stop scroll step with displayed and enabled assertions before the click. These are additional protected adaptations to the original lifecycle-test approval.
+- The disabled inspector reservation may ellipsize its one-line label under width pressure. Expose the complete exact label in accessibility semantics and preserve the 48 dp slot. Safety labels keep their existing visibility requirements.
