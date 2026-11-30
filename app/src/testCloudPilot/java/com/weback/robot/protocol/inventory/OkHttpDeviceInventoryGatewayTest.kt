@@ -125,5 +125,41 @@ class OkHttpDeviceInventoryGatewayTest {
         }
     }
 
+    @Test
+    fun missingIdentityRejectsInventoryAndAbsentSubtypeGrantsNoCapability() = runTest {
+        val server = MockWebServer()
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
+        try {
+            val port = server.port
+            val origin = UriValidator.NormalizedOrigin("http", "127.0.0.1", port)
+            val gateway = OkHttpDeviceInventoryGateway(
+                trustPolicy = TestLoopbackTrustPolicy(setOf(origin)),
+                authClock = AuthMonotonicClock { 1_000L }
+            )
+            val session = SessionCredentials("fixture", "http://127.0.0.1:$port/api",
+                "ws://127.0.0.1:$port/ws", "fixture", 3600L, 0L)
+            val validRow = """{"thing_name":"fixture-a","sub_type":"xs-x8-eu"}"""
+            fun enqueueRows(rows: String) {
+                server.enqueue(MockResponse().setBody("""{"code":1,"data":{"thing_list":[$rows]}}"""))
+            }
+            for (invalidRow in listOf("""{"sub_type":"xs-x8-eu"}""", """{"thing_name":"  "}""")) {
+                enqueueRows("$validRow,$invalidRow")
+                val result = gateway.fetchThings(session) as InventoryFetchResult.Failure
+                assertEquals(ConnectivityError.MalformedPayload, result.error)
+            }
+            enqueueRows("""$validRow,{"thing_name":"fixture-b"}""")
+            val result = gateway.fetchThings(session) as InventoryFetchResult.Success
+            assertEquals(listOf("fixture-a", "fixture-b"), result.items.map { it.thingName })
+            val (known, unknown) = result.items
+            assertTrue(known.canObservePilotTelemetry)
+            assertEquals("fixture-b", unknown.nickname)
+            assertEquals(ControlCompatibility.UnsupportedUnknown, unknown.capability.compatibility)
+            assertFalse(unknown.canObservePilotTelemetry)
+            assertEquals(3, server.requestCount)
+        } finally {
+            server.shutdown()
+        }
+    }
+
     private fun assertFalse(condition: Boolean) = org.junit.Assert.assertFalse(condition)
 }
