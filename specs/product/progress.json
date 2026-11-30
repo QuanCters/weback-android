@@ -363,7 +363,7 @@
       "candidate_sha": "f3bf2139da924c9de698833013e041c0a37a10ac",
       "tests": [],
       "blockers": [],
-      "next_action": "Collect independent exact-candidate review for local integration.",
+      "next_action": "Verify visible raster and dock facts at 640 × 320 dp and double font scale with and without Diagnostics. Repair any reproduced clipping and obtain a fresh independent review.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -585,11 +585,12 @@
           "focused": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-traversal-f3bf213-focused.json",
           "human_talkback": "NOT_RUN",
           "human_screenshot": "NOT_RUN",
-          "review": "PENDING"
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-f3bf213-review.md",
+          "disposition": "HOLD_COMPACT_LANDSCAPE"
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-f97e60c-review.md"
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-f3bf213-review.md"
     },
     {
       "id": "WB-006",
