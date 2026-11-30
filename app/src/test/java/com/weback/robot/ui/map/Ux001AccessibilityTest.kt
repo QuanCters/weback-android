@@ -1,11 +1,23 @@
 package com.weback.robot.ui.map
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -17,6 +29,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.weback.robot.app.local.LocalMapConnectionState
@@ -32,10 +46,13 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(AndroidJUnit4::class)
 class Ux001AccessibilityTest {
@@ -60,6 +77,7 @@ class Ux001AccessibilityTest {
                 .assert(SemanticsMatcher.expectValue(SemanticsProperties.TraversalIndex, 1f))
                 .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
             entry.assertDoesNotExist()
+            assertReservationFollowsControls()
             val count = opens
             slot.performTouchInput { click() }
             ui.runOnIdle { assertEquals(count, opens); available = true }
@@ -67,6 +85,51 @@ class Ux001AccessibilityTest {
             entry.assertIsDisplayed().assertIsEnabled().performClick()
             ui.runOnIdle { assertEquals(count + 1, opens) }
         }
+    }
+
+    private fun assertReservationFollowsControls() {
+        val slot = ui.onNodeWithTag("obs_diag_reserved_slot").fetchSemanticsNode()
+        val controls = ui.onAllNodes(hasClickAction()).fetchSemanticsNodes().filter { it.id != slot.id }
+        assertTrue("Expected at least one other control", controls.isNotEmpty())
+        for (control in controls) {
+            val index = control.config.getOrElse(SemanticsProperties.TraversalIndex) { 0f }
+            assertTrue("Control has later traversal index", index <= slot.config[SemanticsProperties.TraversalIndex])
+            val bounds = control.boundsInRoot
+            if (!bounds.isEmpty) {
+                assertTrue("Visible control follows the footer", bounds.bottom <= slot.boundsInRoot.top + 1f)
+            }
+        }
+    }
+
+    @Test fun orderOracleRejectsAControlBelowTheReservation() {
+        ui.setContent {
+            Column {
+                Button(onClick = {}, enabled = false, modifier = Modifier.testTag("obs_diag_reserved_slot")
+                    .semantics { traversalIndex = 1f }) { Text("Reserved") }
+                Button(onClick = {}) { Text("Later control") }
+            }
+        }
+        assertThrows(AssertionError::class.java) { assertReservationFollowsControls() }
+    }
+
+    @Test @Config(qualifiers = "w320dp-h640dp-port-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun narrowLargeTextReservationFitsOneLineAndFollowsAllControls() {
+        val state = MapViewModel.mapToUiState(LocalMapRepositoryState())
+        ui.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, 2f)) {
+                MapScreen(state, {}, {}, {}, {})
+            }
+        }
+        assertReservationFollowsControls()
+        val slot = ui.onNodeWithTag("obs_diag_reserved_slot")
+        val layouts = mutableListOf<TextLayoutResult>()
+        slot.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val label = layouts.single()
+        assertEquals(1, label.lineCount)
+        assertTrue("Label clipped inside its one-line bounds",
+            !label.hasVisualOverflow || label.isLineEllipsized(0))
+        slot.assertTextEquals("Diagnostics — PLANNED (OBS-001)").assertHeightIsEqualTo(48.dp)
     }
 
     @Test fun composingAndTappingTheReservationLeavesSessionAndHistoryIntact() {
