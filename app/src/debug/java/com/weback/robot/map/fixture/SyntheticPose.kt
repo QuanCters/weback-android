@@ -23,7 +23,8 @@ internal data class SyntheticPoseSample(
             !heading.isFinite() || !uncertaintyPixels.isFinite() || uncertaintyPixels < 0
         ) return null
         val pixel = RasterPoint(scope.origin.x + x, scope.origin.y - y)
-        if (!scope.contains(pixel)) return null
+        // Integer raster positions name pixel centers, half a cell from their leading edges.
+        if (!scope.contains(pixel) || pixel.x + 0.5 >= scope.width || pixel.y + 0.5 >= scope.height) return null
         val degrees = ((heading % 360.0) + 360.0) % 360.0
         val radians = Math.toRadians(degrees)
         return ProjectedPose(pixel, RasterPoint(sin(radians), -cos(radians)), degrees, uncertaintyPixels)
