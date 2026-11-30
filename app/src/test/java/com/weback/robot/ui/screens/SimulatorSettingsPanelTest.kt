@@ -136,6 +136,7 @@ class SimulatorSettingsPanelTest {
             assertEquals(31, request.key)
             compose.onNodeWithText("Cleaning mode: Pending").assertExists()
             compose.onNodeWithTag("settings_WATER_23").assertIsNotEnabled()
+            dispatcher.scheduler.advanceTimeBy(251)
             compose.runOnIdle { sim.receiveSettingReport(request, SimulatorSetting.MODE, 11) }
             compose.onNodeWithText("Cleaning mode: Uncertain").assertExists()
             compose.onNodeWithText("Cleaning mode reported: Unknown").assertExists()
