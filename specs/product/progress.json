@@ -1015,7 +1015,8 @@
           "result": "HOLD",
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-4533cab-review.md",
           "sha256": "b7ec445bb931355dc1f526f5bfb6d8d12d16ac3e07718b6e2dda9e2c34581389"
-        }
+        },
+        "startup_races_red_f17c5ab": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-startup-races-f17c5ab-red-failed-xml"
       },
       "integrated_validation": {
         "revision": "af08b4a9952ec6da4b461bbc20bc1122124ed8cc",
@@ -2003,7 +2004,7 @@
       "candidate_sha": "a007b5b464885a7a78223e815c2c2dee662bf807",
       "tests": [],
       "blockers": [],
-      "next_action": "VAL-01 verified on the receive-only map. Protocol evidence required for positive Locate and its VAL-02/03 outcomes.",
+      "next_action": "Pin simulator Locate admission and pose preservation with an offline fake.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2021,6 +2022,12 @@
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8ddb370.json",
           "verified_utc": "2026-11-30T10:59:07.914264+00:00",
           "elapsed_branch_pass_to_integration_seconds": 1391
+        },
+        "signed_criteria_6e707a1": {
+          "candidate": "6e707a17670f0f0f927319128be6a20989d9ead2",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-019-022-6e707a1-criteria.md",
+          "sha256": "3cc4bf9ba6cc469f74f9f9d78ecdf3f602cf793c795f3680bd0f5ccc75eef043"
         }
       },
       "integration_sha": "8ddb370334c1788efdbd60ef5f6638dd06e9af69",
@@ -2286,14 +2293,20 @@
       "blockers": [
         "U03-U06-CALIBRATION"
       ],
-      "next_action": "Keep transform and occupancy disabled until independently labelled landmarks and occupancy controls include a held-out run.",
+      "next_action": "Calibrate against independent synthetic landmarks and test optional labelled occupancy.",
       "integration": "LOCAL_BATCH_63dffd0",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
         "targeted_local": 14,
         "failures": 0,
-        "skipped": 0
+        "skipped": 0,
+        "signed_criteria_6e707a1": {
+          "candidate": "6e707a17670f0f0f927319128be6a20989d9ead2",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-019-022-6e707a1-criteria.md",
+          "sha256": "3cc4bf9ba6cc469f74f9f9d78ecdf3f602cf793c795f3680bd0f5ccc75eef043"
+        }
       },
       "review": "Independent review confirmed all six literal ARGB values and production bitmap helper."
     },
@@ -2326,7 +2339,7 @@
       "blockers": [
         "U04-TRAJECTORY"
       ],
-      "next_action": "Retain opaque presentation unless actual trajectory/pose/calibration evidence resolves the interpretation.",
+      "next_action": "Verify typed trajectory invalidation in the signed synthetic path.",
       "integration": "LOCAL_INTEGRATION_af08b4a_DEBUG_LOCAL_PILOT_PASS",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2339,7 +2352,13 @@
         "skipped": 0,
         "log": "wb020-native-draw.log",
         "original_mutant": "wb020-original-mutant.xml",
-        "corrected_mutant": "wb020-corrected-mutant.xml"
+        "corrected_mutant": "wb020-corrected-mutant.xml",
+        "signed_criteria_6e707a1": {
+          "candidate": "6e707a17670f0f0f927319128be6a20989d9ead2",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-019-022-6e707a1-criteria.md",
+          "sha256": "3cc4bf9ba6cc469f74f9f9d78ecdf3f602cf793c795f3680bd0f5ccc75eef043"
+        }
       },
       "integrated_validation": {
         "revision": "af08b4a9952ec6da4b461bbc20bc1122124ed8cc",
@@ -2390,7 +2409,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Retain opaque presentation unless actual trajectory/pose/calibration evidence resolves the interpretation.",
+      "next_action": "Verify typed synthetic pose freshness, axes and withholding rules.",
       "integration": "LOCAL_INTEGRATION_af08b4a_DEBUG_LOCAL_PILOT_PASS",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2403,7 +2422,13 @@
         "skipped": 0,
         "log": "wb020-native-draw.log",
         "original_mutant": "wb020-original-mutant.xml",
-        "corrected_mutant": "wb020-corrected-mutant.xml"
+        "corrected_mutant": "wb020-corrected-mutant.xml",
+        "signed_criteria_6e707a1": {
+          "candidate": "6e707a17670f0f0f927319128be6a20989d9ead2",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-019-022-6e707a1-criteria.md",
+          "sha256": "3cc4bf9ba6cc469f74f9f9d78ecdf3f602cf793c795f3680bd0f5ccc75eef043"
+        }
       },
       "integrated_validation": {
         "revision": "af08b4a9952ec6da4b461bbc20bc1122124ed8cc",
@@ -2436,8 +2461,8 @@
     },
     {
       "id": "WB-022",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "1b383cb02b2df57dfedff500b8bd2af253429dd7",
       "tests": [
@@ -2476,10 +2501,34 @@
           ],
           "result": "PASS",
           "scope": "Offline software"
+        },
+        {
+          "requirement": "WB-022-REQ-01",
+          "validation_id": "WB-022-VAL-01",
+          "case": "OfflineCloudMapFixtureTest.enforcesEncodedAndInflatedBudgets",
+          "oracle": "A 262144-byte synthetic descriptor passes and one byte over rejects.",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Offline cloud-map fixture"
+        },
+        {
+          "requirement": "WB-022-REQ-03",
+          "validation_id": "WB-022-VAL-03",
+          "case": "OfflineCloudMapFixtureTest.displayRequiresMatchingSelectedLaserAndConnectedGeneration",
+          "oracle": "Fixture requires matching laser, epoch and connection generation.",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Offline cloud-map fixture"
         }
       ],
       "blockers": [],
-      "next_action": "Retain separate cloud permission and R8S geometry obligations.",
+      "next_action": "Physical cloud activation requires current device-bound access, approved service evidence and model geometry.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2490,7 +2539,13 @@
         "failures": 0,
         "errors": 0,
         "skipped": 0,
-        "log": "wb022-render-android.log"
+        "log": "wb022-render-android.log",
+        "signed_criteria_6e707a1": {
+          "candidate": "6e707a17670f0f0f927319128be6a20989d9ead2",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-019-022-6e707a1-criteria.md",
+          "sha256": "3cc4bf9ba6cc469f74f9f9d78ecdf3f602cf793c795f3680bd0f5ccc75eef043"
+        }
       },
       "review": "Independent renderer/epoch delta cleared at 1b383cb.",
       "integration_sha": "a3900ad3a0a59d33b6e2021ed35eb8130ab444c4",
@@ -2517,7 +2572,8 @@
         "errors": 0,
         "failures": 0,
         "skipped": 0
-      }
+      },
+      "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json"
     },
     {
       "id": "WB-023",
@@ -2603,13 +2659,13 @@
     },
     {
       "id": "WB-027",
-      "implementation": "IMPLEMENTING",
+      "implementation": "IMPLEMENTED",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "73958ad4ef611231034fabef4da23c8cbd0f5e5b",
       "tests": [],
       "blockers": [],
-      "next_action": "Verify broader integrated candidate and remaining feature-specific obligations.",
+      "next_action": "Unsupported review records zero calls. Re-enable and duplicate confirm record exactly one call and one enabled row.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2623,7 +2679,13 @@
           "pilot",
           "release"
         ],
-        "log": "wb027-dashboard-android.log"
+        "log": "wb027-dashboard-android.log",
+        "signed_criteria_6e707a1": {
+          "candidate": "6e707a17670f0f0f927319128be6a20989d9ead2",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-031-6e707a1-criteria.md",
+          "sha256": "d0ab5db037e4e62ffe83c445970b7b381844a83a5f9275ec1cb312f47d5535bc"
+        }
       },
       "review": "wb027-schedule-review-result.md identifies DST overlap, lifetime and verification gaps.",
       "integration_sha": "408cf3506378931486b28908eb0e0aace049db69",
@@ -2641,13 +2703,13 @@
     },
     {
       "id": "WB-028",
-      "implementation": "IMPLEMENTING",
+      "implementation": "IMPLEMENTED",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "a9fa5124373afe1f963a23aebd096fba3d32b2d8",
       "tests": [],
       "blockers": [],
-      "next_action": "Verify broader integrated candidate and remaining feature-specific obligations.",
+      "next_action": "Delete the named sample row, finish the real Activity and relaunch on the same app storage. History starts closed and reopening restores the row.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2662,6 +2724,14 @@
         "skipped": 0,
         "scope": "focused shared host",
         "log": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/integrated-history-schedule-info.log"
+      },
+      "validation": {
+        "signed_criteria_6e707a1": {
+          "candidate": "6e707a17670f0f0f927319128be6a20989d9ead2",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-031-6e707a1-criteria.md",
+          "sha256": "d0ab5db037e4e62ffe83c445970b7b381844a83a5f9275ec1cb312f47d5535bc"
+        }
       }
     },
     {
@@ -2697,7 +2767,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Keep the verified fixture or read-only scope. Real model contracts and activation require separate evidence.",
+      "next_action": "Verify fixture Reset confirmation, timeout and correlated readback.",
       "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2707,7 +2777,13 @@
         "failures": 0,
         "errors": 0,
         "skipped": 0,
-        "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/maintenance-validation.log"
+        "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/maintenance-validation.log",
+        "signed_criteria_6e707a1": {
+          "candidate": "6e707a17670f0f0f927319128be6a20989d9ead2",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-031-6e707a1-criteria.md",
+          "sha256": "d0ab5db037e4e62ffe83c445970b7b381844a83a5f9275ec1cb312f47d5535bc"
+        }
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/maintenance-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-defdb66-verification.json",
@@ -2746,7 +2822,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Verify broader integrated candidate and remaining feature-specific obligations.",
+      "next_action": "Verify app language isolation and synthetic settings confirmation.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2758,7 +2834,13 @@
         "errors": 0,
         "failures": 0,
         "skipped": 0,
-        "log": "wb030-device-info.log"
+        "log": "wb030-device-info.log",
+        "signed_criteria_6e707a1": {
+          "candidate": "6e707a17670f0f0f927319128be6a20989d9ead2",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-031-6e707a1-criteria.md",
+          "sha256": "d0ab5db037e4e62ffe83c445970b7b381844a83a5f9275ec1cb312f47d5535bc"
+        }
       },
       "combined_validation": {
         "debug": 17,
@@ -2774,16 +2856,24 @@
     },
     {
       "id": "WB-031",
-      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "implementation": "READY",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
       "blockers": [],
-      "next_action": "Reconcile existing implementation and applicable evidence",
+      "next_action": "Build and verify in-process provisioning fixtures against the approved model, credential, byte and rollback oracles.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "validation": {
+        "signed_criteria_6e707a1": {
+          "candidate": "6e707a17670f0f0f927319128be6a20989d9ead2",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-031-6e707a1-criteria.md",
+          "sha256": "d0ab5db037e4e62ffe83c445970b7b381844a83a5f9275ec1cb312f47d5535bc"
+        }
+      }
     },
     {
       "id": "WB-032",
