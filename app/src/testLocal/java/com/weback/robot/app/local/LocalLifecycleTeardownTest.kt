@@ -490,7 +490,7 @@ class LocalLifecycleTeardownTest {
                 assertFalse("P2-2: Reconnect must not emit spurious SESSION_STOPPED: $reconnectEntries", reconnectEntries.any { it.contains("cat=SESSION_STOPPED") })
 
                 // P2-2b: Switch explicitly to synthetic replay and assert btn_replay_play is DISABLED while PLAYING
-                composeRule.onNodeWithTag("btn_live_stop").performScrollTo().performClick()
+                composeRule.onNodeWithTag("btn_live_stop").assertIsDisplayed().assertIsEnabled().performClick()
                 composeRule.onNodeWithTag("btn_replay_play").performScrollTo().assertIsEnabled().performClick()
                 waitUntil("Synthetic replay actively STREAMING") {
                     container.localMapRepository.state.value.sourceKind == LocalTelemetrySourceKind.SYNTHETIC_REPLAY &&

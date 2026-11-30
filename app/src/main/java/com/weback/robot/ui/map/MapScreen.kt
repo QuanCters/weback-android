@@ -167,39 +167,101 @@ fun MapScreen(
                 val scrollableHeight = maxHeight - 64.dp - dockHeight - 48.dp
                 (scrollableHeight * 0.45f).coerceAtLeast(240.dp)
             }
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                MapRegion(uiState.currentSnapshot, mapHeight)
-
-                if (uiState.supportsLiveLan) {
-                    LiveLanControlsCard(
-                        uiState = uiState,
-                        onTargetHostChanged = onTargetHostChanged,
-                        onToggleTargetConfirmed = onToggleTargetConfirmed,
-                        onStartLiveSession = onStartLiveSession,
-                        onReconnectLiveSession = onReconnectLiveSession,
-                        onStopLiveSession = onStopLiveSession
-                    )
-                }
-
-                SyntheticReplayControlsCard(
-                    uiState = uiState,
-                    onPlayOrResume = onPlayOrResume,
-                    onPauseReplay = onPauseReplay,
-                    onRestartReplay = onRestartReplay
+            Column(Modifier.fillMaxSize().padding(innerPadding)) {
+                SourceStateDock(
+                    sourceLabel = uiState.sourceBadgeLabel,
+                    stateLabel = uiState.connectionStateLabel,
+                    ageMs = uiState.mapAgeMs.takeIf { uiState.currentSnapshot != null },
+                    showStop = uiState.supportsLiveLan,
+                    stopEnabled = uiState.canStopLive,
+                    onStop = onStopLiveSession,
+                    minimumHeight = dockHeight
                 )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    MapRegion(uiState.currentSnapshot, mapHeight)
 
-                StatusTruthfulnessCard(uiState = uiState)
-                UnsupportedCapabilitiesCard()
+                    if (uiState.supportsLiveLan) {
+                        LiveLanControlsCard(
+                            uiState = uiState,
+                            onTargetHostChanged = onTargetHostChanged,
+                            onToggleTargetConfirmed = onToggleTargetConfirmed,
+                            onStartLiveSession = onStartLiveSession,
+                            onReconnectLiveSession = onReconnectLiveSession
+                        )
+                    }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                    SyntheticReplayControlsCard(
+                        uiState = uiState,
+                        onPlayOrResume = onPlayOrResume,
+                        onPauseReplay = onPauseReplay,
+                        onRestartReplay = onRestartReplay
+                    )
+
+                    StatusTruthfulnessCard(uiState = uiState)
+                    UnsupportedCapabilitiesCard()
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun SourceStateDock(
+    sourceLabel: String,
+    stateLabel: String,
+    ageMs: Long?,
+    showStop: Boolean,
+    stopEnabled: Boolean,
+    onStop: () -> Unit,
+    minimumHeight: Dp
+) {
+    val fontScale = LocalDensity.current.fontScale
+    BoxWithConstraints(Modifier.fillMaxWidth().testTag("source_state_dock")) {
+        val stackStop = maxWidth <= 320.dp || fontScale >= 1.3f
+        val stop: @Composable (Modifier) -> Unit = { modifier ->
+            OutlinedButton(
+                onClick = onStop,
+                enabled = stopEnabled,
+                modifier = modifier.heightIn(min = 48.dp).testTag("btn_live_stop"),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)
+            ) {
+                Text(stringResource(R.string.action_live_stop), maxLines = 1)
+            }
+        }
+        Column(
+            Modifier.fillMaxWidth().heightIn(min = minimumHeight).padding(horizontal = 12.dp),
+            verticalArrangement = Arrangement.Center
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(sourceLabel, Modifier.testTag("local_map_source_badge"),
+                        style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    Text(stateLabel, Modifier.testTag("local_map_state_label"),
+                        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                }
+                if (ageMs != null) {
+                    Text(stringResource(R.string.local_map_dock_age, ageMs),
+                        style = MaterialTheme.typography.labelSmall)
+                }
+                if (showStop && !stackStop) stop(Modifier)
+            }
+            if (showStop && stackStop) {
+                val fullWidth = fontScale >= 2f || maxWidth <= 320.dp
+                stop(if (fullWidth) Modifier.fillMaxWidth() else Modifier.align(Alignment.End))
+            }
+            Text(
+                stringResource(if (showStop) R.string.local_live_dock_warning_short else R.string.local_replay_dock_info),
+                style = MaterialTheme.typography.bodySmall
+            )
         }
     }
 }
@@ -277,32 +339,10 @@ private fun StatusTruthfulnessCard(uiState: LocalMapUiState) {
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Surface(
-                    color = MaterialTheme.colorScheme.primary,
-                    shape = RoundedCornerShape(4.dp)
-                ) {
-                    Text(
-                        text = uiState.sourceBadgeLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                            .testTag("local_map_source_badge")
-                    )
-                }
-                Text(
-                    text = uiState.connectionStateLabel,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.testTag("local_map_state_label")
-                )
-            }
-
+            Text(
+                text = uiState.connectionStateLabel,
+                style = MaterialTheme.typography.titleSmall
+            )
             Text(
                 text = uiState.acceptanceStatusLabel,
                 style = MaterialTheme.typography.bodyMedium,
@@ -371,8 +411,7 @@ private fun LiveLanControlsCard(
     onTargetHostChanged: (String) -> Unit,
     onToggleTargetConfirmed: (Boolean) -> Unit,
     onStartLiveSession: () -> Unit,
-    onReconnectLiveSession: () -> Unit,
-    onStopLiveSession: () -> Unit
+    onReconnectLiveSession: () -> Unit
 ) {
     Card(
         shape = RoundedCornerShape(12.dp),
@@ -438,7 +477,7 @@ private fun LiveLanControlsCard(
                 )
             }
             FitRow(listOf(
-                MapControl("Connect Live", "btn_live_connect", uiState.canConnectLive, filled = true, onClick = onStartLiveSession),
+                MapControl(stringResource(R.string.action_live_connect), "btn_live_connect", uiState.canConnectLive, filled = true, onClick = onStartLiveSession),
                 MapControl("Reconnect", "btn_live_reconnect", uiState.canReconnectLive, filled = true, onClick = onReconnectLiveSession),
                 MapControl("Stop Live", "btn_live_stop", uiState.canStopLive, onClick = onStopLiveSession)
             ))
