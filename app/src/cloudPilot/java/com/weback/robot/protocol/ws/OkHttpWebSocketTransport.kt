@@ -135,7 +135,7 @@ class OkHttpWebSocketTransport(
             synchronized(commitLock) {
                 if (isClosed) return
                 activeEpoch = epoch
-                activeGeneration++
+                advanceGenerationLocked()
                 cancelJobsLocked()
                 activeSocket?.cancel()
                 activeSocket = null
@@ -149,7 +149,7 @@ class OkHttpWebSocketTransport(
             synchronized(commitLock) {
                 if (isClosed) return
                 activeEpoch = epoch
-                activeGeneration++
+                advanceGenerationLocked()
                 cancelJobsLocked()
                 activeSocket?.cancel()
                 activeSocket = null
@@ -165,8 +165,7 @@ class OkHttpWebSocketTransport(
             val prev = activeSocket
             activeSocket = null
             activeEpoch = epoch
-            _pilotObservation.value = null
-            val newGen = ++activeGeneration
+            val newGen = advanceGenerationLocked()
             activeSession = session
             reconnectAttempt = 0
             lastActivityElapsedMs = nowMs
@@ -180,7 +179,7 @@ class OkHttpWebSocketTransport(
                 synchronized(commitLock) {
                     if (!isClosed && epoch == activeEpoch && gen == activeGeneration) {
                         activeSession = null
-                        activeGeneration++
+                        advanceGenerationLocked()
                         _connectionState.value = ConnectionState.Disconnected(ConnectivityError.AuthorizationDenied)
                     }
                 }
@@ -211,7 +210,7 @@ class OkHttpWebSocketTransport(
             if (isStalled && !isExpired) {
                 val stalledSocket = activeSocket
                 activeSocket = null
-                val nextGen = ++activeGeneration
+                val nextGen = advanceGenerationLocked()
                 SendSnapshot(stalledSocket, currentSession, nextGen, isExpired = false, isStalled = true)
             } else {
                 SendSnapshot(activeSocket, currentSession, activeGeneration, isExpired = isExpired, isStalled = false)
@@ -258,7 +257,7 @@ class OkHttpWebSocketTransport(
         val socketToClose = synchronized(commitLock) {
             if (isClosed || expectedEpoch != activeEpoch) return
             activeEpoch++
-            activeGeneration++
+            advanceGenerationLocked()
             activeSession = null
             _pilotObservation.value = null
             activeSelectedDevice = null
@@ -282,7 +281,7 @@ class OkHttpWebSocketTransport(
             if (expectedEpoch != null && expectedEpoch != activeEpoch) return
             val connecting = _connectionState.value is ConnectionState.Connecting
             activeEpoch++
-            activeGeneration++
+            advanceGenerationLocked()
             activeSession = null
             _pilotObservation.value = null
             activeSelectedDevice = null
@@ -305,7 +304,7 @@ class OkHttpWebSocketTransport(
             if (isClosed) return
             isClosed = true
             activeEpoch++
-            activeGeneration++
+            advanceGenerationLocked()
             activeSession = null
             _pilotObservation.value = null
             activeSelectedDevice = null
@@ -450,7 +449,7 @@ class OkHttpWebSocketTransport(
                     synchronized(commitLock) {
                         if (isClosed || epoch != activeEpoch || generation != activeGeneration) return
                         cancelJobsLocked()
-                        activeGeneration++
+                        advanceGenerationLocked()
                         _connectionState.value = ConnectionState.Disconnected(err)
                     }
                     onSessionInvalidated(epoch, connectivityErrorToAuthFailure(err))
@@ -485,7 +484,8 @@ class OkHttpWebSocketTransport(
 
         var expiredNow = false
         synchronized(commitLock) {
-            if (isClosed || frameEpoch != activeEpoch || frameGeneration != activeGeneration) return
+            if (isClosed || frameEpoch != activeEpoch || frameGeneration != activeGeneration ||
+                receivedSelection != selectionGeneration) return
             val s = activeSession
             if (s != null && TokenExpiryPolicy.evaluateInProcess(s, nowMs) == LifetimeEvaluation.EXPIRED_OR_INVALID) {
                 expiredNow = true
@@ -501,7 +501,7 @@ class OkHttpWebSocketTransport(
                 val battery = parsed.batteryLevel.reportedInt()?.takeIf { it in 0..100 }
                 val mode = OkHttpDeviceInventoryGateway.observedMode(status)
                 val error = parsed.errorInfo.reportedInt()
-                if (receivedSelection == selectionGeneration && (battery != null || mode != null || error != null)) {
+                if (battery != null || mode != null || error != null) {
                     val last = _pilotObservation.value
                         ?: PilotFieldObservation(frameThing, frameEpoch, PilotTelemetrySource.WEBSOCKET)
                     _pilotObservation.value = last.copy(
@@ -564,7 +564,7 @@ class OkHttpWebSocketTransport(
                     if (TokenExpiryPolicy.evaluateInProcess(session, nowMs) == LifetimeEvaluation.EXPIRED_OR_INVALID) {
                         -1L
                     } else {
-                        val updatedGen = ++activeGeneration
+                        val updatedGen = advanceGenerationLocked()
                         _connectionState.value = ConnectionState.Connecting(epoch, updatedGen)
                         updatedGen
                     }
@@ -581,7 +581,7 @@ class OkHttpWebSocketTransport(
                     synchronized(commitLock) {
                         if (!isClosed && epoch == activeEpoch && newGen == activeGeneration) {
                             cancelJobsLocked()
-                            activeGeneration++
+                            advanceGenerationLocked()
                             _connectionState.value = ConnectionState.Disconnected(reason)
                         }
                     }
@@ -626,7 +626,7 @@ class OkHttpWebSocketTransport(
         val socketToClose = synchronized(commitLock) {
             if (isClosed || epoch != activeEpoch || expectedGen != activeGeneration) return
             cancelJobsLocked()
-            activeGeneration++
+            advanceGenerationLocked()
             val s = activeSocket
             activeSocket = null
             activeSession = null
@@ -635,6 +635,11 @@ class OkHttpWebSocketTransport(
         }
         socketToClose?.close(NORMAL_CLOSE_CODE, "Session expired")
         onSessionInvalidated(epoch, AuthFailureReason.TokenExpiredOrRevoked)
+    }
+
+    private fun advanceGenerationLocked(): Long {
+        _pilotObservation.value = null
+        return ++activeGeneration
     }
 
     private fun cancelJobsLocked() {

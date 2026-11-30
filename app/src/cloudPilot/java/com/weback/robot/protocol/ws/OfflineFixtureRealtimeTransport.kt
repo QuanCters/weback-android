@@ -7,11 +7,18 @@ import com.weback.robot.domain.model.DeviceInventoryItem
 import com.weback.robot.domain.pilot.PilotFieldObservation
 import com.weback.robot.domain.pilot.ReceivedPilotField
 import com.weback.robot.domain.pilot.PilotTelemetrySource
+import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.domain.model.SessionCredentials
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+
+internal data class OfflineTelemetryFields(
+    val battery: Int? = null,
+    val mode: RobotMode? = null,
+    val error: Int? = null
+)
 
 /**
  * Deterministic in-process fixture WebSocket transport used by offline mode (`DefaultAppContainer`)
@@ -63,6 +70,11 @@ class OfflineFixtureRealtimeTransport(
             initialSelectionGeneration = selectionGeneration
             _connectionState.value = ConnectionState.Connected(epoch, generation)
             refreshFixtureMap()
+            val item = selectedDevice
+            if (item?.thingName == "offline_laser_01" && item.subType == "xs-x8-eu") {
+                deliverFields(item.thingName, OfflineTelemetryFields(100, RobotMode.DOCK, 0),
+                    epoch, generation, initialSelectionGeneration)
+            }
         }
     }
 
@@ -99,19 +111,45 @@ class OfflineFixtureRealtimeTransport(
             { reading -> synchronized(lock) { deliverTelemetry(thingName, reading, epoch, connection, selection) } }
         }
 
+    internal fun bindPilotTelemetry(thingName: String, epoch: Long): (OfflineTelemetryFields) -> Boolean =
+        synchronized(lock) {
+            val connection = generation
+            val selection = selectionGeneration
+            { fields -> synchronized(lock) { deliverFields(thingName, fields, epoch, connection, selection) } }
+        }
+
+    private fun ownsDelivery(thingName: String, epoch: Long, gen: Long, selection: Long): Boolean {
+        val connection = _connectionState.value as? ConnectionState.Connected ?: return false
+        val item = selectedDevice ?: return false
+        return connection.epoch == epoch && connection.generation == gen && selectedEpoch == epoch &&
+            selectionGeneration == selection && item.thingName == thingName && item.canObservePilotTelemetry
+    }
+
     private fun deliverTelemetry(
         thingName: String, reading: RobotState, epoch: Long, gen: Long, selection: Long
     ): Boolean {
-        val connection = _connectionState.value as? ConnectionState.Connected ?: return false
-        if (connection.epoch != epoch || connection.generation != gen || selectedEpoch != epoch ||
-            selectionGeneration != selection) return false
-        val current = selectedDevice ?: return false
-        if (!current.canObservePilotTelemetry || current.thingName != thingName) return false
-        val now = clock.elapsedRealtimeMs()
-        _pilotObservation.value = PilotFieldObservation(thingName, epoch, PilotTelemetrySource.OFFLINE_FIXTURE,
-            reading.batteryPercentage.takeIf { it in 0..100 }?.let { ReceivedPilotField(it, now) } ?: _pilotObservation.value?.battery,
-            ReceivedPilotField(reading.mode, now), ReceivedPilotField(reading.errorCode, now))
+        if (!ownsDelivery(thingName, epoch, gen, selection)) return false
+        // RobotState is a full simulator snapshot. Its constructor defaults carry no receipt evidence.
         _robotState.value = reading
+        return true
+    }
+
+    private fun deliverFields(
+        thingName: String, fields: OfflineTelemetryFields, epoch: Long, gen: Long, selection: Long
+    ): Boolean {
+        if (!ownsDelivery(thingName, epoch, gen, selection)) return false
+        val battery = fields.battery?.takeIf { it in 0..100 }
+        if (battery == null && fields.mode == null && fields.error == null) return false
+        val now = clock.elapsedRealtimeMs()
+        val last = _pilotObservation.value ?: PilotFieldObservation(thingName, epoch, PilotTelemetrySource.OFFLINE_FIXTURE)
+        _pilotObservation.value = last.copy(
+            battery = battery?.let { ReceivedPilotField(it, now) } ?: last.battery,
+            mode = fields.mode?.let { ReceivedPilotField(it, now) } ?: last.mode,
+            error = fields.error?.let { ReceivedPilotField(it, now) } ?: last.error
+        )
+        val robot = _robotState.value
+        _robotState.value = robot.copy(batteryPercentage = battery ?: robot.batteryPercentage,
+            mode = fields.mode ?: robot.mode, errorCode = fields.error ?: robot.errorCode)
         return true
     }
 
