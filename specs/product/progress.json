@@ -360,10 +360,10 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "62432e41667cd9b3dd4824933917ac74bad12b47",
+      "candidate_sha": "739fdf70a01b5597215524e5947906fdf2e29fc1",
       "tests": [],
       "blockers": [],
-      "next_action": "Verify compact landscape and consent fixes. Owner decision requested for measured app-bar growth at compact enlarged text. Re-review the exact final candidate before local integration.",
+      "next_action": "Owner decision pending on compact portrait app-bar growth. Re-review the exact feature SHA after the visible action labels pass.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -523,6 +523,33 @@
           "sha": "7d65b86b754510278a3194013b618355e685c450",
           "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-review-7d65b86-failed-xml",
           "actual": "640×320 raster 144 px; Back 4 lines at 320 dp / double text; consent checkbox has state but no name. Both real Diagnostics activity navigation tests passed."
+        },
+        "compact_actions": {
+          "sha": "739fdf70a01b5597215524e5947906fdf2e29fc1",
+          "focused": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-consent-739fdf7.json",
+          "matrix": {
+            "Local": {
+              "tests": 79,
+              "failures": 1,
+              "errors": 0,
+              "skipped": 0,
+              "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-matrix-739fdf7-Local-failed-xml"
+            },
+            "Debug": {
+              "tests": 63,
+              "failures": 1,
+              "errors": 0,
+              "skipped": 0,
+              "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-matrix-739fdf7-Debug-failed-xml"
+            },
+            "Pilot": {
+              "tests": 63,
+              "failures": 1,
+              "errors": 0,
+              "skipped": 0,
+              "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-matrix-739fdf7-Pilot-failed-xml"
+            }
+          }
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
@@ -783,7 +810,10 @@
           "candidate": "6bfc806befb3c36ef0e04bc2560d476d90efcb3f",
           "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-management-6bfc806-Debug.json",
           "pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-management-6bfc806-Pilot.json",
-          "scope": "Read-only UI actions on admin and unknown rows; separate any real account mutations. Independent review pending."
+          "scope": "Read-only UI actions on admin and unknown rows; separate any real account mutations. Independent review pending.",
+          "disposition": "REVIEW_HOLD",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-09a6ad1-wb008-6bfc806-review.md",
+          "next_action": "Verify the observation-capable mock before and after selection, including its selected snapshot."
         }
       }
     },
@@ -949,7 +979,10 @@
           "candidate": "09a6ad11f6922ac6aab9ee07b20dbf5b02180fb6",
           "review_hold": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-hoslam-588595f-review.md",
           "local": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-hoslam-09a6ad1.json",
-          "scope": "After each MAP/AUX/TRAJECTORY, map readings stay unavailable and simulator dashboard values retain their own provenance. Independent review pending."
+          "scope": "After each MAP/AUX/TRAJECTORY, map readings stay unavailable and simulator dashboard values retain their own provenance. Independent review pending.",
+          "disposition": "REVIEW_HOLD",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-09a6ad1-wb008-6bfc806-review.md",
+          "next_action": "Protect labeled and split robot modes in map text and spoken descriptions after each frame."
         }
       },
       "integration_sha": "8ddb370334c1788efdbd60ef5f6638dd06e9af69"
