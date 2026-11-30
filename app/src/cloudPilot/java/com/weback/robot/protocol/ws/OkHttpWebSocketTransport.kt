@@ -403,7 +403,9 @@ class OkHttpWebSocketTransport(
                         connectionGeneration = generation
                     )
                 )
-                webSocket.close(code, reason)
+                // OkHttp reports an empty peer close as 1005, a reserved code that cannot be sent.
+                val replyCode = if (code == NO_STATUS_RECEIVED) NORMAL_CLOSE_CODE else code
+                webSocket.close(replyCode, reason)
             }
 
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
@@ -684,5 +686,6 @@ class OkHttpWebSocketTransport(
         // Same decode budget as a read-only inventory response. Applied before JSON parsing.
         private const val MAX_STATUS_BYTES = 2_097_152
         private const val NORMAL_CLOSE_CODE = 1000
+        private const val NO_STATUS_RECEIVED = 1005
     }
 }
