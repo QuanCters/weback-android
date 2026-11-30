@@ -827,7 +827,10 @@ fun PilotReadinessSheet(
                     Text("Battery: $battery | Mode: ${snapshot.mode?.name ?: "Unknown"} | Error: ${snapshot.errorCode ?: "Unknown"}")
                     if (snapshot.source == PilotTelemetrySource.OFFLINE_FIXTURE) {
                         snapshot.cleaning?.let { metrics ->
-                            Text("Cleaning source: training-cleaning-v1 (offline fixture)")
+                            snapshot.cleaningReceiptMs?.let { receipt ->
+                                Text("Cleaning source: training-cleaning-v1 (offline fixture)")
+                                Text(fieldAge("Cleaning", receipt, state.observationNowMs))
+                            }
                             Text("Cleaning duration: " + (metrics.durationSeconds?.let { "$it s" } ?: "Unknown"))
                             Text("Cleaned area: " + (metrics.squareMetres?.let { "$it m²" } ?: "Unknown"))
                             Text("Cleaning progress: " + (metrics.progressPercent?.let { "$it%" } ?: "Unknown"))

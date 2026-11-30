@@ -15,7 +15,7 @@ internal data class FixtureCleaningReport(
         this?.takeIf { it.unit == expectedUnit && it.source == SOURCE }?.value
 
     fun metrics(): CleaningMetrics {
-        val areaValue = area.reading("m²")?.toBigDecimalOrNull()?.takeIf { it.signum() >= 0 }
+        val areaValue = area.reading("m²")?.toBigDecimalOrNull()?.takeIf { it.signum() >= 0 && it <= MAX_AREA }
         return CleaningMetrics(
             duration.reading("s")?.toLongOrNull()?.takeIf { it >= 0 },
             areaValue?.toDouble()?.takeIf { it.isFinite() && (it != 0.0 || areaValue.signum() == 0) },
@@ -24,6 +24,7 @@ internal data class FixtureCleaningReport(
     }
 
     companion object {
+        private val MAX_AREA = java.math.BigDecimal(Double.MAX_VALUE)
         const val SOURCE = "training-cleaning-v1"
         val SAMPLE = FixtureCleaningReport(1, FixtureMetric("60", "s", SOURCE),
             FixtureMetric("2.5", "m²", SOURCE), FixtureMetric("25", "%", SOURCE))

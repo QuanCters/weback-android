@@ -1095,6 +1095,7 @@ internal fun observedSnapshot(
     val fields = observation?.takeIf {
         it.epoch == epoch && it.thingName == selected.thingName
     }
+    val fixture = fields?.takeIf { it.source == PilotTelemetrySource.OFFLINE_FIXTURE }
     return ReadOnlyTelemetrySnapshot(
         thingNameRedacted = redactedTag,
         nickname = if (selected.nickname == selected.thingName) redactedTag else selected.nickname,
@@ -1108,6 +1109,7 @@ internal fun observedSnapshot(
         batteryReceiptMs = fields?.battery?.receivedAtElapsedMs,
         modeReceiptMs = fields?.mode?.receivedAtElapsedMs,
         errorReceiptMs = fields?.error?.receivedAtElapsedMs,
-        cleaning = fields?.takeIf { it.source == PilotTelemetrySource.OFFLINE_FIXTURE }?.cleaning
+        cleaning = fixture?.cleaning,
+        cleaningReceiptMs = fixture?.cleaningReceiptMs
     )
 }
