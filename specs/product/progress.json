@@ -363,7 +363,7 @@
       "candidate_sha": "44aa70a1c21df5e0518376cbddd1d53fb9565330",
       "tests": [],
       "blockers": [],
-      "next_action": "Reconcile independent implementation review and conformance delta. Human screenshot and TalkBack checks pending.",
+      "next_action": "Verify visible landscape raster height and Restart Replay text layout. Re-review the exact repaired candidate.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -465,6 +465,12 @@
           "Local": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-conformance-44aa70a.json",
           "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-conformance-44aa70a-Debug.json",
           "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-conformance-44aa70a-Pilot.json"
+        },
+        "t12_conformance_review_attempt": {
+          "candidate": "b47588cedc9b5aa5d5d0144d1f886f691f2a7106",
+          "worker": 51185,
+          "exit": 1,
+          "result": "HTTP 429 before final disposition; landscape raster and compact Restart Replay findings require reproduction."
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
@@ -800,7 +806,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Hold 230d44d. Reproduce first selection after connection, stale prior-epoch selection, and ordinary offline reconnect overwriting telemetry. Preserve the four reviewed fixes.",
+      "next_action": "Collect independent re-review at 4eaed3c before local integration.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -836,7 +842,17 @@
           "disposition": "REPAIR_REQUIRED",
           "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-observation-cbbd11c-failed-xml",
           "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-observation-230d44d-Debug.json",
-          "previous_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-fields-39e990e-review.md"
+          "previous_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-fields-39e990e-review.md",
+          "binding_repair": {
+            "candidate": "4eaed3c3761f39369b84c83433c926301d4540f2",
+            "protected_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-late-selection-230d44d-failed-xml",
+            "isolation_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-isolation-c9f7fc0-failed-xml",
+            "targeted": {
+              "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-binding-4eaed3c-Pilot.json",
+              "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-binding-4eaed3c-Debug.json"
+            },
+            "branch_pass_utc": "2026-11-30T10:30:55.645692+00:00"
+          }
         }
       },
       "integration_sha": "b53ab338a26169f87dfc2da9de70a47dacc414e4"
@@ -931,7 +947,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Independent review of b46bb8c zero-send negatives before integration.",
+      "next_action": "Add a positive pilot transport call counter. Four fixture setups currently reach two command-time states.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -952,7 +968,8 @@
         },
         "pre_dispatch_negatives": {
           "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb012-gates-b46bb8c-Debug.json",
-          "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb012-gates-b46bb8c-Pilot.json"
+          "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb012-gates-b46bb8c-Pilot.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb012-b46bb8c-review.md"
         }
       },
       "integrated_validation": {
@@ -1378,16 +1395,22 @@
     },
     {
       "id": "WB-015",
-      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
+      "candidate_sha": "a007b5b464885a7a78223e815c2c2dee662bf807",
       "tests": [],
       "blockers": [],
-      "next_action": "Reconcile existing implementation and applicable evidence",
+      "next_action": "Complete original local regression selection and obtain independent review.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "validation": {
+        "receive_only_locate": {
+          "setup_failure": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-unavailable-0aba5f2-failed-xml",
+          "focused": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-consent-a007b5b.json"
+        }
+      }
     },
     {
       "id": "WB-016",

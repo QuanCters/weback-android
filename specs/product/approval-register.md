@@ -85,3 +85,5 @@ On 2026-11-30 QuanCters approved three bounded WB-005 resolutions.
 On 2026-11-30 QuanCters approved nullable validated fields for WB-010 read-only pilot presentation. Missing fields are unknown. A reading is stale when its monotonic receipt age is strictly above 30,000 ms. This decision applies to presentation and retains the simulator and physical authorization contracts.
 
 On 2026-11-30 QuanCters resolved WB-005 traversal as Back, connection state, Stop Live, then source badge. The disabled inspector is last. Disconnected and error spoken summaries may use a neutral prefix and must retain every ViewModel fact. Rerun the two original protected truthfulness assertions.
+
+On 2026-11-30 QuanCters approved the WB-010 repair after the protected first-selection regression at `230d44d`. A listener opened before selection may bind once to its first same-epoch selection. It must reject stale deliveries after reselection. Rerun the original ReviewRegressionTest assertion intact.
