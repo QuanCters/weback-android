@@ -1,0 +1,3 @@
+<resources>
+    <string name="fixture_pose_description">Simulator pose at (%1$s, %2$s) pixels, heading %3$s degrees clockwise from up, uncertainty %4$s pixels</string>
+</resources>
