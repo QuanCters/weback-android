@@ -163,25 +163,7 @@ class OkHttpDeviceInventoryGatewayTest {
 
     @Test
     fun inventoryBatteryKeepsItsNumericTypeAndRejectsMalformedNumbers() = runTest {
-        val server = MockWebServer()
-        server.start(InetAddress.getByName("127.0.0.1"), 0)
-        try {
-            val port = server.port
-            val origin = UriValidator.NormalizedOrigin("http", "127.0.0.1", port)
-            val gateway = OkHttpDeviceInventoryGateway(
-                trustPolicy = TestLoopbackTrustPolicy(setOf(origin)),
-                authClock = AuthMonotonicClock { 1_000L }
-            )
-            val session = SessionCredentials("fixture", "http://127.0.0.1:$port/api",
-                "ws://127.0.0.1:$port/ws", "fixture", 3600L, 0L)
-            suspend fun fetch(rawBattery: String): InventoryFetchResult {
-                val status = """{"battery_level":$rawBattery,"working_status":"Pause","error_info":71}"""
-                val row = """{"thing_name":"fixture-a","sub_type":"xs-x8-eu","thing_status":$status}"""
-                val other = """{"thing_name":"fixture-b","sub_type":"xs-x8-eu","thing_status":{"battery_level":63}}"""
-                server.enqueue(MockResponse().setBody("""{"code":1,"data":{"thing_list":[$row,$other]}}"""))
-                return gateway.fetchThings(session)
-            }
-
+        withBatteryInventory { fetch, server ->
             val expectedReadings = mapOf("0" to 0, "\"0\"" to null, "100" to 100, "\"100\"" to null,
                 "1e2" to 100, "\"01\"" to null)
             val responses = expectedReadings.keys.associateWith { fetch(it) }
@@ -202,6 +184,62 @@ class OkHttpDeviceInventoryGatewayTest {
                 assertEquals(InventoryFetchResult.Failure(ConnectivityError.MalformedPayload), fetch(malformed))
             }
             assertEquals(expectedReadings.size + 3, server.requestCount)
+        }
+    }
+
+    @Test
+    fun onlyExactBatteryIntegersAreReported() = runTest {
+        withBatteryInventory { fetch, _ ->
+            val expected = mapOf("-1e-400" to null, "18446744073709551616" to null,
+                "99.00000000000000001" to null, "1000e-1" to 100)
+            val actual = expected.keys.associateWith { literal ->
+                val inventory = fetch(literal) as InventoryFetchResult.Success
+                assertEquals(listOf("fixture-a", "fixture-b"), inventory.items.map { it.thingName })
+                val reading = requireNotNull(inventory.items.first().observation)
+                assertEquals(RobotMode.PAUSED, reading.mode)
+                assertEquals(71, reading.errorCode)
+                assertEquals(63, inventory.items.last().observation?.batteryPercentage)
+                reading.batteryPercentage
+            }
+            assertEquals(expected, actual)
+        }
+    }
+
+    @Test
+    fun quotedBatteryDistinguishesEscapedTextFromRawControlCharacters() = runTest {
+        withBatteryInventory { fetch, _ ->
+            val escaped = fetch("\"line\\nbreak\"") as InventoryFetchResult.Success
+            assertEquals(null, escaped.items.first().observation?.batteryPercentage)
+            assertEquals(63, escaped.items.last().observation?.batteryPercentage)
+            for (raw in listOf("\"line\nbreak\"", "\"raw\ttab\"")) {
+                assertEquals(InventoryFetchResult.Failure(ConnectivityError.MalformedPayload), fetch(raw))
+            }
+        }
+    }
+
+    private suspend fun withBatteryInventory(
+        check: suspend (suspend (String) -> InventoryFetchResult, MockWebServer) -> Unit
+    ) {
+        val server = MockWebServer()
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
+        try {
+            val port = server.port
+            val origin = UriValidator.NormalizedOrigin("http", "127.0.0.1", port)
+            val gateway = OkHttpDeviceInventoryGateway(
+                trustPolicy = TestLoopbackTrustPolicy(setOf(origin)),
+                authClock = AuthMonotonicClock { 1_000L }
+            )
+            val session = SessionCredentials("fixture", "http://127.0.0.1:$port/api",
+                "ws://127.0.0.1:$port/ws", "fixture", 3600L, 0L)
+            suspend fun fetch(rawBattery: String): InventoryFetchResult {
+                val status = """{"battery_level":$rawBattery,"working_status":"Pause","error_info":71}"""
+                val row = """{"thing_name":"fixture-a","sub_type":"xs-x8-eu","thing_status":$status}"""
+                val other = """{"thing_name":"fixture-b","sub_type":"xs-x8-eu","thing_status":{"battery_level":63}}"""
+                server.enqueue(MockResponse().setBody("""{"code":1,"data":{"thing_list":[$row,$other]}}"""))
+                return gateway.fetchThings(session)
+            }
+
+            check(::fetch, server)
         } finally {
             server.shutdown()
         }
