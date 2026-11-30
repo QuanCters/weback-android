@@ -93,3 +93,5 @@ On 2026-11-30 QuanCters approved an additional visible “App-level controls onl
 On 2026-11-30 QuanCters approved redistributing the WB-005 dock content within the signed 64, 96, 128 and 184 dp portrait heights. Both disclosures must remain visible. Rerun all four original Ux001LayoutTest referenceDock cases unchanged.
 
 On 2026-11-30 QuanCters approved measured growth of the compact portrait WB-005 top app bar when its labels require additional space. Preserve the full map title, Diagnostics immediately before Back when available, and at least 48 dp for both action targets.
+
+On 2026-11-30 QuanCters approved correcting the compact portrait map bar’s traversal grouping after the two platform focus assertions at Ux001AccessibilityTest.kt line 197 failed on 9690a5c. Rerun those original assertions in both inspector configurations and the complete impacted layout matrix.

@@ -363,7 +363,7 @@
       "candidate_sha": "9690a5c1954885e7e3521b63274e7af8b6a81df6",
       "tests": [],
       "blockers": [],
-      "next_action": "Await the requested owner clarification on the existing traversal regression at 9690a5c.",
+      "next_action": "Repair the compact portrait traversal grouping and rerun the original platform and layout matrix oracles before review.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -559,7 +559,8 @@
           "failed": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-appbar-9690a5c-Local-failed-xml",
           "prior_label_failures": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-appbar-d74cadb-controls-failed-xml",
           "tests_compile_error": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-appbar-6422b14-controls.log",
-          "oracle": "Title, action label and target cases pass. Platform focus order fails at line 197 in both inspector configurations."
+          "oracle": "Title, action label and target cases pass. Platform focus order fails at line 197 in both inspector configurations.",
+          "owner_decision": "On 2026-11-30 QuanCters approved correcting the compact portrait map bar’s traversal grouping after the two platform focus assertions at Ux001AccessibilityTest.kt line 197 failed on 9690a5c. Rerun those original assertions in both inspector configurations and the complete impacted layout matrix."
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
