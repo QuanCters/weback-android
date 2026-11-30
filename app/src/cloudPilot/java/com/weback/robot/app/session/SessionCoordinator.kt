@@ -129,7 +129,7 @@ class SessionCoordinator(
 
     private suspend fun admitSignIn(credentials: AuthCredentials): AuthResult {
         val invalidationAtEntry = synchronized(commitLock) { lastInvalidationEpoch }
-        if (startupObservation != null) {
+        if (startup != null && startupObservation != null) {
             val freshSubmission = startupObservation.isCompleted
             if (startupObservation.await() == AuthFailureReason.StorageFailure &&
                 (!freshSubmission || !startup.retryCleanup())
