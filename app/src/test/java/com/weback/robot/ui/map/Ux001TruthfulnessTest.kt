@@ -137,10 +137,7 @@ class Ux001TruthfulnessTest {
     }
 
     @Test fun presentationSourcesContainNoHardcodedStateLabels() {
-        val keyword = Regex("""\b(?:IDLE|CONNECTING|WAITING FOR|STREAMING|STALE|DISCONNECTED|ERROR|SYNTHETIC|LIVE)\b""")
-        val literalOrComment = Regex("""(?s)//[^\n]*|/\*.*?\*/|"{3}.*?"{3}|"(?:\\.|[^"\\])*" """.trimEnd())
-        fun labels(source: String) = literalOrComment.findAll(source).map { it.value }
-            .filter { it.startsWith('"') && keyword.containsMatchIn(it) }.toList()
+        fun labels(source: String) = StateLiteralScanner(source).scan()
         assertEquals(listOf("\"STREAMING (LIVE)\""), labels("// \"STALE\"\nText(\"STREAMING (LIVE)\")"))
         val nested = """Text("${'$'}{if (active) "LIVE" else ""}")"""
         assertEquals(listOf("\"LIVE\""), labels(nested))
@@ -148,6 +145,81 @@ class Ux001TruthfulnessTest {
         val folder = listOf(File(path), File("app/$path")).first { it.isDirectory }
         for (file in listOf("MapScreen.kt", "MapCanvas.kt")) {
             assertEquals(file, emptyList<String>(), labels(folder.resolve(file).readText()))
+        }
+    }
+
+    /** Scan string fragments as text, switching back to Kotlin code inside template expressions. */
+    private class StateLiteralScanner(private val source: String) {
+        private val keyword = Regex("""\b(?:IDLE|CONNECTING|WAITING FOR|STREAMING|STALE|DISCONNECTED|ERROR|SYNTHETIC|LIVE)\b""")
+        private val found = mutableListOf<String>()
+        private var offset = 0
+
+        fun scan(): List<String> {
+            scanCode(inTemplate = false)
+            return found
+        }
+
+        private fun scanCode(inTemplate: Boolean) {
+            var depth = 0
+            while (offset < source.length) {
+                when {
+                    source.startsWith("//", offset) -> offset = source.indexOf('\n', offset)
+                        .let { if (it < 0) source.length else it }
+                    source.startsWith("/*", offset) -> skipComment()
+                    source.startsWith("\"\"\"", offset) -> scanString("\"\"\"")
+                    source[offset] == '"' -> scanString("\"")
+                    source[offset] == '\'' -> {
+                        offset++
+                        while (offset < source.length) {
+                            when (source[offset++]) {
+                                '\\' -> offset++
+                                '\'' -> break
+                            }
+                        }
+                    }
+                    else -> when (source[offset++]) {
+                        '{' -> depth++
+                        '}' -> if (inTemplate && depth-- == 0) return
+                    }
+                }
+            }
+        }
+
+        private fun skipComment() {
+            offset += 2
+            var depth = 1
+            while (depth > 0 && offset < source.length) {
+                when {
+                    source.startsWith("/*", offset) -> { depth++; offset += 2 }
+                    source.startsWith("*/", offset) -> { depth--; offset += 2 }
+                    else -> offset++
+                }
+            }
+        }
+
+        private fun scanString(delimiter: String) {
+            val start = offset
+            offset += delimiter.length
+            var fragment = offset
+            var containsKeyword = false
+            while (offset < source.length) {
+                when {
+                    source.startsWith(delimiter, offset) -> {
+                        containsKeyword = containsKeyword || keyword.containsMatchIn(source.substring(fragment, offset))
+                        offset += delimiter.length
+                        if (containsKeyword) found += source.substring(start, offset)
+                        return
+                    }
+                    source.startsWith("\${", offset) -> {
+                        containsKeyword = containsKeyword || keyword.containsMatchIn(source.substring(fragment, offset))
+                        offset += 2
+                        scanCode(inTemplate = true)
+                        fragment = offset
+                    }
+                    delimiter.length == 1 && source[offset] == '\\' -> offset += 2
+                    else -> offset++
+                }
+            }
         }
     }
 }
