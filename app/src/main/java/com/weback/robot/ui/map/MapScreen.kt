@@ -398,21 +398,21 @@ private fun SourceStateDock(
             )
         }
         Column(
-            Modifier.fillMaxWidth().heightIn(min = minimumHeight).padding(horizontal = 8.dp),
+            Modifier.fillMaxWidth().heightIn(min = minimumHeight).padding(horizontal = if (wideDock) 2.dp else 8.dp),
             verticalArrangement = Arrangement.Center
         ) {
             if (wideDock) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    badge(Modifier.weight(1f))
-                    state(Modifier.weight(1f))
-                    age(Modifier.weight(0.65f))
-                    if (showStop) stop(Modifier)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    badge(Modifier)
+                    state(Modifier)
+                    if (showStop) {
+                        isolation(Modifier.weight(1f))
+                        stop(Modifier)
+                    }
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(2f)) { warning() }
-                    if (showStop) isolation(Modifier.weight(1f))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) { warning() }
+                    age(Modifier)
                 }
             } else if (showStop && !stackStop && fontScale < 1.3f) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
