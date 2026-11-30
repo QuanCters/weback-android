@@ -54,6 +54,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.DeviceFontFamilyName
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -252,6 +254,8 @@ fun MapScreen(
     }
 }
 
+private val dockMetadataFont = FontFamily(Font(DeviceFontFamilyName("sans-serif-condensed")))
+
 private val LocalControlColumnLimit = staticCompositionLocalOf { Int.MAX_VALUE }
 
 @Composable
@@ -283,7 +287,6 @@ private fun SourceStateDock(
     val fontScale = LocalDensity.current.fontScale
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("source_state_dock")) {
         val metadataMaxWidth = maxWidth * 0.40f
-        val metadataFont = FontFamily(androidx.compose.ui.text.font.Font("sans-serif-condensed"))
         val compact = maxWidth <= 320.dp
         val stackStop = compact || fontScale >= 2f
         val stopLabel = stringResource(R.string.action_live_stop)
@@ -304,24 +307,24 @@ private fun SourceStateDock(
         }
         val badge: @Composable (Modifier) -> Unit = { modifier ->
             Text(sourceLabel, modifier.testTag("local_map_source_badge").semantics { traversalIndex = -1f },
-                style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, fontFamily = metadataFont)
+                style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, fontFamily = dockMetadataFont)
         }
         val state: @Composable (Modifier) -> Unit = { modifier ->
             Text(stateLabel, modifier.testTag("local_map_state_label").semantics {
                 traversalIndex = -3f
                 liveRegion = LiveRegionMode.Polite
             },
-                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, fontFamily = metadataFont)
+                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, fontFamily = dockMetadataFont)
         }
         val age: @Composable (Modifier) -> Unit = { modifier ->
             if (ageMs != null) {
                 Text(stringResource(R.string.local_map_dock_age, ageMs), modifier,
-                    style = MaterialTheme.typography.labelSmall, fontFamily = metadataFont, lineHeight = 12.sp)
+                    style = MaterialTheme.typography.labelSmall, fontFamily = dockMetadataFont, lineHeight = 12.sp)
             }
         }
         val isolation: @Composable (Modifier) -> Unit = { modifier ->
             if (showStop) Text(stringResource(R.string.local_live_dock_isolation), modifier,
-                style = MaterialTheme.typography.labelSmall, fontFamily = metadataFont, lineHeight = 12.sp)
+                style = MaterialTheme.typography.labelSmall, fontFamily = dockMetadataFont, lineHeight = 12.sp)
         }
         val warning: @Composable () -> Unit = {
             Text(
