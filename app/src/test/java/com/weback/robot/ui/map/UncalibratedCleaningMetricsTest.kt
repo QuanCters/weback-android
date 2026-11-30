@@ -1,0 +1,100 @@
+package com.weback.robot.ui.map
+
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.weback.robot.app.local.LocalMapRepository
+import com.weback.robot.core.MonotonicClock
+import com.weback.robot.protocol.local.LocalTelemetryEvent
+import com.weback.robot.protocol.local.LocalTelemetrySourceKind
+import com.weback.robot.protocol.local.LocalTelemetryStreamSource
+import com.weback.robot.protocol.local.codec.HoslamTestFixtures
+import com.weback.robot.testutils.TestDispatcherProvider
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+@OptIn(ExperimentalCoroutinesApi::class)
+class UncalibratedCleaningMetricsTest {
+    @get:Rule val screen = createComposeRule()
+
+    private val zoomPercent = Regex("""\bzoom\s*:\s*\d+(?:[.,]\d+)?\s*%""", RegexOption.IGNORE_CASE)
+    private val cleaningEstimate = Regex(
+        """\d+(?:[.,]\d+)?\s*(?:%|percent\b|m²|m\^?2\b|sq\.?\s*m\b|square\s+met(?:er|re)s?\b)""",
+        RegexOption.IGNORE_CASE
+    )
+
+    private fun showsEstimate(labels: List<String>): Boolean {
+        val text = labels.joinToString(" ").replace(zoomPercent, "")
+        return cleaningEstimate.containsMatchIn(text)
+    }
+
+    @Test fun estimateCheckCoversSplitUnitsAndSpokenProgress() {
+        for (labels in listOf(listOf("Area", "2.4", "m²"), listOf("4 square metres"),
+            listOf("Cleaning progress", "34", "%"), listOf("Zoom: 125% | Cleaning 16 percent"))) {
+            assertTrue(labels.toString(), showsEstimate(labels))
+        }
+        assertFalse(showsEstimate(listOf("Maps: 64", "Map Age: 1000 ms", "Zoom: 125%")))
+    }
+
+    @Test fun sixtyFourUncalibratedMapsNeverRenderCleaningAreaOrProgress() {
+        val scheduler = TestCoroutineScheduler()
+        val dispatcher = StandardTestDispatcher(scheduler)
+        val dispatchers = TestDispatcherProvider(dispatcher)
+        val scope = CoroutineScope(SupervisorJob() + dispatcher)
+        val events = MutableSharedFlow<LocalTelemetryEvent>(extraBufferCapacity = 1)
+        val source = object : LocalTelemetryStreamSource {
+            override val sourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY
+            override fun openStream() = events
+            override fun close() = Unit
+        }
+        val repository = LocalMapRepository(source, dispatchers, MonotonicClock { scheduler.currentTime })
+        val viewer = MapViewModel(repository, dispatchers, scope)
+        try {
+            screen.setContent { MapScreen(viewModel = viewer, onNavigateBack = {}) }
+            repository.startSession()
+            scheduler.runCurrent()
+            assertTrue(events.tryEmit(LocalTelemetryEvent.Connected()))
+            scheduler.runCurrent()
+            for (count in 1..64) {
+                scheduler.advanceTimeBy(1_000L)
+                val pixels = ByteArray(6) { index -> (count + index).toByte() }
+                val frame = HoslamTestFixtures.buildMapFrameBytes(3, 2, pixels)
+                assertTrue(events.tryEmit(LocalTelemetryEvent.BytesChunk(frame)))
+                scheduler.runCurrent()
+                screen.onNodeWithTag("local_map_counters_label")
+                    .assertTextEquals("Maps: $count | Aux: 0 | Trajectory (opaque counts only): 0")
+                val nodes = screen.onAllNodes(
+                    SemanticsMatcher.keyIsDefined(SemanticsProperties.Text) or
+                        SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription),
+                    useUnmergedTree = true
+                ).fetchSemanticsNodes()
+                val texts = nodes.flatMap { node ->
+                    node.config.getOrElse(SemanticsProperties.Text) { emptyList() }.map { it.text }
+                }
+                val descriptions = nodes.flatMap { node ->
+                    node.config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
+                }
+                assertFalse("Visible estimate after map $count: $texts", showsEstimate(texts))
+                assertFalse("Spoken estimate after map $count: $descriptions", showsEstimate(descriptions))
+            }
+        } finally {
+            repository.close()
+            scope.cancel()
+            scheduler.runCurrent()
+        }
+    }
+}
