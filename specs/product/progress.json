@@ -360,10 +360,10 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "da6d2d835aee56057a5007571636375e2dfef6f7",
+      "candidate_sha": "04dd4264138147de50d601c12021d1e1ad4917ad",
       "tests": [],
       "blockers": [],
-      "next_action": "Finish all-state notice and protected Stop dispositions. Verify enlarged-font geometry and accessibility. Independent scanner delta review pending.",
+      "next_action": "Apply signed retained-frame wording, conditional reservation ellipsis and protected Stop interactions. Finish font geometry and accessibility.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -436,7 +436,16 @@
           "worker": 46780,
           "exit_code": 0,
           "passed": 12,
-          "notice": "RED. Exact copy decision pending."
+          "notice": "Prior RED preserved. Exact wording approved on 2026-11-30.",
+          "adjacent_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-e2cd2e1-red-xml",
+          "adjacent_green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-6c4ab1f.json",
+          "adjacent_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-6c4ab1f-review.md",
+          "discovery_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-e1619f6-red-xml",
+          "discovery_green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t7-04dd426.json"
+        },
+        "t10_dock_fonts": {
+          "first_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t10-041e892-red-xml",
+          "partial": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-t10-cbef0e1-mixed-xml"
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
@@ -500,7 +509,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "e1af839dca2daee94bb7d4302cb3a79b7cb94778",
+      "candidate_sha": "cd30f671a05993ad16547b193ca759a831a9238f",
       "tests": [
         {
           "requirement": "WB-007-REQ-04",
@@ -570,10 +579,8 @@
           "scope": "Offline software"
         }
       ],
-      "blockers": [
-        "WB007-PROTECTED-FIX405"
-      ],
-      "next_action": "Resolve unexpected protected fix405 teardown failure with owner. Verify held restricted login and open inventory body, then independent re-review.",
+      "blockers": [],
+      "next_action": "Collect independent re-review and run integrated validation after clearance.",
       "integration": "LOCAL_INTEGRATION_af08b4a_DEBUG_LOCAL_PILOT_PASS",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -606,7 +613,17 @@
           "failed": 1,
           "errors": 0,
           "skipped": 0,
-          "failure": "fix405_staleCleanupAndUnresolvedOldCleanupNeverCorruptOrSignOutNewerPilotRun"
+          "failure": "fix405_staleCleanupAndUnresolvedOldCleanupNeverCorruptOrSignOutNewerPilotRun",
+          "isolated_failure": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-fix405-e1af839-1",
+          "fixture_repair": "89e936e47ee2f2e5001449eb22ce4fa127679275",
+          "setup_runs": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-4c244a9-mixed-xml",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-efc91d1-mixed-xml"
+          ],
+          "focused": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-cd30f67-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-cd30f67-Pilot.json"
+          ]
         }
       },
       "integrated_validation": {
@@ -2668,7 +2685,7 @@
     "U04-TRAJECTORY": "Opaque eight-byte slots have no confirmed coordinate encoding or order. Require time-aligned observations from distinct runs.",
     "REPLAY-PAUSE-TEST-TIMING": "LocalReplayViewerTest synthetic asset replay uses an 80 ms wall-clock step. At 3a99703 the test observed terminal DISCONNECTED / STALE before Pause. Evidence: wb020-neighbor-intermittent.xml. Preserve assertions and investigate deterministic scheduling with the replay owner. Open after the later green integrated run.",
     "SNAPSHOT-STORAGE-AND-MAP-IDS": "No opt-in household-map storage policy or device map revision/mutation contract. Memory-only viewing remains the approved subset.",
-    "WB007-PROTECTED-FIX405": "At e1af839, MockWebServer.shutdown failed at Fct004AcceptanceRemediationTest.kt:534. Cause unresolved. Owner clarification requested. Preserve protected test."
+    "WB007-PROTECTED-FIX405": "RESOLVED on candidate 89e936e. The delayed fixture read the port while shutdown held the server monitor. Owner-approved port capture. Both Debug and Pilot passed fix405."
   },
   "status_dimensions": "Approved specifications are identified by approved_package and approval_register; tests and assurance describe this batch, and baseline_assessment records historical reuse separately. Extended obligations use deferred-assurance.md.",
   "landings": {
