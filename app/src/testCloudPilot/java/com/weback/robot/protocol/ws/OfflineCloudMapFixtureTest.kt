@@ -1,6 +1,7 @@
 package com.weback.robot.protocol.ws
 
 import com.weback.robot.domain.device.DeviceCapabilityClassifier
+import com.weback.robot.domain.model.ConnectionState
 import com.weback.robot.domain.model.ConnectivityError
 import com.weback.robot.domain.model.DeviceInventoryItem
 import com.weback.robot.domain.model.SessionCredentials
@@ -92,6 +93,46 @@ class OfflineCloudMapFixtureTest {
             frame.replace("{", """{"extra":true,"""),
             envelope("%%%"), "[]", "{", " ".repeat(68 * 1024) + frame
         )) assertNull(decode(bad))
+    }
+
+    private val connection = ConnectionState.Connected(7, 9)
+
+    private fun grid(descriptor: String) =
+        decode(envelope(encoded(compressed(descriptor.toByteArray()))))?.gridFor(fixtureDevice, connection)
+
+    @Test fun laserPackingUsesContiguousMsbFirstCellsAcrossOddWidthRows() {
+        assertEquals(listOf("0 1 2 3", "3 2 1 0"), grid(expected)?.rows)
+        assertEquals(listOf("0 1 2", "3 3 2"), grid(expected.replace(":4,", ":3,"))?.rows)
+    }
+
+    @Test fun largestPreviewAcceptsExactlySixtyFourPackedBytes() {
+        val descriptor = """{"MapWidth":16,"MapHigh":16,"MapData":"${encoded(ByteArray(64) { -1 })}"}"""
+        val solidRow = "3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3"
+        assertEquals(List(16) { solidRow }, grid(descriptor)?.rows)
+    }
+
+    @Test fun rejectsMalformedLaserDimensionsAndPackedPayload() {
+        for (dimension in listOf("0", "-1", "1.5", "17", "2147483647", "2147483648", "null", "\"4\"")) {
+            assertNull(grid(expected.replace(":4,", ":$dimension,")))
+            assertNull(grid(expected.replace(":2,", ":$dimension,")))
+        }
+        for (payload in listOf("\"???=\"", "\"Gw==\"", "\"G+QA\"", "null", "42")) {
+            assertNull(grid(expected.replace("\"G+Q=\"", payload)))
+        }
+        for (field in listOf("MapWidth", "MapHigh", "MapData")) {
+            assertNull(grid(expected.replace(field, "Other")))
+        }
+    }
+
+    @Test fun displayRequiresMatchingSelectedLaserAndConnectedGeneration() {
+        val map = requireNotNull(decode(OfflineCloudMapFixture.SAMPLE))
+        assertNotNull(map.gridFor(fixtureDevice, connection))
+        assertNull(map.gridFor(null, connection))
+        assertNull(map.gridFor(fixtureDevice.copy(thingName = "other"), connection))
+        assertNull(map.gridFor(fixtureDevice.copy(subType = "unknown"), connection))
+        assertNull(map.gridFor(fixtureDevice, connection.copy(epoch = 6)))
+        assertNull(map.gridFor(fixtureDevice, connection.copy(generation = 8)))
+        assertNull(map.gridFor(fixtureDevice, ConnectionState.Disconnected()))
     }
 
     @Test fun rejectsWrongWrapperIncompleteCorruptAndTrailingStream() {

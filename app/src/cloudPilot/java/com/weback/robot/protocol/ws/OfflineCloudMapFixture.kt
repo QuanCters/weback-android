@@ -1,5 +1,7 @@
 package com.weback.robot.protocol.ws
 
+import com.weback.robot.domain.model.ConnectionState
+import com.weback.robot.domain.model.DeviceInventoryItem
 import com.weback.robot.protocol.pilot.StrictJsonKeyUniquenessValidator
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -13,9 +15,20 @@ import java.util.zip.Inflater
 /** Memory-only synthetic cloud descriptor. Geometry and target support are unknown. */
 internal class OfflineCloudMapFixture private constructor(
     val descriptorJson: String,
+    private val thingName: String,
     val epoch: Long,
     val generation: Long
 ) {
+    private val laserGrid by lazy { SyntheticCloudLaserGrid.fromDescriptor(descriptorJson) }
+
+    fun gridFor(selected: DeviceInventoryItem?, connection: ConnectionState): SyntheticCloudLaserGrid? {
+        if (selected == null || selected.thingName != thingName || selected.subType != "xs-x8-eu" ||
+            !selected.canObservePilotTelemetry || connection !is ConnectionState.Connected ||
+            connection.epoch != epoch || connection.generation != generation
+        ) return null
+        return laserGrid
+    }
+
     companion object {
         private const val MAX_ENVELOPE_CHARS = 68 * 1024
         private const val MAX_BASE64_CHARS = 64 * 1024
@@ -45,7 +58,7 @@ internal class OfflineCloudMapFixture private constructor(
             if (descriptor.firstOrNull { !it.isWhitespace() } != '{' ||
                 !StrictJsonKeyUniquenessValidator.hasUniqueObjectKeys(descriptor)
             ) return null
-            return OfflineCloudMapFixture(descriptor, epoch, generation)
+            return OfflineCloudMapFixture(descriptor, selectedThing, epoch, generation)
         }
 
         private fun inflateDescriptor(compressed: ByteArray): String? {
@@ -69,6 +82,45 @@ internal class OfflineCloudMapFixture private constructor(
             } finally {
                 inflater.end()
             }
+        }
+    }
+}
+
+/** Small offline pilot preview. The dimension cap is a display budget, independent of hardware. */
+class SyntheticCloudLaserGrid private constructor(val width: Int, val height: Int, private val packed: ByteArray) {
+    fun cellAt(x: Int, y: Int): Int {
+        require(x in 0 until width && y in 0 until height)
+        val index = y * width + x
+        return (packed[index / 4].toInt() ushr (6 - 2 * (index % 4))) and 3
+    }
+
+    val rows: List<String> by lazy {
+        List(height) { y -> (0 until width).joinToString(" ") { x -> cellAt(x, y).toString() } }
+    }
+
+    companion object {
+        private const val MAX_SIDE = 16
+
+        // Called only after the envelope decoder validates the bounded JSON descriptor.
+        internal fun fromDescriptor(descriptor: String): SyntheticCloudLaserGrid? {
+            val fields = Json.parseToJsonElement(descriptor) as? JsonObject ?: return null
+            fun dimension(name: String): Int? {
+                val value = fields[name] as? JsonPrimitive ?: return null
+                if (value.isString) return null
+                return value.content.toIntOrNull()?.takeIf { it in 1..MAX_SIDE }
+            }
+            val width = dimension("MapWidth") ?: return null
+            val height = dimension("MapHigh") ?: return null
+            val data = fields["MapData"] as? JsonPrimitive ?: return null
+            val byteCount = (width * height + 3) / 4
+            if (!data.isString || data.content.length != 4 * ((byteCount + 2) / 3)) return null
+            val packed = try {
+                Base64.getDecoder().decode(data.content)
+            } catch (_: IllegalArgumentException) {
+                return null
+            }
+            if (packed.size != byteCount || Base64.getEncoder().encodeToString(packed) != data.content) return null
+            return SyntheticCloudLaserGrid(width, height, packed)
         }
     }
 }
