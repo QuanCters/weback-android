@@ -64,4 +64,7 @@
     <string name="diagnostic_reset_notice">Counters are session-scoped and reset on Stop. Copy the summary before stopping the session.</string>
     <string name="diagnostic_stale_notice">The session changed while this summary was open. Reopen Diagnostics to read the current session.</string>
     <string name="diagnostic_footer_text">NOT A PROTOCOL ANALYZER · NOT A CAPTURE TOOL · DOES NOT DIAGNOSE OR FIX THE ROBOT</string>
+    <string name="map_interaction_toggle">Interact with map</string>
+    <string name="map_interaction_off">Off — map gestures move the page</string>
+    <string name="map_interaction_on">On — map gestures pan and zoom the map</string>
 </resources>

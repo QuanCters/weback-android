@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -32,6 +33,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -75,6 +77,8 @@ fun MapCanvas(
     snapshot: RasterSnapshot?,
     modifier: Modifier = Modifier,
     mapHeight: Dp = 240.dp,
+    interactionActive: Boolean = false,
+    onToggleInteraction: (() -> Unit)? = null,
     onBitmapCreatedForGeneration: ((Long) -> Unit)? = null
 ) {
     var scale by remember { mutableFloatStateOf(1.0f) }
@@ -119,6 +123,15 @@ fun MapCanvas(
             } else {
                 val canvasDesc =
                     "Local HOSLAM map raster ${snapshot.width} by ${snapshot.height}, generation ${snapshot.frameGeneration}"
+                val gestureModifier = if (interactionActive) {
+                    Modifier.pointerInput(Unit) {
+                        detectTransformGestures { _, pan, zoom, _ ->
+                            scale = (scale * zoom).coerceIn(MIN_ZOOM_SCALE, MAX_ZOOM_SCALE)
+                            offsetX += pan.x
+                            offsetY += pan.y
+                        }
+                    }
+                } else Modifier
                 Canvas(
                     modifier = Modifier
                         .fillMaxSize()
@@ -126,13 +139,7 @@ fun MapCanvas(
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .testTag("map_canvas")
                         .semantics { contentDescription = canvasDesc }
-                        .pointerInput(Unit) {
-                            detectTransformGestures { _, pan, zoom, _ ->
-                                scale = (scale * zoom).coerceIn(MIN_ZOOM_SCALE, MAX_ZOOM_SCALE)
-                                offsetX += pan.x
-                                offsetY += pan.y
-                            }
-                        }
+                        .then(gestureModifier)
                 ) {
                     val canvasW = size.width
                     val canvasH = size.height
@@ -173,6 +180,20 @@ fun MapCanvas(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("map_viewport_label")
         )
+
+        if (onToggleInteraction != null) {
+            val description = stringResource(
+                if (interactionActive) R.string.map_interaction_on else R.string.map_interaction_off
+            )
+            OutlinedButton(
+                onClick = onToggleInteraction,
+                modifier = Modifier
+                    .testTag("btn_map_interact_toggle")
+                    .semantics { stateDescription = description }
+            ) {
+                Text(stringResource(R.string.map_interaction_toggle))
+            }
+        }
 
         FitRow(listOf(
             MapControl(stringResource(R.string.action_zoom_in), "btn_map_zoom_in") {

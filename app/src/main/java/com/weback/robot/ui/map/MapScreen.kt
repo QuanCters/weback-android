@@ -33,7 +33,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -196,6 +200,15 @@ fun MapScreen(
 
 @Composable
 private fun MapRegion(snapshot: RasterSnapshot?, mapHeight: Dp) {
+    // Keep an explicit gesture selection across rotation, but start in page mode after process death.
+    val interactionSaver = remember {
+        val processStart = android.os.Process.getStartElapsedRealtime()
+        Saver<Boolean, Long>(
+            save = { active -> if (active) processStart else null },
+            restore = { savedStart -> savedStart == processStart }
+        )
+    }
+    var interactionActive by rememberSaveable(stateSaver = interactionSaver) { mutableStateOf(false) }
     Card(
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier.fillMaxWidth()
@@ -208,7 +221,12 @@ private fun MapRegion(snapshot: RasterSnapshot?, mapHeight: Dp) {
                 text = stringResource(id = R.string.local_map_canvas_title),
                 style = MaterialTheme.typography.titleMedium
             )
-            MapCanvas(snapshot = snapshot, mapHeight = mapHeight)
+            MapCanvas(
+                snapshot = snapshot,
+                mapHeight = mapHeight,
+                interactionActive = interactionActive,
+                onToggleInteraction = { interactionActive = !interactionActive }
+            )
         }
     }
 }
