@@ -136,7 +136,10 @@ class SessionCoordinator(
 
     internal data class SignInCompletion(val result: AuthResult, val attemptEpoch: Long? = null)
 
-    internal suspend fun signInWithEpoch(credentials: AuthCredentials): SignInCompletion {
+    internal suspend fun signInWithEpoch(
+        credentials: AuthCredentials,
+        afterRegistration: () -> Unit = {}
+    ): SignInCompletion {
         val accountKey = "${credentials.regionCallingCode.trim()}|${credentials.account.trim()}"
         val (invalidationAtEntry, submission, inspectionWasComplete) = synchronized(commitLock) {
             val inspected = startupObservation?.isCompleted == true
@@ -149,6 +152,7 @@ class SessionCoordinator(
             Triple(lastInvalidationEpoch, current, inspected)
         }
         return try {
+            afterRegistration()
             admitSignIn(credentials, accountKey, invalidationAtEntry, submission, inspectionWasComplete)
         } finally {
             credentials.wipeSecret()

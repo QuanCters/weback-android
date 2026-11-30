@@ -185,6 +185,26 @@ class SessionStartupInspectionTest {
         assertEquals(2, store.clears)
     }
 
+    @Test fun failedObservationBetweenRegistrationAndAdmissionRequiresFreshLogin() = runTest {
+        val store = HeldStore().apply { failFirstClear = true }
+        var sends = 0
+        val shared = SessionStartupInspection(store, backgroundScope, StandardTestDispatcher(testScheduler))
+        val owner = coordinator(shared) { sends++ }
+        val first = owner.signInWithEpoch(credentials("test")) {
+            store.response.complete(retained)
+            testScheduler.runCurrent()
+            assertEquals(AuthFailureReason.StorageFailure,
+                (owner.sessionState.value as SessionState.ReauthenticationRequired).reason)
+        }
+        assertEquals(AuthFailureReason.StorageFailure, (first.result as AuthResult.Failure).reason)
+        assertEquals(1, store.clears)
+        assertEquals(0, sends)
+        val retry = owner.signIn(credentials("test"))
+        assertEquals(AuthFailureReason.ChallengeRequired, (retry as AuthResult.Failure).reason)
+        assertEquals(2, store.clears)
+        assertEquals(1, sends)
+    }
+
     private class PausedCaller : CoroutineDispatcher() {
         private val queue = ArrayDeque<Runnable>()
         override fun dispatch(context: CoroutineContext, block: Runnable) { queue.addLast(block) }
