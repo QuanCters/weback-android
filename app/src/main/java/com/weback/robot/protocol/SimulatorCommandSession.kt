@@ -33,9 +33,17 @@ internal class SimulatorCommandSession(initial: RobotState) {
         if (observed != latest) {
             observed = latest
             telemetryVersion++
-            current.value = current.value.copy(robot = latest)
+            val snapshot = current.value
+            val unknown = snapshot.command as? CommandExecutionState.UnknownOutcome
+            current.value = if (unknown != null && hasDockReadback(unknown.command)) {
+                Snapshot(latest)
+            } else snapshot.copy(robot = latest)
         }
     }
+
+    // A new terminal dock report settles admission without attributing it to the timed-out command.
+    private fun hasDockReadback(command: RobotCommand): Boolean =
+        command == RobotCommand.DOCK && telemetryVersion != submittedVersion && observed.hasCurrentStatus && observed.isDocked
 
     @Synchronized
     fun admit(worker: Any, command: RobotCommand, now: Long, read: () -> RobotState): Long? {
@@ -97,6 +105,7 @@ internal class SimulatorCommandSession(initial: RobotState) {
             (result == null || result is CommandResult.Rejected &&
                 (result.reason == CommandRejectionReason.TIMEOUT || result.reason == CommandRejectionReason.TRANSPORT_ERROR))
         val outcome = when {
+            uncertain && hasDockReadback(command) -> CommandExecutionState.Idle
             uncertain -> CommandExecutionState.UnknownOutcome(command, id, now)
             result is CommandResult.Acknowledged -> CommandExecutionState.Acknowledged(command, id, now)
             result is CommandResult.Rejected -> CommandExecutionState.Rejected(command, id, result.reason, result.message, now)

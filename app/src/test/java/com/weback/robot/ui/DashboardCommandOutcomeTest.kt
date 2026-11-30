@@ -389,6 +389,72 @@ class DashboardCommandOutcomeTest {
         assertEquals(listOf(1L to RobotCommand.DOCK), fixture.calls)
     }
 
+    @Test fun closingSimulatorWithdrawsCleanAndDockBeforeDispatch() {
+        for ((mode, intent) in listOf(RobotMode.DOCK to DashboardIntent.Clean, RobotMode.CLEAN to DashboardIntent.Dock)) {
+            val real = SimulatorRobotTransport(RobotState(mode = mode), TestDispatcherProvider(dispatcher))
+            var sends = 0
+            val counted = object : RobotTransport by real {
+                override suspend fun sendCommand(command: RobotCommand, commandId: Long, onAccepted: () -> Unit): CommandResult {
+                    sends++
+                    return real.sendCommand(command, commandId, onAccepted)
+                }
+            }
+            val screen = DashboardViewModel(counted, TestDispatcherProvider(dispatcher), scope)
+            try {
+                assertTrue(if (mode == RobotMode.DOCK) screen.uiState.value.controls.canClean else screen.uiState.value.controls.canDock)
+                real.close()
+                // Submit before the screen collector has had a chance to process the close.
+                screen.onIntent(intent)
+                scheduler.runCurrent()
+                assertEquals("Closed simulator accepted $intent for dispatch", 0, sends)
+                assertFalse(screen.uiState.value.hasCurrentStatus)
+                assertFalse(screen.uiState.value.controls.canClean)
+                assertFalse(screen.uiState.value.controls.canDock)
+            } finally {
+                real.close()
+            }
+        }
+    }
+
+    @Test fun dockedReportWhileDockIsPendingCannotReleaseAdmissionBeforeSettlement() {
+        fixture.robotState.value = RobotState(mode = RobotMode.PAUSED)
+        vm.onIntent(DashboardIntent.Dock)
+        scheduler.runCurrent()
+        fixture.robotState.value = RobotState(mode = RobotMode.DOCK)
+        scheduler.runCurrent()
+        assertTrue(state.commandState is CommandExecutionState.TransportAccepted)
+        vm.onIntent(DashboardIntent.Clean)
+        scheduler.runCurrent()
+        assertEquals(listOf(1L to RobotCommand.DOCK), fixture.calls)
+        scheduler.advanceTimeBy(100)
+        scheduler.runCurrent()
+        assertTrue(state.controls.canClean)
+        assertEquals(listOf(1L to RobotCommand.DOCK), fixture.calls)
+    }
+
+    @Test fun currentDockedTelemetryAfterUncertainDockRestoresDeliberateControl() {
+        fixture.robotState.value = RobotState(mode = RobotMode.CLEAN)
+        vm.onIntent(DashboardIntent.Dock)
+        scheduler.runCurrent()
+        scheduler.advanceTimeBy(100)
+        scheduler.runCurrent()
+        val expired = state.commandState as CommandExecutionState.UnknownOutcome
+        fixture.robotState.value = RobotState(mode = RobotMode.DOCK, hasCurrentStatus = false)
+        scheduler.runCurrent()
+        assertEquals(expired, state.commandState)
+        fixture.robotState.value = RobotState(mode = RobotMode.CHARGING)
+        scheduler.runCurrent()
+        assertTrue(state.controls.canClean)
+        assertEquals(listOf(1L to RobotCommand.DOCK), fixture.calls)
+        vm.onIntent(DashboardIntent.Clean)
+        scheduler.runCurrent()
+        val pending = state.commandState
+        vm.settleCommandResult(RobotCommand.DOCK, expired.commandId, CommandResult.Acknowledged(RobotState(mode = RobotMode.DOCK)))
+        assertEquals(pending, state.commandState)
+        assertEquals(RobotMode.CHARGING, state.mode)
+        assertEquals(listOf(1L to RobotCommand.DOCK, 2L to RobotCommand.CLEAN), fixture.calls)
+    }
+
     @Test fun refusedDockCanBeRequestedAgainOnlyByExplicitIntent() {
         fixture.robotState.value = RobotState(mode = RobotMode.PAUSED)
         vm.onIntent(DashboardIntent.Dock)

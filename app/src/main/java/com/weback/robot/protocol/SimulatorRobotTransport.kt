@@ -166,6 +166,7 @@ class SimulatorRobotTransport(
         synchronized(commitLock) {
             if (closed) return
             closed = true
+            _robotState.value = _robotState.value.copy(hasCurrentStatus = false)
             stateGeneration += 1L
             activeSimulationJob?.cancel()
             activeSimulationJob = null

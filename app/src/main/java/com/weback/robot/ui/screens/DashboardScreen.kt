@@ -241,7 +241,7 @@ fun TelemetryCard(uiState: RobotUiState) {
 
             TelemetryRow(
                 label = stringResource(id = R.string.telemetry_battery),
-                value = "${uiState.batteryPercentage}%",
+                value = if (uiState.hasCurrentStatus) "${uiState.batteryPercentage}%" else stringResource(R.string.status_unavailable),
                 valueTag = "robot_battery_text"
             )
 
@@ -259,11 +259,11 @@ fun TelemetryCard(uiState: RobotUiState) {
 
             TelemetryRow(
                 label = stringResource(id = R.string.telemetry_dustbin),
-                value = if (uiState.isDustbinClean) {
-                    stringResource(id = R.string.status_clean)
-                } else {
-                    stringResource(id = R.string.status_full)
-                }
+                value = stringResource(when {
+                    !uiState.hasCurrentStatus -> R.string.status_unavailable
+                    uiState.isDustbinClean -> R.string.status_clean
+                    else -> R.string.status_full
+                })
             )
 
             TelemetryRow(
@@ -277,7 +277,7 @@ fun TelemetryCard(uiState: RobotUiState) {
                 style = MaterialTheme.typography.bodyMedium
             )
 
-            if (uiState.isFault || uiState.errorCode != 0) {
+            if (uiState.hasCurrentStatus && (uiState.isFault || uiState.errorCode != 0)) {
                 TelemetryRow(
                     label = stringResource(id = R.string.telemetry_error),
                     value = stringResource(id = R.string.error_code_format, uiState.errorCode),

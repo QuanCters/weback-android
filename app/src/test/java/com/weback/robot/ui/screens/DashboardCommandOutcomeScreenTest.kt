@@ -4,6 +4,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -54,6 +56,15 @@ class DashboardCommandOutcomeScreenTest {
             scope.cancel()
             scheduler.runCurrent()
         }
+    }
+
+    @Test fun unavailableReportDoesNotDisplayDefaultBatteryDustbinOrCurrentFault() {
+        compose.setContent { TelemetryCard(RobotUiState(hasCurrentStatus = false, isFault = true, errorCode = 42)) }
+        compose.onNodeWithTag("robot_battery_text").assertTextContains("Current status unavailable")
+        compose.onAllNodesWithText("Current status unavailable").assertCountEquals(4)
+        compose.onAllNodesWithText("Clean").assertCountEquals(0)
+        compose.onAllNodesWithText("100%").assertCountEquals(0)
+        compose.onNodeWithTag("robot_error_text").assertDoesNotExist()
     }
 
     @Test fun stopCleaningIsVisiblyUnsupportedDuringCleaning() {
