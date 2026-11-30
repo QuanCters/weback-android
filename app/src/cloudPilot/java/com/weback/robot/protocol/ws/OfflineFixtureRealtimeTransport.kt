@@ -44,7 +44,7 @@ class OfflineFixtureRealtimeTransport : RealtimeSessionTransport {
 
     override fun connect(session: SessionCredentials, epoch: Long) {
         synchronized(lock) {
-            if (closed) return
+            if (closed || epoch < activeEpoch) return
             if (epoch != selectedEpoch) selectedEpoch = null
             activeEpoch = epoch
             generation++

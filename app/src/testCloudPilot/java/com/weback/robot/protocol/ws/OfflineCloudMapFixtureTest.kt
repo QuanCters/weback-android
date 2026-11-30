@@ -60,6 +60,29 @@ class OfflineCloudMapFixtureTest {
         assertNull(transport.fixtureMap.value)
     }
 
+    @Test fun delayedConnectCannotReplaceNewerDeviceSelection() {
+        val transport = OfflineFixtureRealtimeTransport()
+        transport.connect(session, 7)
+        transport.selectDevice(fixtureDevice, 7)
+        val current = requireNotNull(transport.fixtureMap.value)
+        transport.connect(session, 6)
+        transport.selectDevice(fixtureDevice, 6)
+        assertSame(current, transport.fixtureMap.value)
+        assertEquals(1L, transport.currentGeneration())
+    }
+
+    @Test fun delayedConnectCannotReviveAnInvalidatedMap() {
+        val transport = OfflineFixtureRealtimeTransport()
+        transport.connect(session, 7)
+        transport.selectDevice(fixtureDevice, 7)
+        assertNotNull(transport.fixtureMap.value)
+        transport.forceInvalidate(ConnectivityError.NetworkUnavailable)
+        transport.connect(session, 7)
+        transport.selectDevice(fixtureDevice, 7)
+        assertNull(transport.fixtureMap.value)
+        assertEquals(2L, transport.currentGeneration())
+    }
+
     @Test fun rejectsMalformedEnvelopeAndBase64() {
         val frame = OfflineCloudMapFixture.SAMPLE
         for (bad in listOf(frame.replace("notify_info", "op"), frame.replace("offline_laser_01", "other"),
