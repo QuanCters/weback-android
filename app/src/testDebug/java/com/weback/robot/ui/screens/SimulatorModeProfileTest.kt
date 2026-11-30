@@ -67,7 +67,7 @@ class SimulatorModeProfileTest {
     }
 
     @Test fun idleShowsDockOnlyChoiceDisabledAndAdmissionRejectsUnsupportedKeys() {
-        simulator(SimulatorModeModel.STANDARD, RobotState(mode = RobotMode.IDLE, isDocked = false)).use { sim ->
+        simulator(SimulatorModeModel.STANDARD, RobotState(mode = RobotMode.IDLE)).use { sim ->
             ui.setContent { Column(Modifier.verticalScroll(rememberScrollState())) { SimulatorSettingsPanel(sim) } }
             ui.onNodeWithTag("settings_MODE_31").performScrollTo().assertIsNotEnabled()
             assertNull(sim.submitSetting(MODE, 31))
