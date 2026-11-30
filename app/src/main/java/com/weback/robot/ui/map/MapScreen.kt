@@ -286,7 +286,7 @@ private fun SourceStateDock(
 ) {
     val fontScale = LocalDensity.current.fontScale
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("source_state_dock")) {
-        val metadataMaxWidth = maxWidth * 0.40f
+        val metadataMaxWidth = maxWidth * 0.36f
         val compact = maxWidth <= 320.dp
         val stackStop = compact || fontScale >= 2f
         val stopLabel = stringResource(R.string.action_live_stop)
@@ -329,7 +329,7 @@ private fun SourceStateDock(
         val warning: @Composable () -> Unit = {
             Text(
                 stringResource(if (showStop) R.string.local_live_dock_warning_short else R.string.local_replay_dock_info),
-                modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, lineHeight = 15.sp
+                modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, lineHeight = 14.sp
             )
         }
         Column(
@@ -384,8 +384,8 @@ private fun SourceStateDock(
                         state(Modifier.fillMaxWidth())
                         isolation(Modifier.fillMaxWidth())
                     }
-                    Column(Modifier.widthIn(max = metadataMaxWidth), horizontalAlignment = Alignment.End) {
-                        age(Modifier.widthIn(min = stopTextWidth + 16.dp))
+                    Column(Modifier.width(stopTextWidth + 18.dp), horizontalAlignment = Alignment.End) {
+                        age(Modifier.fillMaxWidth())
                         if (showStop) stop(Modifier)
                     }
                 }
