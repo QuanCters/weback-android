@@ -5,6 +5,7 @@
     <string name="simulator_badge">Simulator Mode (Offline)</string>
     <string name="simulator_badge_tag">OFFLINE</string>
     <string name="simulator_disclaimer">Local simulated execution only — no live cloud or physical robot connected.</string>
+    <string name="simulator_cleaning_metrics_unavailable">Cleaning duration, area and progress are unavailable from the simulator.</string>
     <string name="telemetry_title">Robot Telemetry</string>
     <string name="telemetry_battery">Battery</string>
     <string name="telemetry_status">Status</string>

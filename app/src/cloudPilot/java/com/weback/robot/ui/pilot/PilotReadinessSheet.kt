@@ -720,6 +720,10 @@ fun PilotReadinessSheet(
                         "Snapshot: Battery=$battery | Mode=$mode | Error=$error",
                         style = MaterialTheme.typography.bodySmall
                     )
+                    Text(
+                        "Cleaning duration, area and progress are unavailable from this inventory snapshot.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
                 }
             }
         }

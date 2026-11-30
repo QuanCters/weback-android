@@ -3,6 +3,7 @@ package com.weback.robot.ui.pilot
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -36,6 +37,7 @@ class PilotDeviceIdentityCardTest {
 
     @Test
     fun strictInventoryRendersEachObservedFieldIndependently() {
+        val remainingMs = mutableStateOf(60_000L)
         val snapshot = mutableStateOf(
             TargetInventorySummary("TARGET", "Fixture", "xs-x8-eu-", true,
                 ControlCompatibility.MvpSupportedShadowWs, mode = RobotMode.CHARGING)
@@ -43,9 +45,9 @@ class PilotDeviceIdentityCardTest {
         composeTestRule.setContent {
             PilotReadinessSheet(
                 state = PilotSheetUiState(
-                    modeState = PilotModeState.InventoryVerified("fixture", 1000L, snapshot.value),
+                    modeState = PilotModeState.InventoryVerified("fixture", remainingMs.value, snapshot.value),
                     authorizationId = "fixture", modeLabel = "Loopback", approvedAuthOrigin = "",
-                    pinnedApiOrigin = null, pinnedWssOrigin = null, remainingObservationMs = 1000L,
+                    pinnedApiOrigin = null, pinnedWssOrigin = null, remainingObservationMs = remainingMs.value,
                     connectionState = ConnectionState.Disconnected(), inventoryState = InventoryState.Idle,
                     selectedDevice = null, lastAbortReason = null, lastDisconnectResult = null,
                     isLiveWorkflowActive = true
@@ -58,10 +60,28 @@ class PilotDeviceIdentityCardTest {
         summary.assertTextContains("Read age unavailable", substring = true)
         summary.assertTextContains("Historical cloud inventory snapshot", substring = true)
         summary.assertTextContains("Battery=Unavailable | Mode=CHARGING | Error=Unavailable", substring = true)
+        val unavailable = "Cleaning duration, area and progress are unavailable from this inventory snapshot."
+        fun assertExactInventoryText(snapshotLine: String) {
+            summary.assertTextEquals(
+                "Authorized Target Robot (Read-Only Inventory, Zero WS)",
+                "Fixture [TARGET]",
+                "subType=xs-x8-eu- | admin=true | MvpSupportedShadowWs",
+                snapshotLine,
+                unavailable
+            )
+        }
+        assertExactInventoryText("Snapshot: Battery=Unavailable | Mode=CHARGING | Error=Unavailable")
+        summary.assertTextContains(unavailable)
+        val timer = composeTestRule.onNodeWithTag("pilot_observation_timer")
+        timer.assertTextContains("Observation Remaining: 01:00")
         composeTestRule.runOnIdle {
+            remainingMs.value = 1_000L
             snapshot.value = snapshot.value.copy(batteryPercentage = 0, mode = null, errorCode = 0)
         }
+        timer.assertTextContains("Observation Remaining: 00:01")
+        summary.assertTextContains(unavailable)
         summary.assertTextContains("Battery=0% | Mode=Unavailable | Error=0", substring = true)
+        assertExactInventoryText("Snapshot: Battery=0% | Mode=Unavailable | Error=0")
     }
 
     @Test

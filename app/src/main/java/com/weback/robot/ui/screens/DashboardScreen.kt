@@ -269,6 +269,11 @@ fun TelemetryCard(uiState: RobotUiState) {
                 valueTag = "robot_mode_text"
             )
 
+            Text(
+                text = stringResource(R.string.simulator_cleaning_metrics_unavailable),
+                style = MaterialTheme.typography.bodyMedium
+            )
+
             if (uiState.isFault || uiState.errorCode != 0) {
                 TelemetryRow(
                     label = stringResource(id = R.string.telemetry_error),
