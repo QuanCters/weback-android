@@ -248,6 +248,28 @@ class OkHttpDeviceInventoryGatewayTest {
         }
     }
 
+    @Test fun validatesTheWholeEnvelopeWithThePilotSyntaxAndDepthLimits() = runTest {
+        withInventoryServer { server, fetch ->
+            val row = """{"thing_name":"fixture","thing_status":{"battery_level":7}}"""
+            val data = """"data":{"thing_list":[$row]}"""
+            fun nested(count: Int) = "[".repeat(count) + "0" + "]".repeat(count)
+            val inputs = mapOf(
+                "missing comma" to """{"code":1 $data}""",
+                "bad sibling" to """{"code":1,$data,"extension":00}""",
+                "duplicate key" to """{"code":1,$data,"extension":{"x":1,"x":2}}""",
+                "level 33" to """{"code":1,$data,"extension":${nested(32)}}"""
+            )
+            val accepted = inputs.filterValues { body ->
+                server.enqueue(MockResponse().setBody(body))
+                fetch() != InventoryFetchResult.Failure(ConnectivityError.MalformedPayload)
+            }
+            assertEquals(emptySet<String>(), accepted.keys)
+            server.enqueue(MockResponse().setBody("""{"code":1,$data,"extension":${nested(31)}}"""))
+            val allowed = fetch() as InventoryFetchResult.Success
+            assertEquals(7, allowed.items.single().observation?.batteryPercentage)
+        }
+    }
+
     private suspend fun withBatteryInventory(
         check: suspend (suspend (String) -> InventoryFetchResult, MockWebServer) -> Unit
     ) {
