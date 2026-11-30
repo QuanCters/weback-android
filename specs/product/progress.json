@@ -205,14 +205,90 @@
     },
     {
       "id": "WB-004",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
-      "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
-      "tests": [],
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
+      "activation": "LOCAL_ONLY",
+      "candidate_sha": "a02bd9ecbc91200d602a2754d0ec4a416aa1e5a0",
+      "tests": [
+        {
+          "requirement": "WB-004-REQ-01",
+          "validation_id": "WB-004-VAL-01",
+          "case": "com.weback.robot.app.local.diagnostics.DiagnosticSummaryTerminalCoverageTest.eachOriginalTerminalReasonIsProjectedVerbatim",
+          "oracle": "Every signed terminal reason has its exact diagnostic representation.",
+          "scope": "Offline inspector",
+          "variants": [
+            "local",
+            "debug",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
+        },
+        {
+          "requirement": "WB-004-REQ-01",
+          "validation_id": "WB-004-VAL-01",
+          "case": "com.weback.robot.app.local.diagnostics.DiagnosticInspectorNoInventedMetricsTest.cannotInventReceivedBytesOrAbsoluteTime",
+          "oracle": "Unavailable received-byte and absolute-time metrics stay unavailable.",
+          "scope": "Offline inspector",
+          "variants": [
+            "local",
+            "debug",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
+        },
+        {
+          "requirement": "WB-004-REQ-02",
+          "validation_id": "WB-004-VAL-02",
+          "case": "com.weback.robot.app.local.diagnostics.DiagnosticMemoryBoundsTest.repeatedRefreshAndCopyLeaveOnlyTheBoundedSessionHistory",
+          "oracle": "Repeated copy and refresh retain bounded in-memory history.",
+          "scope": "Offline inspector",
+          "variants": [
+            "local",
+            "debug",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
+        },
+        {
+          "requirement": "WB-004-REQ-03",
+          "validation_id": "WB-004-VAL-03",
+          "case": "com.weback.robot.ui.map.DiagnosticClipboardDeliveryTest.onlyTheTwoExplicitActionsWriteTheirExactPayloadToTheClipboard",
+          "oracle": "Only explicit copy gestures deliver the exact allowlisted payload.",
+          "scope": "Offline inspector",
+          "variants": [
+            "local",
+            "debug",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
+        },
+        {
+          "requirement": "WB-004-REQ-04",
+          "validation_id": "WB-004-VAL-04",
+          "case": "com.weback.robot.app.local.diagnostics.DiagnosticInspectorSensitiveDataExclusionTest.everyStateAndTerminalRejectsSessionInputProbesInUiAndExport",
+          "oracle": "UI and export exclude sensitive session probes across states and terminal reasons.",
+          "scope": "Offline inspector",
+          "variants": [
+            "local",
+            "debug",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
+        }
+      ],
       "blockers": [],
-      "next_action": "Collect independent final review and required clean candidate harness for the 28 paths at 6b5ee6c; verify the merge parents and integrated variants.",
-      "integration": "NOT_RUN",
+      "next_action": "MapScreen ownership handed to WB-005 on 0d4b288. Preserve the inspector entry and signed unavailable composition. TEST-OBS-605 awaits separate EOF instrumentation authority.",
+      "integration": "LOCAL_BATCH_0d4b288",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "feature_start": "8cbb918fb574cdd4d776bacde550892a97abb4c0",
@@ -267,19 +343,27 @@
           "local": 6,
           "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-59a6488-Local-focused-xml",
           "source_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-delta-review-0fdd2ce.md"
-        }
+        },
+        "candidate": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-candidate-runs/obs-a02bd9e/report.json",
+        "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0d4b288-assurance.json",
+        "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0d4b288.json",
+        "conditional": [
+          "TEST-OBS-605"
+        ],
+        "native_oracles_verified": 34
       },
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-inspector-review.md"
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-final-a02bd9e-review.md",
+      "integration_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
     },
     {
       "id": "WB-005",
       "implementation": "RECONCILING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
+      "candidate_sha": "90a94cb9851d0edf862f5f79bc7b39231a2fe14f",
       "tests": [],
       "blockers": [],
-      "next_action": "Use the confirmed missing-slot RED and frozen composition tests after the WB-004 path handoff.",
+      "next_action": "Collect T2 geometry RED at 90a94cb, resolve layout under signed UX tasks. Preserve all 32 frozen tags and both inspector compositions.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -290,8 +374,20 @@
         "passed": 1,
         "failed": 1,
         "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-baseline-674ea86-xml",
-        "historical_scroll_inventory": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-canonical-scroll-inventory.json"
-      }
+        "historical_scroll_inventory": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-canonical-scroll-inventory.json",
+        "canonical_inventory": {
+          "sha": "c02cc07442a49b1321f54db4384f840df5ff71e9",
+          "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-baseline-c02cc07-xml",
+          "frozen": 32,
+          "scroll_calls": 58,
+          "scroll_tags": 15,
+          "unasserted_tags": 6,
+          "passed": 2,
+          "failed": 1,
+          "expected_missing_slot": true
+        }
+      },
+      "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
     },
     {
       "id": "WB-006",
@@ -781,9 +877,9 @@
     },
     {
       "id": "WB-014",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
-      "activation": "NOT_AUTHORIZED",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
+      "activation": "SIMULATOR_ONLY",
       "candidate_sha": "67629159a18de2f754b95cf783bcfb2112b4f688",
       "tests": [
         {
@@ -840,10 +936,85 @@
           ],
           "result": "PASS",
           "scope": "Offline software"
+        },
+        {
+          "requirement": "WB-014-REQ-01",
+          "validation_id": "WB-014-VAL-01",
+          "case": "com.weback.robot.ui.DashboardCommandOutcomeTest.dockAdmissionUsesCurrentReportAndDockCapability",
+          "oracle": "Docked, charging, unavailable and unsupported reports produce zero dispatch.",
+          "scope": "Simulator",
+          "variants": [
+            "local",
+            "debug",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
+        },
+        {
+          "requirement": "WB-014-REQ-01",
+          "validation_id": "WB-014-VAL-01",
+          "case": "com.weback.robot.ui.DashboardCommandOutcomeTest.acceptedDockTimeoutIgnoresDuplicateIntentAndLateConfirmation",
+          "oracle": "Duplicate intent during a pending dock produces one send.",
+          "scope": "Simulator",
+          "variants": [
+            "local",
+            "debug",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
+        },
+        {
+          "requirement": "WB-014-REQ-02",
+          "validation_id": "WB-014-VAL-02",
+          "case": "com.weback.robot.ui.screens.DashboardCommandOutcomeScreenTest.dockClickSeparatesAcceptanceReturningChargingAndDocked",
+          "oracle": "The dashboard distinguishes request acceptance, returning, charging and docked telemetry.",
+          "scope": "Simulator",
+          "variants": [
+            "local",
+            "debug",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
+        },
+        {
+          "requirement": "WB-014-REQ-03",
+          "validation_id": "WB-014-VAL-03",
+          "case": "com.weback.robot.ui.DashboardCommandOutcomeTest.refusedDockCanBeRequestedAgainOnlyByExplicitIntent",
+          "oracle": "Rejection causes no automatic retry.",
+          "scope": "Simulator",
+          "variants": [
+            "local",
+            "debug",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
+        },
+        {
+          "requirement": "WB-014-REQ-03",
+          "validation_id": "WB-014-VAL-03",
+          "case": "com.weback.robot.ui.DashboardCommandOutcomeTest.cancelledAcceptedDockStaysUncertainOnReplacementDashboard",
+          "oracle": "Cancellation preserves uncertain outcome across dashboards.",
+          "scope": "Simulator",
+          "variants": [
+            "local",
+            "debug",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "tested_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
         }
       ],
       "blockers": [],
-      "next_action": "Verify shared admission with subsequent simulator setting changes. Device-backed command transport remains unapproved.",
+      "next_action": "Real docking awaits a model-scoped command contract, trusted binding and supervised owner authorization.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -853,7 +1024,12 @@
         "errors": 0,
         "failures": 0,
         "skipped": 0,
-        "scope": "Simulator close-handoff and control neighbors"
+        "scope": "Simulator close-handoff and control neighbors",
+        "simulator_scenarios": {
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/control-oracle-audit-8be607c-review.md",
+          "tested_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
+          "junit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0d4b288.json"
+        }
       },
       "integration_sha": "6979d3bac3d994002f6040169c37480493548469",
       "review": "Independent wb013-atomic-review-result.md cleared the close-ordering delta at 6762915.",
@@ -2113,7 +2289,9 @@
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-review-races-red-xml",
       "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-review-focus-0fdd2ce-xml",
       "fix": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
-      "status": "FIX_IN_VERIFICATION"
+      "status": "LOCALLY_INTEGRATED",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-final-a02bd9e-review.md",
+      "integration_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
     },
     {
       "id": "WB-004-DEF-CONSENT",
@@ -2126,7 +2304,9 @@
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-review-races-red-xml",
       "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-review-focus-0fdd2ce-xml",
       "fix": "0fdd2ce5453d340dfc4aeba88d12f313cb5d6356",
-      "status": "FIX_IN_VERIFICATION"
+      "status": "LOCALLY_INTEGRATED",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-final-a02bd9e-review.md",
+      "integration_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada"
     },
     {
       "id": "WB-006-DEF-ABA",
@@ -2168,6 +2348,22 @@
       "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-d691613.json",
       "fix": "d691613a5c7cd0a5b226d5f24dad5ca6234d1f18",
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-d691613-review.md",
+      "status": "LOCALLY_INTEGRATED"
+    },
+    {
+      "id": "WB-004-DEF-PERSISTENCE-ORACLE",
+      "feature": "WB-004",
+      "severity": "MEDIUM",
+      "requirement": "TEST-OBS-620",
+      "symptom": "The scan accepted an injected diagnostic serialization into a store.",
+      "root_cause": "The persistence scan omitted the signed encodeToString token.",
+      "regression": "DiagnosticNoPersistenceScanTest.inspectorCannotPersistOrScheduleWork",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-store-mutant-6b5ee6c.log",
+      "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-store-mutant-2fd7c57.log",
+      "clean": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-store-2fd7c57.json",
+      "fix": "2fd7c57d1619e84dcc59f1fe9c83650afbb46edb",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-final-a02bd9e-review.md",
+      "integration_sha": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
       "status": "LOCALLY_INTEGRATED"
     }
   ],
