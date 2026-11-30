@@ -774,7 +774,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "d691613a5c7cd0a5b226d5f24dad5ca6234d1f18",
+      "candidate_sha": "779bcf736e58aac9ee368c1040364ead34c039f8",
       "tests": [
         {
           "requirement": "WB-006-REQ-01/04",
@@ -799,11 +799,11 @@
       "blockers": [
         "MODEL-EVIDENCE"
       ],
-      "next_action": "Retain the read-only identity boundary. Same-endpoint identity mismatch, identity expiry at command admission and late command completion require a device-bound command contract and fixture; U01/U11 remain open.",
-      "integration": "LOCAL_BATCH_7cd694c",
+      "next_action": "Reconcile the reviewed Debug binding and prior read-only R8S selection evidence against all signed criteria. U01/U11 physical binding remain open.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "Independent review found no blocking change in disclosure; identity mismatch, freshness and delayed completion are separate obligations.",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-779bcf7-review.md",
       "validation": {
         "targeted_local": 20,
         "failures": 0,
@@ -855,9 +855,19 @@
           "result": "CLEAR_SCOPED_LOCAL_LANDING",
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-779bcf7-review.md",
           "sha256": "a3f9b84efc656ee74f9cc0001d36cfcd8fa5c04810790e3c7b88abaacc1a9d14"
+        },
+        "integrated_3fb5d17_WB-006": {
+          "candidate": "779bcf736e58aac9ee368c1040364ead34c039f8",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-779bcf7-review.md",
+          "review_sha256": "a3f9b84efc656ee74f9cc0001d36cfcd8fa5c04810790e3c7b88abaacc1a9d14",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-dispatch-779bcf7-Debug.json"
+          ],
+          "landing": "1cdd541",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
         }
       },
-      "integration_sha": "7cd694c69b32eb6e2dc063d168edeb074ea2b37c"
+      "integration_sha": "3fb5d17bf031f717b09b14a75e84f6136dd889f2"
     },
     {
       "id": "WB-007",
@@ -2308,10 +2318,10 @@
     },
     {
       "id": "WB-018",
-      "implementation": "IMPLEMENTING",
+      "implementation": "BASIC_TEST_PASS",
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "9ffc229c199af68032f57c0d40dac167cf8909b4",
+      "candidate_sha": "86dfc2d74d15ab9eb9384b7b38b433435453f803",
       "tests": [
         {
           "requirement": "WB-018-REQ-01",
@@ -2354,8 +2364,8 @@
         }
       ],
       "blockers": [],
-      "next_action": "Reproduce premature mode settlement. Cover delayed eligibility, zero-write rejections and the automatic-only UI. Rerun protected timing cases and obtain exact-candidate review.",
-      "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0",
+      "next_action": "All three simulator criteria passed. Real mode selection requires model-specific semantics, trusted binding and separate authorization.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
@@ -2401,19 +2411,32 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-write-86dfc2d-Release.json"
           ],
           "review": "PENDING"
+        },
+        "integrated_3fb5d17_WB-018": {
+          "candidate": "86dfc2d74d15ab9eb9384b7b38b433435453f803",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-86dfc2d-review.md",
+          "review_sha256": "1b1c21dd601d648f6ea1dae14128aa59477ea026329137c683f004c7c77ae6f8",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-write-86dfc2d-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-write-86dfc2d-Local.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-write-86dfc2d-Pilot.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-write-86dfc2d-Release.json"
+          ],
+          "landing": "efe2952",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
         }
       },
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb017-9008e9a-wb018-9ffc229-review.md",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-86dfc2d-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
       "host_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/combined-host-review.md",
-      "integration_sha": "6e707a17670f0f0f927319128be6a20989d9ead2"
+      "integration_sha": "3fb5d17bf031f717b09b14a75e84f6136dd889f2"
     },
     {
       "id": "WB-019",
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "6e643f3b27ca2d4205f9daa3a6c6198d096857c2",
+      "candidate_sha": "6981d231ec9b225c49ccf3d8b7987de5ab587ef4",
       "tests": [
         {
           "requirement": "WB-019-REQ-01",
@@ -2426,8 +2449,8 @@
       "blockers": [
         "U03-U06-CALIBRATION"
       ],
-      "next_action": "Collect exact independent review of the Debug synthetic calibration candidate.",
-      "integration": "LOCAL_BATCH_63dffd0",
+      "next_action": "Prove zero writes from uncalibrated zone entry in the reachable simulator editor. U03/U06 remain open.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
@@ -2476,16 +2499,28 @@
           "result": "CLEAR_SCOPED_LOCAL_LANDING",
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-6981d23-wb020-3919383-review.md",
           "sha256": "7faeb4468aee926a0e5080765ed52c75f858f80ed7d3630904d761d5c0fc5796"
+        },
+        "integrated_3fb5d17_WB-019": {
+          "candidate": "6981d231ec9b225c49ccf3d8b7987de5ab587ef4",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-6981d23-wb020-3919383-review.md",
+          "review_sha256": "7faeb4468aee926a0e5080765ed52c75f858f80ed7d3630904d761d5c0fc5796",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-calibration-6981d23-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-world-landmark-6981d23-Debug.json"
+          ],
+          "landing": "adead97",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
         }
       },
-      "review": "Independent review confirmed all six literal ARGB values and production bitmap helper."
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-6981d23-wb020-3919383-review.md",
+      "integration_sha": "3fb5d17bf031f717b09b14a75e84f6136dd889f2"
     },
     {
       "id": "WB-020",
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "f8a9491613391627aca1d519e4ff6eb541ded781",
+      "candidate_sha": "3864929c71554b756b2cfbf01f0456022980b8e1",
       "tests": [
         {
           "requirement": "WB-020-REQ-01",
@@ -2509,11 +2544,11 @@
       "blockers": [
         "U04-TRAJECTORY"
       ],
-      "next_action": "Verify typed trajectory invalidation in the signed synthetic path.",
-      "integration": "LOCAL_INTEGRATION_af08b4a_DEBUG_LOCAL_PILOT_PASS",
+      "next_action": "Render the validated training trajectory on a reachable simulator map. U04 remains open.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "Independent test delta cleared; stale-callback mutation rejected and composed raster pixel probes verified.",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-3864929-review.md",
       "validation": {
         "revision": "f8a9491613391627aca1d519e4ff6eb541ded781",
         "local": 8,
@@ -2571,6 +2606,27 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-parser-3864929-Debug.json",
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-parser-3864929-Local.json"
           ]
+        },
+        "integrated_3fb5d17_WB-020": {
+          "candidate": "391938349f72cf8a402e87ea3f03b7a8c819a164",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-6981d23-wb020-3919383-review.md",
+          "review_sha256": "7faeb4468aee926a0e5080765ed52c75f858f80ed7d3630904d761d5c0fc5796",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-combined-3919383-Debug.json"
+          ],
+          "landing": "1a64691",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
+        },
+        "integrated_3fb5d17_WB-020-parser": {
+          "candidate": "3864929c71554b756b2cfbf01f0456022980b8e1",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-3864929-review.md",
+          "review_sha256": "cd0e6bdc5319d7a4ad9d4a6697431c920ac9561ed9ab0c381db1dab1b296170f",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-parser-3864929-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-parser-3864929-Local.json"
+          ],
+          "landing": "3fb5d17",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
         }
       },
       "integrated_validation": {
@@ -2600,14 +2656,15 @@
           }
         },
         "log": "integrated-af08b4a.log"
-      }
+      },
+      "integration_sha": "3fb5d17bf031f717b09b14a75e84f6136dd889f2"
     },
     {
       "id": "WB-021",
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "f8a9491613391627aca1d519e4ff6eb541ded781",
+      "candidate_sha": "f5338590ee5e105430fea3cef3349ea674f7306b",
       "tests": [
         {
           "requirement": "WB-021-REQ-01",
@@ -2622,11 +2679,11 @@
         }
       ],
       "blockers": [],
-      "next_action": "Repair fractional marker bounds, probe actual pixels and independently exercise zero-width geometry before making simulator drawing reachable.",
-      "integration": "LOCAL_INTEGRATION_af08b4a_DEBUG_LOCAL_PILOT_PASS",
+      "next_action": "Render the time-scoped training pose on a reachable simulator map. Physical pose provenance and transform remain open.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "Independent test delta cleared; stale-callback mutation rejected and composed raster pixel probes verified.",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-f533859-review.md",
       "validation": {
         "revision": "f8a9491613391627aca1d519e4ff6eb541ded781",
         "local": 8,
@@ -2664,6 +2721,16 @@
           "revision": "f5338590ee5e105430fea3cef3349ea674f7306b",
           "result": "CLEAR_SCOPED_LOCAL_LANDING",
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-f533859-review.md"
+        },
+        "integrated_3fb5d17_WB-021": {
+          "candidate": "f5338590ee5e105430fea3cef3349ea674f7306b",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-f533859-review.md",
+          "review_sha256": "1a61dcb6c6de9ccee4c3b3108f9e9d17c72464a16b996e63fad08d924f59ab3e",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-marker-f533859-Debug.json"
+          ],
+          "landing": "9629c6e",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
         }
       },
       "integrated_validation": {
@@ -2693,7 +2760,8 @@
           }
         },
         "log": "integrated-af08b4a.log"
-      }
+      },
+      "integration_sha": "3fb5d17bf031f717b09b14a75e84f6136dd889f2"
     },
     {
       "id": "WB-022",
@@ -2869,7 +2937,7 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [],
-      "next_action": "Use WB-019 calibrated synthetic centimetres and revision-bound map scope. On the Debug simulator dashboard expose a local point/rectangle draft and preview, undo, cancel and explicit confirmation. Share WB-012 reservation; check transform, target and revision at dispatch, reject mismatched reports and never resend on timeout. No physical transport.",
+      "next_action": "Repair simulator lifetime ownership, retained Confirm, reentrant eligibility and busy-state presentation. Repeat the scoped suite and review.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2880,6 +2948,11 @@
           "domain_cases_passed": 3,
           "missing_entry": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-entry-684a3d7-red-failed-xml",
           "ui_candidate": "77214d8"
+        },
+        "review_6480330": {
+          "revision": "6480330a3e0b7c7f318edb8e0b6fe7194e8e1c4a",
+          "result": "HOLD",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md"
         }
       }
     },
@@ -3234,10 +3307,10 @@
       "implementation": "RECONCILING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "761c9cce13a680d1d6e7335072969da35bab6bc4",
+      "candidate_sha": "8431a8111447ea48771d59d83592662d96a5dc97",
       "tests": [],
       "blockers": [],
-      "next_action": "Verify continuous source labeling, bridge-present outage, six-surface navigation and Back, responsive layout, accessibility and dependency comparison.",
+      "next_action": "Complete the cross-surface navigation, responsive layout and accessibility matrix.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -3279,10 +3352,21 @@
         "review_9e55f00": {
           "result": "HOLD",
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-9e55f00-review.md"
+        },
+        "integrated_3fb5d17_WB-033": {
+          "candidate": "8431a8111447ea48771d59d83592662d96a5dc97",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-8431a81-review.md",
+          "review_sha256": "2cb285eae88989f570f77e4cd0b098fda4f5ce568c3b3cf4ce055ff7adceda5f",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-dismiss-8431a81-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-dismiss-8431a81-Pilot.json"
+          ],
+          "landing": "a2b3b95",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
         }
       },
-      "integration_sha": "239b42649a367f085ce76a591b98ce6ef1ac04cf",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-761c9cc-review.md",
+      "integration_sha": "3fb5d17bf031f717b09b14a75e84f6136dd889f2",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-8431a81-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json"
     },
     {
@@ -4092,12 +4176,13 @@
       "requirement": "WB-018-VAL-03",
       "candidate": "964ddfa2d55df75ac63066814edf930609b50761",
       "root_cause": "A matching report releases the shared reservation before its delayed fixture write.",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-964ddfa-review.md",
-      "status": "GREEN_PENDING_REVIEW",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-86dfc2d-review.md",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
       "regression": "SimulatorModeProfileTest.matchingReportNeedsTheCurrentRequestsWriteEvenWhenRepeatingTheSameKey",
       "test_commit": "738c83c1b516ef43aebcec7336c415e97bf3978e",
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-premature-738c83c-red-failed-xml",
-      "fix": "86dfc2d74d15ab9eb9384b7b38b433435453f803"
+      "fix": "86dfc2d74d15ab9eb9384b7b38b433435453f803",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
     },
     {
       "id": "WB-021-DEF-MARKER-BOUNDS",
@@ -4125,8 +4210,9 @@
         "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-parser-3864929-Debug.json",
         "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-parser-3864929-Local.json"
       ],
-      "status": "CANDIDATE_GREEN",
-      "review": "PENDING"
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-3864929-review.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
     }
   ],
   "approval_register": "approval-register.md",
@@ -4147,6 +4233,6 @@
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
   "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
-  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json",
   "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }
