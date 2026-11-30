@@ -62,11 +62,11 @@ class ActiveObservationNavigationTest {
     }
 
     @Test fun returningFromDiagnosticsKeepsTheObserverUntilLeavingTheMap() = withActiveObservation { fixture ->
-        val generation = fixture.repository.state.value.generationId
+        val generation = fixture.repository.state.value.sessionGeneration
         openDiagnostics(fixture)
         ui.onNodeWithText("Back to Map").assertIsDisplayed().performClick()
         ui.onNodeWithTag("btn_live_stop").assertIsDisplayed().assertIsEnabled()
-        assertEquals(generation, fixture.repository.state.value.generationId)
+        assertEquals(generation, fixture.repository.state.value.sessionGeneration)
         assertEquals(1L, fixture.repository.state.value.mapCount)
         assertEquals(0, fixture.terminations.get())
 
@@ -80,10 +80,10 @@ class ActiveObservationNavigationTest {
     }
 
     private fun openDiagnostics(fixture: ObservationFixture) {
-        val generation = fixture.repository.state.value.generationId
+        val generation = fixture.repository.state.value.sessionGeneration
         ui.onNodeWithTag("btn_open_diagnostic_inspector").assertIsDisplayed().performClick()
         ui.onNodeWithTag("diagnostic_inspector_screen").assertIsDisplayed()
-        assertEquals(generation, fixture.repository.state.value.generationId)
+        assertEquals(generation, fixture.repository.state.value.sessionGeneration)
         assertEquals(LocalMapConnectionState.STREAMING, fixture.repository.state.value.connectionState)
         assertEquals(0, fixture.terminations.get())
     }
