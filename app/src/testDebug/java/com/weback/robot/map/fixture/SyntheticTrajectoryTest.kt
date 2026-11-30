@@ -16,6 +16,19 @@ class SyntheticTrajectoryTest {
         assertEquals(listOf(RasterPoint(1.0, 1.0), RasterPoint(5.0, 5.0)), path.points.value)
     }
 
+    @Test fun asciiDecimalsPreserveSignsFractionsAndExponents() {
+        val deliver = path.bind(scope)
+        assertTrue(deliver("+.5,-2E-1\r\n01e+1,+0.25\n".encodeToByteArray()))
+        val expected = listOf(RasterPoint(3.5, 4.2), RasterPoint(13.0, 3.75))
+        assertEquals(expected, path.points.value)
+        for (token in listOf(".", "-", "1.", "2.e2", "1e", "1E+", "1e2e0", "1f",
+            "0x1p0", " 1", "1 ", "--1", "1_0", "１")) {
+            assertFalse(token, deliver("0,0\n${token},0".encodeToByteArray()))
+            assertFalse(token, deliver("0,${token}".encodeToByteArray()))
+            assertEquals(expected, path.points.value)
+        }
+    }
+
     @Test fun invalidSecondPointsAndOversizedFramesLeaveTheVisiblePathIntact() {
         val deliver = path.bind(scope)
         assertTrue(deliver("0,0".encodeToByteArray()))

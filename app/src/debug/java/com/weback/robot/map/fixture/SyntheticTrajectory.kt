@@ -28,9 +28,10 @@ internal class SyntheticTrajectory {
         val records = bytes.toString(Charsets.US_ASCII).removeSuffix("\n").split('\n')
         if (records.size > MAX_FRAME_POINTS) return false
         val frame = records.map { record ->
-            val match = pointRecord.matchEntire(record.removeSuffix("\r")) ?: return false
-            val x = match.groupValues[1].toDoubleOrNull() ?: return false
-            val y = match.groupValues[2].toDoubleOrNull() ?: return false
+            val pair = record.removeSuffix("\r").split(',')
+            if (pair.size != 2) return false
+            val x = parseCoordinate(pair[0]) ?: return false
+            val y = parseCoordinate(pair[1]) ?: return false
             val point = RasterPoint(scope.origin.x + x, scope.origin.y - y)
             if (!scope.contains(point)) return false
             point
@@ -47,7 +48,31 @@ internal class SyntheticTrajectory {
         const val MAX_FRAME_BYTES = 128
         const val MAX_FRAME_POINTS = 2
         const val MAX_RETAINED_POINTS = 3
-        const val NUMBER = """[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"""
-        val pointRecord = Regex("($NUMBER),($NUMBER)")
+
+        private fun parseCoordinate(token: String): Double? {
+            var index = 0
+            fun skipSign() {
+                if (token.getOrNull(index) == '+' || token.getOrNull(index) == '-') index++
+            }
+            fun consumeDigits(): Boolean {
+                val start = index
+                while (index < token.length && token[index] in '0'..'9') index++
+                return index > start
+            }
+
+            skipSign()
+            val hasInteger = consumeDigits()
+            if (token.getOrNull(index) == '.') {
+                index++
+                if (!consumeDigits()) return null
+            } else if (!hasInteger) return null
+            if (token.getOrNull(index) == 'e' || token.getOrNull(index) == 'E') {
+                index++
+                skipSign()
+                if (!consumeDigits()) return null
+            }
+            if (index != token.length) return null
+            return token.toDoubleOrNull()?.takeIf { it.isFinite() }
+        }
     }
 }
