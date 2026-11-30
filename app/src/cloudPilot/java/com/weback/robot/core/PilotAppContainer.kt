@@ -21,6 +21,7 @@ import com.weback.robot.app.local.LocalDiagnosticSink
 import com.weback.robot.app.local.LocalMapRepository
 import com.weback.robot.app.pilot.PilotSessionController
 import com.weback.robot.app.session.DeviceInventoryRepository
+import com.weback.robot.app.session.SessionStartupInspection
 import com.weback.robot.app.session.SessionCoordinator
 import com.weback.robot.domain.model.AuthFailureReason
 import com.weback.robot.domain.model.ConnectivityError
@@ -218,7 +219,7 @@ class DefaultPilotContainer(
     private val sessionCoordinatorDelegate = lazy {
         SessionCoordinator(
             authGateway = authGateway,
-            tokenStore = tokenStore,
+            tokenStore = processTokenStore,
             timeProvider = timeProvider,
             refreshStrategy = DisabledPasswordlessRefreshStrategy,
             logger = diagnosticLogger
@@ -315,6 +316,10 @@ class DefaultPilotContainer(
         CoroutineScope(SupervisorJob() + dispatcherProvider.default)
     }
 
+    private val processTokenStore = if (context != null) {
+        SessionStartupInspection(tokenStore, pilotScope, dispatcherProvider.io)
+    } else tokenStore
+
     private val pilotHttpClient by lazy {
         PilotClientFactory.buildPilotOkHttpClient(
             trustPolicy = pilotEndpointTrustPolicy,
@@ -356,7 +361,7 @@ class DefaultPilotContainer(
     private val pilotSessionCoordinator: SessionCoordinator by lazy {
         SessionCoordinator(
             authGateway = restrictedPilotAuth,
-            tokenStore = tokenStore,
+            tokenStore = processTokenStore,
             timeProvider = timeProvider,
             refreshStrategy = DisabledPasswordlessRefreshStrategy,
             logger = diagnosticLogger

@@ -76,6 +76,19 @@ class SessionCoordinator(
     private val epochListeners = mutableListOf<(Long) -> Unit>()
     private val invalidationListeners = mutableListOf<(Long, AuthFailureReason) -> Unit>()
 
+    private val startup = tokenStore as? SessionStartupInspection
+
+    init {
+        val initialEpoch = activeEpoch
+        startup?.observe { reason ->
+            synchronized(commitLock) {
+                if (activeEpoch == initialEpoch) {
+                    _sessionState.value = stateMachine.toReauthenticationRequired(initialEpoch, reason)
+                }
+            }
+        }
+    }
+
     fun currentEpoch(): Long = synchronized(commitLock) { activeEpoch }
 
     fun registerOnEpochAdvanced(listener: (Long) -> Unit) {
@@ -200,6 +213,16 @@ class SessionCoordinator(
     private suspend fun clearPriorStorageBeforeReplacement(attemptEpoch: Long): AuthResult.Failure? {
         return withContext(NonCancellable) {
             persistenceMutex.withLock {
+                if (startup?.readyForSignIn() == false) {
+                    synchronized(commitLock) {
+                        if (activeEpoch == attemptEpoch) {
+                            _sessionState.value = stateMachine.toReauthenticationRequired(
+                                attemptEpoch, AuthFailureReason.StorageFailure
+                            )
+                        }
+                    }
+                    return@withLock AuthResult.Failure(AuthFailureReason.StorageFailure, "Prior session cleanup failed")
+                }
                 val (stillCurrent, mustWipe) = synchronized(commitLock) {
                     val current = activeEpoch == attemptEpoch
                     val dirtyOrCommitted = requiresPriorStorageClearBeforeActivation || committedStorageEpoch in 1 until attemptEpoch
