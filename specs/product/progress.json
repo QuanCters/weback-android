@@ -102,7 +102,7 @@
     },
     {
       "id": "WB-003",
-      "implementation": "IMPLEMENTED",
+      "implementation": "BASIC_TEST_PASS",
       "assurance": "BASIC_PASS",
       "activation": "SIMULATOR_ONLY",
       "candidate_sha": "d99de5fc25a37d6e463ff3da90d906a755845d25",
@@ -194,13 +194,15 @@
         "matrix_rows": 52,
         "mutants_killed": 18,
         "focused_debug_repair": 70,
-        "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-defdb66-verification.json"
+        "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-defdb66-verification.json",
+        "prior_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-delta-review.md",
+        "final_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-d99de5f-final-review.md"
       },
       "oracle_decisions": [
         "4c4b1e0 TEST-REP-011 fixture",
         "35b583b TEST-REP-038 first-map timeout"
       ],
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-delta-review.md",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-d99de5f-final-review.md",
       "matrix_and_coverage": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-assurance.json",
       "integration_sha": "defdb6665892d5999d867c7353cf2b8de81b5db0"
     },
@@ -364,7 +366,7 @@
       "candidate_sha": "c60182a816d1af7bce46bf543753a8f75cc39d03",
       "tests": [],
       "blockers": [],
-      "next_action": "Collect the independent c60182a review for a dedicated two-parent local integration.",
+      "next_action": "Implement independently measured enlarged-landscape pane headers, verify the three native states and impacted matrix, then obtain independent review.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -594,7 +596,7 @@
           "hold": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-f3bf213-review.md",
           "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-double-480f00f-red-failed-xml",
           "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-double-c60182a.json",
-          "review": "PENDING",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-c60182a-review.md",
           "matrix": {
             "Local": {
               "tests": 81,
@@ -611,7 +613,17 @@
               "preserved": 64,
               "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-landscape-c60182a-Pilot.json"
             }
-          }
+          },
+          "disposition": "REVIEW_HOLD"
+        },
+        "retained_landscape": {
+          "red_sha": "433cd049a685f6eccc511385aa816b953f1d1673",
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-retained-433cd04-red-failed-xml",
+          "fresh": "PASS",
+          "stale_visible_dp": 167,
+          "session_limit_visible_dp": 118,
+          "expected_visible_dp": 180,
+          "both_inspector_configurations": true
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
@@ -2539,14 +2551,16 @@
     {
       "id": "R3-FIND-02",
       "feature": "WB-003",
-      "status": "CONFIRMED_OPEN",
+      "status": "FIXED_REGRESSION_PROTECTED",
       "baseline": "68d2aea811b554a3a9dff4f9b02fe88394fd4c80",
       "symptom": "Paused synthetic replay ages into STALE and can exhaust the session cap.",
       "cause": "Repository deadlines use live time and the ViewModel masks pause outside STREAMING.",
       "evidence": "REP001_CURRENT_BEHAVIOR_AUDIT.md",
       "regression_oracle": "REP001_REGRESSION_MATRIX.json",
       "red": "20 behavioral baseline failures. ee0c77ce (19), c45e229 (corrected TEST-REP-011). wb003-corrected-011-red.xml.",
-      "green": "NOT_RUN"
+      "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-assurance.json",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-d99de5f-final-review.md",
+      "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0"
     },
     {
       "id": "WB-001-DEF-01",
@@ -3151,7 +3165,9 @@
       "regression": "Ux001LayoutTest.compactLandscapeAtDoubleScaleKeepsRasterAndDockFullyVisible",
       "fix": "c60182a816d1af7bce46bf543753a8f75cc39d03",
       "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-double-c60182a.json",
-      "status": "FOCUSED_PASS_REVIEW_PENDING"
+      "status": "RED_CONFIRMED",
+      "retained_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-retained-433cd04-red-failed-xml",
+      "retained_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-c60182a-review.md"
     }
   ],
   "approval_register": "approval-register.md",
