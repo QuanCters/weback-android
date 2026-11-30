@@ -79,6 +79,8 @@ class OkHttpWebSocketTransport(
 
     private var activeEpoch: Long = 0L
     private var activeGeneration: Long = 0L
+    // The reconnect timer and session expiry still own the generation after its socket terminates.
+    private var terminalSocketGeneration: Long? = null
     private var selectionGeneration: Long = 0L
     private var connectionSelectionGeneration: Long? = null
     private var isClosed: Boolean = false
@@ -323,6 +325,9 @@ class OkHttpWebSocketTransport(
         handleInboundMessage(frameEpoch, frameGeneration, rawText)
     }
 
+    private fun ownsSocketCallbacksLocked(epoch: Long, generation: Long): Boolean =
+        !isClosed && epoch == activeEpoch && generation == activeGeneration && generation != terminalSocketGeneration
+
     private fun openWebSocketInternal(
         session: SessionCredentials,
         epoch: Long,
@@ -330,7 +335,7 @@ class OkHttpWebSocketTransport(
         admissionTicket: PilotAdmissionTicket? = null
     ) {
         synchronized(commitLock) {
-            if (isClosed || epoch != activeEpoch || generation != activeGeneration) return
+            if (!ownsSocketCallbacksLocked(epoch, generation)) return
         }
         val requestBuilder = Request.Builder()
             .url(session.wssUrl)
@@ -345,7 +350,7 @@ class OkHttpWebSocketTransport(
             override fun onOpen(webSocket: WebSocket, response: Response) {
                 val nowMs = authClock.elapsedRealtimeMs()
                 val outcome = synchronized(commitLock) {
-                    if (isClosed || epoch != activeEpoch || generation != activeGeneration) {
+                    if (!ownsSocketCallbacksLocked(epoch, generation)) {
                         0 // stale generation/epoch
                     } else {
                         val s = activeSession
@@ -383,7 +388,7 @@ class OkHttpWebSocketTransport(
 
             override fun onMessage(webSocket: WebSocket, text: String) {
                 val bindingAtReceipt = synchronized(commitLock) {
-                    if (isClosed || epoch != activeEpoch || generation != activeGeneration) return
+                    if (!ownsSocketCallbacksLocked(epoch, generation)) return
                     connectionSelectionGeneration
                 }
                 handleInboundMessage(epoch, generation, text, bindingAtReceipt)
@@ -411,7 +416,8 @@ class OkHttpWebSocketTransport(
                     )
                 )
                 synchronized(commitLock) {
-                    if (isClosed || epoch != activeEpoch || generation != activeGeneration) return
+                    if (!ownsSocketCallbacksLocked(epoch, generation)) return
+                    terminalSocketGeneration = generation
                     activeSocket = null
                     _connectionState.value = ConnectionState.Disconnected()
                 }
@@ -429,9 +435,10 @@ class OkHttpWebSocketTransport(
                 }
 
                 val stillActive = synchronized(commitLock) {
-                    if (isClosed || epoch != activeEpoch || generation != activeGeneration) {
+                    if (!ownsSocketCallbacksLocked(epoch, generation)) {
                         false
                     } else {
+                        terminalSocketGeneration = generation
                         activeSocket = null
                         true
                     }
@@ -463,7 +470,7 @@ class OkHttpWebSocketTransport(
         })
 
         val stale = synchronized(commitLock) {
-            if (isClosed || epoch != activeEpoch || generation != activeGeneration) {
+            if (!ownsSocketCallbacksLocked(epoch, generation)) {
                 true
             } else {
                 activeSocket = ws
@@ -487,7 +494,7 @@ class OkHttpWebSocketTransport(
 
         var expiredNow = false
         synchronized(commitLock) {
-            if (isClosed || frameEpoch != activeEpoch || frameGeneration != activeGeneration) return
+            if (!ownsSocketCallbacksLocked(frameEpoch, frameGeneration)) return
             val s = activeSession
             if (s != null && TokenExpiryPolicy.evaluateInProcess(s, nowMs) == LifetimeEvaluation.EXPIRED_OR_INVALID) {
                 expiredNow = true
