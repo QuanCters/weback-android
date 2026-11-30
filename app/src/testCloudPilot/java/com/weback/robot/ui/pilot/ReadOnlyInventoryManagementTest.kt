@@ -40,7 +40,7 @@ class ReadOnlyInventoryManagementTest {
         var selected by mutableStateOf<DeviceInventoryItem?>(null)
         ui.setContent {
             PilotReadinessSheet(state = PilotSheetUiState(
-                modeState = PilotModeState.AuthorizedReady("fixture", 90_000L),
+                modeState = PilotModeState.AuthenticatedInventoryReady("fixture", 90_000L, "Fixture account"),
                 authorizationId = "fixture", modeLabel = "Mock", approvedAuthOrigin = "",
                 pinnedApiOrigin = null, pinnedWssOrigin = null, remainingObservationMs = 90_000L,
                 connectionState = ConnectionState.Disconnected(),
@@ -49,7 +49,10 @@ class ReadOnlyInventoryManagementTest {
                 onSubmitCredentials = { error("Unexpected sign-in") },
                 onCancelCredentialEntry = { error("Unexpected cancellation") },
                 onRefreshInventory = { calls += "refresh" },
-                onSelectDevice = { thing -> calls += "observe $thing"; selected = laser },
+                onSelectDevice = { thing ->
+                    calls += "observe $thing"
+                    selected = listOf(laser, unknown).single { it.thingName == thing }
+                },
                 onEmergencyDisconnect = { error("Unexpected disconnect") },
                 onDismissSheet = { error("Unexpected dismissal") })
         }
