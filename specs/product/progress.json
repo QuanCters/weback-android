@@ -181,7 +181,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "304638e589e534fb59ba8603662ae0c2665fb641",
+      "candidate_sha": "2f7543af6d7a7562a303d80af9acd46bfbf30eb4",
       "tests": [
         {
           "requirement": "WB-007-REQ-04",
@@ -189,18 +189,114 @@
           "oracle": "Manual mock submission once, unsupported registration/recovery disclosed and challenge requires manual verification.",
           "variant": "debug",
           "result": "PASS"
+        },
+        {
+          "requirement": "WB-007-REQ-01",
+          "validation_id": "WB-007-VAL-01",
+          "case": "PilotProtocolProbeTest.classifiesWholeCallDeadlineAndSocketTimeout",
+          "oracle": "Whole-call and socket expiry report Timeout. Other IO failures remain NetworkUnavailable.",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Offline software"
+        },
+        {
+          "requirement": "WB-007-REQ-02",
+          "validation_id": "WB-007-VAL-02",
+          "case": "PilotProtocolProbeTest.redirectedLoginNeverReachesSecondLoopbackOrigin",
+          "oracle": "One synthetic login at the origin, zero requests at the redirect target.",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Offline software"
+        },
+        {
+          "requirement": "WB-007-REQ-02",
+          "validation_id": "WB-007-VAL-02",
+          "case": "PilotProtocolProbeTest.pinnedEndpointsMustMatchTheirReturnedRoles",
+          "oracle": "Reversed API/WSS pins reject, the correctly paired pins authenticate.",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Offline software"
+        },
+        {
+          "requirement": "WB-007-REQ-02",
+          "validation_id": "WB-007-VAL-02",
+          "case": "AuthorizedPilotEndpointTrustPolicyTest.rejectsMalformedPortsBeforeAuthorizingPinnedEndpoints",
+          "oracle": "Explicit empty and malformed ports reject; omitted and valid 443 pins remain eligible.",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Offline software"
+        },
+        {
+          "requirement": "WB-007-REQ-03",
+          "validation_id": "WB-007-VAL-03",
+          "case": "KeystoreAeadTokenStoreTest.testAeadEnvelopeRoundTripDistinctCipherGeneratedIvsAndNoBackupFilesDir",
+          "oracle": "The decrypted synthetic record matches the literal allowed fields. Fresh IVs and tamper checks protect storage.",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Offline software"
         }
       ],
       "blockers": [],
-      "next_action": "Reconcile existing auth, endpoint trust and expiry test identities against VAL-01 through VAL-03; live account remains separately gated.",
-      "integration": "LOCAL_BATCH_63dffd0",
+      "next_action": "Offline sign-in and recovery integrated. Production account access and release remain separate.",
+      "integration": "LOCAL_INTEGRATION_af08b4a_DEBUG_LOCAL_PILOT_PASS",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "Independent static review no blocking UI findings; controller and transport challenge suppression also covered by existing pilot suite.",
+      "review": "Independent five-file delta cleared at 2f7543a. See wb007-audit-review-result.md.",
       "validation": {
-        "targeted_debug": 7,
+        "revision": "2f7543af6d7a7562a303d80af9acd46bfbf30eb4",
+        "debug": 33,
+        "pilot": 33,
         "failures": 0,
-        "skipped": 0
+        "errors": 0,
+        "skipped": 0,
+        "apk": [
+          "debug",
+          "pilot"
+        ],
+        "log": "wb007-audit-android.log"
+      },
+      "integrated_validation": {
+        "revision": "af08b4a9952ec6da4b461bbc20bc1122124ed8cc",
+        "command": "./gradlew --offline :app:testDebugUnitTest :app:testLocalUnitTest :app:testPilotUnitTest :app:assembleDebug :app:assembleLocal :app:assemblePilot",
+        "variants": {
+          "Debug": {
+            "tests": 289,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "apk_sha256": "61e6847a6a284b4d52e89d9ed52b44eb6d189839c3edc64f5e7b6d2a0e8c7a4b"
+          },
+          "Local": {
+            "tests": 203,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "apk_sha256": "03e2dd39e8db5a5b496ea558958f43e4b8f418fdbba41d3a48ac1be9f3486485"
+          },
+          "Pilot": {
+            "tests": 289,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "apk_sha256": "4b579929e276d00ec9708486a6629ada08e7c212513a00298c1aea91a2dbd694"
+          }
+        },
+        "log": "integrated-af08b4a.log"
       }
     },
     {
@@ -437,6 +533,18 @@
           }
         },
         "log": "integrated-dd6188b-all.log"
+      },
+      "candidate_run": {
+        "tested_sha": "dd6188b5533d31b0698716659894c721e8454fa4",
+        "base_sha": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf",
+        "run_id": "wb012-dd6188b",
+        "lane": "candidate",
+        "verdict": "PASS",
+        "checks_passed": 15,
+        "required_checks": 15,
+        "local_unit_duration_seconds": 66.46,
+        "policy_changed": false,
+        "evidence": "wb-012-purity/artifacts/verification/wb012-dd6188b/report.json"
       }
     },
     {
@@ -444,20 +552,43 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
-      "tests": [],
+      "candidate_sha": "a73d76cf930639a2f19a5b9f1b879762f4464024",
+      "tests": [
+        {
+          "requirement": "WB-013-REQ-01",
+          "validation_id": "WB-013-VAL-01",
+          "case": "DashboardCommandOutcomeScreenTest.unavailableReportDoesNotDisplayDefaultBatteryDustbinOrCurrentFault",
+          "oracle": "Withdrawn status showed stale battery or fault. Regression checks the corrected observable behavior.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Offline software"
+        },
+        {
+          "requirement": "WB-013-REQ-01",
+          "validation_id": "WB-013-VAL-01",
+          "case": "DashboardCommandOutcomeTest.unavailableReportCannotExplainRejectionUsingOldBatteryOrFault",
+          "oracle": "Rejection reported old battery or fault. Regression checks the corrected observable behavior.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Offline software"
+        }
+      ],
       "blockers": [],
-      "next_action": "Address independent review findings and validate the integrated candidate.",
+      "next_action": "Verify follow-up WB-014-DEF-05 ordering at simulator close and obtain independent delta review.",
       "integration": "ISOLATED_WORKTREE",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
-        "scope": "Branch Android unit tests including relevant neighbors",
-        "debug_pass": 58,
+        "revision": "a73d76cf930639a2f19a5b9f1b879762f4464024",
+        "debug": 65,
         "failures": 0,
         "errors": 0,
         "skipped": 0,
-        "candidate": "Uncommitted recovery diff; review pending."
+        "log": "wb013-014-dispatch-feedback-green.log"
       }
     },
     {
@@ -465,20 +596,65 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
-      "tests": [],
+      "candidate_sha": "a73d76cf930639a2f19a5b9f1b879762f4464024",
+      "tests": [
+        {
+          "requirement": "WB-014-REQ-01",
+          "validation_id": "WB-014-VAL-01",
+          "case": "DashboardCommandOutcomeTest.closingSimulatorWithdrawsCleanAndDockBeforeDispatch",
+          "oracle": "Closed simulator still admitted a queued user action. Regression checks the corrected observable behavior.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Offline software"
+        },
+        {
+          "requirement": "WB-014-REQ-03",
+          "validation_id": "WB-014-VAL-03",
+          "case": "DashboardCommandOutcomeTest.currentDockedTelemetryAfterUncertainDockRestoresDeliberateControl",
+          "oracle": "Dock readback did not restore deliberate admission. Regression checks the corrected observable behavior.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Offline software"
+        },
+        {
+          "requirement": "WB-014-REQ-01",
+          "validation_id": "WB-014-VAL-01",
+          "case": "DashboardCommandOutcomeTest.closingAfterIntentButBeforeWorkerRunsWithdrawsDispatch",
+          "oracle": "A worker could send an intent queued before closure. Regression checks the corrected observable behavior.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Offline software"
+        },
+        {
+          "requirement": "WB-014-REQ-02",
+          "validation_id": "WB-014-VAL-02",
+          "case": "DashboardCommandOutcomeTest.dockedReportWhileDockIsPendingCannotReleaseAdmissionBeforeSettlement",
+          "oracle": "Dock readback erased the uncertain command result. Regression checks the corrected observable behavior.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Offline software"
+        }
+      ],
       "blockers": [],
-      "next_action": "Address independent review findings and validate the integrated candidate.",
+      "next_action": "Verify follow-up WB-014-DEF-05 ordering at simulator close and obtain independent delta review.",
       "integration": "ISOLATED_WORKTREE",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
-        "scope": "Branch Android unit tests including relevant neighbors",
-        "debug_pass": 58,
+        "revision": "a73d76cf930639a2f19a5b9f1b879762f4464024",
+        "debug": 65,
         "failures": 0,
         "errors": 0,
         "skipped": 0,
-        "candidate": "Uncommitted recovery diff; review pending."
+        "log": "wb013-014-dispatch-feedback-green.log"
       }
     },
     {
@@ -564,10 +740,10 @@
     },
     {
       "id": "WB-020",
-      "implementation": "RECONCILING",
+      "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
+      "candidate_sha": "f8a9491613391627aca1d519e4ff6eb541ded781",
       "tests": [
         {
           "requirement": "WB-020-REQ-01",
@@ -575,49 +751,189 @@
           "oracle": "Empty, nonempty, misaligned and arbitrary trajectory records retain structural interpretation only.",
           "variant": "local",
           "result": "PASS"
+        },
+        {
+          "requirement": "WB-020-REQ-03",
+          "validation_id": "WB-020-VAL-03",
+          "case": "OpaqueTelemetryGenerationTest.opaqueFramesRemainCountsAcrossSessionReplacementAndResize",
+          "oracle": "A captured obsolete collector was invoked after replacement. The mutant changes 1/1/0 map/AUX/trajectory counts to 2/1/1.",
+          "variants": [
+            "local"
+          ],
+          "result": "PASS",
+          "scope": "Offline software"
         }
       ],
       "blockers": [
         "U04-TRAJECTORY"
       ],
-      "next_action": "Active WB-020/021 worker retains sole ownership pending handoff and review.",
-      "integration": "NOT_RUN",
+      "next_action": "Retain opaque presentation unless actual trajectory/pose/calibration evidence resolves the interpretation.",
+      "integration": "LOCAL_INTEGRATION_af08b4a_DEBUG_LOCAL_PILOT_PASS",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "review": "Independent test delta cleared; stale-callback mutation rejected and composed raster pixel probes verified.",
+      "validation": {
+        "revision": "f8a9491613391627aca1d519e4ff6eb541ded781",
+        "local": 8,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "log": "wb020-native-draw.log",
+        "original_mutant": "wb020-original-mutant.xml",
+        "corrected_mutant": "wb020-corrected-mutant.xml"
+      },
+      "integrated_validation": {
+        "revision": "af08b4a9952ec6da4b461bbc20bc1122124ed8cc",
+        "command": "./gradlew --offline :app:testDebugUnitTest :app:testLocalUnitTest :app:testPilotUnitTest :app:assembleDebug :app:assembleLocal :app:assemblePilot",
+        "variants": {
+          "Debug": {
+            "tests": 289,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "apk_sha256": "61e6847a6a284b4d52e89d9ed52b44eb6d189839c3edc64f5e7b6d2a0e8c7a4b"
+          },
+          "Local": {
+            "tests": 203,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "apk_sha256": "03e2dd39e8db5a5b496ea558958f43e4b8f418fdbba41d3a48ac1be9f3486485"
+          },
+          "Pilot": {
+            "tests": 289,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "apk_sha256": "4b579929e276d00ec9708486a6629ada08e7c212513a00298c1aea91a2dbd694"
+          }
+        },
+        "log": "integrated-af08b4a.log"
+      }
     },
     {
       "id": "WB-021",
-      "implementation": "RECONCILING",
+      "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
-      "tests": [],
+      "candidate_sha": "f8a9491613391627aca1d519e4ff6eb541ded781",
+      "tests": [
+        {
+          "requirement": "WB-021-REQ-01",
+          "validation_id": "WB-021-VAL-01",
+          "case": "OpaqueTelemetryGenerationTest.renderedRasterSurvivesLateCallbackAndOpaqueBurst",
+          "oracle": "Unsupported overlay disclosure remains visible; independently expected grayscale cells are drawn after late delivery, resize and opaque bursts.",
+          "variants": [
+            "local"
+          ],
+          "result": "PASS",
+          "scope": "Offline software"
+        }
+      ],
       "blockers": [],
-      "next_action": "Await opaque profile worker evidence. Physical pose is unresolved.",
-      "integration": "NOT_RUN",
+      "next_action": "Retain opaque presentation unless actual trajectory/pose/calibration evidence resolves the interpretation.",
+      "integration": "LOCAL_INTEGRATION_af08b4a_DEBUG_LOCAL_PILOT_PASS",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "review": "Independent test delta cleared; stale-callback mutation rejected and composed raster pixel probes verified.",
+      "validation": {
+        "revision": "f8a9491613391627aca1d519e4ff6eb541ded781",
+        "local": 8,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "log": "wb020-native-draw.log",
+        "original_mutant": "wb020-original-mutant.xml",
+        "corrected_mutant": "wb020-corrected-mutant.xml"
+      },
+      "integrated_validation": {
+        "revision": "af08b4a9952ec6da4b461bbc20bc1122124ed8cc",
+        "command": "./gradlew --offline :app:testDebugUnitTest :app:testLocalUnitTest :app:testPilotUnitTest :app:assembleDebug :app:assembleLocal :app:assemblePilot",
+        "variants": {
+          "Debug": {
+            "tests": 289,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "apk_sha256": "61e6847a6a284b4d52e89d9ed52b44eb6d189839c3edc64f5e7b6d2a0e8c7a4b"
+          },
+          "Local": {
+            "tests": 203,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "apk_sha256": "03e2dd39e8db5a5b496ea558958f43e4b8f418fdbba41d3a48ac1be9f3486485"
+          },
+          "Pilot": {
+            "tests": 289,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "apk_sha256": "4b579929e276d00ec9708486a6629ada08e7c212513a00298c1aea91a2dbd694"
+          }
+        },
+        "log": "integrated-af08b4a.log"
+      }
     },
     {
       "id": "WB-022",
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
-      "tests": [],
+      "candidate_sha": "1b383cb02b2df57dfedff500b8bd2af253429dd7",
+      "tests": [
+        {
+          "requirement": "WB-022-REQ-01",
+          "validation_id": "WB-022-VAL-01",
+          "case": "OfflineCloudMapFixtureTest.unicodeEscapesRequireAsciiHexDigitsInCompressedDescriptors",
+          "oracle": "ASCII mixed-case escape succeeds and full-width letters and digits reject.",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Offline software"
+        },
+        {
+          "requirement": "WB-022-REQ-02",
+          "validation_id": "WB-022-VAL-02",
+          "case": "SyntheticLaserPreviewTest.asymmetricPackedRowsAreDrawnInFixtureOrder",
+          "oracle": "Eight actual canvas samples match the literal forward and reversed four-level rows.",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Offline software"
+        },
+        {
+          "requirement": "WB-022-REQ-03",
+          "validation_id": "WB-022-VAL-03",
+          "case": "MainActivityMockPilotFlowTest.testCompleteWiredOfflineMockPilotWorkflowAndReturnToSimulator",
+          "oracle": "Observe renders the labeled selected synthetic map; disconnect removes it.",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "scope": "Offline software"
+        }
+      ],
       "blockers": [],
-      "next_action": "Address independent review findings and validate the integrated candidate.",
+      "next_action": "Review and integrate the observed synthetic fixture. Model-specific cloud geometry and live permission remain unresolved.",
       "integration": "ISOLATED_WORKTREE",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
-        "scope": "Branch Android unit tests including relevant neighbors",
-        "debug_pass": 13,
+        "revision": "1b383cb02b2df57dfedff500b8bd2af253429dd7",
+        "debug": 22,
+        "pilot": 22,
         "failures": 0,
         "errors": 0,
         "skipped": 0,
-        "candidate": "Uncommitted recovery diff; review pending."
-      }
+        "log": "wb022-render-android.log"
+      },
+      "review": "Epoch and JSON blockers repaired, renderer delta awaiting independent review."
     },
     {
       "id": "WB-023",
@@ -673,27 +989,40 @@
     },
     {
       "id": "WB-027",
-      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
+      "candidate_sha": "ccfe46771c12418250b9824dfa8b3062c748d49e",
       "tests": [],
       "blockers": [],
-      "next_action": "Reconcile existing implementation and applicable evidence",
-      "integration": "NOT_RUN",
+      "next_action": "Capture RED, repair the schedule slice and verify the real dashboard journey.",
+      "integration": "ISOLATED_WORKTREE",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "validation": {
+        "debug": 17,
+        "local": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "compiled": [
+          "pilot",
+          "release"
+        ],
+        "log": "wb027-dashboard-android.log"
+      },
+      "review": "wb027-schedule-review-result.md identifies DST overlap, lifetime and verification gaps."
     },
     {
       "id": "WB-028",
-      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
       "blockers": [],
-      "next_action": "Reconcile existing implementation and applicable evidence",
-      "integration": "NOT_RUN",
+      "next_action": "Validate history evidence, device-scoped fixture paging, time and retention. Resolve live history source before activation.",
+      "integration": "ISOLATED_WORKTREE",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED"
     },
@@ -1031,6 +1360,138 @@
       "red": "wb010-011-integration-red.xml",
       "regression": "strictInventoryRendersEachObservedFieldIndependently",
       "fix_sha": "5294fbaad20299a6c91019be7e6b3611e87d3f93"
+    },
+    {
+      "id": "WB-007-DEF-01",
+      "feature": "WB-007",
+      "requirement": "WB-007-REQ-01",
+      "symptom": "Whole-call timeout appeared as network loss.",
+      "root_cause": "Whole-call InterruptedIOException fell through the socket-timeout classifier.",
+      "red": "wb-007-audit/sessions/01a22a6b-a1da-7b43-9f8e-a01b0e786be3/red.log",
+      "regression": "PilotProtocolProbeTest.classifiesWholeCallDeadlineAndSocketTimeout",
+      "fix_sha": "2f7543af6d7a7562a303d80af9acd46bfbf30eb4",
+      "status": "FIXED_REVIEWED_LOCAL"
+    },
+    {
+      "id": "WB-007-DEF-02",
+      "feature": "WB-007",
+      "requirement": "WB-007-REQ-02",
+      "symptom": "An explicit empty port was admitted.",
+      "root_cause": "URI port -1 triggered implicit default even when a port delimiter was present.",
+      "red": "wb-007-audit/sessions/01a22a6b-a1da-7b43-9f8e-a01b0e786be3/red.log",
+      "regression": "AuthorizedPilotEndpointTrustPolicyTest.rejectsMalformedPortsBeforeAuthorizingPinnedEndpoints",
+      "fix_sha": "2f7543af6d7a7562a303d80af9acd46bfbf30eb4",
+      "status": "FIXED_REVIEWED_LOCAL"
+    },
+    {
+      "id": "WB-007-DEF-03",
+      "feature": "WB-007",
+      "requirement": "WB-007-REQ-02",
+      "symptom": "Swapping two pinned endpoints was accepted.",
+      "root_cause": "Independent trust checks failed to bind the returned origins to their API and WebSocket roles.",
+      "red": "wb-007-audit/sessions/01a22a6b-a1da-7b43-9f8e-a01b0e786be3/role-red.log",
+      "regression": "PilotProtocolProbeTest.pinnedEndpointsMustMatchTheirReturnedRoles",
+      "fix_sha": "2f7543af6d7a7562a303d80af9acd46bfbf30eb4",
+      "status": "FIXED_REVIEWED_LOCAL"
+    },
+    {
+      "id": "WB-013-DEF-01",
+      "feature": "WB-013",
+      "requirement": "WB-013-REQ-01",
+      "symptom": "Withdrawn status showed stale battery or fault.",
+      "root_cause": "Dashboard rendered fields before checking availability.",
+      "red": "wb013-014-review-red-TEST-com.weback.robot.ui.screens.DashboardCommandOutcomeScreenTest.xml",
+      "regression": "DashboardCommandOutcomeScreenTest.unavailableReportDoesNotDisplayDefaultBatteryDustbinOrCurrentFault",
+      "fix_sha": "67095b92b9d8250133d64d0ad71f6f15db88aecb",
+      "status": "FIXED_BRANCH_TARGETED"
+    },
+    {
+      "id": "WB-013-DEF-02",
+      "feature": "WB-013",
+      "requirement": "WB-013-REQ-01",
+      "symptom": "Rejection reported old battery or fault.",
+      "root_cause": "Fault/battery guards ran before the withdrawn-status guard.",
+      "red": "wb013-014-dispatch-feedback-red.xml",
+      "regression": "DashboardCommandOutcomeTest.unavailableReportCannotExplainRejectionUsingOldBatteryOrFault",
+      "fix_sha": "a73d76cf930639a2f19a5b9f1b879762f4464024",
+      "status": "FIXED_BRANCH_TARGETED"
+    },
+    {
+      "id": "WB-014-DEF-01",
+      "feature": "WB-014",
+      "requirement": "WB-014-REQ-01",
+      "symptom": "Closed simulator still admitted a queued user action.",
+      "root_cause": "Close left a current report available.",
+      "red": "wb013-014-review-red-TEST-com.weback.robot.ui.DashboardCommandOutcomeTest.xml",
+      "regression": "DashboardCommandOutcomeTest.closingSimulatorWithdrawsCleanAndDockBeforeDispatch",
+      "fix_sha": "67095b92b9d8250133d64d0ad71f6f15db88aecb",
+      "status": "FIXED_BRANCH_TARGETED"
+    },
+    {
+      "id": "WB-014-DEF-02",
+      "feature": "WB-014",
+      "requirement": "WB-014-REQ-03",
+      "symptom": "Dock readback did not restore deliberate admission.",
+      "root_cause": "The admission lock remained active after a fresh terminal status.",
+      "red": "wb013-014-review-red-TEST-com.weback.robot.ui.DashboardCommandOutcomeTest.xml",
+      "regression": "DashboardCommandOutcomeTest.currentDockedTelemetryAfterUncertainDockRestoresDeliberateControl",
+      "fix_sha": "67095b92b9d8250133d64d0ad71f6f15db88aecb",
+      "status": "FIXED_BRANCH_TARGETED"
+    },
+    {
+      "id": "WB-014-DEF-03",
+      "feature": "WB-014",
+      "requirement": "WB-014-REQ-01",
+      "symptom": "A worker could send an intent queued before closure.",
+      "root_cause": "No worker-time eligibility check.",
+      "red": "wb013-014-dispatch-feedback-red.xml",
+      "regression": "DashboardCommandOutcomeTest.closingAfterIntentButBeforeWorkerRunsWithdrawsDispatch",
+      "fix_sha": "a73d76cf930639a2f19a5b9f1b879762f4464024",
+      "status": "FIXED_BRANCH_TARGETED"
+    },
+    {
+      "id": "WB-014-DEF-04",
+      "feature": "WB-014",
+      "requirement": "WB-014-REQ-02",
+      "symptom": "Dock readback erased the uncertain command result.",
+      "root_cause": "Admission restoration replaced the outcome with Idle.",
+      "red": "wb013-014-dispatch-feedback-red.xml",
+      "regression": "DashboardCommandOutcomeTest.dockedReportWhileDockIsPendingCannotReleaseAdmissionBeforeSettlement",
+      "fix_sha": "a73d76cf930639a2f19a5b9f1b879762f4464024",
+      "status": "FIXED_BRANCH_TARGETED"
+    },
+    {
+      "id": "WB-014-DEF-05",
+      "feature": "WB-014",
+      "requirement": "WB-014-REQ-01",
+      "symptom": "Close after eligibility sample reaches send.",
+      "root_cause": "Worker eligibility check and simulator handoff had different linearization points.",
+      "red": "wb013-atomic-send-red.xml",
+      "regression": "DashboardCommandOutcomeTest.closeAtWorkerTimeoutRegistrationPreventsSimulatorSend",
+      "fix_sha": null,
+      "status": "RED_CONFIRMED"
+    },
+    {
+      "id": "WB-022-DEF-01",
+      "feature": "WB-022",
+      "requirement": "WB-022-REQ-03",
+      "symptom": "A delayed connection revived an invalidated epoch.",
+      "root_cause": "Connect overwrote the active epoch with a lower epoch.",
+      "red": "wb022-epoch-red.xml",
+      "regression": "OfflineCloudMapFixtureTest.delayedConnectCannotReviveAnInvalidatedMap",
+      "fix_sha": "380fdba1b0b717df22f85a91800e82fb6f3d6a53",
+      "status": "FIXED_BRANCH_TARGETED"
+    },
+    {
+      "id": "WB-022-DEF-02",
+      "feature": "WB-022",
+      "requirement": "WB-022-REQ-01",
+      "symptom": "A non-ASCII hex escape was admitted as valid JSON.",
+      "root_cause": "Character.digit accepts non-ASCII forms outside the JSON grammar.",
+      "red": "wb022-escape-red.xml",
+      "regression": "OfflineCloudMapFixtureTest.unicodeEscapesRequireAsciiHexDigitsInCompressedDescriptors",
+      "fix_sha": "62b9c3adc0a7d3b2e802df63322e4ebf08e37e8e",
+      "status": "FIXED_BRANCH_TARGETED"
     }
   ],
   "approval_register": "approval-register.md",
@@ -1040,7 +1501,8 @@
     "PHYSICAL": "No active hardware, cloud, WAN, firmware or release authorization in this execution.",
     "REP-011-ORACLE": "TEST-REP-011 expects a 15000 ms partial-frame deadline 1 ms after its first byte. Proposed correction sets first byte to playback 0 and pauses at 14999. Other rows proceed.",
     "U03-U06-CALIBRATION": "No externally labelled metric landmarks, units, orientation or occupancy labels for the observed R8S LAN raster. Require held-out evidence before physical interpretation.",
-    "U04-TRAJECTORY": "Opaque eight-byte slots have no confirmed coordinate encoding or order. Require time-aligned observations from distinct runs."
+    "U04-TRAJECTORY": "Opaque eight-byte slots have no confirmed coordinate encoding or order. Require time-aligned observations from distinct runs.",
+    "REPLAY-PAUSE-TEST-TIMING": "LocalReplayViewerTest synthetic asset replay uses an 80 ms wall-clock step. At 3a99703 the test observed terminal DISCONNECTED / STALE before Pause. Evidence: wb020-neighbor-intermittent.xml. Preserve assertions and investigate deterministic scheduling with the replay owner. Open after the later green integrated run."
   },
   "status_dimensions": "Approved specifications are identified by approved_package and approval_register; tests and assurance describe this batch, and baseline_assessment records historical reuse separately. Extended obligations use deferred-assurance.md.",
   "landings": {

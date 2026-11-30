@@ -41,6 +41,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -54,6 +60,7 @@ import com.weback.robot.domain.pilot.PilotAbortReason
 import com.weback.robot.domain.pilot.PilotEmergencyDisconnectResult
 import com.weback.robot.domain.pilot.PilotModeState
 import com.weback.robot.domain.pilot.TargetInventorySummary
+import com.weback.robot.protocol.ws.SyntheticCloudLaserGrid
 import com.weback.robot.security.ProvisionedAuthorizationLoadResult
 import java.util.Arrays
 
@@ -122,7 +129,8 @@ data class PilotSheetUiState(
     val hasUnresolvedLiveSession: Boolean = false,
     val liveLifecycleNotice: String? = null,
     val targetInventorySummary: TargetInventorySummary? = null,
-    val inventoryReadAgeMs: Long? = null
+    val inventoryReadAgeMs: Long? = null,
+    val mockLaserGrid: SyntheticCloudLaserGrid? = null
 )
 
 @Composable
@@ -823,6 +831,16 @@ fun PilotReadinessSheet(
         }
         }
 
+        if (!state.isLiveWorkflowActive && state.modeState is PilotModeState.Observing) {
+            state.mockLaserGrid?.let { grid ->
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Synthetic cloud fixture", style = MaterialTheme.typography.titleMedium)
+                    Text("Physical geometry unverified", style = MaterialTheme.typography.bodySmall)
+                    SyntheticLaserPreview(grid)
+                }
+            }
+        }
+
         // Emergency Disconnect Result / Abort Status
         if (state.lastAbortReason != null || state.lastDisconnectResult != null) {
             Surface(
@@ -917,4 +935,21 @@ private fun View.findDialogWindow(): Window? {
         current = current.parent
     }
     return (current as? DialogWindowProvider)?.window
+}
+
+
+@Composable
+internal fun SyntheticLaserPreview(grid: SyntheticCloudLaserGrid) {
+    val description = remember(grid) { AnnotatedString(grid.rows.joinToString("\n")) }
+    Canvas(Modifier.fillMaxWidth().height(160.dp).testTag("mock_laser_grid").semantics { text = description }) {
+        val side = minOf(size.width / grid.width, size.height / grid.height)
+        val left = (size.width - side * grid.width) / 2f
+        val top = (size.height - side * grid.height) / 2f
+        for (y in 0 until grid.height) {
+            for (x in 0 until grid.width) {
+                val shade = grid.cellAt(x, y) * 85
+                drawRect(Color(shade, shade, shade), Offset(left + x * side, top + y * side), Size(side, side))
+            }
+        }
+    }
 }

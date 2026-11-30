@@ -38,7 +38,8 @@ sealed interface CommandExecutionState {
     data class UnknownOutcome(
         val command: RobotCommand,
         val commandId: Long,
-        val settledAtMs: Long
+        val settledAtMs: Long,
+        val statusReconciled: Boolean = false
     ) : CommandExecutionState
 
     data class Acknowledged(

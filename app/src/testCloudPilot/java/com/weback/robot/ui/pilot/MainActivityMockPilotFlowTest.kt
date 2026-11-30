@@ -2,6 +2,8 @@ package com.weback.robot.ui.pilot
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -51,17 +53,25 @@ class MainActivityMockPilotFlowTest {
         activityRule.waitForIdle()
         activityRule.onNodeWithTag("pilot_device_list").performScrollTo().assertTextContains("WeBack Simulator Robot", substring = true)
 
+        activityRule.onNodeWithTag("mock_laser_grid").assertDoesNotExist()
+
         // 5. Select supported synthetic Laser SLAM device and observe synthetic telemetry + timer
         activityRule.onNodeWithTag("btn_observe_offline_laser_01").performScrollTo().performClick()
         activityRule.waitForIdle()
         activityRule.onNodeWithTag("pilot_selected_status").performScrollTo().assertTextContains("100%", substring = true)
         activityRule.onNodeWithTag("pilot_observation_timer").performScrollTo().assertIsDisplayed()
 
+        activityRule.onNodeWithText("Synthetic cloud fixture").performScrollTo().assertIsDisplayed()
+        activityRule.onNodeWithText("Physical geometry unverified").performScrollTo().assertIsDisplayed()
+        activityRule.onNodeWithTag("mock_laser_grid").performScrollTo().assertIsDisplayed()
+            .assertTextEquals("0 1 2 3\n3 2 1 0")
+
         // 6. Emergency Disconnect & Wipe -> returns to default offline simulator
         activityRule.onNodeWithTag("btn_pilot_emergency_disconnect").performScrollTo().performClick()
         activityRule.waitForIdle()
         activityRule.onNodeWithTag("pilot_auth_summary").performScrollTo().assertTextContains("OFFLINE_DEFAULT", substring = true)
 
+        activityRule.onNodeWithTag("mock_laser_grid").assertDoesNotExist()
         activityRule.onNodeWithTag("btn_pilot_close_sheet").performClick()
         activityRule.waitForIdle()
         activityRule.onNodeWithTag("simulator_badge").assertIsDisplayed()

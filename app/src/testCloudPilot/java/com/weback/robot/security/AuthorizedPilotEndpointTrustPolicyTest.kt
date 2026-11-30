@@ -18,6 +18,19 @@ class AuthorizedPilotEndpointTrustPolicyTest {
     )
 
     @Test
+    fun rejectsMalformedPortsBeforeAuthorizingPinnedEndpoints() {
+        val policy = AuthorizedPilotEndpointTrustPolicy(cnAndGlobalConfig)
+        for (port in listOf("", "0", "65536", "bad", "-1")) {
+            val api = "https://api-us.grit-cloud.com:$port/api"
+            val ws = "wss://wss-us.grit-cloud.com:$port/ws"
+            assertTrue("API port '$port'", policy.authorize(api) is EndpointTrustDecision.Untrusted)
+            assertTrue("WSS port '$port'", policy.authorize(ws) is EndpointTrustDecision.Untrusted)
+            assertTrue(policy.evaluateDynamicEndpoints(api, "wss://wss-us.grit-cloud.com/ws") is DynamicOriginEvaluation.Rejected)
+            assertTrue(policy.evaluateDynamicEndpoints("https://api-us.grit-cloud.com/api", ws) is DynamicOriginEvaluation.Rejected)
+        }
+    }
+
+    @Test
     fun testEnforcesExactAuthOriginAndPathAndRejectsDowngrades() {
         val policy = AuthorizedPilotEndpointTrustPolicy(endpointConfig = cnAndGlobalConfig)
 
