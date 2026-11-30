@@ -360,10 +360,10 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "739fdf70a01b5597215524e5947906fdf2e29fc1",
+      "candidate_sha": "9690a5c1954885e7e3521b63274e7af8b6a81df6",
       "tests": [],
       "blockers": [],
-      "next_action": "Implement the approved measured compact portrait app bar on 739fdf7 and rerun both inspector configurations, protected layout and navigation cases before exact-candidate review.",
+      "next_action": "Await the requested owner clarification on the existing traversal regression at 9690a5c.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -551,6 +551,15 @@
             }
           },
           "owner_decision": "On 2026-11-30 QuanCters approved measured growth of the compact portrait WB-005 top app bar when its labels require additional space. Preserve the full map title, Diagnostics immediately before Back when available, and at least 48 dp for both action targets."
+        },
+        "appbar_9690a5c": {
+          "status": "FOCUS_REGRESSION",
+          "local_passed": 78,
+          "local_failed": 2,
+          "failed": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-appbar-9690a5c-Local-failed-xml",
+          "prior_label_failures": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-appbar-d74cadb-controls-failed-xml",
+          "tests_compile_error": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-appbar-6422b14-controls.log",
+          "oracle": "Title, action label and target cases pass. Platform focus order fails at line 197 in both inspector configurations."
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
@@ -856,7 +865,12 @@
           "errors": 0,
           "skipped": 0
         },
-        "tested_revision": "dfba45510bba5bf09dfed086ca1da4f5f8749dc2"
+        "tested_revision": "dfba45510bba5bf09dfed086ca1da4f5f8749dc2",
+        "terminal_close": {
+          "prior_hold": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb009-a86de03-review.md",
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb009-nostatus-89d9b4b-red-failed-xml",
+          "candidate": "e94c5109a43ced5ebe5408eb9e689f305166bd7b"
+        }
       }
     },
     {
@@ -1034,7 +1048,10 @@
         "uncalibrated_viewer": {
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-28d3bf7-wb012-c508b94-review.md",
           "disposition": "REVIEW_HOLD",
-          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-semantics-1bedd5a-red-failed-xml"
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-semantics-1bedd5a-red-failed-xml",
+          "candidate": "75c0abd9466e1a10a5c30d0188ff38be5917c960",
+          "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-semantics-75c0abd-preserved.json",
+          "next_action": "Independent exact-candidate re-review."
         }
       }
     },
@@ -1043,7 +1060,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "683cdc43763a103ab78b042bce2d0ee0f6c2aae5",
+      "candidate_sha": "c508b94a0cc7bee6bc708753617c3e90fa30dc5f",
       "tests": [
         {
           "requirement": "WB-012-REQ-02",
@@ -1093,11 +1110,11 @@
         }
       ],
       "blockers": [],
-      "next_action": "Continue outstanding dispatch criteria under the signed command and simulator contracts.",
+      "next_action": "Reconcile all four dispatch criteria against adc9300 and the independent criterion audit.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-7f46e28-wb012-683cdc4-review.md",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-28d3bf7-wb012-c508b94-review.md",
       "validation": {
         "targetedDebug": {
           "tests": 48,
@@ -1130,8 +1147,9 @@
         "owned_correlation": {
           "candidate": "c508b94a0cc7bee6bc708753617c3e90fa30dc5f",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-28d3bf7-wb012-c508b94-review.md",
-          "disposition": "RECOMMENDED_FOR_LOCAL_INTEGRATION",
-          "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb012-correlation-c508b94.json"
+          "disposition": "LOCALLY_VERIFIED",
+          "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb012-correlation-c508b94.json",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-adc9300.json"
         }
       },
       "integrated_validation": {
@@ -1174,7 +1192,7 @@
         "policy_changed": false,
         "evidence": "wb-012-purity/artifacts/verification/wb012-dd6188b/report.json"
       },
-      "integration_sha": "8ddb370334c1788efdbd60ef5f6638dd06e9af69"
+      "integration_sha": "adc93002d010e8a6457ba5664745a4e2fe1bac4e"
     },
     {
       "id": "WB-013",
@@ -3017,6 +3035,6 @@
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
   "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
-  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3a0a71b.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-adc9300.json",
   "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }
