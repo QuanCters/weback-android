@@ -88,16 +88,29 @@ class Ux001LayoutTest {
 
     @Test @Config(qualifiers = "w360dp-h780dp-port-mdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun referenceDockPreservesHeightAndSafetyTextAtEveryFontScale() {
+    fun referenceDockAtDefaultScale() = assertReferenceDock(1f, 64)
+
+    @Test @Config(qualifiers = "w360dp-h780dp-port-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun referenceDockAtIntermediateScale() = assertReferenceDock(1.3f, 96)
+
+    @Test @Config(qualifiers = "w360dp-h780dp-port-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun referenceDockAtLargeScale() = assertReferenceDock(1.5f, 128)
+
+    @Test @Config(qualifiers = "w360dp-h780dp-port-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun referenceDockAtDoubleScale() = assertReferenceDock(2f, 184)
+
+    private fun assertReferenceDock(fontScale: Float, expectedHeight: Int) {
         val frame = RasterSnapshot(2, 2, byteArrayOf(0, 1, 2, 3))
         val state = MapViewModel.mapToUiState(LocalMapRepositoryState(
             connectionState = LocalMapConnectionState.STREAMING,
             sourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY,
             currentSnapshot = frame, supportsLiveLan = true
         )).copy(canStopLive = true)
-        var scale by mutableStateOf(1f)
         ui.setContent {
-            CompositionLocalProvider(LocalDensity provides Density(1f, scale)) {
+            CompositionLocalProvider(LocalDensity provides Density(1f, fontScale)) {
                 Box(Modifier.requiredSize(360.dp, 780.dp)) {
                     MapScreen(state, {}, {}, {}, {})
                 }
@@ -107,28 +120,25 @@ class Ux001LayoutTest {
         val stop = ui.onNodeWithTag("btn_live_stop")
         val source = ui.onNodeWithTag("local_map_source_badge")
         val dock = ui.onNodeWithTag("source_state_dock")
-        for ((fontScale, expectedHeight) in listOf(1f to 64, 1.3f to 96, 1.5f to 128, 2f to 184)) {
-            ui.runOnIdle { scale = fontScale }
-            val bounds = dock.getUnclippedBoundsInRoot()
-            assertEquals("Dock height at scale $fontScale", expectedHeight.dp, bounds.bottom - bounds.top)
-            assertFloor(height("map_canvas"), 240)
-            stop.assertIsDisplayed().assertIsEnabled().assertTextEquals("Stop Live")
-            val stopBounds = stop.getUnclippedBoundsInRoot()
-            assertTrue(stopBounds.bottom - stopBounds.top >= 48.dp)
-            val stopLayouts = mutableListOf<TextLayoutResult>()
-            stop.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(stopLayouts) }
-            assertEquals(1, stopLayouts.single().lineCount)
-            assertTrue("Stop label overflow at $fontScale", !stopLayouts.single().hasVisualOverflow)
-            val warningLayouts = mutableListOf<TextLayoutResult>()
-            warning.assertIsDisplayed().performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(warningLayouts) }
-            val layout = warningLayouts.single()
-            assertTrue("Warning overflow at $fontScale", !layout.hasVisualOverflow)
-            assertTrue(warning.getUnclippedBoundsInRoot().bottom <= bounds.bottom)
-            if (fontScale == 2f) {
-                assertTrue("Warning must wrap at double text size", layout.lineCount >= 2)
-                assertEquals(source.getUnclippedBoundsInRoot().left, stopBounds.left)
-                assertEquals(warning.getUnclippedBoundsInRoot().left - bounds.left, bounds.right - stopBounds.right)
-            }
+        val bounds = dock.getUnclippedBoundsInRoot()
+        assertEquals("Dock height at scale $fontScale", expectedHeight.dp, bounds.bottom - bounds.top)
+        assertFloor(height("map_canvas"), 240)
+        stop.assertIsDisplayed().assertIsEnabled().assertTextEquals("Stop Live")
+        val stopBounds = stop.getUnclippedBoundsInRoot()
+        assertTrue(stopBounds.bottom - stopBounds.top >= 48.dp)
+        val stopLayouts = mutableListOf<TextLayoutResult>()
+        stop.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(stopLayouts) }
+        assertEquals(1, stopLayouts.single().lineCount)
+        assertTrue("Stop label overflow at $fontScale", !stopLayouts.single().hasVisualOverflow)
+        val warningLayouts = mutableListOf<TextLayoutResult>()
+        warning.assertIsDisplayed().performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(warningLayouts) }
+        val layout = warningLayouts.single()
+        assertTrue("Warning overflow at $fontScale", !layout.hasVisualOverflow)
+        assertTrue(warning.getUnclippedBoundsInRoot().bottom <= bounds.bottom)
+        if (fontScale == 2f) {
+            assertTrue("Warning must wrap at double text size", layout.lineCount >= 2)
+            assertEquals(source.getUnclippedBoundsInRoot().left, stopBounds.left)
+            assertEquals(warning.getUnclippedBoundsInRoot().left - bounds.left, bounds.right - stopBounds.right)
         }
     }
 
