@@ -83,6 +83,6 @@
     <string name="local_map_spoken_terminal">Map status. %1$s</string>
     <string name="pilot_source_websocket">Source: read-only WebSocket</string>
     <string name="pilot_source_fixture">Source: offline telemetry fixture</string>
-    <string name="pilot_source_cloud_inventory">Source: read-only cloud inventory</string>
+    <string name="pilot_source_cloud_inventory">Viewing read-only cloud inventory</string>
     <string name="pilot_offline_disclosure">Offline simulator preserved; physical robot commands blocked in pilot mode.</string>
 </resources>
