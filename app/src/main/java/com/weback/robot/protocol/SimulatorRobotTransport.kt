@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -42,6 +43,7 @@ class SimulatorRobotTransport(
     private val stateMutex = Mutex()
     private val commitLock = Any()
     private val scope = CoroutineScope(SupervisorJob() + dispatcherProvider.default)
+    internal val simulatorLifetime: Job get() = scope.coroutineContext.job
 
     private val _robotState = MutableStateFlow(normalizeState(initialState))
     override val robotState: StateFlow<RobotState> = _robotState.asStateFlow()

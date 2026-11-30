@@ -6,6 +6,7 @@ import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -25,7 +26,13 @@ internal data class Weekly(val day: DayOfWeek, val time: LocalTime) : Timing {
         if (time.second != 0 || time.nano != 0) return null
         val now = clock.instant().atZone(scheduleZone)
         var candidate = now.toLocalDate().with(TemporalAdjusters.nextOrSame(day)).atTime(time)
-        if (candidate <= now.toLocalDateTime()) candidate = candidate.plusWeeks(1)
+        val offsets = scheduleZone.rules.getValidOffsets(candidate)
+        if (offsets.isEmpty()) {
+            if (candidate > now.toLocalDateTime()) return null
+        } else if (offsets.any { candidate.toInstant(it) > now.toInstant() }) {
+            return offsets.singleOrNull()?.let { candidate.toInstant(it) }
+        }
+        candidate = candidate.plusWeeks(1)
         val offset = scheduleZone.rules.getValidOffsets(candidate).singleOrNull() ?: return null
         return candidate.toInstant(offset)
     }
@@ -39,12 +46,13 @@ internal data class ScheduleRow(
 )
 internal class Review(val action: Action, val row: ScheduleRow)
 internal data class ScheduleState(
-    val rows: List<ScheduleRow> = emptyList(), val notice: Notice? = null
+    val rows: List<ScheduleRow> = emptyList(), val notice: Notice? = null, val available: Boolean = true
 )
 
 internal class SimulatorSchedules(
     private val clock: Clock = Clock.systemUTC(),
     private val capabilities: Set<Action> = Action.entries.toSet(),
+    private val lifetime: Job? = null,
     private val reply: () -> FixtureReply = { FixtureReply.READBACK }
 ) {
     private val fixture = mutableMapOf<Long, ScheduleRow>()
@@ -54,11 +62,27 @@ internal class SimulatorSchedules(
     private var pending: Review? = null
     private var accepted: Review? = null
 
+    init {
+        // A child with no work completes on cancellation even while transport workers wind down.
+        lifetime?.let { Job(it) }?.invokeOnCompletion {
+            synchronized(this) {
+                pending = null
+                accepted = null
+                fixture.clear()
+                changes.value = ScheduleState(available = false)
+            }
+        }
+    }
+
     @Synchronized
     fun review(action: Action, row: ScheduleRow? = null, timing: Timing? = null): Review? {
-        if (action !in capabilities || accepted != null) return null
+        if (lifetime?.isActive == false || action !in capabilities || accepted != null) return null
         if ((action == Action.CREATE) != (row == null)) return null
         if (row != null && state.value.rows.none { it === row }) return null
+        if (row != null && fixture[row.id] != row) {
+            changes.value = state.value.copy(notice = Notice.CONFLICT)
+            return null
+        }
         val proposed = when (action) {
             Action.CREATE, Action.EDIT -> {
                 val occurrence = timing?.next(clock) ?: return null
@@ -82,15 +106,24 @@ internal class SimulatorSchedules(
     }
 
     @Synchronized
+    fun refresh() {
+        if (lifetime?.isActive == false || accepted != null) return
+        pending = null
+        changes.value = ScheduleState(fixture.values.toList(), Notice.VERIFIED)
+    }
+
+    @Synchronized
     fun confirm(review: Review) {
-        if (pending !== review) return
+        if (lifetime?.isActive == false || pending !== review) return
         pending = null
         val row = review.row
         if (review.action != Action.DELETE && row.enabled && row.occurrence <= clock.instant()) {
             changes.value = state.value.copy(notice = Notice.EXPIRED)
             return
         }
-        when (val answer = reply()) {
+        val answer = reply()
+        if (lifetime?.isActive == false) return
+        when (answer) {
             FixtureReply.CONFLICT -> changes.value = state.value.copy(notice = Notice.CONFLICT)
             FixtureReply.FAIL -> changes.value = state.value.copy(notice = Notice.FAILED)
             FixtureReply.READBACK, FixtureReply.DELAY_READBACK -> {
@@ -103,12 +136,24 @@ internal class SimulatorSchedules(
     }
 
     @Synchronized
-    fun readback(review: Review) {
-        if (accepted !== review) return
+    fun readback(review: Review) = readback(review, fixture[review.row.id])
+
+    @Synchronized
+    fun readback(review: Review, observed: ScheduleRow?) {
+        if (lifetime?.isActive == false || accepted !== review) return
         accepted = null
         val expected = review.row.takeUnless { review.action == Action.DELETE }
-        changes.value = if (fixture[review.row.id] == expected) {
-            ScheduleState(fixture.values.toList(), Notice.VERIFIED)
-        } else state.value.copy(notice = Notice.CONFLICT)
+        if (observed != null && observed.id != review.row.id) {
+            changes.value = state.value.copy(notice = Notice.CONFLICT)
+            return
+        }
+        if (observed == null) fixture.remove(review.row.id) else fixture[observed.id] = observed
+        if (observed != expected) {
+            changes.value = state.value.copy(notice = Notice.CONFLICT)
+            return
+        }
+        val rows = state.value.rows.associateByTo(linkedMapOf()) { it.id }
+        if (observed == null) rows.remove(review.row.id) else rows[observed.id] = observed
+        changes.value = ScheduleState(rows.values.toList(), Notice.VERIFIED)
     }
 }

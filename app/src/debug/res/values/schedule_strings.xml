@@ -16,6 +16,7 @@
   <string name="schedule_verified">Verified by simulator readback</string>
   <string name="schedule_awaiting">Accepted · awaiting simulator readback</string>
   <string name="schedule_conflict">Schedule conflict</string>
+  <string name="schedule_refresh">Reload simulator schedules</string>
   <string name="schedule_failed">Simulator change failed</string>
   <string name="schedule_expired">Reviewed time has passed. Review again.</string>
   <string name="schedule_empty">No verified schedules</string>

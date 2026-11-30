@@ -17,6 +17,28 @@ import org.junit.runner.RunWith
 class SchedulePanelTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun reloadShowsCompetingScheduleBeforeUserCanChangeIt() {
+        val schedules = SimulatorSchedules(Clock.fixed(Instant.EPOCH, ZoneOffset.UTC)) {
+            FixtureReply.DELAY_READBACK
+        }
+        val create = schedules.review(Action.CREATE, timing = Countdown(12))!!
+        schedules.confirm(create)
+        schedules.readback(create)
+        val original = schedules.state.value.rows.single()
+        val edit = schedules.review(Action.EDIT, original, Countdown(7))!!
+        schedules.confirm(edit)
+        schedules.readback(edit, ScheduleRow(original.id, 3, Countdown(9), true, Instant.ofEpochSecond(540)))
+        compose.setContent { SchedulePanel(schedules) }
+        compose.onNodeWithText("Countdown · 12 minutes").assertIsDisplayed()
+        compose.onNodeWithText("Disable").performClick()
+        compose.onNodeWithText("Confirm").assertDoesNotExist()
+        compose.onNodeWithText("Reload simulator schedules").performClick()
+        compose.onNodeWithText("Countdown · 9 minutes").assertIsDisplayed()
+        compose.onNodeWithText("Countdown · 12 minutes").assertDoesNotExist()
+        compose.onNodeWithText("Disable").performClick()
+        compose.onNodeWithText("Confirm").assertIsDisplayed()
+    }
+
     @Test fun reviewCancelConfirmEditAndRemoveFromList() {
         val schedules = SimulatorSchedules(Clock.fixed(Instant.EPOCH, ZoneOffset.UTC))
         compose.setContent { SchedulePanel(schedules) }

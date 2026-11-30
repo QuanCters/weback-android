@@ -10,6 +10,9 @@ private val sessions = WeakHashMap<SimulatorRobotTransport, SimulatorSchedules>(
 
 internal fun scheduleContent(transport: RobotTransport): (@Composable () -> Unit)? {
     if (transport !is SimulatorRobotTransport) return null
-    val schedules = synchronized(sessions) { sessions.getOrPut(transport) { SimulatorSchedules() } }
+    if (!transport.simulatorLifetime.isActive) return null
+    val schedules = synchronized(sessions) {
+        sessions.getOrPut(transport) { SimulatorSchedules(lifetime = transport.simulatorLifetime) }
+    }
     return { key(schedules) { SchedulePanel(schedules) } }
 }

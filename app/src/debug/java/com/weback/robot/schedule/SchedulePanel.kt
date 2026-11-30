@@ -31,6 +31,7 @@ private val displayTime = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss XXX")
 @Composable
 internal fun SchedulePanel(schedules: SimulatorSchedules) {
     val state by schedules.state.collectAsState()
+    if (!state.available) return
     var editing by remember { mutableStateOf(false) }
     var target by remember { mutableStateOf<ScheduleRow?>(null) }
     var review by remember { mutableStateOf<Review?>(null) }
@@ -56,6 +57,12 @@ internal fun SchedulePanel(schedules: SimulatorSchedules) {
                 Notice.FAILED -> stringResource(R.string.schedule_failed)
                 Notice.EXPIRED -> stringResource(R.string.schedule_expired)
             })
+        }
+        if (state.notice == Notice.CONFLICT) {
+            TextButton(onClick = {
+                schedules.refresh()
+                error = false
+            }) { Text(stringResource(R.string.schedule_refresh)) }
         }
         if (!editing && error) Text(stringResource(R.string.schedule_invalid))
         if (state.rows.isEmpty()) Text(stringResource(R.string.schedule_empty))
