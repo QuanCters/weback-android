@@ -4,6 +4,9 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -38,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -302,43 +307,16 @@ private fun SyntheticReplayControlsCard(
                 text = stringResource(id = R.string.local_replay_controls_title),
                 style = MaterialTheme.typography.titleMedium
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Button(
-                    onClick = onPlayOrResume,
-                    enabled = uiState.canPlayOrResume,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_replay_play")
-                ) {
-                    val labelId = if (uiState.replayState == SyntheticReplayPlaybackState.PAUSED) {
-                        R.string.action_replay_resume
-                    } else {
-                        R.string.action_replay_play
-                    }
-                    Text(text = stringResource(id = labelId))
-                }
-                OutlinedButton(
-                    onClick = onPauseReplay,
-                    enabled = uiState.canPauseReplay,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_replay_pause")
-                ) {
-                    Text(text = stringResource(id = R.string.action_replay_pause))
-                }
-                OutlinedButton(
-                    onClick = onRestartReplay,
-                    enabled = uiState.canRestartReplay,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_replay_restart")
-                ) {
-                    Text(text = stringResource(id = R.string.action_replay_restart))
-                }
-            }
+            val playLabel = stringResource(if (uiState.replayState == SyntheticReplayPlaybackState.PAUSED) {
+                R.string.action_replay_resume
+            } else {
+                R.string.action_replay_play
+            })
+            FitRow(listOf(
+                MapControl(playLabel, "btn_replay_play", uiState.canPlayOrResume, filled = true, onClick = onPlayOrResume),
+                MapControl(stringResource(R.string.action_replay_pause), "btn_replay_pause", uiState.canPauseReplay, onClick = onPauseReplay),
+                MapControl(stringResource(R.string.action_replay_restart), "btn_replay_restart", uiState.canRestartReplay, onClick = onRestartReplay)
+            ))
         }
     }
 }
@@ -415,38 +393,11 @@ private fun LiveLanControlsCard(
                     style = MaterialTheme.typography.bodySmall
                 )
             }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Button(
-                    onClick = onStartLiveSession,
-                    enabled = uiState.canConnectLive,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_live_connect")
-                ) {
-                    Text(text = "Connect Live")
-                }
-                Button(
-                    onClick = onReconnectLiveSession,
-                    enabled = uiState.canReconnectLive,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_live_reconnect")
-                ) {
-                    Text(text = "Reconnect")
-                }
-                OutlinedButton(
-                    onClick = onStopLiveSession,
-                    enabled = uiState.canStopLive,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_live_stop")
-                ) {
-                    Text(text = "Stop Live")
-                }
-            }
+            FitRow(listOf(
+                MapControl("Connect Live", "btn_live_connect", uiState.canConnectLive, filled = true, onClick = onStartLiveSession),
+                MapControl("Reconnect", "btn_live_reconnect", uiState.canReconnectLive, filled = true, onClick = onReconnectLiveSession),
+                MapControl("Stop Live", "btn_live_stop", uiState.canStopLive, onClick = onStopLiveSession)
+            ))
         }
     }
 }
@@ -489,59 +440,60 @@ private fun UnsupportedCapabilitiesCard() {
                 modifier = Modifier.testTag("unsupported_firmware_row")
             )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                OutlinedButton(
-                    onClick = {},
-                    enabled = false,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_local_unsupported_clean")
-                ) {
-                    Text(text = stringResource(id = R.string.local_unsupported_btn_clean))
-                }
-                OutlinedButton(
-                    onClick = {},
-                    enabled = false,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_local_unsupported_pause")
-                ) {
-                    Text(text = stringResource(id = R.string.local_unsupported_btn_pause))
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                OutlinedButton(
-                    onClick = {},
-                    enabled = false,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_local_unsupported_resume")
-                ) {
-                    Text(text = stringResource(id = R.string.local_unsupported_btn_resume))
-                }
-                OutlinedButton(
-                    onClick = {},
-                    enabled = false,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_local_unsupported_dock")
-                ) {
-                    Text(text = stringResource(id = R.string.local_unsupported_btn_dock))
-                }
-                OutlinedButton(
-                    onClick = {},
-                    enabled = false,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_local_unsupported_locate")
-                ) {
-                    Text(text = stringResource(id = R.string.local_unsupported_btn_locate))
+            FitRow(listOf(
+                MapControl(stringResource(R.string.local_unsupported_btn_clean), "btn_local_unsupported_clean", enabled = false) {},
+                MapControl(stringResource(R.string.local_unsupported_btn_pause), "btn_local_unsupported_pause", enabled = false) {},
+                MapControl(stringResource(R.string.local_unsupported_btn_resume), "btn_local_unsupported_resume", enabled = false) {},
+                MapControl(stringResource(R.string.local_unsupported_btn_dock), "btn_local_unsupported_dock", enabled = false) {},
+                MapControl(stringResource(R.string.local_unsupported_btn_locate), "btn_local_unsupported_locate", enabled = false) {}
+            ))
+        }
+    }
+}
+
+internal data class MapControl(
+    val label: String,
+    val tag: String,
+    val enabled: Boolean = true,
+    val filled: Boolean = false,
+    val onClick: () -> Unit
+)
+
+@Composable
+internal fun FitRow(controls: List<MapControl>) {
+    val spacing = 8.dp
+    val horizontalPadding = 24.dp
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val style = MaterialTheme.typography.labelLarge
+    val labels = controls.map { it.label }
+    val measuredWidth = remember(labels, measurer, density, style) {
+        val pixels = labels.maxOf { measurer.measure(it, style, softWrap = false).size.width }
+        with(density) { pixels.toDp() } + horizontalPadding * 2
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val columns = (controls.size downTo 1).firstOrNull { count ->
+            measuredWidth * count + spacing * (count - 1) <= maxWidth
+        } ?: 1
+        val minWidth = measuredWidth.coerceAtMost(maxWidth)
+        Column(
+            modifier = Modifier.fillMaxWidth().testTag("fit_row_columns_$columns"),
+            verticalArrangement = Arrangement.spacedBy(spacing)
+        ) {
+            for (row in controls.chunked(columns)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing)) {
+                    for (control in row) {
+                        val modifier = Modifier.weight(1f).widthIn(min = minWidth)
+                            .heightIn(min = 48.dp).testTag(control.tag)
+                        val padding = PaddingValues(horizontal = horizontalPadding, vertical = 8.dp)
+                        if (control.filled) {
+                            Button(onClick = control.onClick, enabled = control.enabled,
+                                modifier = modifier, contentPadding = padding) { Text(control.label) }
+                        } else {
+                            OutlinedButton(onClick = control.onClick, enabled = control.enabled,
+                                modifier = modifier, contentPadding = padding) { Text(control.label) }
+                        }
+                    }
                 }
             }
         }

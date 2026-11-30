@@ -8,14 +8,12 @@ import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -176,46 +174,21 @@ fun MapCanvas(
             modifier = Modifier.testTag("map_viewport_label")
         )
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            OutlinedButton(
-                onClick = { scale = (scale + ZOOM_STEP).coerceAtMost(MAX_ZOOM_SCALE) },
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("btn_map_zoom_in")
-            ) {
-                Text(text = stringResource(id = R.string.action_zoom_in))
+        FitRow(listOf(
+            MapControl(stringResource(R.string.action_zoom_in), "btn_map_zoom_in") {
+                scale = (scale + ZOOM_STEP).coerceAtMost(MAX_ZOOM_SCALE)
+            },
+            MapControl(stringResource(R.string.action_zoom_out), "btn_map_zoom_out") {
+                scale = (scale - ZOOM_STEP).coerceAtLeast(MIN_ZOOM_SCALE)
+            },
+            MapControl(stringResource(R.string.action_pan_right), "btn_map_pan_right") {
+                offsetX += PAN_STEP_PX
+            },
+            MapControl(stringResource(R.string.action_reset_view), "btn_map_reset_view") {
+                scale = 1.0f
+                offsetX = 0.0f
+                offsetY = 0.0f
             }
-            OutlinedButton(
-                onClick = { scale = (scale - ZOOM_STEP).coerceAtLeast(MIN_ZOOM_SCALE) },
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("btn_map_zoom_out")
-            ) {
-                Text(text = stringResource(id = R.string.action_zoom_out))
-            }
-            OutlinedButton(
-                onClick = { offsetX += PAN_STEP_PX },
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("btn_map_pan_right")
-            ) {
-                Text(text = stringResource(id = R.string.action_pan_right))
-            }
-            OutlinedButton(
-                onClick = {
-                    scale = 1.0f
-                    offsetX = 0.0f
-                    offsetY = 0.0f
-                },
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("btn_map_reset_view")
-            ) {
-                Text(text = stringResource(id = R.string.action_reset_view))
-            }
-        }
+        ))
     }
 }
