@@ -70,18 +70,22 @@ class UncalibratedCleaningMetricsTest {
                 SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo),
             useUnmergedTree = true
         ).fetchSemanticsNodes()
-        val labelsByNode = nodes.map { node ->
-            buildList {
-                addAll(node.config.getOrElse(SemanticsProperties.Text) { emptyList() }.map { it.text })
-                addAll(node.config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() })
-                node.config.getOrElseNullable(SemanticsProperties.StateDescription) { null }?.let(::add)
-            }
+        val visible = nodes.map { node ->
+            node.config.getOrElse(SemanticsProperties.Text) { emptyList() }.map { it.text }
         }
+        val spoken = nodes.map { node ->
+            node.config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
+        }
+        val states = nodes.map { node ->
+            listOfNotNull(node.config.getOrElseNullable(SemanticsProperties.StateDescription) { null })
+        }
+        val labelsByNode = nodes.indices.map { visible[it] + spoken[it] + states[it] }
+        val labelStreams = listOf(visible.flatten(), spoken.flatten(), states.flatten(), labelsByNode.flatten())
         val determinate = nodes.any { node ->
             val progress = node.config.getOrElseNullable(SemanticsProperties.ProgressBarRangeInfo) { null }
             progress != null && progress != ProgressBarRangeInfo.Indeterminate
         }
-        return determinate || labelsByNode.any(::showsEstimate) || showsEstimate(labelsByNode.flatten())
+        return determinate || labelsByNode.any(::showsEstimate) || labelStreams.any(::showsEstimate)
     }
 
     @Test fun detectsUnitsBeforeTheirValues() {
