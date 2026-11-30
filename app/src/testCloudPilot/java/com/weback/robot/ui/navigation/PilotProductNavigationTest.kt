@@ -75,11 +75,13 @@ class PilotProductNavigationTest {
             val disconnect = ui.onNodeWithTag("btn_pilot_emergency_disconnect")
             disconnect.performScrollTo().assertIsDisplayed()
             ui.onNodeWithTag("pilot_mode_badge").assertIsDisplayed().assertTextContains("Source: offline telemetry fixture")
+            ui.onNodeWithTag("pilot_selected_source", useUnmergedTree = true)
+                .assertIsDisplayed().assertTextContains("Source: offline telemetry fixture")
             disconnect.performClick()
             ui.waitForIdle()
             ui.onNodeWithTag("pilot_selected_status").performScrollTo().assertTextContains("No active read-only telemetry observation")
             ui.onNodeWithTag("pilot_mode_badge").assertIsDisplayed().assertTextContains("OFFLINE", substring = true)
-            ui.onNodeWithTag("pilot_selected_source").assertDoesNotExist()
+            ui.onNodeWithTag("pilot_selected_source", useUnmergedTree = true).assertDoesNotExist()
             activity.onActivity { it.onBackPressedDispatcher.onBackPressed() }
             ui.onNodeWithTag("simulator_badge").assertIsDisplayed()
         }
