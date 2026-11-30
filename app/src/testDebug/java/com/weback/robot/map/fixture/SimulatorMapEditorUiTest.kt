@@ -1,6 +1,10 @@
 package com.weback.robot.map.fixture
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import com.weback.robot.WeBackApplication
+import com.weback.robot.protocol.SimulatorRobotTransport
+import com.weback.robot.domain.model.RobotCommand
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -54,5 +58,47 @@ class SimulatorMapEditorUiTest {
         compose.onNodeWithText("Rectangle: (1, 2) to (4, 5) px").assertExists()
         compose.onNodeWithText("Simulator writes: 0").assertExists()
         compose.onNodeWithText("Confirm region").assertIsEnabled()
+    }
+    private fun openSpot() {
+        compose.onNodeWithText("Simulator regions").performScrollTo().performClick()
+        tapCell(2, 2)
+    }
+
+    @Test fun retainedConfirmationCannotSubmitAReplacementPreview() {
+        openSpot()
+        val action = requireNotNull(compose.onNodeWithText("Confirm region").assertIsEnabled()
+            .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        tapCell(3, 1)
+        compose.onNodeWithText("Spot: (3, 1) px").assertExists()
+        compose.runOnIdle { action() }
+        compose.onNodeWithText("Simulator writes: 0").assertExists()
+        compose.onNodeWithText("Confirm region").performClick()
+        compose.onNodeWithText("Simulator writes: 1").assertExists()
+    }
+
+    @Test fun reopenRetainsTheSameSubmittedWriteAndItsIndependentReport() {
+        openSpot()
+        compose.onNodeWithText("Confirm region").performClick()
+        compose.onNodeWithText("Close").performClick()
+        compose.onNodeWithText("Simulator regions").performScrollTo().performClick()
+        compose.onNodeWithText("Simulator writes: 1").assertExists()
+        compose.waitUntil(5000) {
+            compose.onAllNodesWithText("Fixture report: (2.0, 5.0) cm").fetchSemanticsNodes().size == 1
+        }
+    }
+
+    @Test fun occupiedAndUnreconciledAdmissionDisableConfirmWithoutWriting() {
+        openSpot()
+        val transport = (compose.activity.application as WeBackApplication).container.robotTransport as SimulatorRobotTransport
+        val owner = Any()
+        val id = compose.runOnIdle { requireNotNull(transport.commandSession.admit(owner, RobotCommand.CLEAN, 0L) { transport.robotState.value }) }
+        compose.onNodeWithText("Confirm region").assertIsNotEnabled()
+        compose.onNodeWithText("Simulator writes: 0").assertExists()
+        compose.runOnIdle {
+            transport.commandSession.accept(owner, id)
+            transport.commandSession.settle(owner, RobotCommand.CLEAN, id, null, 100L) { transport.robotState.value }
+        }
+        compose.onNodeWithText("Confirm region").assertIsNotEnabled()
+        compose.onNodeWithText("Simulator writes: 0").assertExists()
     }
 }

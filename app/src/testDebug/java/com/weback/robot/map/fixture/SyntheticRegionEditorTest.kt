@@ -2,6 +2,8 @@ package com.weback.robot.map.fixture
 
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.protocol.SimulatorCommandSession
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
@@ -98,5 +100,28 @@ class SyntheticRegionEditorTest {
         assertFalse(editor.report(writes.single()))
         assertFalse(admission.state.value.reserved)
         assertEquals(1, writes.size)
+    }
+    @Test fun reentrantRetirementInFinalEligibilityCannotWrite() = runTest {
+        lateinit var editor: SyntheticRegionEditor
+        var checks = 0
+        editor = SyntheticRegionEditor(initial, admission, backgroundScope, writes::add) {
+            if (++checks == 2) editor.bind(initial.copy(target = "other"))
+            true
+        }
+        editor.preview(spot)
+        assertNull(editor.confirm())
+        assertTrue(writes.isEmpty())
+        assertFalse(admission.state.value.reserved)
+    }
+
+    @Test fun retiredSimulatorLifetimeCannotPublishALateRegionReport() = runTest {
+        val lifetime = Job()
+        val editor = SyntheticRegionEditor(initial, admission, CoroutineScope(coroutineContext + lifetime), writes::add)
+        editor.preview(spot)
+        val sent = requireNotNull(editor.confirm())
+        lifetime.cancel()
+        assertFalse(editor.report(sent))
+        assertFalse(admission.state.value.reserved)
+        assertEquals(listOf(sent), writes)
     }
 }
