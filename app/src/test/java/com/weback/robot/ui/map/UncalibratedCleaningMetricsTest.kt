@@ -38,8 +38,10 @@ class UncalibratedCleaningMetricsTest {
     @get:Rule val screen = createComposeRule()
 
     private val zoomPercent = Regex("""\bzoom\s*:\s*\d+(?:[.,]\d+)?\s*%""", RegexOption.IGNORE_CASE)
+    private val value = """\d+(?:[.,]\d+)?"""
+    private val unit = """(?:%|percent\b|m²|m\^?2\b|sq\.?\s*m\b|square\s+met(?:er|re)s?\b)"""
     private val cleaningEstimate = Regex(
-        """\d+(?:[.,]\d+)?\s*(?:%|percent\b|m²|m\^?2\b|sq\.?\s*m\b|square\s+met(?:er|re)s?\b)""",
+        """$value\s*$unit|$unit\s*\)?\s*[:=]?\s*$value""",
         RegexOption.IGNORE_CASE
     )
 
@@ -59,7 +61,9 @@ class UncalibratedCleaningMetricsTest {
     private fun screenShowsEstimate(): Boolean {
         val nodes = screen.onAllNodes(
             SemanticsMatcher.keyIsDefined(SemanticsProperties.Text) or
-                SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription),
+                SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription) or
+                SemanticsMatcher.keyIsDefined(SemanticsProperties.StateDescription) or
+                SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo),
             useUnmergedTree = true
         ).fetchSemanticsNodes()
         val texts = nodes.flatMap { node ->
@@ -68,7 +72,12 @@ class UncalibratedCleaningMetricsTest {
         val descriptions = nodes.flatMap { node ->
             node.config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
         }
-        return showsEstimate(texts) || showsEstimate(descriptions)
+        val states = nodes.mapNotNull { it.config.getOrElseNullable(SemanticsProperties.StateDescription) { null } }
+        val determinate = nodes.any { node ->
+            val progress = node.config.getOrElseNullable(SemanticsProperties.ProgressBarRangeInfo) { null }
+            progress != null && progress != ProgressBarRangeInfo.Indeterminate
+        }
+        return determinate || showsEstimate(texts) || showsEstimate(descriptions) || showsEstimate(states)
     }
 
     @Test fun detectsUnitsBeforeTheirValues() {
