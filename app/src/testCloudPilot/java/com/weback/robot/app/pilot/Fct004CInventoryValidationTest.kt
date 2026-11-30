@@ -298,7 +298,13 @@ class Fct004CInventoryValidationTest {
         val (controller, gate, coordinator) = setupHarness(server, nowMs, backgroundScope, testScheduler)
         try {
             val originHttp = "http://127.0.0.1:${server.port}"
+            val laser = """{"thing_name":"laser_target_01","sub_type":"xs-x8-eu"}"""
+            val gyro = """{"thing_name":"laser_target_01","sub_type":"yw-vs01"}"""
             val badInventories = listOf(
+                // WB-008-DEF-01: exactly one inventory row must own the target identity.
+                """{"code":1,"data":{"thing_list":[$laser,$gyro]}}""",
+                """{"code":1,"data":{"thing_list":[$gyro,$laser]}}""",
+                """{"code":1,"data":{"thing_list":[$laser,$laser]}}""",
                 // Missing target (empty)
                 """{"code":1,"data":{"thing_list":[]}}""",
                 // Mismatched thing_name
@@ -322,6 +328,7 @@ class Fct004CInventoryValidationTest {
                 )
                 server.enqueue(MockResponse().setResponseCode(200).setBody(invBody))
                 val summary = controller.fetchAndValidateTargetInventory()
+                assertEquals("One login and one inventory request each", 2 * (idx + 1), server.requestCount)
                 assertNull("Invalid inventory case $idx must return null", summary)
                 assertFalse("Invalid inventory case $idx must revoke authorization", gate.isAuthorized)
                 assertFalse("Invalid inventory case $idx must sign out session", coordinator.sessionState.value is SessionState.Authenticated)

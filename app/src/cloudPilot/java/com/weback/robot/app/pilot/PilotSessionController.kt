@@ -576,7 +576,7 @@ class PilotSessionController(
         }
 
         val loaded = inventoryRepository.inventoryState.value as? InventoryState.Loaded
-        val target = loaded?.items?.firstOrNull {
+        val target = loaded?.items?.singleOrNull {
             it.thingName == activeCtx.targetDevice.expectedTargetThingName
         }
         val isSupportedTarget = target != null &&
