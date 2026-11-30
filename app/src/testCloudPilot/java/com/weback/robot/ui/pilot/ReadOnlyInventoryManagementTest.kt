@@ -61,6 +61,7 @@ class ReadOnlyInventoryManagementTest {
                 .fetchSemanticsNodes().map { it.config.getOrElse(SemanticsProperties.TestTag) { "<untagged>" } }
             assertEquals(listOf("btn_observe_laser_a", "btn_pilot_refresh_inventory"), controls.sorted())
         }
+        ui.onNodeWithText("No active read-only telemetry observation", useUnmergedTree = true).assertExists()
         assertOnlyReadActions()
         for (name in listOf("Fixture laser [", "Fixture unknown [")) {
             ui.onNodeWithText(name, substring = true, useUnmergedTree = true).performScrollTo()
@@ -70,6 +71,8 @@ class ReadOnlyInventoryManagementTest {
         ui.onNodeWithTag("btn_pilot_refresh_inventory").performScrollTo().performClick()
         ui.onNodeWithTag("btn_observe_laser_a").performScrollTo().performClick()
         ui.runOnIdle { assertEquals(listOf("refresh", "observe laser_a"), calls) }
+        ui.onNodeWithText("Robot: Fixture laser (Fixture A)", useUnmergedTree = true).assertExists()
+        ui.onNodeWithText("Fixture laser [Fixture A]", useUnmergedTree = true).assertExists()
         assertOnlyReadActions()
     }
 }
