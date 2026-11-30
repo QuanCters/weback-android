@@ -165,7 +165,9 @@ class Ux001TruthfulnessTest {
     private fun presentationFiles(): List<File> {
         val path = "src/main/java/com/weback/robot/ui/map"
         val folder = listOf(File(path), File("app/$path")).first { it.isDirectory }
-        return listOf("MapScreen.kt", "MapCanvas.kt").map(folder::resolve)
+        return requireNotNull(folder.listFiles()).filter {
+            it.isFile && it.extension == "kt" && it.name != "MapViewModel.kt"
+        }.sortedBy { it.name }
     }
 
     /** Scan string fragments as text, switching back to Kotlin code inside template expressions. */
@@ -186,6 +188,7 @@ class Ux001TruthfulnessTest {
                     source.startsWith("//", offset) -> offset = source.indexOf('\n', offset)
                         .let { if (it < 0) source.length else it }
                     source.startsWith("/*", offset) -> skipComment()
+                    source[offset] == '`' -> skipQuotedIdentifier()
                     source.startsWith("\"\"\"", offset) -> scanString("\"\"\"")
                     source[offset] == '"' -> scanString("\"")
                     source[offset] == '\'' -> {
@@ -203,6 +206,12 @@ class Ux001TruthfulnessTest {
                     }
                 }
             }
+        }
+
+        private fun skipQuotedIdentifier() {
+            val end = source.indexOf('`', offset + 1)
+            require(end >= 0) { "Unterminated quoted Kotlin identifier" }
+            offset = end + 1
         }
 
         private fun skipComment() {
