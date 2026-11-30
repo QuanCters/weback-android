@@ -359,13 +359,14 @@ private fun SourceStateDock(
         val stopTextWidth = with(LocalDensity.current) {
             rememberTextMeasurer().measure(stopLabel, stopStyle, softWrap = false).size.width.toDp()
         }
+        val stopPadding = if (wideDock) 2.dp else 8.dp
         val stop: @Composable (Modifier) -> Unit = { modifier ->
             OutlinedButton(
                 onClick = onStop,
                 enabled = stopEnabled,
                 modifier = modifier.heightIn(min = 48.dp).testTag("btn_live_stop")
                     .semantics { traversalIndex = -2f },
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                contentPadding = PaddingValues(horizontal = stopPadding, vertical = 4.dp)
             ) {
                 Text(stopLabel, Modifier.width(stopTextWidth + 1.dp), style = stopStyle, softWrap = false)
             }
@@ -409,11 +410,11 @@ private fun SourceStateDock(
                         badge(Modifier.fillMaxWidth())
                         state(Modifier.fillMaxWidth())
                     }
-                    Column(Modifier.width(stopTextWidth + 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(Modifier.width(stopTextWidth + stopPadding * 2 + 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         age(Modifier.fillMaxWidth())
                         if (showStop) stop(Modifier)
                     }
-                    Column(Modifier.weight(2.9f)) {
+                    Column(Modifier.weight(3.1f)) {
                         warning()
                         isolation(Modifier.fillMaxWidth())
                     }
