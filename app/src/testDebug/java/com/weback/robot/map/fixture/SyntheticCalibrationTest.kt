@@ -32,6 +32,14 @@ class SyntheticCalibrationTest {
         assertNull(SyntheticCalibration.fit(scope, anchors, heldOut, Double.POSITIVE_INFINITY))
     }
 
+    @Test fun shiftedPixelCannotReuseATrainingWorldLandmarkWithinTolerance() {
+        val near = RasterPoint(0.0625, 0.0)
+        assertNull(SyntheticCalibration.fit(scope, anchors, Landmark(near, CentimetrePoint(10.0, 20.0)), 0.25))
+        val translated = anchors.map { it.copy(world = CentimetrePoint(it.world.x - 10.0, it.world.y - 20.0)) }
+        assertNull(SyntheticCalibration.fit(scope, translated, Landmark(near, CentimetrePoint(-0.0, 0.0)), 0.25))
+        assertNotNull(SyntheticCalibration.fit(scope, translated, Landmark(near, CentimetrePoint(0.125, 0.0)), 0.25))
+    }
+
     @Test fun signedZeroDoesNotMakeATrainingPixelIndependent() {
         for (pixel in listOf(RasterPoint(-0.0, 0.0), RasterPoint(0.0, -0.0))) {
             assertNull(SyntheticCalibration.fit(scope, anchors, anchors.first().copy(pixel = pixel), 0.25))
