@@ -6,7 +6,7 @@ import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.domain.model.RobotState
 
 /**
- * Pure outcome of evaluating a [RobotCommand] against committed [RobotState].
+ * Pure outcome of evaluating a [RobotCommand] against current committed [RobotState].
  */
 sealed interface TransitionDecision {
     val isAccepted: Boolean
@@ -22,6 +22,7 @@ sealed interface TransitionDecision {
 
 /**
  * Pure finite-state transition evaluator enforcing deterministic guard precedence:
+ * A withdrawn report rejects all commands before any of its fields are considered.
  * 1. FAULT_ACTIVE
  * 2. LOW_BATTERY (for CLEAN or RESUME below 15%)
  * 3. INVALID_TRANSITION
@@ -30,6 +31,12 @@ object RobotStateMachine {
     const val MIN_CLEAN_BATTERY_PERCENT = 15
 
     fun evaluateTransition(current: RobotState, command: RobotCommand): TransitionDecision {
+        if (!current.hasCurrentStatus) {
+            return TransitionDecision.Rejected(
+                CommandRejectionReason.INVALID_TRANSITION, "Current simulator status is unavailable."
+            )
+        }
+
         if (current.isFault) {
             return TransitionDecision.Rejected(
                 reason = CommandRejectionReason.FAULT_ACTIVE,
@@ -43,6 +50,12 @@ object RobotStateMachine {
             return TransitionDecision.Rejected(
                 reason = CommandRejectionReason.LOW_BATTERY,
                 message = "Battery ${current.batteryPercentage}% is below $MIN_CLEAN_BATTERY_PERCENT% required for ${command.name}."
+            )
+        }
+
+        if (command == RobotCommand.DOCK && !current.supportsDock) {
+            return TransitionDecision.Rejected(
+                CommandRejectionReason.INVALID_TRANSITION, "Docking is unsupported by this simulator."
             )
         }
 

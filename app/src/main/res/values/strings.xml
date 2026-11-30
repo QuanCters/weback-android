@@ -12,6 +12,8 @@
     <string name="telemetry_dustbin">Dustbin</string>
     <string name="telemetry_mode">Mode</string>
     <string name="telemetry_error">Simulator Fault Code</string>
+    <string name="status_returning">Returning to dock</string>
+    <string name="status_charging">Docked and charging</string>
     <string name="status_docked">Docked</string>
     <string name="status_undocked">Undocked</string>
     <string name="status_clean">Clean</string>
@@ -20,6 +22,8 @@
     <string name="action_clean">Clean</string>
     <string name="action_pause">Pause</string>
     <string name="action_resume">Resume</string>
+    <string name="action_stop_cleaning_unsupported">Stop cleaning (unsupported)</string>
+    <string name="status_unavailable">Current status unavailable</string>
     <string name="action_dock">Dock</string>
     <string name="action_dismiss">Dismiss</string>
     <string name="command_status_title">Command Status</string>

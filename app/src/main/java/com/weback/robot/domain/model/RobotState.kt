@@ -8,7 +8,9 @@ data class RobotState(
     val batteryPercentage: Int = 100,
     val mode: RobotMode = RobotMode.DOCK,
     val isDustbinClean: Boolean = true,
-    val errorCode: Int = 0
+    val errorCode: Int = 0,
+    val hasCurrentStatus: Boolean = true,
+    val supportsDock: Boolean = true
 ) {
     init {
         require(batteryPercentage in 0..100) {

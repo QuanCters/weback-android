@@ -14,6 +14,7 @@ import com.weback.robot.domain.model.RobotCommand
 import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.protocol.RobotTransport
+import com.weback.robot.protocol.SimulatorRobotTransport
 import com.weback.robot.protocol.dashboardCommandSession
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -52,7 +53,8 @@ data class RobotUiState(
     val statusSummary: String = "Simulator Active (Offline)",
     val commandState: CommandExecutionState = CommandExecutionState.Idle,
     val busyConflictNotice: String? = null,
-    val controls: ControlAvailability = ControlAvailability.from(RobotState(), CommandExecutionState.Idle)
+    val controls: ControlAvailability = ControlAvailability.from(RobotState(), CommandExecutionState.Idle),
+    val hasCurrentStatus: Boolean = true
 )
 
 /**
@@ -118,9 +120,19 @@ class DashboardViewModel(
         val commandSession = session
         val submittingOwner = worker
         val job = scope.launch(dispatchers.main) {
+            if (!commandSession.prepareDispatch(submittingOwner, command, commandId, clock.elapsedMs()) { robotTransport.robotState.value }) {
+                refresh()
+                return@launch
+            }
             try {
                 val result = withTimeout(commandTimeoutMs) {
-                    robotTransport.sendCommand(command, commandId) { commandSession.accept(submittingOwner, commandId) }
+                    if (robotTransport is SimulatorRobotTransport) {
+                        robotTransport.submitIfOpen(command) ?: CommandResult.Rejected(
+                            CommandRejectionReason.INVALID_TRANSITION, "Current simulator status is unavailable."
+                        )
+                    } else {
+                        robotTransport.sendCommand(command, commandId) { commandSession.accept(submittingOwner, commandId) }
+                    }
                 }
                 settleCommandResult(command, commandId, result)
             } catch (timeout: TimeoutCancellationException) {
@@ -177,6 +189,7 @@ class DashboardViewModel(
             isSimulator = true,
             appVersion = appVersion,
             errorCode = robotState.errorCode,
+            hasCurrentStatus = robotState.hasCurrentStatus,
             isFault = robotState.isFault,
             statusSummary = summary,
             commandState = commandState,
