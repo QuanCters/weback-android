@@ -80,6 +80,7 @@ fun DashboardScreen(
     onOpenLocalMap: (() -> Unit)? = null,
     schedulePanel: (@Composable () -> Unit)? = null,
     selectedDeviceId: String? = null,
+    dashboardVisible: Boolean = true,
     settings: @Composable () -> Unit = {}
 ) {
     Scaffold(
@@ -157,7 +158,7 @@ fun DashboardScreen(
                     }
                 }
                 schedulePanel?.invoke()
-                CleaningHistoryPanel(selectedDeviceId)
+                CleaningHistoryPanel(selectedDeviceId, handleBack = dashboardVisible)
                 Spacer(modifier = Modifier.height(8.dp))
             }
         }
