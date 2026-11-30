@@ -1,5 +1,7 @@
 package com.weback.robot.ui.screens
 
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
@@ -13,6 +15,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.weback.robot.core.MonotonicClock
 import com.weback.robot.domain.model.CommandResult
 import com.weback.robot.domain.model.ControlAvailability
+import com.weback.robot.domain.model.RobotCommand
 import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.testutils.TestDispatcherProvider
@@ -25,6 +28,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -33,6 +37,45 @@ import org.junit.runner.RunWith
 @OptIn(ExperimentalCoroutinesApi::class)
 class DashboardCommandOutcomeScreenTest {
     @get:Rule val compose = createComposeRule()
+
+    @Test fun cleaningControlsSendOneCorrelatedCommandPerTapThroughResume() {
+        val scheduler = TestCoroutineScheduler()
+        val dispatcher = StandardTestDispatcher(scheduler)
+        val scope = CoroutineScope(SupervisorJob() + dispatcher)
+        val transport = AcceptanceFixture()
+        try {
+            val vm = DashboardViewModel(transport, TestDispatcherProvider(dispatcher),
+                scope, MonotonicClock { scheduler.currentTime })
+            compose.setContent { DashboardScreen(viewModel = vm) }
+            val buttonSteps = listOf(
+                Triple("btn_clean", RobotCommand.CLEAN, RobotMode.CLEAN),
+                Triple("btn_pause", RobotCommand.PAUSE, RobotMode.PAUSED),
+                Triple("btn_resume", RobotCommand.RESUME, RobotMode.CLEAN)
+            )
+            val expectedCalls = mutableListOf<Pair<Long, RobotCommand>>()
+            val mode = compose.onNodeWithTag("robot_mode_text")
+            var previous = RobotMode.DOCK
+            for ((index, step) in buttonSteps.withIndex()) {
+                val (button, command, reported) = step
+                val id = index + 1L
+                compose.onNodeWithTag(button).performScrollTo().assertIsEnabled().performClick()
+                scheduler.runCurrent()
+                expectedCalls += id to command
+                assertEquals(expectedCalls, transport.calls)
+                mode.performScrollTo().assertTextEquals(previous.name)
+                compose.onNodeWithTag("command_status_banner").performScrollTo()
+                    .assertTextContains("Transport accepted ${command.name} (#$id). Awaiting confirmation.")
+                transport.replies[index].complete(CommandResult.Acknowledged(RobotState(mode = reported)))
+                scheduler.runCurrent()
+                mode.performScrollTo().assertTextEquals(reported.name)
+                previous = reported
+            }
+            assertEquals(expectedCalls, transport.calls)
+        } finally {
+            scope.cancel()
+            scheduler.runCurrent()
+        }
+    }
 
     @Test fun cleanClickShowsAcceptanceThenUncertaintyAtDeadline() {
         val scheduler = TestCoroutineScheduler()
