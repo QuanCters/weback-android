@@ -202,7 +202,7 @@ fun MapScreen(
                         LocalMapConnectionState.ERROR -> true
                         else -> false
                     }
-                    MapRegion(uiState.currentSnapshot, mapHeight, retainedFrame)
+                    MapRegion(uiState.currentSnapshot, mapHeight, retainedFrame, twoPane)
                 }
             }
             val details: @Composable () -> Unit = {
@@ -224,7 +224,7 @@ fun MapScreen(
                 Row(body) {
                     Column(Modifier.weight(1.6f)) {
                         dock()
-                        MapScrollColumn(Modifier.weight(1f)) { map() }
+                        MapScrollColumn(Modifier.weight(1f), verticalPadding = 0.dp) { map() }
                     }
                     Column(Modifier.weight(1f)) {
                         MapScrollColumn(Modifier.weight(1f)) { details() }
@@ -248,10 +248,14 @@ fun MapScreen(
 private val LocalControlColumnLimit = staticCompositionLocalOf { Int.MAX_VALUE }
 
 @Composable
-private fun MapScrollColumn(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
+private fun MapScrollColumn(
+    modifier: Modifier,
+    verticalPadding: Dp = 12.dp,
+    content: @Composable ColumnScope.() -> Unit
+) {
     Column(
         modifier.fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = 16.dp, vertical = verticalPadding)
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         content = content
@@ -367,7 +371,7 @@ private fun ObsReservedSlot() {
 }
 
 @Composable
-private fun MapRegion(snapshot: RasterSnapshot?, mapHeight: Dp, retainedFrame: Boolean) {
+private fun MapRegion(snapshot: RasterSnapshot?, mapHeight: Dp, retainedFrame: Boolean, twoPane: Boolean) {
     // Keep an explicit gesture selection across rotation, but start in page mode after process death.
     val interactionSaver = remember {
         val processStart = android.os.Process.getStartElapsedRealtime()
@@ -382,8 +386,8 @@ private fun MapRegion(snapshot: RasterSnapshot?, mapHeight: Dp, retainedFrame: B
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = if (twoPane) 0.dp else 12.dp),
+            verticalArrangement = Arrangement.spacedBy(if (twoPane) 0.dp else 8.dp)
         ) {
             Text(
                 text = stringResource(id = R.string.local_map_canvas_title),
@@ -644,11 +648,13 @@ internal fun FitRow(controls: List<MapControl>) {
     val density = LocalDensity.current
     val style = MaterialTheme.typography.labelLarge
     val labels = controls.map { it.label }
-    val measuredWidth = remember(labels, measurer, density, style) {
+    val labelWidth = remember(labels, measurer, density, style) {
         val pixels = labels.maxOf { measurer.measure(it, style, softWrap = false).size.width }
-        with(density) { pixels.toDp() } + horizontalPadding * 2
+        with(density) { pixels.toDp() }
     }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val measuredWidth = labelWidth + horizontalPadding * 2
+        val fittedPadding = ((maxWidth - labelWidth) / 2).coerceIn(0.dp, horizontalPadding)
         val maxColumns = minOf(controls.size, LocalControlColumnLimit.current)
         val columns = (maxColumns downTo 1).firstOrNull { count ->
             measuredWidth * count + spacing * (count - 1) <= maxWidth
@@ -663,7 +669,7 @@ internal fun FitRow(controls: List<MapControl>) {
                     for (control in row) {
                         val modifier = Modifier.weight(1f).widthIn(min = minWidth)
                             .heightIn(min = 48.dp).testTag(control.tag)
-                        val padding = PaddingValues(horizontal = horizontalPadding, vertical = 8.dp)
+                        val padding = PaddingValues(horizontal = fittedPadding, vertical = 8.dp)
                         if (control.filled) {
                             Button(onClick = control.onClick, enabled = control.enabled,
                                 modifier = modifier, contentPadding = padding) { Text(control.label) }
