@@ -226,7 +226,8 @@ private fun SourceStateDock(
 ) {
     val fontScale = LocalDensity.current.fontScale
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("source_state_dock")) {
-        val stackStop = maxWidth <= 320.dp || fontScale >= 1.3f
+        val compact = maxWidth <= 320.dp
+        val stackStop = compact || fontScale >= 1.3f
         val stop: @Composable (Modifier) -> Unit = { modifier ->
             OutlinedButton(
                 onClick = onStop,
@@ -255,7 +256,7 @@ private fun SourceStateDock(
                 if (showStop && !stackStop) stop(Modifier)
             }
             if (showStop && stackStop) {
-                val fullWidth = fontScale >= 2f || maxWidth <= 320.dp
+                val fullWidth = fontScale >= 2f || compact
                 stop(if (fullWidth) Modifier.fillMaxWidth() else Modifier.align(Alignment.End))
             }
             Text(
@@ -478,8 +479,7 @@ private fun LiveLanControlsCard(
             }
             FitRow(listOf(
                 MapControl(stringResource(R.string.action_live_connect), "btn_live_connect", uiState.canConnectLive, filled = true, onClick = onStartLiveSession),
-                MapControl("Reconnect", "btn_live_reconnect", uiState.canReconnectLive, filled = true, onClick = onReconnectLiveSession),
-                MapControl("Stop Live", "btn_live_stop", uiState.canStopLive, onClick = onStopLiveSession)
+                MapControl(stringResource(R.string.action_live_reconnect), "btn_live_reconnect", uiState.canReconnectLive, filled = true, onClick = onReconnectLiveSession)
             ))
         }
     }
