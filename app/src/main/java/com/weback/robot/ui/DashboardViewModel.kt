@@ -77,15 +77,18 @@ class DashboardViewModel(
     private val session = robotTransport.dashboardCommandSession().also {
         it.observe { robotTransport.robotState.value }
     }
+    internal val simulatorSettingsSource: SimulatorRobotTransport?
+        get() = robotTransport as? SimulatorRobotTransport
+
     private val worker = Any()
-    private val _uiState = MutableStateFlow(session.state.value.let { buildUiState(it.robot, it.command, it.notice) })
+    private val _uiState = MutableStateFlow(session.state.value.let { buildUiState(it.robot, it.command, it.notice, it.reserved) })
     val uiState: StateFlow<RobotUiState> = _uiState.asStateFlow()
 
     // Intent callers and cancellation cleanup can read their projection synchronously.
     @Synchronized
     private fun refresh() {
         val latest = session.state.value
-        _uiState.value = buildUiState(latest.robot, latest.command, latest.notice)
+        _uiState.value = buildUiState(latest.robot, latest.command, latest.notice, latest.reserved)
     }
 
     init {
@@ -127,7 +130,7 @@ class DashboardViewModel(
             try {
                 val result = withTimeout(commandTimeoutMs) {
                     if (robotTransport is SimulatorRobotTransport) {
-                        robotTransport.submitIfOpen(command) ?: CommandResult.Rejected(
+                        robotTransport.submitOwnedIfOpen(command, submittingOwner, commandId) ?: CommandResult.Rejected(
                             CommandRejectionReason.INVALID_TRANSITION, "Current simulator status is unavailable."
                         )
                     } else {
@@ -173,7 +176,8 @@ class DashboardViewModel(
     private fun buildUiState(
         robotState: RobotState,
         commandState: CommandExecutionState,
-        busyConflictNotice: String?
+        busyConflictNotice: String?,
+        reserved: Boolean
     ): RobotUiState {
         val summary = if (robotState.isFault) {
             "Simulator Fault (Error ${robotState.errorCode}) — Offline"
@@ -194,7 +198,7 @@ class DashboardViewModel(
             statusSummary = summary,
             commandState = commandState,
             busyConflictNotice = busyConflictNotice,
-            controls = ControlAvailability.from(robotState, commandState)
+            controls = if (reserved) ControlAvailability.ALL_DISABLED else ControlAvailability.from(robotState, commandState)
         )
     }
 

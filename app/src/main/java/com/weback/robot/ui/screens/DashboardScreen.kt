@@ -79,7 +79,8 @@ fun DashboardScreen(
     unresolvedCleanupNotice: String? = null,
     onOpenLocalMap: (() -> Unit)? = null,
     schedulePanel: (@Composable () -> Unit)? = null,
-    selectedDeviceId: String? = null
+    selectedDeviceId: String? = null,
+    settings: @Composable () -> Unit = {}
 ) {
     Scaffold(
         topBar = {
@@ -134,6 +135,7 @@ fun DashboardScreen(
                 TelemetryCard(uiState = uiState)
                 ControlsCard(uiState = uiState, onIntent = onIntent)
                 CommandFeedbackCard(uiState = uiState, onIntent = onIntent)
+                settings()
                 if (onOpenPilotSheet != null) {
                     OutlinedButton(
                         onClick = onOpenPilotSheet,
