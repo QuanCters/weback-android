@@ -1101,7 +1101,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Preserve exact zero independently of exponent after numeric syntax validation and rerun both variant matrices.",
+      "next_action": "Reconcile independent review of 0ac87b6 for local integration.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -1214,7 +1214,13 @@
             "hold": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-91e7a0f-review.md",
             "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-zero-d2d9115-red-failed-xml",
             "regression": "onlyExactBatteryIntegersAreReported",
-            "red_candidate": "d2d91150ff331cf66e90a690e911fed0edea5158"
+            "red_candidate": "d2d91150ff331cf66e90a690e911fed0edea5158",
+            "candidate": "0ac87b6bd534c7e69b012ec7e642026fe39a5991",
+            "reports": [
+              "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-zero-0ac87b6-Debug.json",
+              "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-zero-0ac87b6-Pilot.json"
+            ],
+            "disposition": "GREEN_PENDING_REVIEW"
           }
         }
       },
@@ -3307,7 +3313,12 @@
       "root_cause": "Decimal construction rejects an out-of-range exponent before recognizing a zero significand.",
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-zero-d2d9115-red-failed-xml",
       "regression": "OkHttpDeviceInventoryGatewayTest.onlyExactBatteryIntegersAreReported",
-      "status": "RED_CONFIRMED"
+      "status": "FIXED_BRANCH_REVIEW_PENDING",
+      "fix": "0ac87b6bd534c7e69b012ec7e642026fe39a5991",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-zero-0ac87b6-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-zero-0ac87b6-Pilot.json"
+      ]
     }
   ],
   "approval_register": "approval-register.md",
