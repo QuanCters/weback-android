@@ -29,6 +29,7 @@ import com.weback.robot.domain.pilot.PilotEmergencyDisconnectResult
 import com.weback.robot.domain.pilot.PilotFieldObservation
 import com.weback.robot.domain.pilot.PilotModeState
 import com.weback.robot.domain.pilot.PilotOperation
+import com.weback.robot.domain.pilot.PilotTelemetrySource
 import com.weback.robot.domain.pilot.ReadOnlyPilotGuard
 import com.weback.robot.domain.pilot.ReadOnlyTelemetrySnapshot
 import com.weback.robot.domain.pilot.RuntimeAppIdentity
@@ -1106,6 +1107,7 @@ internal fun observedSnapshot(
         source = fields?.source,
         batteryReceiptMs = fields?.battery?.receivedAtElapsedMs,
         modeReceiptMs = fields?.mode?.receivedAtElapsedMs,
-        errorReceiptMs = fields?.error?.receivedAtElapsedMs
+        errorReceiptMs = fields?.error?.receivedAtElapsedMs,
+        cleaning = fields?.takeIf { it.source == PilotTelemetrySource.OFFLINE_FIXTURE }?.cleaning
     )
 }
