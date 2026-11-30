@@ -85,7 +85,9 @@ class UnavailableLocateTest {
                 tapLocateTwice()
                 assertEquals(0, streams.get())
                 ui.onNodeWithTag("input_live_target_ip").performScrollTo().performTextInput("192.168.1.77")
+                ui.runOnIdle { scheduler.runCurrent() }
                 ui.onNodeWithTag("checkbox_live_confirm").performScrollTo().performClick()
+                ui.runOnIdle { scheduler.runCurrent() }
                 ui.onNodeWithTag("btn_live_connect").performScrollTo().assertIsEnabled().performClick()
                 ui.runOnIdle { scheduler.runCurrent() }
                 assertEquals(1, streams.get())
