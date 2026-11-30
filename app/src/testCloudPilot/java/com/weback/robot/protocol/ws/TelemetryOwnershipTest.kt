@@ -31,7 +31,11 @@ class TelemetryOwnershipTest {
     private class FixtureSocket(val handshake: Request, val listener: WebSocketListener) : WebSocket {
         override fun request() = handshake
         override fun queueSize() = 0L
-        override fun close(code: Int, reason: String?) = true
+        val closeCodes = mutableListOf<Int>()
+        override fun close(code: Int, reason: String?): Boolean {
+            closeCodes += code
+            return true
+        }
         override fun cancel() = Unit
         var allowedTestMessage: String? = null
         override fun send(text: String): Boolean {
@@ -78,6 +82,36 @@ class TelemetryOwnershipTest {
             sockets.last().open()
         }
         override fun close() = transport.close()
+    }
+
+    @Test fun peerCloseWithoutStatusReceivesNormalAcknowledgement() = runTest {
+        ListenerFixture(testScheduler).use { f ->
+            val socket = f.sockets.single()
+            socket.listener.onClosing(socket, 1005, "")
+            assertEquals(listOf(1000), socket.closeCodes)
+            socket.listener.onClosed(socket, 1005, "")
+            testScheduler.advanceTimeBy(200L)
+            testScheduler.runCurrent()
+            assertEquals(ConnectionState.Disconnected(), f.transport.connectionState.value)
+            assertEquals(1, f.sockets.size)
+        }
+    }
+
+    @Test fun supersededPeerCloseAcknowledgesOnlyItsOwnSocket() = runTest {
+        ListenerFixture(testScheduler).use { f ->
+            val old = f.sockets.single()
+            f.connect(2L)
+            val current = f.sockets.last()
+            val previousCloses = old.closeCodes.toList()
+            val connection = f.transport.connectionState.value
+            old.listener.onClosing(old, 1005, "")
+            old.listener.onClosed(old, 1005, "")
+            assertEquals(previousCloses + 1000, old.closeCodes)
+            assertEquals(emptyList<Int>(), current.closeCodes)
+            assertEquals(connection, f.transport.connectionState.value)
+            current.listener.onClosing(current, 1001, "Leaving")
+            assertEquals(listOf(1001), current.closeCodes)
+        }
     }
 
     @Test fun cleanCloseDuringReceiptFencesTheOldListenerUntilExplicitReconnect() = runTest {
