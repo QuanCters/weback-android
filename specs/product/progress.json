@@ -366,7 +366,7 @@
       "candidate_sha": "c60182a816d1af7bce46bf543753a8f75cc39d03",
       "tests": [],
       "blockers": [],
-      "next_action": "Implement independently measured enlarged-landscape pane headers, verify the three native states and impacted matrix, then obtain independent review.",
+      "next_action": "Measure scrollable control target, empty map on background and rotation, and the session-limit portrait dock. Keep bb628dd outside integration.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -627,7 +627,7 @@
           "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-pane-headers-bb628dd.json",
           "candidate": "bb628dde49db55fae5d29cabdd44899f0d8c1778",
           "header_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-pane-headers-1a01ca3-red-failed-xml",
-          "review": "PENDING",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-bb628dd-review.md",
           "matrix": {
             "Debug": {
               "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-headers-bb628dd-Debug.json",
@@ -644,7 +644,8 @@
               "passed": 67,
               "preserved": 65
             }
-          }
+          },
+          "disposition": "REVIEW_HOLD"
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
@@ -925,7 +926,8 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-observing-0cb78d6-Pilot.json"
           ],
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3a0a71b.json"
-        }
+        },
+        "criteria_beac112": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-beac112-criteria.md"
       }
     },
     {
@@ -1134,7 +1136,17 @@
           ],
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3a0a71b.json"
         },
-        "criteria_0e4df82": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-0e4df82-criteria.md"
+        "criteria_0e4df82": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-0e4df82-criteria.md",
+        "inventory_battery_literals": {
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-battery-cd202fc-red-failed-xml",
+          "candidate": "e2f8a9ec251e43bea80656d7804329893dcdb226",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-inventory-e2f8a9e-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-inventory-e2f8a9e-Pilot.json"
+          ],
+          "review": "PENDING",
+          "disposition": "FOCUSED_GREEN"
+        }
       },
       "integration_sha": "3a0a71b0e04d6db28f58e64bd9178638ee4f4d82"
     },
@@ -2229,42 +2241,51 @@
     },
     {
       "id": "WB-024",
-      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "implementation": "RECONCILING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
       "blockers": [],
-      "next_action": "Reconcile existing implementation and applicable evidence",
+      "next_action": "Implement the separately scoped synthetic fixture and negative controls from the criterion audit. Target protocol and physical authorization remain outstanding.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "validation": {
+        "criteria_beac112": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-026-beac112-criteria.md"
+      }
     },
     {
       "id": "WB-025",
-      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "implementation": "RECONCILING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
       "blockers": [],
-      "next_action": "Reconcile existing implementation and applicable evidence",
+      "next_action": "Implement the separately scoped synthetic fixture and negative controls from the criterion audit. Target protocol and physical authorization remain outstanding.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "validation": {
+        "criteria_beac112": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-026-beac112-criteria.md"
+      }
     },
     {
       "id": "WB-026",
-      "implementation": "NOT_STARTED_IN_THIS_PACK",
+      "implementation": "RECONCILING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
       "blockers": [],
-      "next_action": "Reconcile existing implementation and applicable evidence",
+      "next_action": "Implement the separately scoped synthetic fixture and negative controls from the criterion audit. Target protocol and physical authorization remain outstanding.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "validation": {
+        "criteria_beac112": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-026-beac112-criteria.md"
+      }
     },
     {
       "id": "WB-027",
