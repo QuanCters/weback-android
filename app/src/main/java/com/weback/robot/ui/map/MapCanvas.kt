@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.weback.robot.R
 import com.weback.robot.domain.map.RasterSnapshot
@@ -75,6 +76,7 @@ internal fun RasterSnapshot.toGrayscaleImageBitmap(): ImageBitmap {
 fun MapCanvas(
     snapshot: RasterSnapshot?,
     modifier: Modifier = Modifier,
+    mapHeight: Dp = 240.dp,
     onBitmapCreatedForGeneration: ((Long) -> Unit)? = null
 ) {
     var scale by remember { mutableFloatStateOf(1.0f) }
@@ -98,7 +100,7 @@ fun MapCanvas(
             color = MaterialTheme.colorScheme.surfaceVariant,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(240.dp)
+                .height(mapHeight)
         ) {
             if (snapshot == null || cachedBitmap == null) {
                 Box(

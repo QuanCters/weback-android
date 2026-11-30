@@ -2,6 +2,7 @@ package com.weback.robot.ui.map
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,16 +32,19 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.weback.robot.R
+import com.weback.robot.domain.map.RasterSnapshot
 import com.weback.robot.app.local.LocalMapConnectionState
 import com.weback.robot.app.local.SyntheticReplayPlaybackState
 
@@ -135,53 +139,71 @@ fun MapScreen(
         },
         modifier = modifier.fillMaxSize()
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            StatusTruthfulnessCard(uiState = uiState)
-
-            if (uiState.supportsLiveLan) {
-                LiveLanControlsCard(
-                    uiState = uiState,
-                    onTargetHostChanged = onTargetHostChanged,
-                    onToggleTargetConfirmed = onToggleTargetConfirmed,
-                    onStartLiveSession = onStartLiveSession,
-                    onReconnectLiveSession = onReconnectLiveSession,
-                    onStopLiveSession = onStopLiveSession
-                )
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val fontScale = LocalDensity.current.fontScale
+            val dockHeight = when {
+                fontScale >= 2f -> 184.dp
+                fontScale >= 1.3f -> 96.dp
+                else -> 64.dp
             }
-
-            SyntheticReplayControlsCard(
-                uiState = uiState,
-                onPlayOrResume = onPlayOrResume,
-                onPauseReplay = onPauseReplay,
-                onRestartReplay = onRestartReplay
-            )
-
-            Card(
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth()
+            val mapHeight = if (maxWidth > maxHeight) {
+                (maxHeight - 56.dp - 88.dp - 56.dp).coerceAtLeast(180.dp)
+            } else {
+                val scrollableHeight = maxHeight - 64.dp - dockHeight - 48.dp
+                (scrollableHeight * 0.45f).coerceAtLeast(240.dp)
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Column(
-                    modifier = Modifier.padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = stringResource(id = R.string.local_map_canvas_title),
-                        style = MaterialTheme.typography.titleMedium
+                MapRegion(uiState.currentSnapshot, mapHeight)
+
+                if (uiState.supportsLiveLan) {
+                    LiveLanControlsCard(
+                        uiState = uiState,
+                        onTargetHostChanged = onTargetHostChanged,
+                        onToggleTargetConfirmed = onToggleTargetConfirmed,
+                        onStartLiveSession = onStartLiveSession,
+                        onReconnectLiveSession = onReconnectLiveSession,
+                        onStopLiveSession = onStopLiveSession
                     )
-                    MapCanvas(snapshot = uiState.currentSnapshot)
                 }
+
+                SyntheticReplayControlsCard(
+                    uiState = uiState,
+                    onPlayOrResume = onPlayOrResume,
+                    onPauseReplay = onPauseReplay,
+                    onRestartReplay = onRestartReplay
+                )
+
+                StatusTruthfulnessCard(uiState = uiState)
+                UnsupportedCapabilitiesCard()
+
+                Spacer(modifier = Modifier.height(8.dp))
             }
+        }
+    }
+}
 
-            UnsupportedCapabilitiesCard()
-
-            Spacer(modifier = Modifier.height(8.dp))
+@Composable
+private fun MapRegion(snapshot: RasterSnapshot?, mapHeight: Dp) {
+    Card(
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = stringResource(id = R.string.local_map_canvas_title),
+                style = MaterialTheme.typography.titleMedium
+            )
+            MapCanvas(snapshot = snapshot, mapHeight = mapHeight)
         }
     }
 }
