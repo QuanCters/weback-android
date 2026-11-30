@@ -5,6 +5,9 @@ import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -48,7 +51,9 @@ class WorkspaceAccessibilityTest {
             ActivityScenario.launch(MainActivity::class.java).use { activity ->
                 activity.onActivity { assertEquals(scale, it.resources.configuration.fontScale, 0f) }
                 checkLabel("Simulator Mode (Offline)", scroll = false)
-                for (label in listOf("Clean", "Apply Suction power", "Add schedule", "View sample history")) {
+                checkLabel("Clean", ancestor = "btn_clean")
+                ui.onNodeWithTag("btn_clean").assertHasClickAction().assertTextEquals("Clean")
+                for (label in listOf("Apply Suction power", "Add schedule", "View sample history")) {
                     checkLabel(label)
                     ui.onNodeWithText(label).assertHasClickAction()
                 }
@@ -79,14 +84,16 @@ class WorkspaceAccessibilityTest {
         }
     }
 
-    private fun checkLabel(label: String, scroll: Boolean = true) {
-        val text = ui.onNodeWithText(label, useUnmergedTree = true)
+    private fun checkLabel(label: String, scroll: Boolean = true, ancestor: String? = null) {
+        val match = hasText(label)
+        val text = ui.onNode(if (ancestor == null) match else match and hasAnyAncestor(hasTestTag(ancestor)),
+            useUnmergedTree = true)
         if (scroll) text.performScrollTo()
         text.assertIsDisplayed().assertTextEquals(label)
         val layouts = mutableListOf<TextLayoutResult>()
         text.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         val layout = layouts.single()
-        assertFalse("$label overflows its text layout", layout.hasVisualOverflow)
+        assertFalse("$label overflows ${layout.size}, paragraph ${layout.multiParagraph.width} × ${layout.multiParagraph.height}, constraints ${layout.layoutInput.constraints}, lines ${layout.lineCount}", layout.hasVisualOverflow)
         val visible = text.fetchSemanticsNode().boundsInRoot
         assertTrue("$label clipped to $visible from ${layout.size}",
             visible.width + 1 >= layout.size.width && visible.height + 1 >= layout.size.height)
