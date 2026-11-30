@@ -1,6 +1,8 @@
 package com.weback.robot.ui.map
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -93,6 +95,16 @@ class UncalibratedCleaningMetricsTest {
                 contentDescription = "Cleaning progress (%):"
                 stateDescription = "34"
             })
+        }
+        assertTrue(screenShowsEstimate())
+    }
+
+    @Test fun visibleMetricAndValueStayAdjacentDespiteAnAccessibilityLabel() {
+        screen.setContent {
+            Column {
+                Text("Cleaning progress (%):", Modifier.semantics { contentDescription = "Cleaning progress" })
+                Text("34")
+            }
         }
         assertTrue(screenShowsEstimate())
     }
