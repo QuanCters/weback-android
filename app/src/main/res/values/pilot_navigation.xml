@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pilot_nav_entry_mock">Pilot Readiness (Offline / Mock)</string>
+    <string name="pilot_nav_entry_live">Pilot Readiness (Offline / Live Review)</string>
+    <string name="pilot_nav_title">Read-Only Pilot Readiness</string>
+    <string name="pilot_nav_close">Close</string>
+    <string name="pilot_nav_start_mock">Start Offline Mock Pilot (Synthetic Fixture)</string>
+    <string name="pilot_nav_start_short_mock">Start 1-Min Offline Mock Expiry Test (No Network)</string>
+    <string name="pilot_nav_review_live">Review Live Pilot Authorization</string>
+    <string name="pilot_nav_mock_badge">OFFLINE / MOCK PILOT WORKFLOW — SYNTHETIC FIXTURES ONLY (NO NETWORK)</string>
+    <string name="pilot_nav_pilot_offline_badge">PILOT BUILD (%1$s) — OFFLINE DEFAULT / SYNTHETIC MOCK WORKFLOW ONLY</string>
+    <string name="pilot_nav_pilot_live_badge">PILOT BUILD (%1$s) — CONTROLLED AUTH &amp; SINGLE INVENTORY (ZERO WS)</string>
+</resources>

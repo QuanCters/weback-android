@@ -253,7 +253,7 @@ fun PilotReadinessSheet(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Read-Only Pilot Readiness",
+                text = stringResource(R.string.pilot_nav_title),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleLarge
             )
@@ -265,7 +265,7 @@ fun PilotReadinessSheet(
                 },
                 modifier = Modifier.testTag("btn_pilot_close_sheet")
             ) {
-                Text("Close")
+                Text(stringResource(R.string.pilot_nav_close))
             }
         }
 
@@ -280,7 +280,7 @@ fun PilotReadinessSheet(
                     .fillMaxWidth()
                     .testTag("btn_start_mock_pilot")
             ) {
-                Text("Start Offline Mock Pilot (Synthetic Fixture)")
+                Text(stringResource(R.string.pilot_nav_start_mock))
             }
             if (onStartShortMockPilot != null) {
                 OutlinedButton(
@@ -289,7 +289,7 @@ fun PilotReadinessSheet(
                         .fillMaxWidth()
                         .testTag("btn_start_short_mock_pilot")
                 ) {
-                    Text("Start 1-Min Offline Mock Expiry Test (No Network)")
+                    Text(stringResource(R.string.pilot_nav_start_short_mock))
                 }
             }
         }
@@ -342,7 +342,7 @@ fun PilotReadinessSheet(
                     .fillMaxWidth()
                     .testTag("btn_open_live_auth_review")
             ) {
-                Text("Review Live Pilot Authorization")
+                Text(stringResource(R.string.pilot_nav_review_live))
             }
         }
 
