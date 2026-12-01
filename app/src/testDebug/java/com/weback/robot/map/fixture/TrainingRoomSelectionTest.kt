@@ -1,6 +1,7 @@
 package com.weback.robot.map.fixture
 
 import android.os.Looper
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -17,6 +18,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 import java.time.Duration
 
 @RunWith(AndroidJUnit4::class)
@@ -26,6 +28,40 @@ class TrainingRoomSelectionTest {
     private fun openRooms() = ui.onNodeWithText("Training rooms").performScrollTo().performClick()
 
     private fun transport() = (ui.activity.application as WeBackApplication).container.robotTransport as SimulatorRobotTransport
+
+    @Test @Config(qualifiers = "he-ldrtl-w360dp-h780dp-port-mdpi")
+    fun rtlDragSelectsTheRoomWhoseLabelWasTouched() {
+        openRooms()
+        val roomA = ui.onNodeWithText("Room A").assertIsDisplayed()
+        val roomB = ui.onNodeWithText("Room B").assertIsDisplayed()
+        assertTrue("Fixture must lay Room A to the right of B",
+            roomA.fetchSemanticsNode().boundsInRoot.center.x > roomB.fetchSemanticsNode().boundsInRoot.center.x)
+        for (room in listOf("Room A", "Room B")) {
+            ui.onNodeWithText(room).performTouchInput {
+                swipe(Offset(width * 0.2f, center.y), Offset(width * 0.8f, center.y), 300L)
+            }
+            ui.onNodeWithText("Confirm $room on Training map A").assertIsEnabled()
+            ui.onNodeWithText("Training requests: 0").assertExists()
+            ui.onNodeWithText("Cancel selection").performClick()
+        }
+        assertFalse(transport().commandSession.state.value.reserved)
+    }
+
+    @Test fun savedCancelCannotDiscardANewerRoomPreview() {
+        openRooms()
+        ui.onNodeWithText("Room A").performClick()
+        val cancel = ui.onNodeWithText("Cancel selection")
+        val old = requireNotNull(cancel.fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        ui.onNodeWithText("Room B").performClick()
+        val expanded = ui.onNodeWithText("Confirm Room A, Room B on Training map A")
+        expanded.assertIsEnabled()
+        ui.runOnIdle { old() }
+        expanded.assertIsEnabled()
+        cancel.performClick()
+        expanded.assertDoesNotExist()
+        ui.onNodeWithText("Training requests: 0").assertExists()
+        assertFalse(transport().commandSession.state.value.reserved)
+    }
 
     @Test fun retainedRoomConfirmationCannotSubmitAnExpandedSelection() {
         openRooms()
