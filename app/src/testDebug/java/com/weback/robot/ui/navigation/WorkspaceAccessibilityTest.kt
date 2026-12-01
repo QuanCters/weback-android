@@ -1,0 +1,207 @@
+package com.weback.robot.ui.navigation
+
+import android.graphics.Bitmap
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.weback.robot.MainActivity
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class WorkspaceAccessibilityTest {
+    @get:Rule val ui = createEmptyComposeRule()
+
+    @Test @Config(qualifiers = "w320dp-h640dp-port-mdpi")
+    fun compactPortrait() = checkWorkspace(1f)
+
+    @Test @Config(qualifiers = "w320dp-h640dp-port-mdpi")
+    fun compactPortraitWithEnlargedText() = checkWorkspace(2f)
+
+    @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")
+    fun compactLandscape() = checkWorkspace(1f)
+
+    @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")
+    fun compactLandscapeWithEnlargedText() = checkWorkspace(2f)
+
+    private fun checkWorkspace(scale: Float) {
+        val previous = RuntimeEnvironment.getFontScale()
+        RuntimeEnvironment.setFontScale(scale)
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { activity ->
+                activity.onActivity { assertEquals(scale, it.resources.configuration.fontScale, 0f) }
+                checkLabel("Simulator Mode (Offline)", scroll = false)
+                checkLabel("Clean", ancestor = "btn_clean")
+                ui.onNodeWithTag("btn_clean").assertHasClickAction().assertTextEquals("Clean")
+                for (label in listOf("Apply Suction power", "Add schedule", "View sample history")) {
+                    checkLabel(label)
+                    ui.onNodeWithText(label).assertHasClickAction()
+                }
+                ui.onNodeWithText("View sample history").performClick()
+                checkLabel("Source: in-memory fixture · Sample robot")
+                checkLabel("Close sample history")
+                ui.onNodeWithText("Close sample history").performClick()
+
+                ui.onNodeWithTag("btn_open_pilot_readiness").performScrollTo().performClick()
+                checkLabel("Start Offline Mock Pilot (Synthetic Fixture)")
+                ui.onNodeWithTag("btn_start_mock_pilot").assertHasClickAction()
+                checkLabel("Close")
+                ui.onNodeWithTag("btn_pilot_close_sheet").performClick()
+                ui.onNodeWithTag("pilot_mode_badge").assertDoesNotExist()
+
+                ui.onNodeWithTag("btn_open_local_map").performScrollTo().performClick()
+                ui.onNodeWithTag("btn_open_diagnostic_inspector").assertIsDisplayed().performClick()
+                for (label in listOf("Back to Map", "Copy summary", "Export details")) {
+                    checkLabel(label, scroll = false)
+                    ui.onNodeWithText(label).assertHasClickAction()
+                }
+                ui.onNodeWithText("Back to Map").performClick()
+                ui.onNodeWithTag("diagnostic_inspector_screen").assertDoesNotExist()
+                ui.onNodeWithTag("btn_back_to_simulator").assertIsDisplayed()
+            }
+        } finally {
+            RuntimeEnvironment.setFontScale(previous)
+        }
+    }
+
+    private fun checkLabel(label: String, scroll: Boolean = true, ancestor: String? = null) {
+        val match = hasText(label)
+        val text = ui.onNode(if (ancestor == null) match else match and hasAnyAncestor(hasTestTag(ancestor)),
+            useUnmergedTree = true)
+        if (scroll) text.performScrollTo()
+        assertVisibleText(text, label)
+    }
+
+    @OptIn(androidx.compose.ui.InternalComposeUiApi::class)
+    private fun assertVisibleText(text: SemanticsNodeInteraction, label: String) {
+        text.assertIsDisplayed().assertTextEquals(label)
+        val layouts = mutableListOf<TextLayoutResult>()
+        text.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val layout = layouts.single()
+        val node = text.fetchSemanticsNode()
+        val origin = node.positionInRoot
+        val visible = node.boundsInRoot
+        assertTrue("$label box ${layout.size} at $origin clipped to $visible",
+            origin.x + 0.5f >= visible.left && origin.y + 0.5f >= visible.top &&
+                origin.x + layout.size.width <= visible.right + 0.5f &&
+                origin.y + layout.size.height <= visible.bottom + 0.5f)
+        val ranges = (0 until layout.lineCount).map { line ->
+            assertTrue("$label line $line ellipsized", !layout.isLineEllipsized(line))
+            layout.getLineStart(line) until layout.getLineEnd(line, visibleEnd = true)
+        }
+        assertTrue("$label has undisplayed characters",
+            label.indices.all { label[it].isWhitespace() || ranges.any { range -> it in range } })
+
+        // Render the literal without a line limit. Compare its ink to the actual
+        // activity or dialog surface, including any draw-time clipping by ancestors.
+        val input = layout.layoutInput
+        val reference = TextMeasurer(input.fontFamilyResolver, input.density, input.layoutDirection)
+            .measure(label, style = input.style, softWrap = input.softWrap,
+                constraints = Constraints(maxWidth = input.constraints.maxWidth))
+        assertEquals("$label line count", reference.lineCount, layout.lineCount)
+        val w = layout.size.width
+        val h = layout.size.height
+        val expected = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        reference.multiParagraph.paint(androidx.compose.ui.graphics.Canvas(expected.asImageBitmap()), Color.White)
+        val actual = ui.runOnIdle {
+            val host = (node.root as ViewRootForTest).view
+            Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { image ->
+                val canvas = android.graphics.Canvas(image)
+                canvas.translate(-origin.x, -origin.y)
+                host.draw(canvas)
+            }
+        }
+        val surface = HashMap<Int, Int>()
+        var ink = 0
+        for (y in 0 until h) for (x in 0 until w) {
+            if (android.graphics.Color.alpha(expected.getPixel(x, y)) == 0) {
+                val pixel = actual.getPixel(x, y)
+                surface[pixel] = (surface[pixel] ?: 0) + 1
+            }
+        }
+        val background = surface.maxByOrNull { it.value }?.key
+        for (y in 0 until h) for (x in 0 until w) {
+            if (android.graphics.Color.alpha(expected.getPixel(x, y)) >= 192) {
+                ink++
+                assertTrue("$label missing ink at ($x,$y)", actual.getPixel(x,y) != background)
+            }
+        }
+        assertTrue("$label has no reference ink", ink > 0)
+    }
+
+    @Test fun visibilityOracleRejectsTruncationPaintClipsAndViewportEdges() {
+        ActivityScenario.launch(ComponentActivity::class.java).use { activity ->
+            activity.onActivity { host -> host.setContent {
+                Column(Modifier.background(Color.White)) {
+                    Text("Short", Modifier.testTag("short"), color = Color.Black)
+                    Text("Two\nlines", Modifier.testTag("wrapped"), color = Color.Black)
+                    for (overflow in listOf(TextOverflow.Clip, TextOverflow.Ellipsis)) {
+                        Text("Two\nlines", Modifier.testTag(overflow.toString()), color = Color.Black,
+                            maxLines = 1, overflow = overflow)
+                    }
+                    Text("gyp", Modifier.testTag("paint").drawWithContent {
+                        drawContent()
+                        drawRect(Color.White, Offset(0f, size.height * 0.5f), Size(size.width, size.height * 0.5f))
+                    }, color = Color.Black, fontSize = 22.sp)
+                    for ((tag, offset) in listOf("left" to (-10 to 0), "right" to (36 to 0),
+                        "top" to (0 to -12), "bottom" to (0 to 20))) {
+                        Box(Modifier.size(48.dp, 32.dp).clipToBounds()) {
+                            Text("Edge", Modifier.offset(offset.first.dp, offset.second.dp).testTag(tag), color = Color.Black)
+                        }
+                    }
+                }
+            } }
+            fun check(tag: String, label: String) = assertVisibleText(ui.onNodeWithTag(tag, useUnmergedTree = true), label)
+            check("short", "Short")
+            check("wrapped", "Two\nlines")
+            for (overflow in listOf(TextOverflow.Clip, TextOverflow.Ellipsis)) {
+                assertThrows(AssertionError::class.java) { check(overflow.toString(), "Two\nlines") }
+            }
+            assertThrows(AssertionError::class.java) { check("paint", "gyp") }
+            for (tag in listOf("left", "right", "top", "bottom")) {
+                assertThrows(AssertionError::class.java) { check(tag, "Edge") }
+            }
+        }
+    }
+}
