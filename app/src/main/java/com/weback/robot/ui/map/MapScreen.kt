@@ -703,7 +703,7 @@ private fun LiveLanControlsCard(
                 modifier = Modifier.testTag("local_live_isolation_disclosure")
             )
             Text(
-                text = "Cloud features are unavailable in the local viewer.",
+                text = stringResource(R.string.local_viewer_cloud_unavailable),
                 style = MaterialTheme.typography.bodySmall
             )
             OutlinedTextField(
@@ -718,7 +718,7 @@ private fun LiveLanControlsCard(
             )
             uiState.targetValidationError?.let { code ->
                 Text(
-                    text = "Invalid LAN IPv4 target ($code). Enter a canonical RFC1918 literal ending in .1-.254.",
+                    text = stringResource(R.string.local_viewer_invalid_target, code),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.testTag("local_live_target_error")

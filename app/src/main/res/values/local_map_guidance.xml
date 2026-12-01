@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_viewer_cloud_unavailable">Cloud features are unavailable in the local viewer.</string>
+    <string name="local_viewer_invalid_target">Invalid LAN IPv4 target (%1$s). Enter a canonical RFC1918 literal ending in .1-.254.</string>
+</resources>
