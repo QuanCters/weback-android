@@ -107,7 +107,10 @@ private fun RegionDialog(transport: SimulatorRobotTransport, fixture: TrainingRe
         if (!editing) return
         val corner = first
         if (!zone) editor.preview(RegionDraft.Spot(point))
-        else if (corner == null) { editor.cancel(); first = point }
+        else if (corner == null) {
+            editor.preview(null)
+            first = point
+        }
         else {
             editor.preview(RegionDraft.Rectangle(corner, point))
             first = null
@@ -142,7 +145,7 @@ private fun RegionDialog(transport: SimulatorRobotTransport, fixture: TrainingRe
                     RegionOutcome.Editing -> Unit
                 }
                 Row {
-                    TextButton(onClick = { if (first != null) first = null else editor.undo() }, enabled = editing) { Text("Undo") }
+                    TextButton(onClick = { first = null; editor.undo() }, enabled = editing) { Text("Undo") }
                     TextButton(onClick = ::clear, enabled = editing) { Text("Cancel draft") }
                 }
             }

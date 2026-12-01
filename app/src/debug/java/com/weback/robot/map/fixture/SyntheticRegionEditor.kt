@@ -65,7 +65,7 @@ internal class SyntheticRegionEditor(
         retire()
     }
 
-    @Synchronized fun preview(draft: RegionDraft) {
+    @Synchronized fun preview(draft: RegionDraft?) {
         if (closed || reservation != null || draft == current.value.draft) return
         current.value.draft?.let {
             if (previous.size == 32) previous.removeFirst()
@@ -147,8 +147,15 @@ internal class SyntheticRegionEditor(
     }
 
     @Synchronized fun close() {
+        if (closed) return
         closed = true
-        retire()
+        previous.clear()
+        val outcome = when {
+            dispatched -> RegionOutcome.Uncertain
+            current.value.outcome == RegionOutcome.Confirmed -> RegionOutcome.Confirmed
+            else -> RegionOutcome.Editing
+        }
+        finish(RegionEditorState(outcome = outcome))
     }
 
     private fun retire() {
