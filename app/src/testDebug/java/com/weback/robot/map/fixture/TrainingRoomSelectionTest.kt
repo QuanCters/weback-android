@@ -47,6 +47,45 @@ class TrainingRoomSelectionTest {
         assertFalse(transport().commandSession.state.value.reserved)
     }
 
+    @Test fun movingBelowTheSecondRoomKeepsOnlyTheFirstRoom() = checkDragPath(false, false)
+
+    @Test @Config(qualifiers = "he-ldrtl-w360dp-h780dp-port-mdpi")
+    fun movingBelowTheSecondRoomInRtlKeepsOnlyTheFirstRoom() = checkDragPath(true, false)
+
+    @Test fun crossingTheDividerBeforeTouchSlopIncludesTheDownRoom() = checkDragPath(false, true)
+
+    @Test @Config(qualifiers = "he-ldrtl-w360dp-h780dp-port-mdpi")
+    fun crossingTheDividerBeforeTouchSlopInRtlIncludesTheDownRoom() = checkDragPath(true, true)
+
+    private fun checkDragPath(rtl: Boolean, crossesDivider: Boolean) {
+        openRooms()
+        val roomA = ui.onNodeWithText("Room A").fetchSemanticsNode().boundsInRoot.center.x
+        val roomB = ui.onNodeWithText("Room B").fetchSemanticsNode().boundsInRoot.center.x
+        assertEquals(rtl, roomA > roomB)
+        ui.onNodeWithTag("training_room_regions").performTouchInput {
+            val direction = if (rtl) -1f else 1f
+            val nearA = center.x - 2f * direction
+            val insideA = center.x - width * 0.3f * direction
+            val insideB = center.x + width * 0.25f * direction
+            if (crossesDivider) {
+                down(Offset(nearA, center.y))
+                moveTo(Offset(center.x + 24f * direction, center.y))
+                moveTo(Offset(insideB, center.y))
+            } else {
+                down(Offset(insideA, center.y))
+                val nextX = center.x - width * 0.13f * direction
+                moveTo(Offset(nextX, center.y))
+                moveTo(Offset(nextX, height + 8f))
+                moveTo(Offset(insideB, height + 8f))
+            }
+            up()
+        }
+        val expected = if (crossesDivider) "Room A, Room B" else "Room A"
+        ui.onNodeWithText("Confirm $expected on Training map A").assertIsEnabled()
+        ui.onNodeWithText("Training requests: 0").assertExists()
+        assertFalse(transport().commandSession.state.value.reserved)
+    }
+
     @Test fun savedCancelCannotDiscardANewerRoomPreview() {
         openRooms()
         ui.onNodeWithText("Room A").performClick()
