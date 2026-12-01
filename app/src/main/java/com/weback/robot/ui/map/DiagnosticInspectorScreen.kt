@@ -75,28 +75,54 @@ internal fun DiagnosticInspectorScreen(
                 Column(Modifier.fillMaxSize()) {
                     Column(Modifier.fillMaxWidth().testTag("diagnostic_header")) {
                         Column(Modifier.fillMaxWidth().onSizeChanged { controlsHeight = it.height }) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                TextButton(onClick = onBack) { Text("Back to Map") }
-                                Text("Diagnostics", style = MaterialTheme.typography.titleLarge)
+                            val back: @Composable () -> Unit = { TextButton(onClick = onBack) { Text("Back to Map") } }
+                            val title: @Composable () -> Unit = { Text("Diagnostics", style = MaterialTheme.typography.titleLarge) }
+                            val facts: @Composable () -> Unit = {
+                                FlowRow(Modifier.fillMaxWidth().semantics {
+                                    contentDescription = "Diagnostics, $source, $connection, terminal reason $reason, " +
+                                        "${summary.mapCount} map frames, generation ${summary.sessionGeneration}"
+                                }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(source, Modifier.testTag("diagnostic_source_badge"))
+                                    Text(connection, Modifier.testTag("diagnostic_state_label"))
+                                }
+                                Text("Terminal reason", style = MaterialTheme.typography.labelMedium)
+                                Text(reason, Modifier.testTag("diagnostic_terminal_reason"), style = MaterialTheme.typography.headlineSmall)
                             }
-                            FlowRow(Modifier.fillMaxWidth().semantics {
-                                contentDescription = "Diagnostics, $source, $connection, terminal reason $reason, " +
-                                    "${summary.mapCount} map frames, generation ${summary.sessionGeneration}"
-                            }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text(source, Modifier.testTag("diagnostic_source_badge"))
-                                Text(connection, Modifier.testTag("diagnostic_state_label"))
-                            }
-                            Text("Terminal reason", style = MaterialTheme.typography.labelMedium)
-                            Text(reason, Modifier.testTag("diagnostic_terminal_reason"), style = MaterialTheme.typography.headlineSmall)
-                            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val copySummary: @Composable () -> Unit = {
                                 Button(enabled = !rejected, onClick = { rejected = copy(summary, false, label) != null },
                                     modifier = Modifier.heightIn(min = 48.dp).testTag("btn_diagnostic_copy_summary")) {
                                     Text("Copy summary")
                                 }
+                            }
+                            val exportDetails: @Composable () -> Unit = {
                                 OutlinedButton(enabled = !rejected, onClick = { rejected = copy(summary, true, label) != null },
                                     modifier = Modifier.heightIn(min = 48.dp).testTag("btn_diagnostic_export_details")) {
                                     Text("Export details")
+                                }
+                            }
+                            val wrapReason = measurer.measure(reason, MaterialTheme.typography.headlineSmall,
+                                constraints = width).lineCount > 1
+                            if (maxWidth > maxHeight && wrapReason) {
+                                // Give a long terminal code its own column so it can wrap alongside the actions.
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Column(Modifier.weight(1f)) { facts() }
+                                    Column(Modifier.width(IntrinsicSize.Max)) {
+                                        title()
+                                        back()
+                                        copySummary()
+                                        exportDetails()
+                                    }
+                                }
+                            } else {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                    back()
+                                    title()
+                                }
+                                facts()
+                                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    copySummary()
+                                    exportDetails()
                                 }
                             }
                         }
