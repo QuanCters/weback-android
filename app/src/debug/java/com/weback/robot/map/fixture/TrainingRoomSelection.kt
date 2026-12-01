@@ -139,7 +139,7 @@ internal fun trainingRoomEditor(
 @Composable
 internal fun TrainingRoomsPanel(transport: SimulatorRobotTransport, map: RegionMap, editor: TrainingRoomSelection) {
     var open by remember(editor) { mutableStateOf(false) }
-    OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.training_rooms)) }
+    TrainingDialogEntry(editor, R.string.training_rooms, open) { open = true }
     if (open) TrainingRoomsDialog(transport, trainingRooms(map), editor) { open = false }
 }
 

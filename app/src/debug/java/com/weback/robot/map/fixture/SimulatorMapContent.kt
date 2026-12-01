@@ -94,7 +94,7 @@ private val sessions = WeakHashMap<SimulatorRobotTransport, TrainingRegionSessio
 @Composable
 internal fun SimulatorMapContent(transport: SimulatorRobotTransport) {
     var open by remember(transport) { mutableStateOf(false) }
-    OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.fixture_regions)) }
+    TrainingDialogEntry(transport, R.string.fixture_regions, open) { open = true }
     val session = remember(transport) {
         synchronized(sessions) {
             sessions.getOrPut(transport) { TrainingRegionSession(transport.commandSession, transport.simulatorLifetime) }
