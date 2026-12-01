@@ -36,7 +36,9 @@ class PilotInventoryStatePresentationTest {
                 onRefreshInventory = { error("Unexpected refresh") },
                 onSelectDevice = { error("Unexpected selection") },
                 onEmergencyDisconnect = { error("Unexpected disconnect") },
-                onDismissSheet = { error("Unexpected dismissal") }
+                onDismissSheet = { error("Unexpected dismissal") },
+                onStartMockPilot = { error("Unexpected mock start") },
+                onStartShortMockPilot = { error("Unexpected short mock start") }
             )
         }
         fun shown(text: String) = ui.onNodeWithText(text, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
