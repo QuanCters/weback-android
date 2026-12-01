@@ -11,6 +11,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.weback.robot.MainActivity
+import java.io.File
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Rule
@@ -22,6 +24,13 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "en")
 class LocalMapGuidanceResourcesTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+
+    @Test fun mapPresentationKeepsGuidanceProseInResources() {
+        val sourcePath = "src/main/java/com/weback/robot/ui/map/MapScreen.kt"
+        val source = listOf(File(sourcePath), File("app", sourcePath)).single { it.isFile }.readText()
+        assertFalse(source.contains("Cloud features are unavailable in the local viewer."))
+        assertFalse(source.contains("Enter a canonical RFC1918 literal ending in .1-.254."))
+    }
 
     @Test fun localViewerResolvesGuidanceForAnUnavailableCloudAndInvalidTarget() {
         val unavailable = "Cloud features are unavailable in the local viewer."
