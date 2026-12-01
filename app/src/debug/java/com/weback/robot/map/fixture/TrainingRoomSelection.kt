@@ -20,6 +20,8 @@ import com.weback.robot.protocol.SimulatorRobotTransport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
@@ -43,18 +45,22 @@ internal fun trainingRooms(map: RegionMap): TrainingRoomMap {
 internal class RoomPreview(val source: TrainingRoomMap, val rooms: List<String>)
 internal data class TrainingRoomRequest(val id: Long, val target: String, val scope: SyntheticMapScope, val rooms: List<String>)
 
+internal data class TrainingRoomState(
+    val preview: RoomPreview? = null,
+    val outcome: RegionOutcome = RegionOutcome.Editing,
+    val writes: Int = 0
+)
+
 internal class TrainingRoomSelection(
     private val admission: SimulatorCommandSession,
     private val scope: CoroutineScope,
     private val source: () -> TrainingRoomMap,
     private val write: (TrainingRoomRequest, (TrainingRoomRequest) -> Unit) -> Unit
 ) {
-    var preview by mutableStateOf<RoomPreview?>(null)
-        private set
-    var outcome by mutableStateOf(RegionOutcome.Editing)
-        private set
-    var writes by mutableIntStateOf(0)
-        private set
+    private val current = MutableStateFlow(TrainingRoomState())
+    val state = current.asStateFlow()
+    val preview get() = current.value.preview
+    val outcome get() = current.value.outcome
     private var pending: TrainingRoomRequest? = null
     private var timer: Job? = null
 
@@ -62,11 +68,11 @@ internal class TrainingRoomSelection(
 
     @Synchronized fun select(map: TrainingRoomMap, rooms: List<String>) {
         if (retired || !scope.isActive || pending != null || map != source()) return
-        preview = if (map.accepts(rooms)) RoomPreview(map, rooms.toList()) else null
-        outcome = RegionOutcome.Editing
+        val selection = if (map.accepts(rooms)) RoomPreview(map, rooms.toList()) else null
+        current.value = current.value.copy(preview = selection, outcome = RegionOutcome.Editing)
     }
 
-    @Synchronized fun cancel() { preview = null }
+    @Synchronized fun cancel() { current.value = current.value.copy(preview = null) }
 
     @Synchronized fun confirm(shown: RoomPreview, eligible: () -> Boolean) {
         fun current() = eligible() && !retired && scope.isActive && preview === shown && pending == null &&
@@ -79,14 +85,12 @@ internal class TrainingRoomSelection(
         }
         val map = shown.source.map
         val request = TrainingRoomRequest(id, map.target, map.scope, shown.rooms)
-        preview = null
         pending = request
-        outcome = RegionOutcome.Pending
-        writes++
+        current.value = TrainingRoomState(outcome = RegionOutcome.Pending, writes = current.value.writes + 1)
         timer = scope.launch {
             delay(5_000)
             synchronized(this@TrainingRoomSelection) {
-                if (pending === request) outcome = RegionOutcome.Uncertain
+                if (pending === request) current.value = current.value.copy(outcome = RegionOutcome.Uncertain)
             }
         }
         write(request, ::report)
@@ -99,13 +103,12 @@ internal class TrainingRoomSelection(
         pending = null
         timer?.cancel()
         admission.releaseReservation(this)
-        outcome = RegionOutcome.Confirmed
+        current.value = current.value.copy(outcome = RegionOutcome.Confirmed)
     }
 
     @Synchronized fun retire() {
         retired = true
-        if (pending != null) outcome = RegionOutcome.Uncertain
-        preview = null
+        current.value = current.value.copy(preview = null, outcome = if (pending != null) RegionOutcome.Uncertain else outcome)
         pending = null
         timer?.cancel()
         admission.releaseReservation(this)
@@ -152,7 +155,8 @@ private fun TrainingRoomsDialog(
     }
     DisposableEffect(editor) { onDispose { visible = false; editor.cancel() } }
     val labels = mapOf("a" to stringResource(R.string.training_room_a), "b" to stringResource(R.string.training_room_b))
-    val draft = editor.preview
+    val state by editor.state.collectAsStateWithLifecycle()
+    val draft = state.preview
     fun select(id: String, toggle: Boolean) {
         if (!active()) return
         val selected = editor.preview?.rooms.orEmpty()
@@ -178,8 +182,8 @@ private fun TrainingRoomsDialog(
                         Text(labels.getValue(id))
                     }
                 }
-                Text(stringResource(R.string.training_room_writes, editor.writes))
-                val status = when (editor.outcome) {
+                Text(stringResource(R.string.training_room_writes, state.writes))
+                val status = when (state.outcome) {
                     RegionOutcome.Editing -> null
                     RegionOutcome.Pending -> R.string.training_room_pending
                     RegionOutcome.Uncertain -> R.string.training_room_uncertain
