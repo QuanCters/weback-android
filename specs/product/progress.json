@@ -4026,13 +4026,115 @@
     },
     {
       "id": "WB-033",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "d4cb269ec67466475ef3ea2dac1e5360288feb7f",
-      "tests": [],
+      "candidate_sha": "3c7b2b4af6d8e69f10804f2ae8760b473fece48d",
+      "tests": [
+        {
+          "requirement": "WB-033-REQ-01",
+          "validation_id": "WB-033-VAL-01",
+          "case": "com.weback.robot.ui.navigation.DashboardAvailabilityNavigationTest.unavailableControlsAndMapReturnCannotDispatchBeforeAnExplicitEligibleClick",
+          "oracle": "Availability follows the selected source. Returning from Map cannot dispatch a command.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f7d26cb-rerun.json"
+        },
+        {
+          "requirement": "WB-033-REQ-01",
+          "validation_id": "WB-033-VAL-01",
+          "case": "com.weback.robot.ui.navigation.PilotProductNavigationTest.selectedFixtureSourceRemainsVisibleWhileScrollingAndClearsOnDisconnect",
+          "oracle": "The selected inventory source remains visible on scroll and clears on disconnect.",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Pilot.json"
+          ]
+        },
+        {
+          "requirement": "WB-033-REQ-02",
+          "validation_id": "WB-033-VAL-02",
+          "case": "com.weback.robot.ui.navigation.EditorAvailabilityTest.dashboardOffersOnlyTheEditorsAllocatedToItsVariant",
+          "oracle": "Each build exposes exactly its allocated settings and schedule editors.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f7d26cb-rerun.json"
+        },
+        {
+          "requirement": "WB-033-REQ-03",
+          "validation_id": "WB-033-VAL-03",
+          "case": "com.weback.robot.ui.navigation.ActiveObservationNavigationTest.returningFromDiagnosticsKeepsTheObserverUntilLeavingTheMap",
+          "oracle": "The observer survives Diagnostics Back and tears down on leaving the map.",
+          "variants": [
+            "local"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Local.json"
+          ]
+        },
+        {
+          "requirement": "WB-033-REQ-03",
+          "validation_id": "WB-033-VAL-03",
+          "case": "com.weback.robot.ui.navigation.ActiveObservationNavigationTest.diagnosticsKeepsOneTapStopReachableDuringActiveObservation",
+          "oracle": "One tap terminates the observer exactly once and clears the raster with zero robot commands.",
+          "variants": [
+            "local"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Local.json"
+          ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "com.weback.robot.ui.navigation.WorkspaceAccessibilityTest.compactPortraitWithEnlargedText",
+          "oracle": "At 320 dp and twice normal text size, each required label and its visible ink fit.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Debug.json"
+          ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "com.weback.robot.ui.map.DiagnosticInspectorLayoutMatrixTest.rotationReasonAndRejectedCopyKeepHistoryReachable[scale=2]",
+          "oracle": "Enlarged rotated layout preserves terminal text, pinned actions and scrolling to the last history entry.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Local.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Pilot.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Release.json"
+          ]
+        }
+      ],
       "blockers": [],
-      "next_action": "Integrate cleared source-specific slices, finish Settings Back/readback and failed history removal, and reconcile the signed six-surface matrix.",
+      "next_action": "Verify the joined candidate. Human visual and TalkBack acceptance and conditional TEST-OBS-605 remain open.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -4162,10 +4264,34 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-failure-d4cb269-Release.json"
           ],
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
+        },
+        "reviewed_workspace": {
+          "source_matrix": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-four-criteria-source-cases.json",
+          "applicability": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-0245b85-source-matrix.md",
+          "criteria": [
+            "WB-033-VAL-01",
+            "WB-033-VAL-02",
+            "WB-033-VAL-03",
+            "WB-033-VAL-04"
+          ],
+          "build_boundaries": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-boundaries-0766db3.json",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Local.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Pilot.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Release.json"
+          ],
+          "passing_executions": {
+            "Debug": 51,
+            "Local": 38,
+            "Pilot": 40,
+            "Release": 34
+          },
+          "joined_validation": "PENDING"
         }
       },
-      "integration_sha": "f070ef2c727e61b2b05232244e8aea1e9065834f",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-d4cb269-review.md",
+      "integration_sha": "7e9feaef2661e776b97c18779a118400e7a0a2e6",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-3c7b2b4-exact-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json"
     },
     {
@@ -5393,6 +5519,141 @@
         "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb030-scoped-vi.json"
       ],
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb030-456dc2d-exact-review.md"
+    },
+    {
+      "id": "WB033-EXPORT-INK",
+      "feature": "WB-033",
+      "requirement": "WB-033-VAL-04",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "root_cause": "The export action allocated less height than its rendered label required.",
+      "regression": [
+        "com.weback.robot.ui.navigation.WorkspaceAccessibilityTest.compactPortraitWithEnlargedText"
+      ],
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-descender-b1c947c-Debug-failed-xml",
+      "candidate": "3c7b2b4af6d8e69f10804f2ae8760b473fece48d",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Debug.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-3c7b2b4-exact-review.md"
+    },
+    {
+      "id": "WB033-EXPORT-FEEDBACK",
+      "feature": "WB-033",
+      "requirement": "WB-033-VAL-04",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "root_cause": "Rejected-copy feedback displaced the visible history viewport.",
+      "regression": [
+        "com.weback.robot.ui.map.DiagnosticInspectorLayoutMatrixTest.staleExportShowsRejectionAndStillAllowsHistoryScroll[scale=2]"
+      ],
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-review-f5cfb43-red-failed-xml",
+      "candidate": "3c7b2b4af6d8e69f10804f2ae8760b473fece48d",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Local.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Pilot.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Release.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-3c7b2b4-exact-review.md"
+    },
+    {
+      "id": "WB033-INSPECTOR-CONTRAST",
+      "feature": "WB-033",
+      "requirement": "WB-033-VAL-04",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "root_cause": "The inspector header did not reliably contrast with the Activity window.",
+      "regression": [
+        "com.weback.robot.ui.map.InspectorActivityContrastTest.dayModeHeaderIsLegibleOnTheActivityWindow",
+        "com.weback.robot.ui.map.InspectorActivityContrastTest.nightModeHeaderIsLegibleOnTheActivityWindow"
+      ],
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-review-f5cfb43-red-failed-xml",
+      "candidate": "3c7b2b4af6d8e69f10804f2ae8760b473fece48d",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Local.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Pilot.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Release.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-3c7b2b4-exact-review.md"
+    },
+    {
+      "id": "WB033-STOP-CONTRAST",
+      "feature": "WB-033",
+      "requirement": "WB-033-VAL-04",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "root_cause": "The transparent Stop row exposed the Activity window.",
+      "regression": [
+        "com.weback.robot.ui.navigation.ActiveObservationNavigationTest.activeInspectorStopMeetsDayContrast"
+      ],
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-stop-contrast-red-failed-xml",
+      "candidate": "3c7b2b4af6d8e69f10804f2ae8760b473fece48d",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Local.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-3c7b2b4-exact-review.md"
+    },
+    {
+      "id": "WB033-DESCENDER-OVERLAY",
+      "feature": "WB-033",
+      "requirement": "WB-033-VAL-04",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "root_cause": "The ink verifier accepted a near-white replacement over painted descenders.",
+      "regression": [
+        "com.weback.robot.ui.navigation.WorkspaceAccessibilityTest.visibilityOracleRejectsNearWhitePaintOverDescenders"
+      ],
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-review-f5cfb43-red-failed-xml",
+      "candidate": "3c7b2b4af6d8e69f10804f2ae8760b473fece48d",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Debug.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-3c7b2b4-exact-review.md"
+    },
+    {
+      "id": "WB033-INVERTED-INK",
+      "feature": "WB-033",
+      "requirement": "WB-033-VAL-04",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "root_cause": "The verifier compared foreground color without rejecting pixels identical to the backdrop.",
+      "regression": [
+        "com.weback.robot.ui.navigation.WorkspaceAccessibilityTest.whiteDescendersOnBlackMustSurviveANearWhiteOverlay"
+      ],
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-inverted-ink-red-failed-xml",
+      "candidate": "3c7b2b4af6d8e69f10804f2ae8760b473fece48d",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Debug.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-3c7b2b4-exact-review.md"
+    },
+    {
+      "id": "WB033-GRADIENT-INK",
+      "feature": "WB-033",
+      "requirement": "WB-033-VAL-04",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "root_cause": "Backdrop sampling failed to distinguish a gradient covering the high-opacity reference pixels.",
+      "regression": [
+        "com.weback.robot.ui.navigation.WorkspaceAccessibilityTest.gradientCoveringWhiteDescendersMustBeRejected"
+      ],
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-native-gradient-red-failed-xml",
+      "candidate": "3c7b2b4af6d8e69f10804f2ae8760b473fece48d",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Debug.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-3c7b2b4-exact-review.md"
+    },
+    {
+      "id": "WB033-SIBLING-INK",
+      "feature": "WB-033",
+      "requirement": "WB-033-VAL-04",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "root_cause": "Backdrop capture omitted a sibling glyph that could replace the selected label’s missing descender.",
+      "regression": [
+        "com.weback.robot.ui.navigation.WorkspaceAccessibilityTest.siblingGlyphCannotReplaceTheSelectedLabelsDescender"
+      ],
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-sibling-ink-red-failed-xml",
+      "candidate": "3c7b2b4af6d8e69f10804f2ae8760b473fece48d",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Debug.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-3c7b2b4-exact-review.md"
     }
   ],
   "approval_register": "approval-register.md",
