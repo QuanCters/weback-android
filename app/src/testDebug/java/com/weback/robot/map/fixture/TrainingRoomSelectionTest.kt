@@ -9,6 +9,8 @@ import androidx.compose.ui.window.DialogWindowProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsProperties
+import kotlin.math.roundToInt
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -140,6 +142,76 @@ class TrainingRoomSelectionTest {
         }
         ui.onNodeWithText("Confirm Room B on Training map A").assertIsEnabled().performClick()
         ui.runOnIdle { assertEquals(listOf(listOf("b")), writes.map { it.rooms }) }
+    }
+
+    @Test @Config(qualifiers = "w360dp-h780dp-port-mdpi")
+    fun shortViewportCannotAddHiddenRoomB() = checkClippedRoomDrag(rtl = false)
+
+    @Test @Config(qualifiers = "he-ldrtl-w360dp-h780dp-port-mdpi")
+    fun shortViewportInRtlCannotAddHiddenRoomB() = checkClippedRoomDrag(rtl = true)
+
+    @OptIn(androidx.compose.ui.InternalComposeUiApi::class)
+    private fun shortenRoomViewport(): SemanticsNodeInteraction {
+        val row = ui.onNodeWithTag("training_room_regions")
+        val scroll = ui.onNode(hasScrollAction() and hasAnyDescendant(hasTestTag("training_room_regions")))
+        val host = (row.fetchSemanticsNode().root as ViewRootForTest).view
+        val dialog = ui.runOnIdle {
+            generateSequence(host) { it.parent as? View }.filterIsInstance<DialogWindowProvider>().first().window
+        }
+        ui.runOnIdle { dialog.setLayout(289, ViewGroup.LayoutParams.WRAP_CONTENT) }
+        val before = row.fetchSemanticsNode()
+        val desiredBottom = before.positionInRoot.y + before.size.height / 2f
+        val reduction = (scroll.fetchSemanticsNode().boundsInRoot.bottom - desiredBottom).roundToInt()
+        ui.runOnIdle { dialog.setLayout(289, host.rootView.height - reduction) }
+        val clipped = row.fetchSemanticsNode()
+        assertTrue("Expected half-visible room row, got ${clipped.boundsInRoot} of ${clipped.size}",
+            clipped.boundsInRoot.height in 16f..(clipped.size.height - 8f))
+        return scroll
+    }
+
+    private fun checkClippedRoomDrag(rtl: Boolean) {
+        openRooms()
+        ui.onNodeWithText("Room A").performClick()
+        shortenRoomViewport()
+        val row = ui.onNodeWithTag("training_room_regions")
+        val node = row.fetchSemanticsNode()
+        val a = ui.onNodeWithText("Room A").fetchSemanticsNode().boundsInRoot.center.x - node.boundsInRoot.left
+        val b = ui.onNodeWithText("Room B").fetchSemanticsNode().boundsInRoot.center.x - node.boundsInRoot.left
+        assertEquals(rtl, a > b)
+        val visibleY = node.boundsInRoot.height * 0.5f
+        val hiddenY = (node.boundsInRoot.height + node.size.height) / 2f
+        row.performTouchInput {
+            down(Offset(a, visibleY))
+            moveTo(Offset(a + (if (rtl) -24f else 24f), visibleY))
+            moveTo(Offset(a, hiddenY))
+            moveTo(Offset(b, hiddenY))
+            up()
+        }
+        ui.onNodeWithText("Training requests: 0").assertExists()
+        assertFalse(transport().commandSession.state.value.reserved)
+        ui.onNodeWithText("Confirm Room A on Training map A").assertIsEnabled().performClick()
+        ui.onNodeWithText("Training requests: 1").assertExists()
+    }
+
+    @Test @Config(qualifiers = "w360dp-h780dp-port-mdpi")
+    fun verticalRoomSwipeScrollsWithoutSelecting() {
+        openRooms()
+        val scroll = shortenRoomViewport()
+        fun scrollOffset() = scroll.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+        val before = scrollOffset()
+        val row = ui.onNodeWithTag("training_room_regions")
+        val clipped = row.fetchSemanticsNode().boundsInRoot
+        row.performTouchInput {
+            val x = width * 0.25f
+            down(Offset(x, clipped.height - 1f))
+            moveTo(Offset(x, clipped.height - 14f))
+            moveTo(Offset(x, 1f))
+            up()
+        }
+        assertTrue("Vertical room swipe should advance the scroll offset", scrollOffset() > before)
+        ui.onNodeWithText("Confirm Room A on Training map A").assertDoesNotExist()
+        ui.onNodeWithText("Training requests: 0").assertExists()
+        assertFalse(transport().commandSession.state.value.reserved)
     }
 
     @Test fun savedCancelCannotDiscardANewerRoomPreview() {
