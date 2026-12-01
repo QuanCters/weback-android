@@ -2205,7 +2205,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "a007b5b464885a7a78223e815c2c2dee662bf807",
+      "candidate_sha": "3158da87955356251160809bf001c9d91b918a5f",
       "tests": [],
       "blockers": [],
       "next_action": "Locally integrate reviewed simulator Locate. Verify absent and seeded pose on the reachable map.",
@@ -2242,10 +2242,20 @@
           "focused": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-late-3158da8-Debug.json"
           ]
+        },
+        "integrated_598aa9c_WB-015-locate": {
+          "candidate": "3158da87955356251160809bf001c9d91b918a5f",
+          "landing": "8de4cb8",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-3158da8-review.md",
+          "review_sha256": "295f1cb2e4e8fb3a3c86b5bb6d33a1d4d3692e300a174b03f45f7e6aa1e3dd16",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-late-3158da8-Debug.json"
+          ],
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-598aa9c.json"
         }
       },
-      "integration_sha": "8ddb370334c1788efdbd60ef5f6638dd06e9af69",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-a007b5b-review.md"
+      "integration_sha": "598aa9cba5dd3e52048b328736a1c9402ce3da02",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-3158da8-review.md"
     },
     {
       "id": "WB-016",
@@ -3047,11 +3057,11 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
+      "candidate_sha": "a13ba94a4f4a072733e3a1863e77dd2211f9549a",
       "tests": [],
       "blockers": [],
       "next_action": "Repair stale Confirm after equal-rectangle Undo. Verify zero writes and free admission, then a fresh single write.",
-      "integration": "NOT_RUN",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
@@ -3082,8 +3092,20 @@
           "focused": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-retire-undo-51af940-Debug.json"
           ]
+        },
+        "integrated_598aa9c_WB-025-regions": {
+          "candidate": "a13ba94a4f4a072733e3a1863e77dd2211f9549a",
+          "landing": "598aa9c",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-a13ba94-review.md",
+          "review_sha256": "2d7b51f076de471f2894b73e9d54764e2b4c5684319ece858e9ea7b5f1c82b0e",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-queued-undo-a13ba94-Debug.json"
+          ],
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-598aa9c.json"
         }
-      }
+      },
+      "integration_sha": "598aa9cba5dd3e52048b328736a1c9402ce3da02",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-a13ba94-review.md"
     },
     {
       "id": "WB-026",
@@ -3458,7 +3480,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "6f76765987bd6519590a44da5a1362b4efcf130a",
+      "candidate_sha": "a649bdf1264117b5410b2f163c70a150530c281d",
       "tests": [],
       "blockers": [],
       "next_action": "Integrate cleared source-specific slices, finish Settings Back/readback and failed history removal, and reconcile the signed six-surface matrix.",
@@ -3545,10 +3567,33 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-availability-6f76765-Release.json"
           ],
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-5bd5b0f.json"
+        },
+        "integrated_598aa9c_WB-033-inspector": {
+          "candidate": "ec43c24cfed171f7c63b390a42986c220086fcd1",
+          "landing": "dbf7d8c",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-ec43c24-review.md",
+          "review_sha256": "6db55832df551049027df6317b7395ad37ede56ac742cae582a607dd865a654f",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-inspector-states-ec43c24-Local.json"
+          ],
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-598aa9c.json"
+        },
+        "integrated_598aa9c_WB-033-history": {
+          "candidate": "a649bdf1264117b5410b2f163c70a150530c281d",
+          "landing": "ea83eea",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-a649bdf-review.md",
+          "review_sha256": "e94ea4d31079649e4258935e580fd5e1df75772c2137ce355fbb4da88889f6b8",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-source-states-a649bdf-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-source-states-a649bdf-Local.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-source-states-a649bdf-Pilot.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-source-states-a649bdf-Release.json"
+          ],
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-598aa9c.json"
         }
       },
-      "integration_sha": "5bd5b0f2e661bba89c7aeb6cae4e33c761f65932",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-6f76765-review-recovered.md",
+      "integration_sha": "598aa9cba5dd3e52048b328736a1c9402ce3da02",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-a649bdf-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json"
     },
     {
@@ -4635,6 +4680,6 @@
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
   "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
-  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-5bd5b0f.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-598aa9c.json",
   "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }
