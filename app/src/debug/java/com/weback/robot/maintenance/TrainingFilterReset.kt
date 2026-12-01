@@ -1,5 +1,7 @@
 package com.weback.robot.maintenance
 
+import com.weback.robot.core.MonotonicClock
+import com.weback.robot.core.SystemMonotonicClock
 import com.weback.robot.protocol.SimulatorCommandSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -22,8 +24,13 @@ internal class TrainingFilterReset(
     private val scope: CoroutineScope,
     private val admission: SimulatorCommandSession,
     private val supported: Boolean,
+    private val clock: MonotonicClock,
     private val write: (Long, (Long, Int) -> Unit) -> Unit
 ) {
+    constructor(scope: CoroutineScope, admission: SimulatorCommandSession, supported: Boolean,
+        write: (Long, (Long, Int) -> Unit) -> Unit) :
+        this(scope, admission, supported, SystemMonotonicClock, write)
+
     internal class Review
     private val current = MutableStateFlow(FilterCounter())
     val state = current.asStateFlow()

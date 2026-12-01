@@ -1,5 +1,8 @@
 package com.weback.robot.maintenance
 
+import androidx.compose.ui.semantics.SemanticsActions
+import com.weback.robot.WeBackApplication
+import com.weback.robot.protocol.SimulatorRobotTransport
 import android.os.Looper
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -32,5 +35,31 @@ class TrainingFilterResetActivityTest {
         }
         show("Filter reset confirmed by simulator readback")
         show("Fixture reset requests: 1")
+    }
+
+    @Test fun delayedCancelOrConfirmFromThePreviousDialogLeavesTheNewReviewOpen() {
+        val reset = ui.onNodeWithText("Reset training filter")
+        reset.performScrollTo().performClick()
+        fun capture(label: String) = requireNotNull(ui.onNodeWithText(label)
+            .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldCancel = capture("Cancel")
+        val oldConfirm = capture("Confirm reset")
+        ui.onNodeWithText("Cancel").performClick()
+        reset.performScrollTo().performClick()
+        ui.runOnIdle { oldCancel(); oldConfirm() }
+        ui.onNodeWithText("Confirm reset").assertIsDisplayed().performClick()
+        ui.onNodeWithText("Fixture reset requests: 1").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test fun transportClosureWithdrawsTheConfirmationFromTheResumedPanel() {
+        ui.onNodeWithText("Reset training filter").performScrollTo().performClick()
+        ui.onNodeWithText("Confirm reset").assertIsEnabled()
+        ui.runOnIdle {
+            val app = ui.activity.application as WeBackApplication
+            (app.container.robotTransport as SimulatorRobotTransport).close()
+        }
+        ui.onNodeWithText("Confirm reset").assertDoesNotExist()
+        ui.onNodeWithText("Reset training filter").performScrollTo().assertIsNotEnabled()
+        ui.onNodeWithText("Fixture reset requests: 0").performScrollTo().assertIsDisplayed()
     }
 }

@@ -68,4 +68,17 @@ class TrainingFilterResetTest {
         assertEquals(listOf(first,second), writes)
         assertFalse(admission.state.value.reserved)
     }
+
+    @Test fun aMatchingReplyAfterTheDeadlineIsUncertainEvenBeforeTheTimerRuns() = runTest {
+        var now = 120L
+        val filter = TrainingFilterReset(backgroundScope, admission, true, { now }, ::write)
+        filter.confirm(requireNotNull(filter.review()))
+        val id = writes.single()
+        now += 5_001L
+        replies.single()(id, 100)
+        assertEquals(FilterResetPhase.Uncertain, filter.state.value.phase)
+        assertEquals(64, filter.state.value.remaining)
+        assertTrue(admission.state.value.reserved)
+        filter.close()
+    }
 }
