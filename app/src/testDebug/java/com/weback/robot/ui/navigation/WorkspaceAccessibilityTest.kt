@@ -140,8 +140,8 @@ class WorkspaceAccessibilityTest {
             .measure(label, style = input.style, softWrap = input.softWrap,
                 constraints = Constraints(maxWidth = input.constraints.maxWidth))
         assertEquals("$label line count", reference.lineCount, layout.lineCount)
-        val w = layout.size.width
-        val h = layout.size.height
+        val w = maxOf(reference.size.width, layout.size.width)
+        val h = maxOf(reference.size.height, layout.size.height)
         val expected = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         reference.multiParagraph.paint(androidx.compose.ui.graphics.Canvas(expected.asImageBitmap()), Color.White)
         val actual = ui.runOnIdle {
@@ -155,7 +155,11 @@ class WorkspaceAccessibilityTest {
         val surface = HashMap<Int, Int>()
         var ink = 0
         for (y in 0 until h) for (x in 0 until w) {
-            if (android.graphics.Color.alpha(expected.getPixel(x, y)) == 0) {
+            val alpha = android.graphics.Color.alpha(expected.getPixel(x, y))
+            if (alpha > 0) {
+                assertTrue("$label reference ink outside the text box at ($x,$y)",
+                    x < layout.size.width && y < layout.size.height)
+            } else if (x < layout.size.width && y < layout.size.height) {
                 val pixel = actual.getPixel(x, y)
                 surface[pixel] = (surface[pixel] ?: 0) + 1
             }
