@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pilot_account_actions_unavailable">Account registration and account recovery are unavailable in this pilot.</string>
+    <string name="pilot_mock_credentials">Synthetic Credential Entry (Offline Mock Fixture, No Network)</string>
+    <string name="pilot_mock_isolation">In-process synthetic fixture only. Zero external network requests.</string>
+    <string name="pilot_mock_region">Region Code (+1 / +86)</string>
+    <string name="pilot_mock_account">Synthetic Mock Account</string>
+    <string name="pilot_mock_password">Synthetic Password</string>
+    <string name="pilot_mock_sign_in">Submit Synthetic Sign-In</string>
+    <string name="pilot_cancel">Cancel</string>
+    <string name="pilot_inventory_title">Read-Only Device Inventory</string>
+    <string name="pilot_refresh">Refresh</string>
+    <string name="pilot_observe">Observe</string>
+    <string name="pilot_inventory_idle">Idle (No active pilot inventory)</string>
+    <string name="pilot_inventory_loading">Loading inventory...</string>
+    <string name="pilot_inventory_empty">No devices returned</string>
+    <string name="pilot_selected_status">Connection &amp; Selected Robot Status</string>
+    <string name="pilot_no_observation">No active read-only telemetry observation</string>
+    <string name="pilot_synthetic_cloud">Synthetic cloud fixture</string>
+    <string name="pilot_geometry_unverified">Physical geometry unverified</string>
+    <string name="pilot_cleaning_source">Cleaning source: training-cleaning-v1 (offline fixture)</string>
+    <string name="pilot_emergency_disconnect">Emergency Disconnect &amp; Wipe</string>
+    <string name="pilot_verify_manually">Sign-in stopped. Complete verification manually with the account provider.</string>
+    <string name="pilot_external_approval">External dual human approval required; UI controls cannot grant pilot authorization.</string>
+    <string name="pilot_endpoint_review">Endpoint Trust Review</string>
+    <string name="pilot_unconfigured_endpoint">UNPINNED (Quarantine Enforced)</string>
+    <string name="pilot_ownership_notice">Human confirmation alone does NOT verify WeBack host ownership.</string>
+    <string name="pilot_auth_id">Authorization ID: %1$s</string>
+    <string name="pilot_state">State: %1$s</string>
+    <string name="pilot_remaining">Observation Remaining: %1$s</string>
+    <string name="pilot_auth_origin">Auth: %1$s</string>
+    <string name="pilot_pinned_api">Pinned API: %1$s</string>
+    <string name="pilot_pinned_wss">Pinned WSS: %1$s</string>
+    <string name="pilot_inventory_error">Inventory error: %1$s</string>
+    <string name="pilot_connection">Connection: %1$s</string>
+    <string name="pilot_robot">Robot: %1$s (%2$s)</string>
+    <string name="pilot_abort">Last Abort: %1$s</string>
+    <string name="pilot_disconnected">Disconnected (%1$s)</string>
+    <string name="pilot_connecting">Connecting (epoch=%1$s, gen=%2$s)</string>
+    <string name="pilot_connected">Connected (epoch=%1$s, gen=%2$s)</string>
+    <string name="pilot_reconnecting">Reconnecting (attempt=%1$s, delayMs=%2$s)</string>
+    <string name="pilot_closed">Closed</string>
+    <string name="pilot_field_cleaning">Cleaning</string>
+    <string name="pilot_field_battery">Battery</string>
+    <string name="pilot_field_mode">Mode</string>
+    <string name="pilot_field_error">Error</string>
+    <string name="pilot_age_unknown">%1$s receipt age unknown</string>
+    <string name="pilot_age">%1$s receipt age: %2$d ms</string>
+    <string name="pilot_age_stale">%1$s receipt age: %2$d ms (stale)</string>
+    <string name="pilot_reported_fields">Battery: %1$s | Mode: %2$s | Error: %3$s</string>
+    <string name="pilot_cleaning_duration">Cleaning duration: %1$s</string>
+    <string name="pilot_cleaning_area">Cleaned area: %1$s</string>
+    <string name="pilot_cleaning_progress">Cleaning progress: %1$s</string>
+    <string name="pilot_disconnect_result">Network Revoked=%1$s, Storage Cleared=%2$s, Incomplete=%3$s, Simulator Restored=%4$s, ServerRevocationClaimed=%5$s</string>
+    <string name="pilot_quarantine_summary">Quarantined API=%1$s, WSS=%2$s, provenanceVerified=%3$s (%4$s)</string>
+</resources>
