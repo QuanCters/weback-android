@@ -181,6 +181,9 @@ fun PilotReadinessSheet(
     var accountInput by remember { mutableStateOf("") }
     var bufferVersion by remember { mutableIntStateOf(0) }
 
+    fun canSubmitCredentials() = !state.isLiveOperationInFlight && regionInput.isNotBlank() &&
+        accountInput.isNotBlank() && passwordBuffer.length > 0
+
     var expectedRecordSha256Input by remember { mutableStateOf("") }
 
     fun clearLiveAuthInputs() {
@@ -626,14 +629,14 @@ fun PilotReadinessSheet(
                     ) {
                         Button(
                             onClick = {
+                                if (!canSubmitCredentials()) return@Button
                                 val creds = passwordBuffer.buildAndWipeCredentials(regionInput, accountInput)
                                 regionInput = ""
                                 accountInput = ""
                                 bufferVersion++
                                 onSubmitCredentials(creds)
                             },
-                            enabled = !state.isLiveOperationInFlight && regionInput.isNotBlank() &&
-                                accountInput.isNotBlank() && passwordBuffer.length > 0,
+                            enabled = canSubmitCredentials(),
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("btn_pilot_submit_login")
