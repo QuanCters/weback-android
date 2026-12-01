@@ -19,4 +19,14 @@
     <string name="training_boundary_outcome">Kết quả đọc lại từ trình mô phỏng: %1$s</string>
     <string name="training_boundary_confirm">Xác nhận %1$s trên %2$s</string>
     <string name="training_boundary_close">Đóng trình chỉnh sửa ranh giới mô phỏng</string>
+    <string name="training_boundary_shape_wall">Tường ảo</string>
+    <string name="training_boundary_shape_zone">Vùng cấm</string>
+    <string name="training_boundary_editing">Đang chỉnh sửa</string>
+    <string name="training_boundary_pending">Đang chờ</string>
+    <string name="training_boundary_confirmed_state">Đã xác nhận</string>
+    <string name="training_boundary_rejected">Bị từ chối</string>
+    <string name="training_boundary_uncertain">Chưa rõ kết quả</string>
+    <string name="training_boundary_add">thêm</string>
+    <string name="training_boundary_update">cập nhật</string>
+    <string name="training_boundary_remove_action">xóa</string>
 </resources>

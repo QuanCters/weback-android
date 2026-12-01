@@ -91,7 +91,7 @@ private fun BoundaryDialog(transport: SimulatorRobotTransport, editor: TrainingB
                 Text(stringResource(R.string.training_boundary_scope))
                 Text(stringResource(R.string.training_boundary_count, confirmed.size))
                 for ((slot, shape) in confirmed) {
-                    Text(stringResource(R.string.training_boundary_confirmed, slot, shape.shape.name,
+                    Text(stringResource(R.string.training_boundary_confirmed, slot, stringResource(shape.shape.labelResource()),
                         shape.first.x, shape.first.y, shape.last.x, shape.last.y))
                     if (ready) key(editor, state.actionEpoch, slot) {
                         TextButton(onClick = { edit(BoundaryChange.Update, slot, shape) }) {
@@ -142,7 +142,7 @@ private fun BoundaryDialog(transport: SimulatorRobotTransport, editor: TrainingB
                     }
                 }
                 Text(stringResource(R.string.training_boundary_writes, state.writes))
-                Text(stringResource(R.string.training_boundary_outcome, state.result.name))
+                Text(stringResource(R.string.training_boundary_outcome, stringResource(state.result.labelResource())))
             }
         }, confirmButton = {
             if (review != null) key(review) {
@@ -155,7 +155,26 @@ private fun BoundaryDialog(transport: SimulatorRobotTransport, editor: TrainingB
                             mounted && editor.state.value.review === review && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
                                 current.hasCurrentStatus && ControlAvailability.from(current, transport.commandSession.state.value.command).canClean
                         }
-                    }) { Text(stringResource(R.string.training_boundary_confirm, shown.change.name.lowercase(), map.target)) }
+                    }) { Text(stringResource(R.string.training_boundary_confirm, stringResource(shown.change.labelResource()), map.target)) }
             }
         }, dismissButton = { TextButton(onClick = ::dismiss) { Text(stringResource(R.string.training_boundary_close)) } })
+}
+
+private fun BoundaryShape.labelResource() = when (this) {
+    BoundaryShape.Wall -> R.string.training_boundary_shape_wall
+    BoundaryShape.Zone -> R.string.training_boundary_shape_zone
+}
+
+private fun BoundaryResult.labelResource() = when (this) {
+    BoundaryResult.Editing -> R.string.training_boundary_editing
+    BoundaryResult.Pending -> R.string.training_boundary_pending
+    BoundaryResult.Confirmed -> R.string.training_boundary_confirmed_state
+    BoundaryResult.Rejected -> R.string.training_boundary_rejected
+    BoundaryResult.Uncertain -> R.string.training_boundary_uncertain
+}
+
+private fun BoundaryChange.labelResource() = when (this) {
+    BoundaryChange.Add -> R.string.training_boundary_add
+    BoundaryChange.Update -> R.string.training_boundary_update
+    BoundaryChange.Remove -> R.string.training_boundary_remove_action
 }
