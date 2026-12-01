@@ -18,7 +18,6 @@ import com.weback.robot.domain.model.ControlAvailability
 import com.weback.robot.protocol.SimulatorCommandSession
 import com.weback.robot.protocol.SimulatorRobotTransport
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -41,7 +40,7 @@ internal fun trainingRooms(map: RegionMap): TrainingRoomMap {
     return TrainingRoomMap(map, if (known) listOf("a", "b") else null)
 }
 
-internal data class RoomPreview(val source: TrainingRoomMap, val rooms: List<String>)
+internal class RoomPreview(val source: TrainingRoomMap, val rooms: List<String>)
 internal data class TrainingRoomRequest(val id: Long, val target: String, val scope: SyntheticMapScope, val rooms: List<String>)
 
 internal class TrainingRoomSelection(
@@ -113,28 +112,26 @@ internal class TrainingRoomSelection(
     }
 }
 
-@Composable
-internal fun TrainingRoomsPanel(transport: SimulatorRobotTransport, currentMap: () -> RegionMap) {
-    var open by remember(transport) { mutableStateOf(false) }
-    OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.training_rooms)) }
-    val map = trainingRooms(currentMap())
-    key(transport, map) {
-        val editor = remember {
-            val scope = CoroutineScope(transport.simulatorLifetime + Dispatchers.Main.immediate)
-            TrainingRoomSelection(transport.commandSession, scope, { trainingRooms(currentMap()) }) { request, report ->
-                scope.launch {
-                    delay(250)
-                    val current = trainingRooms(currentMap())
-                    if (current.map.scope == request.scope && current.accepts(request.rooms)) report(request)
-                }
-            }
+internal fun trainingRoomEditor(
+    admission: SimulatorCommandSession,
+    scope: CoroutineScope,
+    currentMap: () -> RegionMap
+): TrainingRoomSelection {
+    fun source() = trainingRooms(currentMap())
+    return TrainingRoomSelection(admission, scope, ::source) { request, report ->
+        scope.launch {
+            delay(250)
+            val current = source()
+            if (current.map.scope == request.scope && current.accepts(request.rooms)) report(request)
         }
-        DisposableEffect(editor) {
-            val handle = transport.simulatorLifetime.invokeOnCompletion { editor.retire() }
-            onDispose { handle.dispose(); editor.retire() }
-        }
-        if (open) TrainingRoomsDialog(transport, map, editor) { open = false }
     }
+}
+
+@Composable
+internal fun TrainingRoomsPanel(transport: SimulatorRobotTransport, map: RegionMap, editor: TrainingRoomSelection) {
+    var open by remember(editor) { mutableStateOf(false) }
+    OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.training_rooms)) }
+    if (open) TrainingRoomsDialog(transport, trainingRooms(map), editor) { open = false }
 }
 
 @Composable
@@ -195,13 +192,20 @@ private fun TrainingRoomsDialog(
             }
         },
         confirmButton = {
-            if (draft != null) Button(enabled = phase.isAtLeast(Lifecycle.State.RESUMED) && !admission.reserved &&
-                robot.hasCurrentStatus && ControlAvailability.from(robot, admission.command).canClean,
-                onClick = { editor.confirm(draft) {
-                    val current = transport.robotState.value
-                    active() && current.hasCurrentStatus && ControlAvailability.from(current, transport.commandSession.state.value.command).canClean
-                } }) {
-                Text(stringResource(R.string.training_room_confirm, draft.rooms.joinToString { labels.getValue(it) }, map.map.target))
+            if (draft != null) key(draft) {
+                Button(
+                    enabled = phase.isAtLeast(Lifecycle.State.RESUMED) && !admission.reserved &&
+                        robot.hasCurrentStatus && ControlAvailability.from(robot, admission.command).canClean,
+                    onClick = {
+                        editor.confirm(draft) {
+                            val current = transport.robotState.value
+                            val command = transport.commandSession.state.value.command
+                            active() && current.hasCurrentStatus && ControlAvailability.from(current, command).canClean
+                        }
+                    }
+                ) {
+                    Text(stringResource(R.string.training_room_confirm, draft.rooms.joinToString { labels.getValue(it) }, map.map.target))
+                }
             }
         },
         dismissButton = { TextButton(onClick = ::close) { Text(stringResource(R.string.training_room_close)) } })
