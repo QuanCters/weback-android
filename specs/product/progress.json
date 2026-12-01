@@ -4097,10 +4097,10 @@
     },
     {
       "id": "WB-033",
-      "implementation": "IMPLEMENTING",
-      "assurance": "FAIL",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "3c7b2b4af6d8e69f10804f2ae8760b473fece48d",
+      "candidate_sha": "05b75e6b42146e5ad7be0fa323c580481321df80",
       "tests": [
         {
           "requirement": "WB-033-REQ-01",
@@ -4202,10 +4202,55 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Pilot.json",
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Release.json"
           ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "com.weback.robot.app.local.diagnostics.DiagnosticExportContractTest.copyingCannotBeScheduledByCompositionOrLifecycle",
+          "oracle": "TEST-OBS-622 excludes lifecycle or composition scheduling. The existing layout and clipboard tests also require rejection feedback after an explicit click.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-05b75e6-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-05b75e6-Local.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-05b75e6-Pilot.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-05b75e6-Release.json"
+          ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "com.weback.robot.ui.map.DiagnosticInspectorResourceLabelsTest.vietnameseDetailsActionShowsRejectionAndReturnsToMap",
+          "oracle": "The Vietnamese Debug fixture displays translated controls and descriptions. Each explicit export action shows rejection once, disables both export actions, and preserves history scrolling and Back.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-05b75e6-Debug.json"
+          ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "com.weback.robot.ui.map.DiagnosticInspectorResourceLabelsTest.vietnameseSummaryActionShowsRejectionAndReturnsToMap",
+          "oracle": "The Vietnamese Debug fixture displays translated controls and descriptions. Each explicit export action shows rejection once, disables both export actions, and preserves history scrolling and Back.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-05b75e6-Debug.json"
+          ]
         }
       ],
       "blockers": [],
-      "next_action": "Restore TEST-OBS-622 and centralize inspector labels. Rerun and review the repaired candidate.",
+      "next_action": "Verify the repaired inspector and prior joined features in the combined four-variant matrix and protected lane.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -4361,10 +4406,28 @@
           "joined_validation": "FAIL",
           "joined_report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-e8bcef8-failure.json",
           "joined_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-e8bcef8-join-review.md"
+        },
+        "joined_inspector_repair": {
+          "candidate": "05b75e6b42146e5ad7be0fa323c580481321df80",
+          "landing": "42fea95e88adb99066939c9d3a546348ca200283",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-05b75e6-exact-review.md",
+          "focused": {
+            "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-05b75e6-Debug.json",
+            "Local": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-05b75e6-Local.json",
+            "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-05b75e6-Pilot.json",
+            "Release": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-05b75e6-Release.json"
+          },
+          "executions": {
+            "Debug": 101,
+            "Local": 91,
+            "Pilot": 85,
+            "Release": 84
+          },
+          "joined_validation": "PENDING"
         }
       },
-      "integration_sha": "7e9feaef2661e776b97c18779a118400e7a0a2e6",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-3c7b2b4-exact-review.md",
+      "integration_sha": "42fea95e88adb99066939c9d3a546348ca200283",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-05b75e6-exact-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json"
     },
     {
@@ -5855,6 +5918,42 @@
       ],
       "candidate": "7a7da7119b15b60a50d5f4ede66db5fd21f081b7",
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-7a7da71-exact-review.md"
+    },
+    {
+      "id": "WB033-EXPORT-EFFECT",
+      "feature": "WB-033",
+      "requirement": "WB-033-VAL-04",
+      "root_cause": "A composition-triggered scroll to rejected-export feedback broke the signed inspector source boundary.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-e8bcef8-Debug-incomplete-xml/TEST-com.weback.robot.app.local.diagnostics.DiagnosticExportContractTest.xml",
+      "regression": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticExportContractTest.copyingCannotBeScheduledByCompositionOrLifecycle"
+      ],
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-05b75e6-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-05b75e6-Local.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-05b75e6-Pilot.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-05b75e6-Release.json"
+      ],
+      "candidate": "05b75e6b42146e5ad7be0fa323c580481321df80",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-05b75e6-exact-review.md"
+    },
+    {
+      "id": "WB033-RESOURCE-LABELS",
+      "feature": "WB-033",
+      "requirement": "WB-033-VAL-04",
+      "root_cause": "The inspector bypassed Android resources for action labels, section headings and the spoken summary.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-joined-labels-red-failed-xml/TEST-com.weback.robot.ui.map.DiagnosticInspectorResourceLabelsTest.xml",
+      "regression": [
+        "com.weback.robot.ui.map.DiagnosticInspectorResourceLabelsTest.vietnameseDetailsActionShowsRejectionAndReturnsToMap",
+        "com.weback.robot.ui.map.DiagnosticInspectorResourceLabelsTest.vietnameseSummaryActionShowsRejectionAndReturnsToMap"
+      ],
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-05b75e6-Debug.json"
+      ],
+      "candidate": "05b75e6b42146e5ad7be0fa323c580481321df80",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-05b75e6-exact-review.md"
     }
   ],
   "approval_register": "approval-register.md",
