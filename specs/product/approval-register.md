@@ -119,3 +119,7 @@ QuanCters approved distinct wording for the pinned WB-033 read-only inventory su
 QuanCters approved requiring a recorded simulator write before a matching mode report can settle the request as Applied. Advance virtual time before matching reports in SimulatorSettingsPanelTest and SimulatorSettingSessionTest, preserve all existing assertions and add a regression for a premature matching report. This amendment applies only to mode settlement.
 
 On 2026-11-30 QuanCters approved replacing WB-020’s synthetic point parser with explicit parsing of the existing signed decimal grammar. Keep Ux001CompatibilityTest intact and rerun the trajectory and integrated suites after its private-LAN pattern assertion failed at efe2952.
+
+On 2026-12-01 QuanCters approved diagnosis and scoped repair of the three WB-025 readback timeouts at `aaf641c`. Preserve the assertions and rerun the affected cases. Fixture-only `cada688` advanced the Robolectric main looper that owns the delayed simulator reply.
+
+On 2026-12-01 QuanCters approved source-specific applicability for WB-033-REQ-02. Verify every reachable state on each of the six surfaces, record structurally unreachable cells with source evidence, and test signed editor omissions.
