@@ -4,7 +4,9 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -133,6 +135,31 @@ class PilotFreshChallengeTest {
         ui.onAllNodes(hasClickAction() and (hasText("registration", substring = true, ignoreCase = true) or
             hasText("recovery", substring = true, ignoreCase = true))).assertCountEquals(0)
         ui.onNodeWithTag("btn_pilot_submit_login").assertDoesNotExist()
+    }
+
+    @Test fun clearingTheLastPasswordCharacterBeforeAQueuedSubmitPreservesTheFreshAttempt() {
+        challenge()
+        tap("btn_start_mock_pilot")
+        input("region", "+1")
+        input("account", "owner@fixture.invalid")
+        input("password", "x")
+        val clear = requireNotNull(ui.onNodeWithTag("pilot_input_password")
+            .fetchSemanticsNode().config[SemanticsActions.SetText].action)
+        val submit = requireNotNull(ui.onNodeWithTag("btn_pilot_submit_login").assertIsEnabled()
+            .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        ui.runOnIdle {
+            clear(AnnotatedString(""))
+            submit()
+            assertEquals("A queued click must recheck the current fields", 1, submissions)
+            assertEquals(1, calls)
+        }
+        input("password", "second-fixture")
+        tap("btn_pilot_submit_login")
+        ui.runOnIdle {
+            assertTrue(controller.pilotModeState.value is PilotModeState.Observing)
+            assertEquals(2, submissions)
+            assertEquals(2, calls)
+        }
     }
 
     @Test fun onlyAnExplicitCompleteSecondSubmissionCanSignInAfterAChallenge() {
