@@ -2208,7 +2208,7 @@
       "candidate_sha": "a007b5b464885a7a78223e815c2c2dee662bf807",
       "tests": [],
       "blockers": [],
-      "next_action": "Pin simulator Locate admission and pose preservation with an offline fake.",
+      "next_action": "Locally integrate reviewed simulator Locate. Verify absent and seeded pose on the reachable map.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2232,6 +2232,16 @@
           "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-019-022-6e707a1-criteria.md",
           "sha256": "3cc4bf9ba6cc469f74f9f9d78ecdf3f602cf793c795f3680bd0f5ccc75eef043"
+        },
+        "recovered_review_3158da8": {
+          "candidate": "3158da87955356251160809bf001c9d91b918a5f",
+          "verdict": "CLEAR",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-3158da8-review.md",
+          "sha256": "295f1cb2e4e8fb3a3c86b5bb6d33a1d4d3692e300a174b03f45f7e6aa1e3dd16",
+          "exit": 0,
+          "focused": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-late-3158da8-Debug.json"
+          ]
         }
       },
       "integration_sha": "8ddb370334c1788efdbd60ef5f6638dd06e9af69",
@@ -3040,7 +3050,7 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [],
-      "next_action": "Resolve Debug readback scheduling after three UI timeouts, including the previously passing dashboard spot assertion. Owner clarification requested.",
+      "next_action": "Repair stale Confirm after equal-rectangle Undo. Verify zero writes and free admission, then a fresh single write.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -3062,6 +3072,16 @@
           "rerun": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-retirement-aaf641c-Debug-failed-xml",
           "tests": 18,
           "failures": 3
+        },
+        "recovered_review_51af940": {
+          "candidate": "51af94058fc2a5bcb3270967ce2e18498ea27231",
+          "verdict": "HOLD",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-51af940-review.md",
+          "sha256": "2666d844f240cd0eefe99736587d22904bbab307d80f7e474f0e0d3bd541f46d",
+          "exit": 0,
+          "focused": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-retire-undo-51af940-Debug.json"
+          ]
         }
       }
     },
@@ -3339,7 +3359,7 @@
       "candidate_sha": "9d176413e0515ad1b69b9163d7cbd8b5bb5e7037",
       "tests": [],
       "blockers": [],
-      "next_action": "VAL-03 in-process frames integrated. Complete the Debug wizard, permission, redaction and rollback oracles.",
+      "next_action": "Repair checked-exception rollback, synchronous cancellation and credential evidence before exact review.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -3359,6 +3379,16 @@
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb031-9d17641-review.md",
           "review_sha256": "b54ec6e726c5323faded8086a93286ab8f880c043c0ca0bb96dc02b187744462",
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-b446742.json"
+        },
+        "recovered_review_c5cb2f1": {
+          "candidate": "c5cb2f1a416ee3a328985d5ee15d84e3b93f694b",
+          "verdict": "HOLD",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb031-c5cb2f1-review-recovered.md",
+          "sha256": "ca3e4bdb3fe8caf4636899fdcf569f85f5173a2060734bd891f22f5785bb8512",
+          "exit": 0,
+          "focused": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb031-wizard-c5cb2f1-Debug.json"
+          ]
         }
       },
       "integration_sha": "b44674218bd7a8c04ddd2f950de2a1a23b7163a9",
@@ -3425,13 +3455,13 @@
     },
     {
       "id": "WB-033",
-      "implementation": "RECONCILING",
+      "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "5886a284db264848c29ae3832110f0c51c736a9e",
+      "candidate_sha": "6f76765987bd6519590a44da5a1362b4efcf130a",
       "tests": [],
       "blockers": [],
-      "next_action": "Verify every reachable state across six surfaces. Record evidence for structurally unreachable cells and exercise signed editor omissions.",
+      "next_action": "Integrate cleared source-specific slices, finish Settings Back/readback and failed history removal, and reconcile the signed six-surface matrix.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -3502,10 +3532,23 @@
           "revision": "95e2376",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-95e2376-surface-oracles-retry.md",
           "owner_decision": "QuanCters approved source-specific applicability on 2026-12-01. Verify every reachable state, record structurally unreachable cells with evidence, and test signed editor omissions."
+        },
+        "integrated_5bd5b0f_WB-033-dashboard": {
+          "candidate": "6f76765987bd6519590a44da5a1362b4efcf130a",
+          "landing": "5bd5b0f",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-6f76765-review-recovered.md",
+          "review_sha256": "d400eb41359b7fa875b6c52148f104ba96edaa7cfe2ac24b3fdf34f750f6cb8b",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-availability-6f76765-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-availability-6f76765-Local.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-availability-6f76765-Pilot.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-availability-6f76765-Release.json"
+          ],
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-5bd5b0f.json"
         }
       },
-      "integration_sha": "95e2376ce8c3ab9856b63892f6b270daa3883fa0",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-5886a28-review-retry.md",
+      "integration_sha": "5bd5b0f2e661bba89c7aeb6cae4e33c761f65932",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-6f76765-review-recovered.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json"
     },
     {
@@ -4592,6 +4635,6 @@
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
   "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
-  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-b446742.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-5bd5b0f.json",
   "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }
