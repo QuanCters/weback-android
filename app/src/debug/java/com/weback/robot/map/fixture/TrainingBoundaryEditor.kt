@@ -55,7 +55,8 @@ internal data class BoundaryEditorState(
     val draft: BoundaryDraft? = null,
     val review: BoundaryReview? = null,
     val result: BoundaryResult = BoundaryResult.Editing,
-    val writes: Int = 0
+    val writes: Int = 0,
+    val actionEpoch: Long = 0
 )
 
 /** Four fixture slots on the calibrated 8 x 8 training raster. No device transport. */
@@ -81,21 +82,28 @@ internal class TrainingBoundaryEditor(
 
     private val lifetimeRegistration = scope.coroutineContext[Job]?.invokeOnCompletion { close() }
 
-    @Synchronized fun edit(value: BoundaryDraft) {
-        if (!closed && scope.isActive && pending == null && value.revision == current.value.revision &&
+    // Each published state owns the actions displayed for it, even when the
+    // user has returned to exactly the same geometry or review status.
+    private fun publish(next: BoundaryEditorState) {
+        current.value = next.copy(actionEpoch = current.value.actionEpoch + 1)
+    }
+
+    @Synchronized fun edit(value: BoundaryDraft, shown: BoundaryEditorState = current.value) {
+        if (current.value === shown && !closed && scope.isActive && pending == null && value.revision == current.value.revision &&
             value.map == map.scope && currentMap() == map) {
-            current.value = current.value.copy(draft = value, review = BoundaryReview(value), result = BoundaryResult.Editing)
+            publish(current.value.copy(draft = value, review = BoundaryReview(value), result = BoundaryResult.Editing))
         }
     }
 
-    @Synchronized fun reviewDraft(shown: BoundaryDraft) {
-        if (!closed && scope.isActive && pending == null && current.value.draft === shown && current.value.review == null) {
-            current.value = current.value.copy(review = BoundaryReview(shown))
+    @Synchronized fun reviewDraft(shown: BoundaryEditorState) {
+        val draft = shown.draft ?: return
+        if (!closed && scope.isActive && pending == null && current.value === shown && shown.review == null && currentMap() == map) {
+            publish(current.value.copy(review = BoundaryReview(draft)))
         }
     }
 
     @Synchronized fun cancelReview(shown: BoundaryReview?) {
-        if (current.value.review === shown) current.value = current.value.copy(review = null)
+        if (shown != null && current.value.review === shown) publish(current.value.copy(review = null))
     }
 
     fun valid(value: BoundaryDraft): Boolean {
@@ -127,11 +135,11 @@ internal class TrainingBoundaryEditor(
         }
         val request = BoundaryRequest(id, shown, map.target, first, last)
         pending = request
-        current.value = current.value.copy(review = null, writes = current.value.writes + 1, result = BoundaryResult.Pending)
+        publish(current.value.copy(review = null, writes = current.value.writes + 1, result = BoundaryResult.Pending))
         timer = scope.launch {
             delay(5000)
             synchronized(this@TrainingBoundaryEditor) {
-                if (pending === request) current.value = current.value.copy(result = BoundaryResult.Uncertain)
+                if (pending === request) publish(current.value.copy(result = BoundaryResult.Uncertain))
             }
         }
         write(request)
@@ -145,10 +153,10 @@ internal class TrainingBoundaryEditor(
             val expected = if (change.change == BoundaryChange.Remove) confirmed - change.slot
                 else confirmed + (change.slot to change.geometry)
             if (reported != expected) return
-            current.value = current.value.copy(confirmed = reported.toMap(), revision = reportedRevision,
-                draft = null, result = BoundaryResult.Confirmed)
+            publish(current.value.copy(confirmed = reported.toMap(), revision = reportedRevision,
+                draft = null, result = BoundaryResult.Confirmed))
         } else {
-            current.value = current.value.copy(result = BoundaryResult.Rejected)
+            publish(current.value.copy(result = BoundaryResult.Rejected))
         }
         finish()
     }
@@ -157,7 +165,7 @@ internal class TrainingBoundaryEditor(
         if (closed) return
         closed = true
         lifetimeRegistration?.dispose()
-        current.value = current.value.copy(review = null, result = if (pending != null) BoundaryResult.Uncertain else result)
+        publish(current.value.copy(review = null, result = if (pending != null) BoundaryResult.Uncertain else result))
         finish()
     }
 
