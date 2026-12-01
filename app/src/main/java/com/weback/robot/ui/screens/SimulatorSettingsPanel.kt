@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.weback.robot.BuildConfig
+import com.weback.robot.maintenance.TrainingFilterPanel
 import com.weback.robot.domain.model.CommandExecutionState
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -38,6 +39,7 @@ fun SimulatorSettingsPanel(transport: RobotTransport) {
     val commandAvailable = lifecycleState.isAtLeast(Lifecycle.State.RESUMED) && !session.reserved &&
         session.command !is CommandExecutionState.InFlight && unknown?.statusReconciled != false
     val available = commandAvailable && robot.allowsSettings()
+    TrainingFilterPanel(transport, commandAvailable)
     key(transport, available) {
         var mounted by remember { mutableStateOf(true) }
         DisposableEffect(Unit) { onDispose { mounted = false } }
