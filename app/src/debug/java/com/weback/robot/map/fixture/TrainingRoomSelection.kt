@@ -11,11 +11,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -164,6 +166,7 @@ private fun TrainingRoomsDialog(
     val state by editor.state.collectAsStateWithLifecycle()
     val draft = state.preview
     val direction = LocalLayoutDirection.current
+    val roomBounds = remember(map, direction) { mutableMapOf<String, Rect>() }
     fun select(id: String, toggle: Boolean) {
         if (!active()) return
         val selected = editor.preview?.rooms.orEmpty()
@@ -181,11 +184,8 @@ private fun TrainingRoomsDialog(
                 if (map.ids == null || !map.accepts(map.ids)) Text(stringResource(R.string.training_room_unavailable))
                 else Row(Modifier.fillMaxWidth().testTag("training_room_regions").pointerInput(map, direction) {
                     fun selectAt(position: Offset) {
-                        if (position.x < 0f || position.x >= size.width ||
-                            position.y < 0f || position.y >= size.height) return
-                        val onLeft = position.x < size.width / 2f
-                        val atStart = onLeft == (direction == LayoutDirection.Ltr)
-                        select(if (atStart) map.ids.first() else map.ids.last(), toggle = false)
+                        val room = roomBounds.entries.firstOrNull { position in it.value } ?: return
+                        select(room.key, toggle = false)
                     }
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
@@ -199,8 +199,11 @@ private fun TrainingRoomsDialog(
                         }
                     }
                 }) {
-                    for (id in map.ids) OutlinedButton(onClick = { select(id, toggle = true) }, modifier = Modifier.weight(1f)) {
-                        Text(labels.getValue(id))
+                    for (id in map.ids) {
+                        OutlinedButton(
+                            onClick = { select(id, toggle = true) },
+                            modifier = Modifier.weight(1f).onGloballyPositioned { roomBounds[id] = it.boundsInParent() }
+                        ) { Text(labels.getValue(id)) }
                     }
                 }
                 Text(stringResource(R.string.training_room_writes, state.writes))
