@@ -4883,7 +4883,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "5375bef12a1327a4a9bdc99a38c7e4ea5c40e6b9",
+      "candidate_sha": "95bc0faef75b43fded3f4eed34c64a67352e6c05",
       "tests": [
         {
           "requirement": "WB-033-REQ-01",
@@ -5185,6 +5185,19 @@
           "result": "PASS",
           "evidence": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-5375bef-weekday-focused.json"
+          ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "com.weback.robot.map.fixture.LocalizedBoundaryControlsTest.boundaryReviewAndReadbackNameTheChangeShapeAndTarget",
+          "oracle": "The Vietnamese editor reports a confirmed wall, drafts a forbidden zone with zero requests, confirms one request on Training map A, and preserves both shapes after cancelling removal.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-95bc0fa-boundary-focused.json"
           ]
         }
       ],
@@ -5495,10 +5508,24 @@
             "red_test_blob": "6b46eeb92f98043d2ace17bf49932244e23def04",
             "reviewed_test_blob": "a13a4470a249ef623107f60298d2f561dbc7347c"
           }
+        },
+        "boundary_locale": {
+          "candidate": "95bc0faef75b43fded3f4eed34c64a67352e6c05",
+          "landing": "7d19e90e2d0d41be9bcef3ca9e909ace1d27ce3c",
+          "focused": {
+            "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-95bc0fa-boundary-focused.json"
+          },
+          "red": {
+            "candidate": "72e15ac8ca6efd1b00b061ef6d6afb8a55abc4cb",
+            "failed": 1,
+            "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-72e15ac-boundary-red-failed-xml/TEST-com.weback.robot.map.fixture.LocalizedBoundaryControlsTest.xml"
+          },
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-95bc0fa-boundary-review.md",
+          "joined_validation": "PENDING"
         }
       },
-      "integration_sha": "2daf781f3981a74cead7d3d997819b5af34810fc",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-5375bef-weekday-review.md",
+      "integration_sha": "7d19e90e2d0d41be9bcef3ca9e909ace1d27ce3c",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-95bc0fa-boundary-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
     },
     {
@@ -7297,6 +7324,28 @@
         "red_test_blob": "6b46eeb92f98043d2ace17bf49932244e23def04",
         "reviewed_test_blob": "a13a4470a249ef623107f60298d2f561dbc7347c"
       }
+    },
+    {
+      "id": "WB033-BOUNDARY-LOCALE",
+      "feature": "WB-033",
+      "requirement": "WB-033-REQ-04",
+      "root_cause": "The training editor interpolated English shape, change and readback names into translated sentences.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "regression": [
+        "com.weback.robot.map.fixture.LocalizedBoundaryControlsTest.boundaryReviewAndReadbackNameTheChangeShapeAndTarget"
+      ],
+      "candidate": "95bc0faef75b43fded3f4eed34c64a67352e6c05",
+      "landing": "7d19e90e2d0d41be9bcef3ca9e909ace1d27ce3c",
+      "focused": {
+        "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-95bc0fa-boundary-focused.json"
+      },
+      "red": {
+        "candidate": "72e15ac8ca6efd1b00b061ef6d6afb8a55abc4cb",
+        "failed": 1,
+        "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-72e15ac-boundary-red-failed-xml/TEST-com.weback.robot.map.fixture.LocalizedBoundaryControlsTest.xml"
+      },
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-95bc0fa-boundary-review.md",
+      "joined_validation": "PENDING"
     }
   ],
   "approval_register": "approval-register.md",
