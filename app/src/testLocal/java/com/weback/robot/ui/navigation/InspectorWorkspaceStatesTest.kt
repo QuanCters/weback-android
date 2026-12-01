@@ -111,6 +111,7 @@ class InspectorWorkspaceStatesTest {
                 ui.onNodeWithTag("diagnostic_io_failure_notice").performScrollTo().assertIsDisplayed()
                     .assertTextContains("IO_FAILURE does not identify a cause.", substring = true)
                 back()
+                ui.onNodeWithTag("btn_back_to_simulator").assertIsDisplayed()
                 back()
                 ui.onNodeWithTag("simulator_badge").assertIsDisplayed()
                 ui.waitUntil(5_000) { ends.get() == 1 }
