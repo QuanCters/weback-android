@@ -53,8 +53,7 @@ class MainActivity : ComponentActivity() {
         DashboardViewModel.Factory(
             robotTransport = dashboardTransport,
             dispatchers = app.container.dispatcherProvider,
-            clock = app.container.clock,
-            appVersion = getString(R.string.app_version)
+            clock = app.container.clock
         )
     }
 
@@ -145,7 +144,7 @@ class MainActivity : ComponentActivity() {
                     }
                 } else {
                     DashboardScreen(
-                        uiState = uiState,
+                        uiState = uiState.copy(appVersion = stringResource(R.string.app_version)),
                         onIntent = viewModel::onIntent,
                         selectedDeviceId = selectedDeviceId,
                         dashboardVisible = !hideLocalMapForPilotSheet,
