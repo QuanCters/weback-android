@@ -19,4 +19,14 @@
     <string name="training_boundary_outcome">Training readback: %1$s</string>
     <string name="training_boundary_confirm">Confirm %1$s on %2$s</string>
     <string name="training_boundary_close">Close training boundaries</string>
+    <string name="training_boundary_shape_wall">Wall</string>
+    <string name="training_boundary_shape_zone">Zone</string>
+    <string name="training_boundary_editing">Editing</string>
+    <string name="training_boundary_pending">Pending</string>
+    <string name="training_boundary_confirmed_state">Confirmed</string>
+    <string name="training_boundary_rejected">Rejected</string>
+    <string name="training_boundary_uncertain">Uncertain</string>
+    <string name="training_boundary_add">add</string>
+    <string name="training_boundary_update">update</string>
+    <string name="training_boundary_remove_action">remove</string>
 </resources>
