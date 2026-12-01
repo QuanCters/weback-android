@@ -10,4 +10,17 @@
     <string name="pilot_nav_mock_badge">Thí điểm mô phỏng ngoại tuyến — chỉ dùng dữ liệu giả lập (không kết nối mạng)</string>
     <string name="pilot_nav_pilot_offline_badge">Bản thí điểm (%1$s) — mặc định ngoại tuyến / chỉ mô phỏng bằng dữ liệu giả lập</string>
     <string name="pilot_nav_pilot_live_badge">Bản thí điểm (%1$s) — xác thực có kiểm soát và một lần đọc danh mục (không dùng WebSocket)</string>
+    <string name="pilot_details_title">Thông tin thiết bị</string>
+    <string name="pilot_details_done">Xong</string>
+    <string name="pilot_details_cloud_source">Nguồn: danh mục thiết bị đám mây chỉ đọc</string>
+    <string name="pilot_details_fixture_source">Nguồn: dữ liệu thí điểm mô phỏng ngoại tuyến</string>
+    <string name="pilot_details_model">Mẫu thiết bị: %1$s</string>
+    <string name="pilot_details_unknown">Chưa rõ</string>
+    <string name="pilot_details_firmware">Phần mềm điều khiển đã cài: Chưa rõ</string>
+    <string name="pilot_details_board">Bo mạch phần cứng: Chưa rõ</string>
+    <string name="pilot_details_settings">Không có cài đặt thiết bị</string>
+    <string name="pilot_details_filter_remaining">Bộ lọc còn lại: %1$d%% (dữ liệu mô phỏng ngoại tuyến)</string>
+    <string name="pilot_details_filter_unavailable">Bộ lọc: Không có dữ liệu</string>
+    <string name="pilot_details_brush">Chổi: Không có dữ liệu</string>
+    <string name="pilot_details_mop">Giẻ lau: Không có dữ liệu</string>
 </resources>

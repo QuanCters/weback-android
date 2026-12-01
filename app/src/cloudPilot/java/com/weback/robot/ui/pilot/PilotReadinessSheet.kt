@@ -869,12 +869,16 @@ fun PilotReadinessSheet(
 
         if (state.isLiveWorkflowActive && state.modeState is PilotModeState.InventoryVerified) {
             val selected = state.modeState.targetSummary
-            DeviceInformation(selected.thingNameRedacted, selected.normalizedSubType, "read-only cloud inventory")
+            DeviceInformation(
+                selected.thingNameRedacted, selected.normalizedSubType,
+                stringResource(R.string.pilot_details_cloud_source)
+            )
         }
         if (!state.isLiveWorkflowActive && state.modeState is PilotModeState.Observing) {
             state.modeState.selectedSnapshot?.let { selected ->
                 DeviceInformation(
-                    selected.thingNameRedacted, selected.normalizedSubType, "offline pilot fixture",
+                    selected.thingNameRedacted, selected.normalizedSubType,
+                    stringResource(R.string.pilot_details_fixture_source),
                     state.mockFilterRemaining
                 )
             }
@@ -1002,32 +1006,35 @@ private fun formatModeState(mode: PilotModeState): String = when (mode) {
 private fun DeviceInformation(
     selection: String,
     normalizedSubType: String,
-    source: String,
+    sourceLabel: String,
     fixtureFilter: FilterRemainingPercent? = null
 ) {
     var open by remember(selection, normalizedSubType) { mutableStateOf(false) }
-    TextButton(onClick = { open = true }) { Text("Device information") }
+    TextButton(onClick = { open = true }) { Text(stringResource(R.string.pilot_details_title)) }
     if (open) {
         AlertDialog(
             onDismissRequest = { open = false },
-            title = { Text("Device information") },
+            title = { Text(stringResource(R.string.pilot_details_title)) },
             text = {
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text("Source: $source")
-                    val model = if (normalizedSubType == "rapido-r8s-") "Rapido R8S" else "Unknown"
-                    Text("Model: $model")
-                    Text("Installed firmware: Unknown")
-                    Text("Hardware board: Unknown")
-                    Text("Device settings unavailable")
-                    Text(fixtureFilter?.let { "Filter remaining: ${it.value}% (offline fixture)" } ?: "Filter: Unavailable")
-                    Text("Brush: Unavailable")
-                    Text("Mop: Unavailable")
+                    Text(sourceLabel)
+                    val model = if (normalizedSubType == "rapido-r8s-") "Rapido R8S" else stringResource(R.string.pilot_details_unknown)
+                    Text(stringResource(R.string.pilot_details_model, model))
+                    Text(stringResource(R.string.pilot_details_firmware))
+                    Text(stringResource(R.string.pilot_details_board))
+                    Text(stringResource(R.string.pilot_details_settings))
+                    Text(
+                        if (fixtureFilter == null) stringResource(R.string.pilot_details_filter_unavailable)
+                        else stringResource(R.string.pilot_details_filter_remaining, fixtureFilter.value)
+                    )
+                    Text(stringResource(R.string.pilot_details_brush))
+                    Text(stringResource(R.string.pilot_details_mop))
                 }
             },
-            confirmButton = { TextButton(onClick = { open = false }) { Text("Done") } }
+            confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.pilot_details_done)) } }
         )
     }
 }

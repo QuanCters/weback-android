@@ -10,4 +10,17 @@
     <string name="pilot_nav_mock_badge">OFFLINE / MOCK PILOT WORKFLOW — SYNTHETIC FIXTURES ONLY (NO NETWORK)</string>
     <string name="pilot_nav_pilot_offline_badge">PILOT BUILD (%1$s) — OFFLINE DEFAULT / SYNTHETIC MOCK WORKFLOW ONLY</string>
     <string name="pilot_nav_pilot_live_badge">PILOT BUILD (%1$s) — CONTROLLED AUTH &amp; SINGLE INVENTORY (ZERO WS)</string>
+    <string name="pilot_details_title">Device information</string>
+    <string name="pilot_details_done">Done</string>
+    <string name="pilot_details_cloud_source">Source: read-only cloud inventory</string>
+    <string name="pilot_details_fixture_source">Source: offline pilot fixture</string>
+    <string name="pilot_details_model">Model: %1$s</string>
+    <string name="pilot_details_unknown">Unknown</string>
+    <string name="pilot_details_firmware">Installed firmware: Unknown</string>
+    <string name="pilot_details_board">Hardware board: Unknown</string>
+    <string name="pilot_details_settings">Device settings unavailable</string>
+    <string name="pilot_details_filter_remaining">Filter remaining: %1$d%% (offline fixture)</string>
+    <string name="pilot_details_filter_unavailable">Filter: Unavailable</string>
+    <string name="pilot_details_brush">Brush: Unavailable</string>
+    <string name="pilot_details_mop">Mop: Unavailable</string>
 </resources>
