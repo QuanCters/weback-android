@@ -2205,7 +2205,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "3158da87955356251160809bf001c9d91b918a5f",
+      "candidate_sha": "dd258a8f356886825619b178d8b1445d61af46fc",
       "tests": [],
       "blockers": [],
       "next_action": "Locally integrate reviewed simulator Locate. Verify absent and seeded pose on the reachable map.",
@@ -2252,10 +2252,20 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-late-3158da8-Debug.json"
           ],
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-598aa9c.json"
+        },
+        "integrated_bde1fbf_WB-015-locate-map": {
+          "candidate": "dd258a8f356886825619b178d8b1445d61af46fc",
+          "landing": "bde1fbf",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-cleared-route-dd258a8-Debug.json"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-dd258a8-supplement.md",
+          "review_sha256": "cea10ca90d1347fa17704670cec01d4b5ca1f13d8e0d467140d27345141342b1",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
         }
       },
-      "integration_sha": "598aa9cba5dd3e52048b328736a1c9402ce3da02",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-3158da8-review.md"
+      "integration_sha": "bde1fbfe1339663fb936ca35d30438cf2f5c102f",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-dd258a8-supplement.md"
     },
     {
       "id": "WB-016",
@@ -2679,7 +2689,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "3864929c71554b756b2cfbf01f0456022980b8e1",
+      "candidate_sha": "dd258a8f356886825619b178d8b1445d61af46fc",
       "tests": [
         {
           "requirement": "WB-020-REQ-01",
@@ -2707,7 +2717,7 @@
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-3864929-review.md",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-dd258a8-supplement.md",
       "validation": {
         "revision": "f8a9491613391627aca1d519e4ff6eb541ded781",
         "local": 8,
@@ -2786,6 +2796,16 @@
           ],
           "landing": "3fb5d17",
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
+        },
+        "integrated_bde1fbf_WB-020-overlay": {
+          "candidate": "dd258a8f356886825619b178d8b1445d61af46fc",
+          "landing": "bde1fbf",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-cleared-route-dd258a8-Debug.json"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-dd258a8-supplement.md",
+          "review_sha256": "cea10ca90d1347fa17704670cec01d4b5ca1f13d8e0d467140d27345141342b1",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
         }
       },
       "integrated_validation": {
@@ -2816,14 +2836,14 @@
         },
         "log": "integrated-af08b4a.log"
       },
-      "integration_sha": "3fb5d17bf031f717b09b14a75e84f6136dd889f2"
+      "integration_sha": "bde1fbfe1339663fb936ca35d30438cf2f5c102f"
     },
     {
       "id": "WB-021",
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "f5338590ee5e105430fea3cef3349ea674f7306b",
+      "candidate_sha": "dd258a8f356886825619b178d8b1445d61af46fc",
       "tests": [
         {
           "requirement": "WB-021-REQ-01",
@@ -2842,7 +2862,7 @@
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-f533859-review.md",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-dd258a8-supplement.md",
       "validation": {
         "revision": "f8a9491613391627aca1d519e4ff6eb541ded781",
         "local": 8,
@@ -2890,6 +2910,16 @@
           ],
           "landing": "9629c6e",
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
+        },
+        "integrated_bde1fbf_WB-021-pose": {
+          "candidate": "dd258a8f356886825619b178d8b1445d61af46fc",
+          "landing": "bde1fbf",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-cleared-route-dd258a8-Debug.json"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-dd258a8-supplement.md",
+          "review_sha256": "cea10ca90d1347fa17704670cec01d4b5ca1f13d8e0d467140d27345141342b1",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
         }
       },
       "integrated_validation": {
@@ -2920,7 +2950,7 @@
         },
         "log": "integrated-af08b4a.log"
       },
-      "integration_sha": "3fb5d17bf031f717b09b14a75e84f6136dd889f2"
+      "integration_sha": "bde1fbfe1339663fb936ca35d30438cf2f5c102f"
     },
     {
       "id": "WB-022",
@@ -3442,7 +3472,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "4014b6d875bbe1d44db4e75c27d9ff636a1e7b54",
+      "candidate_sha": "6487d11c1c17e32afd05efb383ab1211466e9703",
       "tests": [
         {
           "requirement": "WB-030-REQ-01",
@@ -3474,8 +3504,8 @@
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "integration_sha": "408cf3506378931486b28908eb0e0aace049db69",
-      "review": "Independent review cleared read-only UI delta.",
+      "integration_sha": "bde1fbfe1339663fb936ca35d30438cf2f5c102f",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb030-6487d11-supplement.md",
       "validation": {
         "debug": 4,
         "pilot": 4,
@@ -3488,6 +3518,16 @@
           "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-031-6e707a1-criteria.md",
           "sha256": "d0ab5db037e4e62ffe83c445970b7b381844a83a5f9275ec1cb312f47d5535bc"
+        },
+        "integrated_bde1fbf_WB-030-sound": {
+          "candidate": "6487d11c1c17e32afd05efb383ab1211466e9703",
+          "landing": "4877e7b",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb030-sound-dismiss-6487d11-Debug.json"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb030-6487d11-supplement.md",
+          "review_sha256": "2336c502954986da15e4191c42087200bbfd2a620a79af2b51d74bf598f3f7ae",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
         }
       },
       "combined_validation": {
@@ -4963,6 +5003,6 @@
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
   "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
-  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f99f9bb.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json",
   "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }
