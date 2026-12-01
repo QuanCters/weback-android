@@ -34,6 +34,7 @@ class DashboardAvailabilityNavigationTest {
     @Test fun unavailableControlsAndMapReturnCannotDispatchBeforeAnExplicitEligibleClick() {
         val app = ApplicationProvider.getApplicationContext<WeBackApplication>()
         val calls = CopyOnWriteArrayList<Pair<Long?, RobotCommand>>()
+        val accept = CompletableDeferred<Unit>()
         val reply = CompletableDeferred<CommandResult>()
         val robot = object : RobotTransport {
             override val robotState = MutableStateFlow(RobotState(batteryPercentage = 73, hasCurrentStatus = false))
@@ -43,6 +44,7 @@ class DashboardAvailabilityNavigationTest {
             }
             override suspend fun sendCommand(command: RobotCommand, commandId: Long, onAccepted: () -> Unit): CommandResult {
                 calls += commandId to command
+                accept.await()
                 onAccepted()
                 return reply.await()
             }
@@ -82,9 +84,15 @@ class DashboardAvailabilityNavigationTest {
 
                 robot.robotState.value = robot.robotState.value.copy(hasCurrentStatus = true)
                 ui.onNodeWithTag("robot_battery_text").performScrollTo().assertTextContains("73%")
+                ui.onNodeWithTag("robot_dock_status_text").assertTextContains("Docked")
+                ui.onNodeWithTag("robot_mode_text").assertTextContains("DOCK")
                 ui.onNodeWithTag("btn_clean").performScrollTo().assertIsEnabled().performClick()
                 val banner = ui.onNodeWithTag("command_status_banner")
-                banner.performScrollTo().assertTextContains("Transport accepted CLEAN (#1). Awaiting confirmation.")
+                banner.performScrollTo().assertTextContains("Pending: dispatching CLEAN (#1)…")
+                assertEquals(listOf(1L to RobotCommand.CLEAN), calls.toList())
+                accept.complete(Unit)
+                ui.waitUntil(5_000) { ui.onAllNodesWithText("Transport accepted CLEAN (#1). Awaiting confirmation.")
+                    .fetchSemanticsNodes().size == 1 }
                 ui.onNodeWithTag("robot_mode_text").assertTextContains("DOCK")
                 reply.complete(CommandResult.Acknowledged(robot.robotState.value.copy(mode = RobotMode.CLEAN)))
                 ui.waitUntil(5_000) { ui.onAllNodesWithText("Acknowledged: CLEAN (#1) confirmed by simulator.")
