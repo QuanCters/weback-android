@@ -57,7 +57,7 @@ internal fun TrainingBoundaryPanel(transport: SimulatorRobotTransport, currentMa
     val map = currentMap()
     val editor = remember(transport, map) { session(transport, map, currentMap).editor }
     var open by rememberSaveable(map.scope.generation) { mutableStateOf(false) }
-    OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.training_boundaries)) }
+    TrainingDialogEntry(editor, R.string.training_boundaries, open) { open = true }
     if (open) BoundaryDialog(transport, editor, map) { open = false }
 }
 
