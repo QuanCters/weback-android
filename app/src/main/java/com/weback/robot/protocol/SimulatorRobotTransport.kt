@@ -40,15 +40,26 @@ import kotlinx.coroutines.sync.withLock
  * Deterministic offline simulator implementing unified [stateMutex] mutation ownership,
  * generation-scoped virtual-time progression, and explicit [close] lifecycle cleanup.
  */
-class SimulatorRobotTransport internal constructor(
+class SimulatorRobotTransport private constructor(
     initialState: RobotState,
     dispatcherProvider: DispatcherProvider,
     private val config: SimulatorConfig,
     private val clock: MonotonicClock,
     internal val settingsProfile: SimulatorSettingsProfile,
     private val autoReportSettings: Boolean,
-    private val onFixtureWrite: (SettingRequest) -> Unit
+    private val onFixtureWrite: (SettingRequest) -> Unit,
+    locateWriter: SimulatorLocateWriter?
 ) : RobotTransport, AutoCloseable {
+
+    internal constructor(
+        initialState: RobotState,
+        dispatcherProvider: DispatcherProvider,
+        config: SimulatorConfig,
+        clock: MonotonicClock,
+        settingsProfile: SimulatorSettingsProfile,
+        autoReportSettings: Boolean,
+        onFixtureWrite: (SettingRequest) -> Unit
+    ) : this(initialState, dispatcherProvider, config, clock, settingsProfile, autoReportSettings, onFixtureWrite, null)
 
     internal constructor(
         initialState: RobotState,
@@ -70,6 +81,12 @@ class SimulatorRobotTransport internal constructor(
         RobotState(), DefaultDispatcherProvider(), SimulatorConfig(), SystemMonotonicClock, settingsProfile
     )
 
+    internal constructor(
+        settingsProfile: SimulatorSettingsProfile,
+        locateWriter: SimulatorLocateWriter,
+        dispatcherProvider: DispatcherProvider = DefaultDispatcherProvider()
+    ) : this(RobotState(), dispatcherProvider, SimulatorConfig(), SystemMonotonicClock, settingsProfile, true, {}, locateWriter)
+
     private val directSendMutex = Mutex()
     private val stateMutex = Mutex()
     private val commitLock = Any()
@@ -85,6 +102,7 @@ class SimulatorRobotTransport internal constructor(
     internal val settingFeedback = feedback.asStateFlow()
 
     internal val commandSession by lazy { SimulatorCommandSession(robotState.value) }
+    internal val locate = locateWriter?.let { SimulatorLocate(commandSession, scope, commitLock, config.ackDelayMs, it) }
 
     private var stateGeneration: Long = 0L
 
@@ -297,6 +315,7 @@ class SimulatorRobotTransport internal constructor(
         synchronized(commitLock) {
             if (closed) return
             closed = true
+            locate?.close()
             _robotState.value = _robotState.value.copy(hasCurrentStatus = false)
             if (feedback.value.status == SettingStatus.Pending) {
                 feedback.value = feedback.value.copy(status = SettingStatus.Uncertain)
