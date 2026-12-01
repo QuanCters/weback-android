@@ -24,7 +24,14 @@
       "id": "WB-033-REQ-04",
       "validation_id": "WB-033-VAL-04",
       "result": "NOT_RUN",
-      "test_case": null
+      "test_case": "WorkspaceAccessibilityTest.compactPortraitWithEnlargedText and DiagnosticInspectorLayoutMatrixTest",
+      "defect_evidence": {
+        "behavioral_red": "b1c947c compactPortraitWithEnlargedText: Export details reference ink outside the text box at (2,314)",
+        "neighbor_red": "cf5f390: no displayed history viewport in six enlarged layouts. Six other flags measured paint bounds.",
+        "repair": "Wrap actions to their natural widths. Measure notice height against the space left by pinned controls and footer. Use Compose input bounds for target sizing and independent native text geometry for containment.",
+        "owner_decision": "QuanCters approved adaptive notice placement and input-bounds measurement on 2026-12-01. Both complete notices move together when pinning them would leave less than one 48 dp body target.",
+        "scope": "320, 360, 412 dp short side in both orientations at 1.0, 1.5, 2.0 font scales. Refer to the integration tracker for exact-candidate verification and reviews."
+      }
     }
   ]
 }

@@ -7,6 +7,9 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
+import com.weback.robot.app.local.LocalMapConnectionState
+import com.weback.robot.app.local.LocalMapTerminalReason
+import com.weback.robot.protocol.local.LocalStreamFailureCode
 import com.weback.robot.app.local.LocalMapRepositoryState
 import com.weback.robot.app.local.diagnostics.DiagnosticSummary
 import com.weback.robot.ui.theme.WeBackTheme
@@ -48,10 +51,23 @@ class DiagnosticInspectorLayoutMatrixTest(private val fontScale: Float) {
     @Test @Config(qualifiers = "w915dp-h412dp-land-mdpi")
     fun landscape412() = checkInspector()
 
-    private fun checkInspector() {
+    @Test @Config(qualifiers = "w320dp-h640dp-port-mdpi")
+    fun compactDisconnected() = checkInspector(LocalMapRepositoryState(
+        connectionState = LocalMapConnectionState.DISCONNECTED,
+        terminalReason = LocalMapTerminalReason.REMOTE_EOF
+    ))
+
+    @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")
+    fun compactError() = checkInspector(LocalMapRepositoryState(
+        connectionState = LocalMapConnectionState.ERROR,
+        terminalReason = LocalMapTerminalReason.STREAM_IO_ERROR,
+        streamErrorCode = LocalStreamFailureCode.IO_FAILURE
+    ))
+
+    private fun checkInspector(state: LocalMapRepositoryState = LocalMapRepositoryState()) {
         val taps = mutableListOf<String>()
         val history = List(24) { "fixture event $it" }
-        val summary = DiagnosticSummary.from(LocalMapRepositoryState())
+        val summary = DiagnosticSummary.from(state)
         ui.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
                 WeBackTheme(dynamicColor = false) {
@@ -87,8 +103,28 @@ class DiagnosticInspectorLayoutMatrixTest(private val fontScale: Float) {
             assertTrue("overlapping controls: ${labels[i]} and ${labels[j]}", !bounds[i].overlaps(bounds[j]))
         }
         val list = ui.onNodeWithTag("diagnostic_history_list").assertIsDisplayed()
+        val disclosure = ui.onNodeWithTag("diagnostic_disclosure")
+        val pinned = hasAnyAncestor(hasTestTag("diagnostic_header"))
+        val inHeader = pinned.matches(disclosure.fetchSemanticsNode())
+        val screen = ui.onRoot().fetchSemanticsNode().size
+        if (screen.width == 320 && fontScale == 2f) assertTrue("disclosure must reflow", !inHeader)
+        if (screen.width == 412 && fontScale == 1f) assertTrue("roomy header fits both notices", inHeader)
+        val clipboard = ui.onNodeWithText("A copy on the system clipboard can outlive the app and may be readable by other apps.")
+        for (notice in listOf(clipboard, disclosure)) {
+            if (inHeader) notice.assert(pinned) else notice.assert(hasAnyAncestor(hasScrollAction())).performScrollTo()
+            notice.assertIsDisplayed()
+            val results = mutableListOf<TextLayoutResult>()
+            notice.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+            val text = results.single()
+            assertTrue("notice text clipped", text.multiParagraph.height <= text.size.height + 0.5f)
+            assertEquals(text.layoutInput.text.length, text.getLineEnd(text.lineCount - 1))
+        }
         list.performScrollToNode(hasText(history.last()))
         ui.onNodeWithText(history.last()).assertIsDisplayed()
+        for ((index, label) in labels.withIndex()) {
+            assertEquals("action moved during scroll: $label", bounds[index],
+                ui.onNodeWithText(label).assertIsDisplayed().fetchSemanticsNode().touchBoundsInRoot)
+        }
         ui.onNodeWithTag("btn_diagnostic_copy_summary").performClick()
         ui.onNodeWithTag("btn_diagnostic_export_details").performClick()
         ui.onNodeWithText(labels.first()).performClick()
