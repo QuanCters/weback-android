@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="command_guard_fault">Fault active (mode=%1$s, errorCode=%2$d); command %3$s blocked.</string>
+    <string name="command_guard_battery">Battery %1$d%% is below %2$d%% required for %3$s.</string>
+    <string name="command_guard_status_missing">Current simulator status is unavailable.</string>
+    <string name="command_guard_dock_unsupported">Docking is unsupported by this simulator.</string>
+    <string name="command_guard_invalid">Command %1$s is invalid in mode %2$s.</string>
+    <string name="command_guard_conflict">%1$s: %2$s is still pending; %3$s blocked.</string>
+</resources>

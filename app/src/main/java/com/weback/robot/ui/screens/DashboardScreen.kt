@@ -44,7 +44,11 @@ import androidx.compose.ui.unit.dp
 import com.weback.robot.ui.history.CleaningHistoryPanel
 import com.weback.robot.provisioning.TrainingProvisioningEntry
 import com.weback.robot.R
+import com.weback.robot.domain.control.RobotStateMachine
 import com.weback.robot.domain.model.CommandExecutionState
+import com.weback.robot.domain.model.CommandRejectionReason
+import com.weback.robot.domain.model.RobotCommand
+import com.weback.robot.domain.model.RobotState
 import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.ui.DashboardIntent
 import com.weback.robot.ui.DashboardViewModel
@@ -412,6 +416,29 @@ fun ControlsCard(
 }
 
 @Composable
+private fun rejectionDetail(rejected: CommandExecutionState.Rejected, atDecision: RobotState?): String {
+    // Only a local decision carries the telemetry that produced it.
+    if (atDecision == null) return rejected.message
+    val command = rejected.command.name
+    return when (rejected.reason) {
+        CommandRejectionReason.FAULT_ACTIVE -> stringResource(
+            R.string.command_guard_fault, atDecision.mode.name, atDecision.errorCode, command
+        )
+        CommandRejectionReason.LOW_BATTERY -> stringResource(
+            R.string.command_guard_battery, atDecision.batteryPercentage,
+            RobotStateMachine.MIN_CLEAN_BATTERY_PERCENT, command
+        )
+        CommandRejectionReason.INVALID_TRANSITION -> when {
+            !atDecision.hasCurrentStatus -> stringResource(R.string.command_guard_status_missing)
+            rejected.command == RobotCommand.DOCK && !atDecision.supportsDock ->
+                stringResource(R.string.command_guard_dock_unsupported)
+            else -> stringResource(R.string.command_guard_invalid, command, atDecision.mode.name)
+        }
+        else -> rejected.message
+    }
+}
+
+@Composable
 fun CommandFeedbackCard(
     uiState: RobotUiState,
     onIntent: (DashboardIntent) -> Unit
@@ -450,7 +477,7 @@ fun CommandFeedbackCard(
         is CommandExecutionState.Rejected -> stringResource(
             id = R.string.command_status_rejected,
             cmdState.reason.name,
-            cmdState.message
+            rejectionDetail(cmdState, uiState.rejectionState)
         )
     }
 
@@ -523,7 +550,12 @@ fun CommandFeedbackCard(
                         .testTag("busy_conflict_banner")
                 ) {
                     Text(
-                        text = notice,
+                        text = if (cmdState is CommandExecutionState.InFlight && uiState.conflictingCommand != null) {
+                            stringResource(
+                                R.string.command_guard_conflict, CommandRejectionReason.COMMAND_IN_FLIGHT.name,
+                                cmdState.command.name, uiState.conflictingCommand.name
+                            )
+                        } else notice,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onTertiaryContainer,
                         modifier = Modifier.padding(10.dp)
