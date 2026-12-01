@@ -10,7 +10,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
-import kotlin.math.roundToInt
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -158,15 +157,17 @@ class TrainingRoomSelectionTest {
         val dialog = ui.runOnIdle {
             generateSequence(host) { it.parent as? View }.filterIsInstance<DialogWindowProvider>().first().window
         }
-        ui.runOnIdle { dialog.setLayout(289, ViewGroup.LayoutParams.WRAP_CONTENT) }
-        val before = row.fetchSemanticsNode()
-        val desiredBottom = before.positionInRoot.y + before.size.height / 2f
-        val reduction = (scroll.fetchSemanticsNode().boundsInRoot.bottom - desiredBottom).roundToInt()
-        ui.runOnIdle { dialog.setLayout(289, host.rootView.height - reduction) }
-        val clipped = row.fetchSemanticsNode()
-        assertTrue("Expected half-visible room row, got ${clipped.boundsInRoot} of ${clipped.size}",
-            clipped.boundsInRoot.height in 16f..(clipped.size.height - 8f))
-        return scroll
+        // Button wrapping changes the footer height when a selection exists.
+        // Choose a short window by observing the visible part of the real row.
+        val samples = mutableListOf<Pair<Int, Float>>()
+        for (height in 144..352 step 8) {
+            ui.runOnIdle { dialog.setLayout(289, height) }
+            val clipped = row.fetchSemanticsNode()
+            val visible = clipped.boundsInRoot.height
+            if (visible in 24f..(clipped.size.height - 8f)) return scroll
+            samples.add(height to visible)
+        }
+        throw AssertionError("Could not expose a partial room row at these dialog heights: $samples")
     }
 
     private fun checkClippedRoomDrag(rtl: Boolean) {
