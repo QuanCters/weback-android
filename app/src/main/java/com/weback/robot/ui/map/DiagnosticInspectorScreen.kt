@@ -74,7 +74,7 @@ internal fun DiagnosticInspectorScreen(
                             TextButton(onClick = onBack) { Text("Back to Map") }
                             Text("Diagnostics", style = MaterialTheme.typography.titleLarge)
                         }
-                        Row(Modifier.semantics {
+                        FlowRow(Modifier.fillMaxWidth().semantics {
                             contentDescription = "Diagnostics, $source, $connection, terminal reason $reason, " +
                                 "${summary.mapCount} map frames, generation ${summary.sessionGeneration}"
                         }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
