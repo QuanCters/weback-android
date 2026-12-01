@@ -47,7 +47,7 @@ private fun trainingMap(calibrated: Boolean, generation: Long): RegionMap {
     return RegionMap("Training map A", scope, calibration, supportsSpot = true, supportsZone = true)
 }
 
-private class TrainingRegionSession(admission: SimulatorCommandSession, lifetime: Job) {
+private class TrainingRegionSession(private val admission: SimulatorCommandSession, lifetime: Job) {
     var map by mutableStateOf(trainingMap(calibrated = true, generation = 1))
         private set
     private val scope = CoroutineScope(lifetime + Dispatchers.Main.immediate)
@@ -56,14 +56,22 @@ private class TrainingRegionSession(admission: SimulatorCommandSession, lifetime
     var readback by mutableStateOf<RegionRequest?>(null)
         private set
     val editor = SyntheticRegionEditor(map, admission, scope, ::submit)
+    var rooms by mutableStateOf(trainingRoomEditor(admission, scope) { map })
+        private set
+
+    init {
+        lifetime.invokeOnCompletion { rooms.retire() }
+    }
 
     fun switchMap(from: RegionMap, calibrated: Boolean) {
         val outcome = editor.state.value.outcome
         if (map !== from || !scope.isActive || outcome == RegionOutcome.Pending || outcome == RegionOutcome.Uncertain) return
         val next = trainingMap(calibrated, from.scope.generation + 1)
         editor.bind(next)
+        rooms.retire()
         readback = null
         map = next
+        rooms = trainingRoomEditor(admission, scope) { map }
     }
 
     private fun submit(request: RegionRequest) {
@@ -87,13 +95,14 @@ private val sessions = WeakHashMap<SimulatorRobotTransport, TrainingRegionSessio
 internal fun SimulatorMapContent(transport: SimulatorRobotTransport) {
     TrainingObservationMap(transport.simulatorLifetime)
     var open by remember(transport) { mutableStateOf(false) }
-    OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.fixture_regions)) }
-    if (open) key(transport) {
-        val session = remember(transport) {
-            synchronized(sessions) {
-                sessions.getOrPut(transport) { TrainingRegionSession(transport.commandSession, transport.simulatorLifetime) }
-            }
+    TrainingDialogEntry(transport, R.string.fixture_regions, open) { open = true }
+    val session = remember(transport) {
+        synchronized(sessions) {
+            sessions.getOrPut(transport) { TrainingRegionSession(transport.commandSession, transport.simulatorLifetime) }
         }
+    }
+    TrainingRoomsPanel(transport, session.map, session.rooms)
+    if (open) key(transport) {
         val map = session.map
         key(map.scope) {
             RegionDialog(transport, session, map) { open = false }
