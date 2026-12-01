@@ -32,10 +32,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-private fun trainingMap(): RegionMap {
-    val scope = SyntheticMapScope("training", "v1", "A", 8, 8, RasterPoint(0.0, 0.0), 1)
+private fun trainingMap(calibrated: Boolean, generation: Long): RegionMap {
+    val id = if (calibrated) "A" else "B"
+    val scope = SyntheticMapScope("training", "v1", id, 8, 8, RasterPoint(0.0, 0.0), generation)
+    if (!calibrated) return RegionMap("Training map B", scope, null, supportsSpot = true, supportsZone = true)
     val calibration = SyntheticCalibration.fit(scope, listOf(
         Landmark(RasterPoint(0.0, 0.0), CentimetrePoint(0.0, 7.0)),
         Landmark(RasterPoint(4.0, 0.0), CentimetrePoint(4.0, 7.0)),
@@ -45,13 +48,23 @@ private fun trainingMap(): RegionMap {
 }
 
 private class TrainingRegionSession(admission: SimulatorCommandSession, lifetime: Job) {
-    val map = trainingMap()
+    var map by mutableStateOf(trainingMap(calibrated = true, generation = 1))
+        private set
     private val scope = CoroutineScope(lifetime + Dispatchers.Main.immediate)
     var writes by mutableIntStateOf(0)
         private set
     var readback by mutableStateOf<RegionRequest?>(null)
         private set
     val editor = SyntheticRegionEditor(map, admission, scope, ::submit)
+
+    fun switchMap(from: RegionMap, calibrated: Boolean) {
+        val outcome = editor.state.value.outcome
+        if (map !== from || !scope.isActive || outcome == RegionOutcome.Pending || outcome == RegionOutcome.Uncertain) return
+        val next = trainingMap(calibrated, from.scope.generation + 1)
+        editor.bind(next)
+        readback = null
+        map = next
+    }
 
     private fun submit(request: RegionRequest) {
         writes++
@@ -80,12 +93,15 @@ internal fun SimulatorMapContent(transport: SimulatorRobotTransport) {
                 sessions.getOrPut(transport) { TrainingRegionSession(transport.commandSession, transport.simulatorLifetime) }
             }
         }
-        RegionDialog(transport, session) { open = false }
+        val map = session.map
+        key(map.scope) {
+            RegionDialog(transport, session, map) { open = false }
+        }
     }
 }
 
 @Composable
-private fun RegionDialog(transport: SimulatorRobotTransport, fixture: TrainingRegionSession, close: () -> Unit) {
+private fun RegionDialog(transport: SimulatorRobotTransport, fixture: TrainingRegionSession, map: RegionMap, close: () -> Unit) {
     val editor = fixture.editor
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val robot by transport.robotState.collectAsStateWithLifecycle()
@@ -93,18 +109,28 @@ private fun RegionDialog(transport: SimulatorRobotTransport, fixture: TrainingRe
     val phase by lifecycle.currentStateFlow.collectAsState()
     val state by editor.state.collectAsStateWithLifecycle()
     var visible by remember { mutableStateOf(true) }
+    fun currentView() = visible && fixture.map === map && transport.simulatorLifetime.isActive &&
+        lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
     fun retireView() {
         visible = false
-        if (editor.state.value.outcome == RegionOutcome.Editing) editor.cancel()
+        if (fixture.map === map && editor.state.value.outcome == RegionOutcome.Editing) editor.cancel()
     }
-    fun dismiss() { retireView(); close() }
+    fun dismiss() {
+        if (visible && fixture.map === map) {
+            retireView()
+            close()
+        }
+    }
     DisposableEffect(editor) { onDispose { retireView() } }
     var zone by remember { mutableStateOf(false) }
     var first by remember { mutableStateOf<RasterPoint?>(null) }
     val editing = state.outcome != RegionOutcome.Pending && state.outcome != RegionOutcome.Uncertain
+    fun canEdit(): Boolean = currentView() && editor.state.value.outcome.let {
+        it != RegionOutcome.Pending && it != RegionOutcome.Uncertain
+    }
     fun clear() { first = null; editor.cancel() }
     fun choose(point: RasterPoint) {
-        if (!editing) return
+        if (!canEdit()) return
         val corner = first
         if (!zone) editor.preview(RegionDraft.Spot(point))
         else if (corner == null) {
@@ -122,10 +148,16 @@ private fun RegionDialog(transport: SimulatorRobotTransport, fixture: TrainingRe
         title = { Text(stringResource(R.string.fixture_regions)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("Target: ${fixture.map.target}")
+                Text("Target: ${map.target}")
+                if (map.calibration == null) Text("Calibration unavailable")
+                TextButton(enabled = editing, onClick = {
+                    if (canEdit()) fixture.switchMap(map, calibrated = map.calibration == null)
+                }) {
+                    Text(if (map.calibration == null) "Use calibrated training map" else "Use uncalibrated training map")
+                }
                 Row {
-                    TextButton(onClick = { clear(); zone = false }, enabled = editing) { Text("Spot") }
-                    TextButton(onClick = { clear(); zone = true }, enabled = editing) { Text("Rectangle") }
+                    TextButton(onClick = { if (canEdit()) { clear(); zone = false } }, enabled = editing) { Text("Spot") }
+                    TextButton(onClick = { if (canEdit()) { clear(); zone = true } }, enabled = editing) { Text("Rectangle") }
                 }
                 Text(if (!zone) "Select a spot" else if (first == null) "Select the first corner" else "Select the opposite corner")
                 RegionGrid(first, state.draft, ::choose)
@@ -145,8 +177,8 @@ private fun RegionDialog(transport: SimulatorRobotTransport, fixture: TrainingRe
                     RegionOutcome.Editing -> Unit
                 }
                 Row {
-                    TextButton(onClick = { first = null; editor.undo() }, enabled = editing) { Text("Undo") }
-                    TextButton(onClick = ::clear, enabled = editing) { Text("Cancel draft") }
+                    TextButton(onClick = { if (canEdit()) { first = null; editor.undo() } }, enabled = editing) { Text("Undo") }
+                    TextButton(onClick = { if (canEdit()) clear() }, enabled = editing) { Text("Cancel draft") }
                 }
             }
         },
@@ -155,7 +187,7 @@ private fun RegionDialog(transport: SimulatorRobotTransport, fixture: TrainingRe
             key(preview, first) {
                 Button(onClick = {
                     editor.confirm(preview) {
-                        visible && first == null && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+                        currentView() && first == null &&
                             ControlAvailability.from(transport.robotState.value, transport.commandSession.state.value.command).canClean
                     }
                 }, enabled = first == null && preview.valid && !session.reserved &&
