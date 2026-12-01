@@ -123,3 +123,5 @@ On 2026-11-30 QuanCters approved replacing WB-020’s synthetic point parser wit
 On 2026-12-01 QuanCters approved diagnosis and scoped repair of the three WB-025 readback timeouts at `aaf641c`. Preserve the assertions and rerun the affected cases. Fixture-only `cada688` advanced the Robolectric main looper that owns the delayed simulator reply.
 
 On 2026-12-01 QuanCters approved source-specific applicability for WB-033-REQ-02. Verify every reachable state on each of the six surfaces, record structurally unreachable cells with source evidence, and test signed editor omissions.
+
+On 2026-12-01 QuanCters approved correcting WB-004’s device activation to `NOT_APPLICABLE`. The tracker at `f9e5578` recorded `LOCAL_ONLY` in that field. The inspector reads the existing map repository and has no independent device activation. Its signed development scope is `LOCAL_ONLY`. [WB-004 plan](features/WB-004/plan.md)

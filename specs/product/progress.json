@@ -210,7 +210,7 @@
       "id": "WB-004",
       "implementation": "BASIC_TEST_PASS",
       "assurance": "BASIC_PASS",
-      "activation": "LOCAL_ONLY",
+      "activation": "NOT_APPLICABLE",
       "candidate_sha": "a02bd9ecbc91200d602a2754d0ec4a416aa1e5a0",
       "tests": [
         {
