@@ -151,6 +151,8 @@
     <string name="local_map_spoken_not_live">Không quan sát trực tiếp. %1$s</string>
     <string name="local_map_spoken_terminal">Trạng thái bản đồ. %1$s</string>
     <string name="pilot_source_websocket">Nguồn: WebSocket chỉ đọc</string>
+    <string name="pilot_inventory_metadata">Loại phụ=%1$s | quản trị viên=%2$s | %3$s</string>
+    <string name="pilot_inventory_role_unknown">Chưa rõ</string>
     <string name="pilot_source_fixture">Nguồn: dữ liệu đo từ xa mô phỏng ngoại tuyến</string>
     <string name="pilot_source_cloud_inventory">Đang xem danh mục thiết bị trên đám mây ở chế độ chỉ đọc</string>
     <string name="pilot_offline_disclosure">Vẫn sử dụng trình mô phỏng ngoại tuyến. Chế độ thí điểm chặn các lệnh điều khiển rô-bốt thật.</string>

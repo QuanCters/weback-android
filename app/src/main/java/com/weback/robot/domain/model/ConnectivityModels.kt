@@ -43,7 +43,7 @@ data class DeviceInventoryItem(
     val thingName: String,
     val subType: String,
     val nickname: String,
-    val isAdmin: Boolean,
+    val isAdmin: Boolean?,
     val brandIcon: String? = null,
     val capability: DeviceCapability,
     val initialState: RobotState? = null,

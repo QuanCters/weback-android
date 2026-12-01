@@ -33,7 +33,9 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.decodeFromJsonElement
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -67,7 +69,7 @@ class OkHttpDeviceInventoryGateway(
     ) {
         @Serializable
         data class InventoryData(
-            @SerialName("thing_list") val thingList: List<ThingDto>? = null
+            @SerialName("thing_list") val thingList: List<JsonObject>? = null
         )
 
         @Serializable
@@ -75,7 +77,6 @@ class OkHttpDeviceInventoryGateway(
             @SerialName("thing_name") val thingName: String? = null,
             @SerialName("sub_type") val subType: String? = null,
             @SerialName("thing_nickname") val thingNickname: String? = null,
-            @SerialName("is_admin") val isAdmin: Boolean = false,
             @SerialName("brand_icon") val brandIcon: String? = null,
             @SerialName("thing_status") val thingStatus: ThingStatusDto? = null
         )
@@ -200,7 +201,10 @@ class OkHttpDeviceInventoryGateway(
         }
 
         val items = mutableListOf<DeviceInventoryItem>()
-        for (dto in parsed.data.thingList) {
+        for (row in parsed.data.thingList) {
+            val dto = json.decodeFromJsonElement<InventoryResponseEnvelope.ThingDto>(row)
+            // A missing key has no reported value. A present key must decode as a Boolean.
+            val isAdmin = row["is_admin"]?.let { json.decodeFromJsonElement<Boolean>(it) }
             val thingName = dto.thingName?.takeIf { it.isNotBlank() }
                 ?: return InventoryFetchResult.Failure(ConnectivityError.MalformedPayload)
             val subType = dto.subType.orEmpty()
@@ -228,7 +232,7 @@ class OkHttpDeviceInventoryGateway(
                     thingName = thingName,
                     subType = subType,
                     nickname = nickname,
-                    isAdmin = dto.isAdmin,
+                    isAdmin = isAdmin,
                     brandIcon = dto.brandIcon,
                     capability = capability,
                     initialState = initialState,
