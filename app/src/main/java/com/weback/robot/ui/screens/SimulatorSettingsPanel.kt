@@ -22,6 +22,7 @@ import com.weback.robot.domain.settings.allowsSettings
 import com.weback.robot.domain.settings.SettingChoice
 import com.weback.robot.domain.settings.SimulatorSetting
 import com.weback.robot.protocol.RobotTransport
+import com.weback.robot.protocol.LocateOutcome
 import com.weback.robot.protocol.SimulatorRobotTransport
 
 /** Render inside the authorized offline dashboard. Draft choices live only in this composition. */
@@ -34,16 +35,33 @@ fun SimulatorSettingsPanel(transport: RobotTransport) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val lifecycleState by lifecycle.currentStateFlow.collectAsState()
     val unknown = session.command as? CommandExecutionState.UnknownOutcome
-    val available = lifecycleState.isAtLeast(Lifecycle.State.RESUMED) && robot.allowsSettings() && !session.reserved &&
+    val commandAvailable = lifecycleState.isAtLeast(Lifecycle.State.RESUMED) && !session.reserved &&
         session.command !is CommandExecutionState.InFlight && unknown?.statusReconciled != false
+    val available = commandAvailable && robot.allowsSettings()
     key(transport, available) {
         var mounted by remember { mutableStateOf(true) }
         DisposableEffect(Unit) { onDispose { mounted = false } }
         Column {
+            transport.locate?.let { locate ->
+                val result by locate.feedback.collectAsStateWithLifecycle()
+                Button(enabled = commandAvailable && transport.simulatorLifetime.isActive, onClick = {
+                    if (mounted && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) locate.submit()
+                }) { Text("Locate simulator") }
+                result?.let { feedback ->
+                    Text(when (feedback.outcome) {
+                        LocateOutcome.Pending -> "Simulator locate pending"
+                        LocateOutcome.Accepted -> "Simulator locate acknowledged"
+                        LocateOutcome.Rejected -> "Simulator locate rejected"
+                        LocateOutcome.UnknownOutcome -> "Simulator locate outcome unknown"
+                        LocateOutcome.Cancelled -> "Simulator locate cancelled"
+                    })
+                }
+            }
             for (setting in SimulatorSetting.entries) {
-                var draft by remember { mutableStateOf<SettingChoice?>(null) }
                 val choices = transport.settingsProfile.choices(setting)
                 if (choices.isEmpty()) continue
+                val eligible = choices.filter { transport.settingsProfile.canApply(setting, it.key, robot) }
+                var draft by remember(eligible) { mutableStateOf<SettingChoice?>(null) }
                 Text(setting.title)
                 val reported = choices.firstOrNull { it.key == feedback.reported[setting] }
                 Text("${setting.title} reported: ${reported?.label ?: "Unknown"}")
@@ -51,7 +69,7 @@ fun SimulatorSettingsPanel(transport: RobotTransport) {
                 for (choice in choices) {
                     Button(
                         onClick = { draft = choice },
-                        enabled = available,
+                        enabled = available && choice in eligible,
                         modifier = Modifier.testTag("settings_${setting.name}_${choice.key}")
                     ) { Text(choice.label) }
                 }

@@ -771,10 +771,10 @@
     },
     {
       "id": "WB-006",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "d691613a5c7cd0a5b226d5f24dad5ca6234d1f18",
+      "candidate_sha": "779bcf736e58aac9ee368c1040364ead34c039f8",
       "tests": [
         {
           "requirement": "WB-006-REQ-01/04",
@@ -799,11 +799,11 @@
       "blockers": [
         "MODEL-EVIDENCE"
       ],
-      "next_action": "Retain the read-only identity boundary. Same-endpoint identity mismatch, identity expiry at command admission and late command completion require a device-bound command contract and fixture; U01/U11 remain open.",
-      "integration": "LOCAL_BATCH_7cd694c",
+      "next_action": "U01/U11 model and authenticated identity evidence and separate operator authority are required for physical command binding.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "Independent review found no blocking change in disclosure; identity mismatch, freshness and delayed completion are separate obligations.",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-779bcf7-review.md",
       "validation": {
         "targeted_local": 20,
         "failures": 0,
@@ -829,16 +829,67 @@
             "VAL-03": "PARTIAL",
             "VAL-04": "PASS_LOCAL_READ_ONLY"
           }
+        },
+        "fixture_54264b6": {
+          "revision": "54264b6adeddf783cca32b3b8cb40b98a4d2c74f",
+          "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-binding-54264b6-Debug.json",
+          "passed": 15,
+          "review": "PENDING"
+        },
+        "review_54264b6": {
+          "result": "HOLD",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-54264b6-review.md",
+          "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-binding-54264b6-Debug.json",
+          "next_candidate": "fef3562b41c47a873a4ac22212e95b98dc036961"
+        },
+        "dispatch_red_fef3562": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-dispatch-fef3562-red.log",
+        "candidate_779bcf7": {
+          "revision": "779bcf736e58aac9ee368c1040364ead34c039f8",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-dispatch-779bcf7-Debug.json"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-779bcf7-review.md"
+        },
+        "review_779bcf7": {
+          "revision": "779bcf736e58aac9ee368c1040364ead34c039f8",
+          "result": "CLEAR_SCOPED_LOCAL_LANDING",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-779bcf7-review.md",
+          "sha256": "a3f9b84efc656ee74f9cc0001d36cfcd8fa5c04810790e3c7b88abaacc1a9d14"
+        },
+        "integrated_3fb5d17_WB-006": {
+          "candidate": "779bcf736e58aac9ee368c1040364ead34c039f8",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-779bcf7-review.md",
+          "review_sha256": "a3f9b84efc656ee74f9cc0001d36cfcd8fa5c04810790e3c7b88abaacc1a9d14",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-dispatch-779bcf7-Debug.json"
+          ],
+          "landing": "1cdd541",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
+        },
+        "criteria_3fb5d17": {
+          "sha": "3fb5d17bf031f717b09b14a75e84f6136dd889f2",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json",
+          "reviews": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-779bcf7-review.md",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-d691613-review.md",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-b0797aa-criteria.md"
+          ],
+          "criteria": {
+            "VAL-01": "Same endpoint with a different binding fails closed in Debug. Local consent enables receive-only observation.",
+            "VAL-02": "Fixture validates profile, target, identity, authorization and freshness immediately before obtaining the writer. The accepted control sends once.",
+            "VAL-03": "Selection changes, reopening A, and disconnect fence stale request completion. Selected inventory and telemetry remain source and epoch scoped.",
+            "VAL-04": "Local HOSLAM exposes MAP only. Loopback and structural tests show zero application writes or fallback."
+          }
         }
       },
-      "integration_sha": "7cd694c69b32eb6e2dc063d168edeb074ea2b37c"
+      "integration_sha": "3fb5d17bf031f717b09b14a75e84f6136dd889f2"
     },
     {
       "id": "WB-007",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "cd30f671a05993ad16547b193ca759a831a9238f",
+      "candidate_sha": "935a782e97a8c5942bee5e7b2d047fbdd7fe19d5",
       "tests": [
         {
           "requirement": "WB-007-REQ-04",
@@ -909,11 +960,11 @@
         }
       ],
       "blockers": [],
-      "next_action": "Verify both session boundaries, predecessor regressions and two fresh JVMs on e7ff1e9, then obtain independent review.",
+      "next_action": "Offline sign-in and challenge handoff verified. Live provider verification, actual account management and activation require separate authorization.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-cd30f67-review.md",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-935a782-review.md",
       "validation": {
         "revision": "2f7543af6d7a7562a303d80af9acd46bfbf30eb4",
         "debug": 33,
@@ -1029,7 +1080,91 @@
           "candidate": "e7ff1e99b242ab8040529ae7a0fd706d1af552dc",
           "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-boundaries-a481138-red-failed-xml",
           "http_only": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-http-admission-55059f4-Debug.json",
-          "disposition": "TARGETED_VALIDATION_IN_PROGRESS"
+          "disposition": "TARGETED_VALIDATION_IN_PROGRESS",
+          "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-issuing-epoch-e7ff1e9-Debug.json",
+          "pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-issuing-epoch-e7ff1e9-Pilot.json"
+        },
+        "review_e7ff1e9": {
+          "result": "HOLD",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-e7ff1e9-review.md",
+          "candidate": "e7ff1e99b242ab8040529ae7a0fd706d1af552dc"
+        },
+        "wb007-failure-reasons-5fd243e-Debug": {
+          "sha": "5fd243ed26879a32d6c3ed755036242af26e3091",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-failure-reasons-5fd243e-Debug.json",
+          "passed": 41,
+          "variant": "Debug"
+        },
+        "wb007-failure-reasons-5fd243e-Pilot": {
+          "sha": "5fd243ed26879a32d6c3ed755036242af26e3091",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-failure-reasons-5fd243e-Pilot.json",
+          "passed": 41,
+          "variant": "Pilot"
+        },
+        "join_e253113": {
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-join-0afef9a-red-failed-xml",
+          "green": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-join-e253113-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-join-e253113-Pilot.json"
+          ],
+          "process": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-process-probe/data/run-bktH2Pz1/reader.tsv",
+          "review": "PENDING"
+        },
+        "registration_ordering": {
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-registration-race/run-5fd243e-AOiaVjEL/result.xml",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-registration-race/run-5fd243e-WlQaIGp1/result.xml",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-registration-race/run-e253113-71ULHDmD/result.xml",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-registration-race/run-e253113-VmmfvlRt/result.xml"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-d3d345f-review.md",
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-registration-b531de2-red-failed-xml",
+          "candidate": "d3d345f",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0087866.json"
+        },
+        "integrated_0087866_WB-007-response": {
+          "candidate": "8a23c0b186e2fc4b6ed8170246e42ac1176fb87a",
+          "landing": "8a39508",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-8a23c0b-response-review.md",
+          "review_sha256": "8faf81e0df1723678aea6d3fd8ab4eeb2f5e445ab1a067acebf146bd1233419e",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-response-8a23c0b-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-response-8a23c0b-Pilot.json"
+          ],
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0087866.json"
+        },
+        "integrated_0087866_WB-007-startup": {
+          "candidate": "d3d345f3e17d60461c8c862fd4c485ad4c7db171",
+          "landing": "5144317",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-d3d345f-review.md",
+          "review_sha256": "126e46de627f7f23ac5035f50e6bc55c5009217faff43959c5985ae12b573e9b",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-registration-d3d345f-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-registration-d3d345f-Pilot.json"
+          ],
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0087866.json"
+        },
+        "integrated_0087866_WB-007-upgrade": {
+          "candidate": "ad47a60b675fe4ac956d380519b1245a1f4e8a3d",
+          "landing": "0087866",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-upgrade-ad47a60-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-upgrade-ad47a60-Pilot.json"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-ad47a60-review.md",
+          "review_sha256": "d34f79fccbd2f895a57f62ccb2f14beca9734591fc44042d030704b6a5f405bd",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0087866.json"
+        },
+        "integrated_b446742": {
+          "candidate": "935a782e97a8c5942bee5e7b2d047fbdd7fe19d5",
+          "landing": "b446742",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-challenge-935a782-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-challenge-935a782-Pilot.json"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-935a782-review.md",
+          "review_sha256": "5ee5b7564e62f593f980fe0f49964f44b83309398602c82878bc63a603ac6f1e",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-b446742.json"
         }
       },
       "integrated_validation": {
@@ -1060,14 +1195,14 @@
         },
         "log": "integrated-af08b4a.log"
       },
-      "integration_sha": "03245c2b6d3e71a8695c6183a66748fd0baa2b20"
+      "integration_sha": "b44674218bd7a8c04ddd2f950de2a1a23b7163a9"
     },
     {
       "id": "WB-008",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "0cb78d646e37ba6a6831cdc966d1cff352236855",
+      "candidate_sha": "2c46f44bad87b1da82b6c645f54f239020eb69de",
       "tests": [
         {
           "requirement": "WB-008-REQ-01",
@@ -1081,12 +1216,12 @@
         }
       ],
       "blockers": [],
-      "next_action": "Integrate the cleared candidate and verify the combined build.",
+      "next_action": "Read-only inventory, selection and unsupported management. Destructive cancellation and successful mutation remain blocked by the management contract and authorization.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "integration_sha": "3a0a71b0e04d6db28f58e64bd9178638ee4f4d82",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-0cb78d6-review.md",
+      "integration_sha": "0766db31a28015da4bced2bb6363cabc10c49820",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-2c46f44-wb010-994dd98-review.md",
       "validation": {
         "reviewed_batch_8ddb370": {
           "candidate": "7f46e28",
@@ -1122,15 +1257,30 @@
           "disposition": "INDEPENDENTLY_CLEARED",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-2c46f44-wb010-994dd98-review.md",
           "review_sha256": "bc7a74df69422151387e1df367e305505c68f94ce04b40069963f600fd2431d7"
+        },
+        "integrated_0766db3": {
+          "candidate": "2c46f44bad87b1da82b6c645f54f239020eb69de",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-selection-2c46f44-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-selection-2c46f44-Pilot.json"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-2c46f44-wb010-994dd98-review.md",
+          "review_sha256": "bc7a74df69422151387e1df367e305505c68f94ce04b40069963f600fd2431d7",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
+        },
+        "offline_criteria_0766db3": {
+          "scope": "Read-only inventory, selection and unsupported management. Destructive cancellation and successful mutation remain blocked by the management contract and authorization.",
+          "audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-beac112-criteria.md",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
         }
       }
     },
     {
       "id": "WB-009",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "248a846b78052e8d53069f98c4125e063d6f69ca",
+      "candidate_sha": "5d799970a2aa75cef6b0e967fd596c052b33e393",
       "tests": [
         {
           "requirement": "WB-009-REQ-02",
@@ -1145,11 +1295,11 @@
         }
       ],
       "blockers": [],
-      "next_action": "Keep the VAL-03 real shadow write contract gated on model-specific evidence.",
+      "next_action": "Four signed criteria now have offline basic evidence. Model-specific routed writes, vendor acceptance, physical readback and activation require separate evidence and authority.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb009-248a846-review.md",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb009-5d79997-review.md",
       "validation": {
         "targetedDebug": {
           "tests": 14,
@@ -1191,16 +1341,26 @@
           "disposition": "LOCALLY_VERIFIED",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb009-248a846-review.md",
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-beac112.json"
+        },
+        "integrated_0087866_WB-009": {
+          "candidate": "5d799970a2aa75cef6b0e967fd596c052b33e393",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb009-5d79997-review.md",
+          "review_sha256": "52d7af448f3f48ab3cd9e17eccc3a52a9216115b11370e22baaff8b693abc3da",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb009-shadow-5d79997-Debug.json"
+          ],
+          "landing": "60ce58b",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0087866.json"
         }
       },
-      "integration_sha": "beac112ed369a1f9f65f94024bef5c3ecc7a8661"
+      "integration_sha": "0087866fde0ea3259d0f8f83f1e6b6b517f15b3b"
     },
     {
       "id": "WB-010",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "ea9929c6f38319b349483a56be8c9abce40ba701",
+      "candidate_sha": "994dd9899b593e64bc97a40ec51312ec04dda77c",
       "tests": [
         {
           "requirement": "WB-010-REQ-01",
@@ -1252,11 +1412,11 @@
         }
       ],
       "blockers": [],
-      "next_action": "Integrate the cleared candidate and verify the combined build.",
+      "next_action": "Offline inventory and selected telemetry. Physical fault semantics and recovery require model evidence.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-ea9929c-review.md",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-2c46f44-wb010-994dd98-review.md",
       "validation": {
         "targetedDebug": {
           "tests": 38,
@@ -1430,16 +1590,31 @@
           "disposition": "INDEPENDENTLY_CLEARED",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-2c46f44-wb010-994dd98-review.md",
           "review_sha256": "bc7a74df69422151387e1df367e305505c68f94ce04b40069963f600fd2431d7"
+        },
+        "integrated_0766db3": {
+          "candidate": "994dd9899b593e64bc97a40ec51312ec04dda77c",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-http-depth-994dd98-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-http-depth-994dd98-Pilot.json"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-2c46f44-wb010-994dd98-review.md",
+          "review_sha256": "bc7a74df69422151387e1df367e305505c68f94ce04b40069963f600fd2431d7",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
+        },
+        "offline_criteria_0766db3": {
+          "scope": "Offline inventory and selected telemetry. Physical fault semantics and recovery require model evidence.",
+          "audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-0e4df82-criteria.md",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
         }
       },
-      "integration_sha": "3a0a71b0e04d6db28f58e64bd9178638ee4f4d82"
+      "integration_sha": "0766db31a28015da4bced2bb6363cabc10c49820"
     },
     {
       "id": "WB-011",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "faf45f493cdacf117693c79716a22bc03bd8d164",
+      "candidate_sha": "3c0fdf742df215cd5b0afcb655d99737ad44840c",
       "tests": [
         {
           "requirement": "WB-011-REQ-01",
@@ -1454,11 +1629,11 @@
         }
       ],
       "blockers": [],
-      "next_action": "VAL-02 read-only viewer verified. Retain the separate unit/source and cleaning-session requirements.",
+      "next_action": "VAL-01/03 validated on the selected synthetic device, VAL-02 on 64 uncalibrated map frames. Real device units, source, run identity and activation require separate evidence.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-faf45f4-review.md",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-3c0fdf7-review.md",
       "validation": {
         "targetedDebug": {
           "tests": 7,
@@ -1481,9 +1656,20 @@
           "red_visible": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-visible-e77a393-red-failed-xml",
           "green_visible": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-visible-faf45f4.json",
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0e4df82.json"
+        },
+        "integrated_95e2376": {
+          "candidate": "3c0fdf742df215cd5b0afcb655d99737ad44840c",
+          "landing": "d0097d3",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Pilot.json"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-3c0fdf7-review.md",
+          "review_sha256": "a8ea26eaac3814bc95d5a94af131b399038d49d78d584144b9374d68bb948c4c",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-95e2376.json"
         }
       },
-      "integration_sha": "0e4df822285b737e084c5c10f724e51ac9e039f4"
+      "integration_sha": "95e2376ce8c3ab9856b63892f6b270daa3883fa0"
     },
     {
       "id": "WB-012",
@@ -2022,7 +2208,7 @@
       "candidate_sha": "a007b5b464885a7a78223e815c2c2dee662bf807",
       "tests": [],
       "blockers": [],
-      "next_action": "Pin simulator Locate admission and pose preservation with an offline fake.",
+      "next_action": "Locally integrate reviewed simulator Locate. Verify absent and seeded pose on the reachable map.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2046,6 +2232,16 @@
           "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-019-022-6e707a1-criteria.md",
           "sha256": "3cc4bf9ba6cc469f74f9f9d78ecdf3f602cf793c795f3680bd0f5ccc75eef043"
+        },
+        "recovered_review_3158da8": {
+          "candidate": "3158da87955356251160809bf001c9d91b918a5f",
+          "verdict": "CLEAR",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-3158da8-review.md",
+          "sha256": "295f1cb2e4e8fb3a3c86b5bb6d33a1d4d3692e300a174b03f45f7e6aa1e3dd16",
+          "exit": 0,
+          "focused": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-late-3158da8-Debug.json"
+          ]
         }
       },
       "integration_sha": "8ddb370334c1788efdbd60ef5f6638dd06e9af69",
@@ -2053,7 +2249,7 @@
     },
     {
       "id": "WB-016",
-      "implementation": "IMPLEMENTING",
+      "implementation": "BASIC_TEST_PASS",
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "8c6ab9d308888863a713b21a631d9fd0292187ab",
@@ -2099,7 +2295,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Simulator criteria passed. Physical suction level and command/readback semantics require model-specific evidence and authorization.",
+      "next_action": "Simulator suction levels and readback. Physical levels and writes require approved model evidence.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2126,6 +2322,11 @@
           "result": "CLEAR",
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb016-8c6ab9d-review.md",
           "sha256": "bcec8ca952794bdd5c2bb07f08377547fefcdebfac707b48209517c91ee5562d"
+        },
+        "offline_criteria_0766db3": {
+          "scope": "Simulator suction levels and readback. Physical levels and writes require approved model evidence.",
+          "audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-016-018-023-239b426-criteria.md",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
         }
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb016-8c6ab9d-review.md",
@@ -2135,7 +2336,7 @@
     },
     {
       "id": "WB-017",
-      "implementation": "IMPLEMENTING",
+      "implementation": "BASIC_TEST_PASS",
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "9008e9af8ff5cf18a3c055bccd1edb21168fdcbe",
@@ -2179,7 +2380,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Record model-specific tank levels and verified readback before real water control.",
+      "next_action": "Simulator water levels, admission and readback. Physical tank state and writes require approved model evidence.",
       "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2205,6 +2406,11 @@
           ],
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
           "catalog": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1-catalog.log"
+        },
+        "offline_criteria_0766db3": {
+          "scope": "Simulator water levels, admission and readback. Physical tank state and writes require approved model evidence.",
+          "audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-016-018-023-239b426-criteria.md",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
         }
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb017-9008e9a-wb018-9ffc229-review.md",
@@ -2214,10 +2420,10 @@
     },
     {
       "id": "WB-018",
-      "implementation": "IMPLEMENTING",
+      "implementation": "BASIC_TEST_PASS",
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "9ffc229c199af68032f57c0d40dac167cf8909b4",
+      "candidate_sha": "86dfc2d74d15ab9eb9384b7b38b433435453f803",
       "tests": [
         {
           "requirement": "WB-018-REQ-01",
@@ -2260,8 +2466,8 @@
         }
       ],
       "blockers": [],
-      "next_action": "Define and verify per-model mode identifiers and preconditions. Physical movement and readback require their own authorization.",
-      "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0",
+      "next_action": "All three simulator criteria passed. Real mode selection requires model-specific semantics, trusted binding and separate authorization.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
@@ -2286,19 +2492,53 @@
           ],
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
           "catalog": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1-catalog.log"
+        },
+        "fixture_964ddfa": {
+          "revision": "964ddfa2d55df75ac63066814edf930609b50761",
+          "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-profiles-964ddfa-Debug.json",
+          "passed": 35,
+          "review": "HOLD"
+        },
+        "review_964ddfa": {
+          "result": "HOLD",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-964ddfa-review.md",
+          "candidate": "964ddfa2d55df75ac63066814edf930609b50761"
+        },
+        "candidate_86dfc2d": {
+          "revision": "86dfc2d74d15ab9eb9384b7b38b433435453f803",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-write-86dfc2d-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-write-86dfc2d-Local.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-write-86dfc2d-Pilot.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-write-86dfc2d-Release.json"
+          ],
+          "review": "PENDING"
+        },
+        "integrated_3fb5d17_WB-018": {
+          "candidate": "86dfc2d74d15ab9eb9384b7b38b433435453f803",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-86dfc2d-review.md",
+          "review_sha256": "1b1c21dd601d648f6ea1dae14128aa59477ea026329137c683f004c7c77ae6f8",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-write-86dfc2d-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-write-86dfc2d-Local.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-write-86dfc2d-Pilot.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-mode-write-86dfc2d-Release.json"
+          ],
+          "landing": "efe2952",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
         }
       },
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb017-9008e9a-wb018-9ffc229-review.md",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-86dfc2d-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
       "host_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/combined-host-review.md",
-      "integration_sha": "6e707a17670f0f0f927319128be6a20989d9ead2"
+      "integration_sha": "3fb5d17bf031f717b09b14a75e84f6136dd889f2"
     },
     {
       "id": "WB-019",
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "6e643f3b27ca2d4205f9daa3a6c6198d096857c2",
+      "candidate_sha": "6981d231ec9b225c49ccf3d8b7987de5ab587ef4",
       "tests": [
         {
           "requirement": "WB-019-REQ-01",
@@ -2311,8 +2551,8 @@
       "blockers": [
         "U03-U06-CALIBRATION"
       ],
-      "next_action": "Collect exact independent review of the Debug synthetic calibration candidate.",
-      "integration": "LOCAL_BATCH_63dffd0",
+      "next_action": "Prove zero writes from uncalibrated zone entry in the reachable simulator editor. U03/U06 remain open.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
@@ -2331,16 +2571,58 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-calibration-f14fee6-Debug.json"
           ],
           "disposition": "AWAITING_INDEPENDENT_REVIEW"
+        },
+        "fixture_22a21a0": {
+          "revision": "22a21a05d3707493c857a065cef0a1104fec346d",
+          "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-calibration-repair-22a21a0-Debug.json",
+          "passed": 15,
+          "review": "PENDING"
+        },
+        "review_22a21a0": {
+          "result": "HOLD",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-22a21a0-review.md",
+          "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-calibration-repair-22a21a0-Debug.json",
+          "next_candidate": "1a77ccabf00b494b25cd7724ba9251c66ccbd6f0"
+        },
+        "wb019-calibration-6981d23-Debug": {
+          "sha": "6981d231ec9b225c49ccf3d8b7987de5ab587ef4",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-calibration-6981d23-Debug.json",
+          "passed": 16,
+          "variant": "Debug"
+        },
+        "wb019-world-landmark-6981d23-Debug": {
+          "sha": "6981d231ec9b225c49ccf3d8b7987de5ab587ef4",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-world-landmark-6981d23-Debug.json",
+          "passed": 18,
+          "variant": "Debug"
+        },
+        "review_6981d23": {
+          "revision": "6981d231ec9b225c49ccf3d8b7987de5ab587ef4",
+          "result": "CLEAR_SCOPED_LOCAL_LANDING",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-6981d23-wb020-3919383-review.md",
+          "sha256": "7faeb4468aee926a0e5080765ed52c75f858f80ed7d3630904d761d5c0fc5796"
+        },
+        "integrated_3fb5d17_WB-019": {
+          "candidate": "6981d231ec9b225c49ccf3d8b7987de5ab587ef4",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-6981d23-wb020-3919383-review.md",
+          "review_sha256": "7faeb4468aee926a0e5080765ed52c75f858f80ed7d3630904d761d5c0fc5796",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-calibration-6981d23-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-world-landmark-6981d23-Debug.json"
+          ],
+          "landing": "adead97",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
         }
       },
-      "review": "Independent review confirmed all six literal ARGB values and production bitmap helper."
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-6981d23-wb020-3919383-review.md",
+      "integration_sha": "3fb5d17bf031f717b09b14a75e84f6136dd889f2"
     },
     {
       "id": "WB-020",
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "f8a9491613391627aca1d519e4ff6eb541ded781",
+      "candidate_sha": "3864929c71554b756b2cfbf01f0456022980b8e1",
       "tests": [
         {
           "requirement": "WB-020-REQ-01",
@@ -2364,11 +2646,11 @@
       "blockers": [
         "U04-TRAJECTORY"
       ],
-      "next_action": "Verify typed trajectory invalidation in the signed synthetic path.",
-      "integration": "LOCAL_INTEGRATION_af08b4a_DEBUG_LOCAL_PILOT_PASS",
+      "next_action": "Render the validated training trajectory on a reachable simulator map. U04 remains open.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "Independent test delta cleared; stale-callback mutation rejected and composed raster pixel probes verified.",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-3864929-review.md",
       "validation": {
         "revision": "f8a9491613391627aca1d519e4ff6eb541ded781",
         "local": 8,
@@ -2383,6 +2665,70 @@
           "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-019-022-6e707a1-criteria.md",
           "sha256": "3cc4bf9ba6cc469f74f9f9d78ecdf3f602cf793c795f3680bd0f5ccc75eef043"
+        },
+        "fixture_8b959b1": {
+          "revision": "8b959b15bc4212b1280b1587f45f7a8c6ada320c",
+          "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-trajectory-8b959b1-Debug.json",
+          "passed": 18,
+          "review": "PENDING"
+        },
+        "review_8b959b1": {
+          "result": "HOLD",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-8b959b1-review.md",
+          "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-trajectory-8b959b1-Debug.json",
+          "next_candidate": "b39fa250718575f4a37c5f7b4d18b97fd884e8ca"
+        },
+        "wb020-combined-3919383-Debug": {
+          "sha": "391938349f72cf8a402e87ea3f03b7a8c819a164",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-combined-3919383-Debug.json",
+          "passed": 19,
+          "variant": "Debug"
+        },
+        "review_3919383": {
+          "revision": "391938349f72cf8a402e87ea3f03b7a8c819a164",
+          "result": "CLEAR_SCOPED_LOCAL_LANDING",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-6981d23-wb020-3919383-review.md",
+          "sha256": "7faeb4468aee926a0e5080765ed52c75f858f80ed7d3630904d761d5c0fc5796"
+        },
+        "protected_parser_efe2952": {
+          "owner": "01a22abb-3560-7e62-8681-b56df366be64",
+          "worktree": ".worktrees/wb-020-decimal-parser",
+          "branch": "fix/wb-020-decimal-parser",
+          "base": "efe2952",
+          "paths": [
+            "app/src/debug/java/com/weback/robot/map/fixture/SyntheticTrajectory.kt",
+            "app/src/testDebug/java/com/weback/robot/map/fixture/SyntheticTrajectoryTest.kt"
+          ],
+          "authority": "QuanCters approved explicit parsing of the same signed numeric grammar and the unchanged protected regression rerun.",
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-efe2952-Local-failed-xml/TEST-com.weback.robot.ui.map.Ux001CompatibilityTest.xml",
+          "task": "Preserve ASCII decimal grammar for bounded fixture points; run Debug trajectory, unchanged Local policy regression, independent review and full integrated suite.",
+          "candidate": "3864929",
+          "test_commit": "fd3bfa2",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-parser-3864929-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-parser-3864929-Local.json"
+          ]
+        },
+        "integrated_3fb5d17_WB-020": {
+          "candidate": "391938349f72cf8a402e87ea3f03b7a8c819a164",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-6981d23-wb020-3919383-review.md",
+          "review_sha256": "7faeb4468aee926a0e5080765ed52c75f858f80ed7d3630904d761d5c0fc5796",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-combined-3919383-Debug.json"
+          ],
+          "landing": "1a64691",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
+        },
+        "integrated_3fb5d17_WB-020-parser": {
+          "candidate": "3864929c71554b756b2cfbf01f0456022980b8e1",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-3864929-review.md",
+          "review_sha256": "cd0e6bdc5319d7a4ad9d4a6697431c920ac9561ed9ab0c381db1dab1b296170f",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-parser-3864929-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-parser-3864929-Local.json"
+          ],
+          "landing": "3fb5d17",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
         }
       },
       "integrated_validation": {
@@ -2412,14 +2758,15 @@
           }
         },
         "log": "integrated-af08b4a.log"
-      }
+      },
+      "integration_sha": "3fb5d17bf031f717b09b14a75e84f6136dd889f2"
     },
     {
       "id": "WB-021",
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "f8a9491613391627aca1d519e4ff6eb541ded781",
+      "candidate_sha": "f5338590ee5e105430fea3cef3349ea674f7306b",
       "tests": [
         {
           "requirement": "WB-021-REQ-01",
@@ -2434,11 +2781,11 @@
         }
       ],
       "blockers": [],
-      "next_action": "Verify typed synthetic pose freshness, axes and withholding rules.",
-      "integration": "LOCAL_INTEGRATION_af08b4a_DEBUG_LOCAL_PILOT_PASS",
+      "next_action": "Render the time-scoped training pose on a reachable simulator map. Physical pose provenance and transform remain open.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "Independent test delta cleared; stale-callback mutation rejected and composed raster pixel probes verified.",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-f533859-review.md",
       "validation": {
         "revision": "f8a9491613391627aca1d519e4ff6eb541ded781",
         "local": 8,
@@ -2453,6 +2800,39 @@
           "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb015-019-022-6e707a1-criteria.md",
           "sha256": "3cc4bf9ba6cc469f74f9f9d78ecdf3f602cf793c795f3680bd0f5ccc75eef043"
+        },
+        "fixture_9e959b7": {
+          "revision": "9e959b78dedd71c16936895698c5feda1b1df018",
+          "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-pose-9e959b7-Debug.json",
+          "passed": 15,
+          "review": "PENDING"
+        },
+        "review_9e959b7": {
+          "result": "HOLD",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-9e959b7-review.md",
+          "candidate": "9e959b78dedd71c16936895698c5feda1b1df018"
+        },
+        "candidate_f533859": {
+          "revision": "f5338590ee5e105430fea3cef3349ea674f7306b",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-marker-f533859-Debug.json"
+          ],
+          "review": "PENDING"
+        },
+        "review_f533859": {
+          "revision": "f5338590ee5e105430fea3cef3349ea674f7306b",
+          "result": "CLEAR_SCOPED_LOCAL_LANDING",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-f533859-review.md"
+        },
+        "integrated_3fb5d17_WB-021": {
+          "candidate": "f5338590ee5e105430fea3cef3349ea674f7306b",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-f533859-review.md",
+          "review_sha256": "1a61dcb6c6de9ccee4c3b3108f9e9d17c72464a16b996e63fad08d924f59ab3e",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-marker-f533859-Debug.json"
+          ],
+          "landing": "9629c6e",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
         }
       },
       "integrated_validation": {
@@ -2482,7 +2862,8 @@
           }
         },
         "log": "integrated-af08b4a.log"
-      }
+      },
+      "integration_sha": "3fb5d17bf031f717b09b14a75e84f6136dd889f2"
     },
     {
       "id": "WB-022",
@@ -2605,7 +2986,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "efadec3fd703c7e1bb8f2528a10880913b533b6a",
+      "candidate_sha": "4820000b63055b13ac16b784a8b11f71840dc7a3",
       "tests": [
         {
           "requirement": "WB-023-REQ-01",
@@ -2622,17 +3003,28 @@
       "blockers": [
         "SNAPSHOT-STORAGE-AND-MAP-IDS"
       ],
-      "next_action": "Default memory-only retention verified across Stop and fresh container in one sandbox. Export cancellation, actual process death, opt-in storage and device-backed map revisions remain open.",
-      "integration": "454a12fc16e51d45bd7f6ab41634b6a2586ab07c",
+      "next_action": "Inspector dismissal preserves memory, clipboard and storage in Local. Verify map identity, raster export consent, process death and opted-in storage separately.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb023-review.md",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb023-4820000-review.md",
       "validation": {
         "local": 4,
         "log": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb023-retention-reviewed.log",
-        "integrated_local": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-454a12f-local.json"
+        "integrated_local": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-454a12f-local.json",
+        "integrated_b446742": {
+          "candidate": "4820000b63055b13ac16b784a8b11f71840dc7a3",
+          "landing": "45e8b95",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb023-inspector-4820000-Local.json"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb023-4820000-review.md",
+          "review_sha256": "a3d389e9b822e65f834c32f86c9d9fd89f3b152e9742ce7969f1a2c4e0eb65e9",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-b446742.json"
+        }
       },
-      "delta_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb023-delta-review.md"
+      "delta_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb023-delta-review.md",
+      "integration_sha": "b44674218bd7a8c04ddd2f950de2a1a23b7163a9"
     },
     {
       "id": "WB-024",
@@ -2652,18 +3044,45 @@
     },
     {
       "id": "WB-025",
-      "implementation": "RECONCILING",
+      "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
       "blockers": [],
-      "next_action": "Implement the separately scoped synthetic fixture and negative controls from the criterion audit. Target protocol and physical authorization remain outstanding.",
+      "next_action": "Repair stale Confirm after equal-rectangle Undo. Verify zero writes and free admission, then a fresh single write.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
-        "criteria_beac112": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-026-beac112-criteria.md"
+        "criteria_beac112": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-026-beac112-criteria.md",
+        "dashboard_entry": {
+          "candidate": "684a3d7",
+          "domain_cases_passed": 3,
+          "missing_entry": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-entry-684a3d7-red-failed-xml",
+          "ui_candidate": "77214d8"
+        },
+        "review_6480330": {
+          "revision": "6480330a3e0b7c7f318edb8e0b6fe7194e8e1c4a",
+          "result": "HOLD",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md"
+        },
+        "aaf641c": {
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-review-3d59c50-red-failed-xml",
+          "rerun": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-retirement-aaf641c-Debug-failed-xml",
+          "tests": 18,
+          "failures": 3
+        },
+        "recovered_review_51af940": {
+          "candidate": "51af94058fc2a5bcb3270967ce2e18498ea27231",
+          "verdict": "HOLD",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-51af940-review.md",
+          "sha256": "2666d844f240cd0eefe99736587d22904bbab307d80f7e474f0e0d3bd541f46d",
+          "exit": 0,
+          "focused": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-retire-undo-51af940-Debug.json"
+          ]
+        }
       }
     },
     {
@@ -2684,13 +3103,13 @@
     },
     {
       "id": "WB-027",
-      "implementation": "IMPLEMENTED",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "73958ad4ef611231034fabef4da23c8cbd0f5e5b",
+      "candidate_sha": "48dbbcb426a31c2f21a22945593146235104deb2",
       "tests": [],
       "blockers": [],
-      "next_action": "Integrate the cleared candidate and verify the combined build.",
+      "next_action": "Simulator schedules. Device timezone and schedule mutation require approved model evidence.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2719,10 +3138,24 @@
           "disposition": "INDEPENDENTLY_CLEARED",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-48dbbcb-wb028-2fa273b-review.md",
           "review_sha256": "3279c60cbfd6b52dde32ec76d8e184ce7622ed127190015946b562c5b01b6491"
+        },
+        "integrated_0766db3": {
+          "candidate": "48dbbcb426a31c2f21a22945593146235104deb2",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-count-48dbbcb-Debug.json"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-48dbbcb-wb028-2fa273b-review.md",
+          "review_sha256": "3279c60cbfd6b52dde32ec76d8e184ce7622ed127190015946b562c5b01b6491",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
+        },
+        "offline_criteria_0766db3": {
+          "scope": "Simulator schedules. Device timezone and schedule mutation require approved model evidence.",
+          "audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-031-6e707a1-criteria.md",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
         }
       },
-      "review": "wb027-schedule-review-result.md identifies DST overlap, lifetime and verification gaps.",
-      "integration_sha": "408cf3506378931486b28908eb0e0aace049db69",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-48dbbcb-wb028-2fa273b-review.md",
+      "integration_sha": "0766db31a28015da4bced2bb6363cabc10c49820",
       "combined_validation": {
         "debug": 17,
         "local": 9,
@@ -2737,17 +3170,17 @@
     },
     {
       "id": "WB-028",
-      "implementation": "IMPLEMENTED",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "a9fa5124373afe1f963a23aebd096fba3d32b2d8",
+      "candidate_sha": "2fa273bd73e775ee29c9c305c6c1970ff9e8089a",
       "tests": [],
       "blockers": [],
-      "next_action": "Integrate the cleared candidate and verify the combined build.",
+      "next_action": "Packaged history and in-memory removal. Real history access and deletion require approved model evidence.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "integration_sha": "408cf3506378931486b28908eb0e0aace049db69",
+      "integration_sha": "0766db31a28015da4bced2bb6363cabc10c49820",
       "combined_validation": {
         "debug": 17,
         "local": 9,
@@ -2777,8 +3210,26 @@
           "disposition": "INDEPENDENTLY_CLEARED",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-48dbbcb-wb028-2fa273b-review.md",
           "review_sha256": "3279c60cbfd6b52dde32ec76d8e184ce7622ed127190015946b562c5b01b6491"
+        },
+        "integrated_0766db3": {
+          "candidate": "2fa273bd73e775ee29c9c305c6c1970ff9e8089a",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb028-relaunch-2fa273b-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb028-relaunch-2fa273b-Local.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb028-relaunch-2fa273b-Pilot.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb028-relaunch-2fa273b-Release.json"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-48dbbcb-wb028-2fa273b-review.md",
+          "review_sha256": "3279c60cbfd6b52dde32ec76d8e184ce7622ed127190015946b562c5b01b6491",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
+        },
+        "offline_criteria_0766db3": {
+          "scope": "Packaged history and in-memory removal. Real history access and deletion require approved model evidence.",
+          "audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-031-6e707a1-criteria.md",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
         }
-      }
+      },
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-48dbbcb-wb028-2fa273b-review.md"
     },
     {
       "id": "WB-029",
@@ -2902,14 +3353,14 @@
     },
     {
       "id": "WB-031",
-      "implementation": "READY",
+      "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
+      "candidate_sha": "9d176413e0515ad1b69b9163d7cbd8b5bb5e7037",
       "tests": [],
       "blockers": [],
-      "next_action": "Build and verify in-process provisioning fixtures against the approved model, credential, byte and rollback oracles.",
-      "integration": "NOT_RUN",
+      "next_action": "Repair checked-exception rollback, synchronous cancellation and credential evidence before exact review.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
@@ -2918,8 +3369,30 @@
           "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-031-6e707a1-criteria.md",
           "sha256": "d0ab5db037e4e62ffe83c445970b7b381844a83a5f9275ec1cb312f47d5535bc"
+        },
+        "integrated_b446742": {
+          "candidate": "9d176413e0515ad1b69b9163d7cbd8b5bb5e7037",
+          "landing": "0bf49a6",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb031-frames-9d17641-Debug.json"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb031-9d17641-review.md",
+          "review_sha256": "b54ec6e726c5323faded8086a93286ab8f880c043c0ca0bb96dc02b187744462",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-b446742.json"
+        },
+        "recovered_review_c5cb2f1": {
+          "candidate": "c5cb2f1a416ee3a328985d5ee15d84e3b93f694b",
+          "verdict": "HOLD",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb031-c5cb2f1-review-recovered.md",
+          "sha256": "ca3e4bdb3fe8caf4636899fdcf569f85f5173a2060734bd891f22f5785bb8512",
+          "exit": 0,
+          "focused": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb031-wizard-c5cb2f1-Debug.json"
+          ]
         }
-      }
+      },
+      "integration_sha": "b44674218bd7a8c04ddd2f950de2a1a23b7163a9",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb031-9d17641-review.md"
     },
     {
       "id": "WB-032",
@@ -2982,13 +3455,13 @@
     },
     {
       "id": "WB-033",
-      "implementation": "RECONCILING",
+      "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "761c9cce13a680d1d6e7335072969da35bab6bc4",
+      "candidate_sha": "6f76765987bd6519590a44da5a1362b4efcf130a",
       "tests": [],
       "blockers": [],
-      "next_action": "Verify continuous source labeling, bridge-present outage, six-surface navigation and Back, responsive layout, accessibility and dependency comparison.",
+      "next_action": "Integrate cleared source-specific slices, finish Settings Back/readback and failed history removal, and reconcile the signed six-surface matrix.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -3004,10 +3477,78 @@
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json",
           "catalog": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426-catalog.log",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-761c9cc-review.md"
+        },
+        "build_boundaries_0766db3": {
+          "comparison": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-boundaries-0766db3.json",
+          "signed": "96eaf78e",
+          "controls": "Actual injected Debug SDK and permission detected. Matched four resolved dependency inventories and four merged manifests."
+        },
+        "source_navigation_70a766d": {
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-navigation-e3eb985-red-failed-xml",
+          "protected": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-navigation-70a766d-Debug-failed-xml",
+          "approved": "Owner approved a distinct inventory banner label, original details label and unchanged regression matrix.",
+          "candidate": "9e55f00aceac0e3bdf2f590845b3980735f41450",
+          "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-navigation-9e55f00-Debug.json",
+          "pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-navigation-9e55f00-Pilot.json",
+          "review": "PENDING"
+        },
+        "candidate_8431a81": {
+          "revision": "8431a8111447ea48771d59d83592662d96a5dc97",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-dismiss-8431a81-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-dismiss-8431a81-Pilot.json"
+          ],
+          "review": "PENDING"
+        },
+        "review_9e55f00": {
+          "result": "HOLD",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-9e55f00-review.md"
+        },
+        "integrated_3fb5d17_WB-033": {
+          "candidate": "8431a8111447ea48771d59d83592662d96a5dc97",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-8431a81-review.md",
+          "review_sha256": "2cb285eae88989f570f77e4cd0b098fda4f5ce568c3b3cf4ce055ff7adceda5f",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-dismiss-8431a81-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-dismiss-8431a81-Pilot.json"
+          ],
+          "landing": "a2b3b95",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
+        },
+        "integrated_95e2376": {
+          "candidate": "5886a284db264848c29ae3832110f0c51c736a9e",
+          "landing": "95e2376",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-5886a28-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-5886a28-Local.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-5886a28-Pilot.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-5886a28-Release.json"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-5886a28-review-retry.md",
+          "review_sha256": "a347a9c7379b0bb81651fad83dbb2b341986d12146c28995ced44d8877a65a8c",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-95e2376.json"
+        },
+        "source_specific_applicability": {
+          "revision": "95e2376",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-95e2376-surface-oracles-retry.md",
+          "owner_decision": "QuanCters approved source-specific applicability on 2026-12-01. Verify every reachable state, record structurally unreachable cells with evidence, and test signed editor omissions."
+        },
+        "integrated_5bd5b0f_WB-033-dashboard": {
+          "candidate": "6f76765987bd6519590a44da5a1362b4efcf130a",
+          "landing": "5bd5b0f",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-6f76765-review-recovered.md",
+          "review_sha256": "d400eb41359b7fa875b6c52148f104ba96edaa7cfe2ac24b3fdf34f750f6cb8b",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-availability-6f76765-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-availability-6f76765-Local.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-availability-6f76765-Pilot.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-availability-6f76765-Release.json"
+          ],
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-5bd5b0f.json"
         }
       },
-      "integration_sha": "239b42649a367f085ce76a591b98ce6ef1ac04cf",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-761c9cc-review.md",
+      "integration_sha": "5bd5b0f2e661bba89c7aeb6cae4e33c761f65932",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-6f76765-review-recovered.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json"
     },
     {
@@ -3692,12 +4233,16 @@
       "root_cause": "Decimal construction rejects an out-of-range exponent before recognizing a zero significand.",
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-zero-d2d9115-red-failed-xml",
       "regression": "OkHttpDeviceInventoryGatewayTest.onlyExactBatteryIntegersAreReported",
-      "status": "FIXED_BRANCH_REVIEW_PENDING",
+      "status": "FIXED_REVIEWED_LOCAL",
       "fix": "0ac87b6bd534c7e69b012ec7e642026fe39a5991",
       "green": [
         "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-zero-0ac87b6-Debug.json",
         "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-zero-0ac87b6-Pilot.json"
-      ]
+      ],
+      "verified_integration": "0766db31a28015da4bced2bb6363cabc10c49820",
+      "reviewed_candidate": "994dd9899b593e64bc97a40ec51312ec04dda77c",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-2c46f44-wb010-994dd98-review.md",
+      "integrated_tests": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
     },
     {
       "id": "WB-010-DEF-INVENTORY-MEMBER",
@@ -3711,7 +4256,11 @@
         "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-syntax-63526ac-Debug.json",
         "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-syntax-63526ac-Pilot.json"
       ],
-      "status": "FIXED_BRANCH_REVIEW_PENDING"
+      "status": "FIXED_REVIEWED_LOCAL",
+      "verified_integration": "0766db31a28015da4bced2bb6363cabc10c49820",
+      "reviewed_candidate": "994dd9899b593e64bc97a40ec51312ec04dda77c",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-2c46f44-wb010-994dd98-review.md",
+      "integrated_tests": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
     },
     {
       "id": "WB-010-DEF-INVENTORY-UTF8",
@@ -3725,7 +4274,11 @@
         "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-syntax-63526ac-Debug.json",
         "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb010-syntax-63526ac-Pilot.json"
       ],
-      "status": "FIXED_BRANCH_REVIEW_PENDING"
+      "status": "FIXED_REVIEWED_LOCAL",
+      "verified_integration": "0766db31a28015da4bced2bb6363cabc10c49820",
+      "reviewed_candidate": "994dd9899b593e64bc97a40ec51312ec04dda77c",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-2c46f44-wb010-994dd98-review.md",
+      "integrated_tests": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
     },
     {
       "id": "WB-033-DEF-DIAGNOSTICS-STOP",
@@ -3734,7 +4287,334 @@
       "root_cause": "The Activity replaces MapScreen with Diagnostics and drops its Stop control during an active observer.",
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-stop-df9cac1-red-failed-xml",
       "regression": "ActiveObservationNavigationTest.diagnosticsKeepsOneTapStopReachableDuringActiveObservation",
+      "status": "FIXED_REVIEWED_LOCAL",
+      "verified_integration": "239b42649a367f085ce76a591b98ce6ef1ac04cf",
+      "reviewed_candidate": "761c9cce13a680d1d6e7335072969da35bab6bc4",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-761c9cc-review.md",
+      "integrated_tests": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json"
+    },
+    {
+      "id": "WB-033-DEF-SOURCE-SCROLL",
+      "feature": "WB-033",
+      "requirement": "WB-033-VAL-01",
+      "root_cause": "The mode banner is inside the sheet scroll container. The selected telemetry source is shown only in a scrolling detail card.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-navigation-e3eb985-red-failed-xml",
+      "regression": "PilotProductNavigationTest.selectedFixtureSourceRemainsVisibleWhileScrollingAndClearsOnDisconnect",
       "status": "RED_CONFIRMED"
+    },
+    {
+      "id": "WB-006-DEF-CONSTRUCTION",
+      "feature": "WB-006",
+      "requirement": "WB-006-VAL-02",
+      "candidate": "54264b6adeddf783cca32b3b8cb40b98a4d2c74f",
+      "root_cause": "Writer construction or pending publication can revoke a fixture binding before send.",
+      "regression": "SimulatorDeviceCommandSessionTest.disconnectDuringConstructionPreventsSend",
+      "test_commit": "fef3562b41c47a873a4ac22212e95b98dc036961",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-779bcf7-review.md",
+      "status": "REVIEWED_PENDING_INTEGRATION",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-dispatch-fef3562-red-failed-xml",
+      "fix": "779bcf736e58aac9ee368c1040364ead34c039f8"
+    },
+    {
+      "id": "WB-007-DEF-WAITER-FAILURE",
+      "feature": "WB-007",
+      "requirement": "WB-007-VAL-03",
+      "candidate": "e7ff1e99b242ab8040529ae7a0fd706d1af552dc",
+      "root_cause": "Replacement of a registered submission hides its completed challenge from a delayed caller.",
+      "regression": "SessionStartupInspectionTest.registeredStartupWaiterPreservesChallengeAfterFreshSubmission",
+      "test_commit": "1cddb078233285a00e8412bcb920cd899e6fc90e",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-e7ff1e9-review.md",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-failure-reasons-1cddb07-red-failed-xml",
+      "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-failure-reasons-5fd243e-Debug.json",
+      "closure_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-d3d345f-review.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0087866.json"
+    },
+    {
+      "id": "WB-007-DEF-HTTP-STORAGE-REASON",
+      "feature": "WB-007",
+      "requirement": "WB-007-VAL-03",
+      "candidate": "e7ff1e99b242ab8040529ae7a0fd706d1af552dc",
+      "root_cause": "Login HTTP admission collapsed a secure storage denial into a generic I/O failure.",
+      "regression": "SessionStartupInspectionTest.aClearFailureDuringLoginPreparationPreventsHttpAdmission",
+      "test_commit": "1cddb078233285a00e8412bcb920cd899e6fc90e",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-e7ff1e9-review.md",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-failure-reasons-1cddb07-red-failed-xml",
+      "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-failure-reasons-5fd243e-Debug.json",
+      "closure_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-d3d345f-review.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0087866.json"
+    },
+    {
+      "id": "WB-019-DEF-REUSED-WORLD",
+      "feature": "WB-019",
+      "requirement": "WB-019-VAL-02",
+      "candidate": "22a21a05d3707493c857a065cef0a1104fec346d",
+      "root_cause": "An independent raster coordinate can reuse the world reference of a training anchor.",
+      "regression": "SyntheticCalibrationTest.shiftedPixelCannotReuseATrainingWorldLandmarkWithinTolerance",
+      "test_commit": "1a77ccabf00b494b25cd7724ba9251c66ccbd6f0",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-22a21a0-review.md",
+      "status": "REVIEW_FINDING"
+    },
+    {
+      "id": "WB-018-DEF-UNWRITTEN-MODE",
+      "feature": "WB-018",
+      "requirement": "WB-018-VAL-03",
+      "candidate": "964ddfa2d55df75ac63066814edf930609b50761",
+      "root_cause": "A matching report releases the shared reservation before its delayed fixture write.",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-86dfc2d-review.md",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "regression": "SimulatorModeProfileTest.matchingReportNeedsTheCurrentRequestsWriteEvenWhenRepeatingTheSameKey",
+      "test_commit": "738c83c1b516ef43aebcec7336c415e97bf3978e",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb018-premature-738c83c-red-failed-xml",
+      "fix": "86dfc2d74d15ab9eb9384b7b38b433435453f803",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
+    },
+    {
+      "id": "WB-021-DEF-MARKER-BOUNDS",
+      "feature": "WB-021",
+      "requirement": "WB-021-VAL-03",
+      "candidate": "9e959b78dedd71c16936895698c5feda1b1df018",
+      "root_cause": "Projection admits centers beyond the final half cell and marker paint crosses the fitted raster boundary.",
+      "regression": "SyntheticPoseTest.fractionalCenterMustFallInsideBothRenderedAxes and drawsTheCenterAndClockwiseHeadingInsideTheFittedRaster",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-9e959b7-review.md",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-marker-0d0d838-red-failed-xml",
+      "test_commit": "0d0d8383877ecd540b8c1174b70c982a36aa832a",
+      "fix": "bb661fc866ca0638182c09bf2d451899282e61b5",
+      "status": "GREEN_PENDING_REVIEW"
+    },
+    {
+      "id": "WB020-FIXTURE-DECIMAL-GRAMMAR",
+      "feature": "WB-020",
+      "requirement": "WB-020-REQ-02 / UX private-LAN policy regression",
+      "root_cause": "Debug numeric literals and regex construction in the trajectory fixture match the protected production-source scanner.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-efe2952-Local-failed-xml/TEST-com.weback.robot.ui.map.Ux001CompatibilityTest.xml",
+      "fix": "3864929",
+      "candidate": "3864929",
+      "test_commit": "fd3bfa2",
+      "regression": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-parser-3864929-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-parser-3864929-Local.json"
+      ],
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb020-3864929-review.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
+    },
+    {
+      "id": "WB025-REGION-LIFETIME",
+      "feature": "WB-025",
+      "requirement": "WB-025-REQ-01/02/03",
+      "root_cause": "UI-owned pending region and timed report could be released on dismissal or survive simulator closure.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-review-3d59c50-red-failed-xml",
+      "test_commit": "3d59c50",
+      "candidate": "aaf641c",
+      "status": "REPAIR_VALIDATION_INCOMPLETE",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md"
+    },
+    {
+      "id": "WB025-REGION-PREVIEW",
+      "feature": "WB-025",
+      "requirement": "WB-025-REQ-01/02/03",
+      "root_cause": "Retained Confirm resolved the current draft in place of the reviewed geometry.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-review-3d59c50-red-failed-xml",
+      "test_commit": "3d59c50",
+      "candidate": "aaf641c",
+      "status": "REPAIR_VALIDATION_INCOMPLETE",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md"
+    },
+    {
+      "id": "WB025-REGION-REENTRANT",
+      "feature": "WB-025",
+      "requirement": "WB-025-REQ-01/02/03",
+      "root_cause": "Reentrant target change during final eligibility could retire ownership before a write.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-review-3d59c50-red-failed-xml",
+      "test_commit": "3d59c50",
+      "candidate": "aaf641c",
+      "status": "REPAIR_VALIDATION_INCOMPLETE",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md"
+    },
+    {
+      "id": "WB025-REGION-BUSY",
+      "feature": "WB-025",
+      "requirement": "WB-025-REQ-01/02/03",
+      "root_cause": "Confirm presentation omitted in-flight and unresolved command admission.",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-review-3d59c50-red-failed-xml",
+      "test_commit": "3d59c50",
+      "candidate": "aaf641c",
+      "status": "REPAIR_VALIDATION_INCOMPLETE",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md"
+    },
+    {
+      "id": "WB-007-DEF-REGISTRATION-ADMISSION",
+      "feature": "WB-007",
+      "requirement": "WB-007-VAL-03",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "root_cause": "Login admission sampled startup completion after registration. A registered caller could retry a failed clear and send before a fresh explicit submission.",
+      "regression": "SessionStartupInspectionTest.failedObservationBetweenRegistrationAndAdmissionRequiresFreshLogin",
+      "test_commit": "b531de26f64769c8824fdb449011105c0ab35ce0",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-registration-b531de2-red-failed-xml",
+      "candidate": "d3d345f3e17d60461c8c862fd4c485ad4c7db171",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-registration-d3d345f-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-registration-d3d345f-Pilot.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-d3d345f-review.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0087866.json"
+    },
+    {
+      "id": "WB011-SELECTED-PROJECTION",
+      "feature": "WB-011",
+      "requirement": "WB-011-VAL-01",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "root_cause": "The selected fixture snapshot did not expose the confirmed cleaning totals.",
+      "regression": "com.weback.robot.ui.pilot.FixtureCleaningMetricsScreenTest.confirmedCleaningTotalsAppearOnlyOnTheObservedMockDevice",
+      "test_commit": "f80a4ec1a34e66061c8e6b57c40cc785547cd590",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-activity-f80a4ec-red-failed-xml",
+      "candidate": "3c0fdf742df215cd5b0afcb655d99737ad44840c",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Pilot.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-3c0fdf7-review.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-95e2376.json"
+    },
+    {
+      "id": "WB011-AREA-ROUNDING",
+      "feature": "WB-011",
+      "requirement": "WB-011-VAL-01",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "root_cause": "The finite check ran after conversion rounded an out-of-range decimal down.",
+      "regression": "com.weback.robot.protocol.ws.FixtureCleaningReportTest.decimalAboveTheLargestFiniteAreaIsUnavailableEvenWhenRoundedDown",
+      "test_commit": "bc1105bb5d1d444febdfdd87f599e0d03743594e",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-review-bc1105b-red-failed-xml",
+      "candidate": "3c0fdf742df215cd5b0afcb655d99737ad44840c",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Pilot.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-3c0fdf7-review.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-95e2376.json"
+    },
+    {
+      "id": "WB011-RETAINED-RUN",
+      "feature": "WB-011",
+      "requirement": "WB-011-VAL-03",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "root_cause": "Selection discarded the latest confirmed run and reconnect re-emitted an older sample.",
+      "regression": "com.weback.robot.protocol.ws.FixtureCleaningReportTest.reconnectAfterReselectingPackagedDeviceRetainsLatestRunUntilEpochRetires",
+      "test_commit": "bc1105bb5d1d444febdfdd87f599e0d03743594e",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-review-bc1105b-red-failed-xml",
+      "candidate": "3c0fdf742df215cd5b0afcb655d99737ad44840c",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Pilot.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-3c0fdf7-review.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-95e2376.json"
+    },
+    {
+      "id": "WB011-EMPTY-PROVENANCE",
+      "feature": "WB-011",
+      "requirement": "WB-011-VAL-01",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "root_cause": "A run start or an all-unknown report displayed reported provenance.",
+      "regression": "com.weback.robot.ui.pilot.FixtureCleaningFreshnessTest.runStartAndUntrustedFieldsDoNotClaimAReportedSource",
+      "test_commit": "bc1105bb5d1d444febdfdd87f599e0d03743594e",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-review-bc1105b-red-failed-xml",
+      "candidate": "3c0fdf742df215cd5b0afcb655d99737ad44840c",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Pilot.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-3c0fdf7-review.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-95e2376.json"
+    },
+    {
+      "id": "WB011-RECEIPT-AGE",
+      "feature": "WB-011",
+      "requirement": "WB-011-VAL-03",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "root_cause": "Accepted cleaning readings did not retain or display a monotonic receipt time.",
+      "regression": "com.weback.robot.ui.pilot.FixtureCleaningFreshnessTest.retainedMetricsShowOriginalReceiptAgeAcrossReconnectAtStaleBoundary",
+      "test_commit": "bc1105bb5d1d444febdfdd87f599e0d03743594e",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-review-bc1105b-red-failed-xml",
+      "candidate": "3c0fdf742df215cd5b0afcb655d99737ad44840c",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Pilot.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-3c0fdf7-review.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-95e2376.json"
+    },
+    {
+      "id": "WB033-HISTORY-BACK",
+      "feature": "WB-033",
+      "requirement": "WB-033-VAL-02",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "root_cause": "History lacked foreground-scoped system Back handling.",
+      "regression": "com.weback.robot.ui.history.HistoryBackNavigationTest.backFromRunReturnsToListThenDeviceHistory",
+      "test_commit": "33f75376cc0e15a6c6616b105506bb73b44aa920",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-33f7537-red-failed-xml",
+      "candidate": "5886a284db264848c29ae3832110f0c51c736a9e",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-5886a28-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-5886a28-Local.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-5886a28-Pilot.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-5886a28-Release.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-5886a28-review-retry.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-95e2376.json"
+    },
+    {
+      "id": "WB007-INCOMPLETE-SUBMIT",
+      "feature": "WB-007",
+      "requirement": "WB-007-VAL-04",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "root_cause": "The fresh credential form forwarded incomplete input to the submission callback.",
+      "regression": "com.weback.robot.ui.pilot.PilotFreshChallengeTest.onlyAnExplicitCompleteSecondSubmissionCanSignInAfterAChallenge",
+      "test_commit": "502cd30c0edc1481a5cd5ee5ffc4333490a487b4",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-challenge-502cd30-red-failed-xml",
+      "candidate": "935a782e97a8c5942bee5e7b2d047fbdd7fe19d5",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-challenge-935a782-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-challenge-935a782-Pilot.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-935a782-review.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-b446742.json"
+    },
+    {
+      "id": "WB007-HANDOFF-DISCLOSURE",
+      "feature": "WB-007",
+      "requirement": "WB-007-VAL-04",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "root_cause": "The manual-verification handoff omitted the account availability disclosure.",
+      "regression": "com.weback.robot.ui.pilot.PilotFreshChallengeTest.manualHandoffHasOnlyAnInertAccountDisclosure",
+      "test_commit": "502cd30c0edc1481a5cd5ee5ffc4333490a487b4",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-challenge-502cd30-red-failed-xml",
+      "candidate": "935a782e97a8c5942bee5e7b2d047fbdd7fe19d5",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-challenge-935a782-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-challenge-935a782-Pilot.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-935a782-review.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-b446742.json"
+    },
+    {
+      "id": "WB007-QUEUED-SUBMIT",
+      "feature": "WB-007",
+      "requirement": "WB-007-VAL-04",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "root_cause": "The retained Submit handler did not recheck the current password before consuming an attempt.",
+      "regression": "com.weback.robot.ui.pilot.PilotFreshChallengeTest.clearingTheLastPasswordCharacterBeforeAQueuedSubmitPreservesTheFreshAttempt",
+      "test_commit": "ed86e443d57b6b697cd24f5566f8328eb63dc5e7",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-submit-ed86e44-red-failed-xml",
+      "candidate": "935a782e97a8c5942bee5e7b2d047fbdd7fe19d5",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-challenge-935a782-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-challenge-935a782-Pilot.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-935a782-review.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-b446742.json"
     }
   ],
   "approval_register": "approval-register.md",
@@ -3755,6 +4635,6 @@
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
   "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
-  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-5bd5b0f.json",
   "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }

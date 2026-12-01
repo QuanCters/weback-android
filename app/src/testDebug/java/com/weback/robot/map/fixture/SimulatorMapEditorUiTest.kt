@@ -135,4 +135,26 @@ class SimulatorMapEditorUiTest {
             compose.onNodeWithText("Simulator writes: 0").assertExists()
         }
     }
+
+    @Test fun queuedConfirmAfterUndoingAnIdenticalRectangleCannotReserveOrWrite() {
+        compose.onNodeWithText("Simulator regions").performScrollTo().performClick()
+        compose.onNodeWithText("Rectangle").performClick()
+        repeat(2) {
+            tapCell(1, 2)
+            tapCell(4, 5)
+        }
+        val confirm = compose.onNodeWithText("Confirm region")
+        val discarded = requireNotNull(confirm.assertIsEnabled()
+            .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        compose.onNodeWithText("Undo").performScrollTo().performClick()
+        compose.onNodeWithText("Rectangle: (1, 2) to (4, 5) px").assertExists()
+        compose.runOnIdle { discarded() }
+        compose.onNodeWithText("Simulator writes: 0").assertExists()
+        val transport = (compose.activity.application as WeBackApplication).container.robotTransport as SimulatorRobotTransport
+        compose.runOnIdle { org.junit.Assert.assertFalse(transport.commandSession.state.value.reserved) }
+        confirm.assertIsEnabled().performClick()
+        compose.onNodeWithText("Simulator writes: 1").assertExists()
+        deliverScheduledReport()
+        compose.onNodeWithText("Fixture report: (1.0, 5.0) to (4.0, 2.0) cm").assertExists()
+    }
 }

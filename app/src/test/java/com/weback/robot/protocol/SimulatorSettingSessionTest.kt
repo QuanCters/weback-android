@@ -27,6 +27,7 @@ class SimulatorSettingSessionTest {
             assertEquals(1L, first.id)
             assertNull(session.admit(motion, RobotCommand.CLEAN, 0) { sim.robotState.value })
             assertNull(sim.submitSetting(MODE, 31))
+            dispatcher.scheduler.advanceTimeBy(251)
             sim.receiveSettingReport(first, MODE, 31)
             assertEquals(2L, session.admit(motion, RobotCommand.CLEAN, 0) { sim.robotState.value })
             assertNull(sim.submitSetting(SUCTION, 4))

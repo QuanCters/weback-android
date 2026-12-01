@@ -4,6 +4,7 @@ import com.weback.robot.core.AuthMonotonicClock
 import com.weback.robot.domain.model.ConnectionState
 import com.weback.robot.domain.model.ConnectivityError
 import com.weback.robot.domain.model.DeviceInventoryItem
+import com.weback.robot.domain.pilot.CleaningMetrics
 import com.weback.robot.domain.pilot.PilotFieldObservation
 import com.weback.robot.domain.pilot.ReceivedPilotField
 import com.weback.robot.domain.pilot.PilotTelemetrySource
@@ -42,6 +43,29 @@ class OfflineFixtureRealtimeTransport(
     private val _fixtureMap = MutableStateFlow<OfflineCloudMapFixture?>(null)
     internal val fixtureMap = _fixtureMap.asStateFlow()
     private var selectedEpoch: Long? = null
+    private data class CleaningRun(
+        val number: Long,
+        val metrics: CleaningMetrics = CleaningMetrics(null, null, null),
+        val receiptMs: Long? = null
+    )
+
+    // A selection change withdraws the visible readings. The run belongs to the device
+    // until its credential epoch ends, even if the operator observes another device.
+    private val cleaningRuns = mutableMapOf<Pair<String, String>, CleaningRun>()
+
+    private fun publishRun(thingName: String, epoch: Long, run: CleaningRun) {
+        val last = _pilotObservation.value ?: PilotFieldObservation(thingName, epoch, PilotTelemetrySource.OFFLINE_FIXTURE)
+        _pilotObservation.value = last.copy(cleaning = run.metrics, cleaningReceiptMs = run.receiptMs)
+    }
+
+    private fun restoreCleaning(item: DeviceInventoryItem?, epoch: Long) {
+        _pilotObservation.value = item?.takeIf { it.canObservePilotTelemetry && selectedEpoch == epoch }?.let { target ->
+            cleaningRuns[target.thingName to target.subType]?.let { run ->
+                PilotFieldObservation(target.thingName, epoch, PilotTelemetrySource.OFFLINE_FIXTURE,
+                    cleaning = run.metrics, cleaningReceiptMs = run.receiptMs)
+            }
+        }
+    }
 
     private fun refreshFixtureMap() {
         val connection = _connectionState.value as? ConnectionState.Connected
@@ -63,9 +87,10 @@ class OfflineFixtureRealtimeTransport(
     override fun connect(session: SessionCredentials, epoch: Long) {
         synchronized(lock) {
             if (closed || epoch < activeEpoch) return
+            if (epoch != activeEpoch) cleaningRuns.clear()
+            restoreCleaning(selectedDevice, epoch)
             if (epoch != selectedEpoch) selectedEpoch = null
             activeEpoch = epoch
-            _pilotObservation.value = null
             generation++
             // A connection-only delivery can identify its initial selection unambiguously.
             initialSelectionGeneration = selectionGeneration
@@ -75,6 +100,10 @@ class OfflineFixtureRealtimeTransport(
             if (emitPackagedPilotReport && item?.thingName == "offline_laser_01" && item.subType == "xs-x8-eu") {
                 deliverFields(item.thingName, OfflineTelemetryFields(100, RobotMode.DOCK, 0),
                     epoch, generation, initialSelectionGeneration)
+                val sample = FixtureCleaningReport.SAMPLE
+                if ((item.thingName to item.subType) !in cleaningRuns && bindCleaningStart(item.thingName, epoch)(sample.run)) {
+                    bindCleaningReport(item.thingName, epoch)(sample)
+                }
             }
         }
     }
@@ -87,10 +116,15 @@ class OfflineFixtureRealtimeTransport(
         synchronized(lock) {
             if (closed) return
             if (activeEpoch != 0L && epoch < activeEpoch) return
-            if (activeEpoch == 0L || epoch > activeEpoch) {
+            if (activeEpoch != epoch) {
+                cleaningRuns.clear()
                 activeEpoch = epoch
             }
-            _pilotObservation.value = null
+            if (item?.thingName == selectedDevice?.thingName && item?.subType == selectedDevice?.subType) {
+                restoreCleaning(item, epoch)
+            } else {
+                _pilotObservation.value = null
+            }
             selectionGeneration++
             selectedDevice = item
             selectedEpoch = epoch
@@ -117,6 +151,39 @@ class OfflineFixtureRealtimeTransport(
             val connection = generation
             val selection = selectionGeneration
             { fields -> synchronized(lock) { deliverFields(thingName, fields, epoch, connection, selection) } }
+        }
+
+    private fun <T> bindCleaningEvent(thingName: String, epoch: Long, apply: (T) -> Boolean): (T) -> Boolean =
+        synchronized(lock) {
+            val connection = generation
+            val selection = selectionGeneration
+            { event -> synchronized(lock) { ownsDelivery(thingName, epoch, connection, selection) && apply(event) } }
+        }
+
+    internal fun bindCleaningStart(thingName: String, epoch: Long): (Long) -> Boolean =
+        bindCleaningEvent(thingName, epoch) { run ->
+            val key = thingName to requireNotNull(selectedDevice).subType
+            val previous = cleaningRuns[key]
+            if (run <= 0 || previous != null && run < previous.number) return@bindCleaningEvent false
+            val current = previous?.takeIf { it.number == run } ?: CleaningRun(run)
+            cleaningRuns[key] = current
+            publishRun(thingName, epoch, current)
+            true
+        }
+
+    internal fun bindCleaningReport(thingName: String, epoch: Long): (FixtureCleaningReport) -> Boolean =
+        bindCleaningEvent(thingName, epoch) { report ->
+            val key = thingName to requireNotNull(selectedDevice).subType
+            val run = cleaningRuns[key] ?: return@bindCleaningEvent false
+            if (report.run != run.number) return@bindCleaningEvent false
+            val metrics = report.metrics()
+            val receipt = if (metrics.durationSeconds != null || metrics.squareMetres != null || metrics.progressPercent != null) {
+                clock.elapsedRealtimeMs()
+            } else null
+            val current = run.copy(metrics = metrics, receiptMs = receipt)
+            cleaningRuns[key] = current
+            publishRun(thingName, epoch, current)
+            true
         }
 
     private fun ownsDelivery(thingName: String, epoch: Long, gen: Long, selection: Long): Boolean {
@@ -159,6 +226,7 @@ class OfflineFixtureRealtimeTransport(
             if (closed || expectedEpoch != activeEpoch) return
             activeEpoch++
             generation++
+            cleaningRuns.clear()
             _pilotObservation.value = null
             selectedDevice = null
             _fixtureMap.value = null
@@ -173,6 +241,7 @@ class OfflineFixtureRealtimeTransport(
             if (expectedEpoch != null && expectedEpoch != activeEpoch) return
             activeEpoch++
             generation++
+            cleaningRuns.clear()
             _pilotObservation.value = null
             selectedDevice = null
             _fixtureMap.value = null
@@ -189,6 +258,7 @@ class OfflineFixtureRealtimeTransport(
             closed = true
             activeEpoch++
             generation++
+            cleaningRuns.clear()
             _pilotObservation.value = null
             selectedDevice = null
             _fixtureMap.value = null

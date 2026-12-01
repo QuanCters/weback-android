@@ -1,9 +1,12 @@
 package com.weback.robot.core
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -44,6 +47,56 @@ class MapSnapshotRetentionTest {
                 val digest = MessageDigest.getInstance("SHA-256").digest(file.readBytes())
                 file.absolutePath to digest.joinToString("") { "%02x".format(it) }
             }
+    }
+
+    @Test fun leavingDiagnosticsWithARasterWritesNeitherClipboardNorFiles() {
+        val app = ApplicationProvider.getApplicationContext<WeBackApplication>()
+        val pixels = byteArrayOf(12, 40, 6, 0, -7, 9)
+        val frame = HoslamTestFixtures.buildMapFrameBytes(2, 3, pixels)
+        val source = object : LocalTelemetryStreamSource {
+            override val sourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY
+            override fun openStream() = flow {
+                emit(LocalTelemetryEvent.Connected())
+                emit(LocalTelemetryEvent.BytesChunk(frame))
+                awaitCancellation()
+            }
+            override fun close() = Unit
+        }
+        app.replaceContainerForTesting(OfflineAppContainer(context = app, localStreamSourceOverride = source))
+        val repository = app.container.localMapRepository
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            compose.onNodeWithTag("btn_open_local_map").performScrollTo().performClick()
+            compose.onNodeWithTag("input_live_target_ip").performScrollTo().performTextInput("10.0.0.42")
+            compose.onNodeWithTag("checkbox_live_confirm").performScrollTo().performClick()
+            compose.onNodeWithTag("btn_live_connect").performScrollTo().performClick()
+            compose.waitUntil(5000) { repository.state.value.mapCount == 1L }
+            val before = fileDigests(app)
+            val clipboard = app.getSystemService(ClipboardManager::class.java)
+            val writes = AtomicInteger()
+            val listener = ClipboardManager.OnPrimaryClipChangedListener { writes.incrementAndGet() }
+            scenario.onActivity {
+                clipboard.setPrimaryClip(ClipData.newPlainText("fixture", "pre-existing fixture text"))
+            }
+            compose.waitForIdle()
+            scenario.onActivity { clipboard.addPrimaryClipChangedListener(listener) }
+            try {
+                compose.onNodeWithTag("btn_open_diagnostic_inspector").assertIsDisplayed().performClick()
+                compose.onNodeWithTag("btn_diagnostic_export_details").assertIsDisplayed()
+                compose.onNodeWithText("Back to Map").performClick()
+                compose.onNodeWithTag("btn_live_stop").assertIsDisplayed()
+                assertEquals(0, writes.get())
+                assertEquals("pre-existing fixture text", clipboard.primaryClip?.getItemAt(0)?.text?.toString())
+                assertEquals(before, fileDigests(app))
+                assertArrayEquals(pixels, requireNotNull(repository.state.value.currentSnapshot).copyPixels())
+
+                compose.onNodeWithTag("btn_open_diagnostic_inspector").performClick()
+                compose.onNodeWithTag("btn_diagnostic_copy_summary").performClick()
+                compose.waitUntil(5000) { writes.get() == 1 }
+                assertEquals("OBS001-EXPORT-V1", clipboard.primaryClip?.getItemAt(0)?.text?.lines()?.first())
+            } finally {
+                scenario.onActivity { clipboard.removePrimaryClipChangedListener(listener) }
+            }
+        }
     }
 
     @Test fun localViewerKeepsRasterOnlyUntilStopAndFreshLaunchStartsEmpty() {

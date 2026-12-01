@@ -217,6 +217,8 @@ data class ObservedOriginSummary(
     val quarantineReason: String
 )
 
+data class CleaningMetrics(val durationSeconds: Long?, val squareMetres: Double?, val progressPercent: Int?)
+
 enum class PilotTelemetrySource { WEBSOCKET, OFFLINE_FIXTURE }
 
 data class ReceivedPilotField<T>(val value: T, val receivedAtElapsedMs: Long)
@@ -228,7 +230,9 @@ data class PilotFieldObservation(
     val source: PilotTelemetrySource,
     val battery: ReceivedPilotField<Int>? = null,
     val mode: ReceivedPilotField<RobotMode>? = null,
-    val error: ReceivedPilotField<Int>? = null
+    val error: ReceivedPilotField<Int>? = null,
+    val cleaning: CleaningMetrics? = null,
+    val cleaningReceiptMs: Long? = null
 ) {
     override fun toString(): String = "PilotFieldObservation(source=$source)"
 }
@@ -245,7 +249,9 @@ data class ReadOnlyTelemetrySnapshot(
     val source: PilotTelemetrySource? = null,
     val batteryReceiptMs: Long? = null,
     val modeReceiptMs: Long? = null,
-    val errorReceiptMs: Long? = null
+    val errorReceiptMs: Long? = null,
+    val cleaning: CleaningMetrics? = null,
+    val cleaningReceiptMs: Long? = null
 )
 
 data class TargetInventorySummary(

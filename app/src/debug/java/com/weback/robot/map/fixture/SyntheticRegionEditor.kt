@@ -34,7 +34,8 @@ internal enum class RegionOutcome { Editing, Pending, Uncertain, Confirmed }
 internal data class RegionEditorState(
     val draft: RegionDraft? = null,
     val valid: Boolean = false,
-    val outcome: RegionOutcome = RegionOutcome.Editing
+    val outcome: RegionOutcome = RegionOutcome.Editing,
+    val editRevision: Long = 0
 )
 
 /** One Debug fixture editor owns its reservation until readback or retirement. */
@@ -47,6 +48,7 @@ internal class SyntheticRegionEditor(
 ) {
     private var map = initial
     private var closed = false
+    private var editRevision = 0L
     private val previous = ArrayDeque<RegionDraft>()
     private val current = MutableStateFlow(RegionEditorState())
     val state = current.asStateFlow()
@@ -85,7 +87,9 @@ internal class SyntheticRegionEditor(
     }
 
     private fun show(draft: RegionDraft?) {
-        current.value = RegionEditorState(draft, draft != null && coordinates(draft) != null)
+        // Undo can restore identical corners while invalidating the previous confirmation.
+        current.value = RegionEditorState(draft, draft != null && coordinates(draft) != null,
+            editRevision = ++editRevision)
     }
 
     private fun coordinates(shape: RegionDraft): List<CentimetrePoint>? {

@@ -9,6 +9,7 @@ import android.view.WindowManager
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
@@ -52,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.weback.robot.R
 import com.weback.robot.domain.model.AuthCredentials
 import com.weback.robot.domain.model.ConnectionState
 import com.weback.robot.domain.model.DeviceInventoryItem
@@ -140,6 +143,14 @@ data class PilotSheetUiState(
     val observationNowMs: Long? = null
 )
 
+@Composable
+private fun UnavailableAccountActions() {
+    Text(
+        text = "Account registration and account recovery are unavailable in this pilot.",
+        style = MaterialTheme.typography.bodySmall
+    )
+}
+
 private fun fieldAge(label: String, receipt: Long?, now: Long?): String {
     if (receipt == null || now == null || receipt < 0 || now < receipt) return "$label receipt age unknown"
     val age = now - receipt
@@ -169,6 +180,9 @@ fun PilotReadinessSheet(
     var regionInput by remember { mutableStateOf("") }
     var accountInput by remember { mutableStateOf("") }
     var bufferVersion by remember { mutableIntStateOf(0) }
+
+    fun canSubmitCredentials() = !state.isLiveOperationInFlight && regionInput.isNotBlank() &&
+        accountInput.isNotBlank() && passwordBuffer.length > 0
 
     var expectedRecordSha256Input by remember { mutableStateOf("") }
 
@@ -224,13 +238,15 @@ fun PilotReadinessSheet(
         }
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+    val selectedTelemetry = (state.modeState as? PilotModeState.Observing)?.selectedSnapshot
+    val sourceLabel = when (selectedTelemetry?.source) {
+        PilotTelemetrySource.WEBSOCKET -> stringResource(R.string.pilot_source_websocket)
+        PilotTelemetrySource.OFFLINE_FIXTURE -> stringResource(R.string.pilot_source_fixture)
+        null -> if (state.isLiveWorkflowActive && state.modeState is PilotModeState.InventoryVerified) {
+            stringResource(R.string.pilot_source_cloud_inventory)
+        } else null
+    }
+    PilotSheetLayout(modifier, state.modeLabel, sourceLabel) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -249,28 +265,6 @@ fun PilotReadinessSheet(
                 modifier = Modifier.testTag("btn_pilot_close_sheet")
             ) {
                 Text("Close")
-            }
-        }
-
-        // Clear Offline / Mock Labeling Banner
-        Surface(
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            shape = RoundedCornerShape(8.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("pilot_mode_badge")
-                .semantics(mergeDescendants = true) {}
-        ) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                Text(
-                    text = state.modeLabel,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "Offline simulator preserved; physical robot commands blocked in pilot mode.",
-                    style = MaterialTheme.typography.bodySmall
-                )
             }
         }
 
@@ -567,10 +561,7 @@ fun PilotReadinessSheet(
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
-                    Text(
-                        text = "Account registration and account recovery are unavailable in this pilot.",
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                    UnavailableAccountActions()
                     OutlinedTextField(
                         value = regionInput,
                         onValueChange = { regionInput = it },
@@ -638,13 +629,14 @@ fun PilotReadinessSheet(
                     ) {
                         Button(
                             onClick = {
+                                if (!canSubmitCredentials()) return@Button
                                 val creds = passwordBuffer.buildAndWipeCredentials(regionInput, accountInput)
                                 regionInput = ""
                                 accountInput = ""
                                 bufferVersion++
                                 onSubmitCredentials(creds)
                             },
-                            enabled = !state.isLiveOperationInFlight,
+                            enabled = canSubmitCredentials(),
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("btn_pilot_submit_login")
@@ -837,16 +829,24 @@ fun PilotReadinessSheet(
             ) {
                 Text("Connection & Selected Robot Status", fontWeight = FontWeight.Medium)
                 Text("Connection: ${formatConnectionState(state.connectionState)}")
-                val snapshot = (state.modeState as? PilotModeState.Observing)?.selectedSnapshot
+                val snapshot = selectedTelemetry
                 if (snapshot != null) {
                     Text("Robot: ${snapshot.nickname} (${snapshot.thingNameRedacted})")
                     val battery = snapshot.batteryPercentage?.let { "$it%" } ?: "Unknown"
                     Text("Battery: $battery | Mode: ${snapshot.mode?.name ?: "Unknown"} | Error: ${snapshot.errorCode ?: "Unknown"}")
-                    snapshot.source?.let { source ->
-                        Text(when (source) {
-                            PilotTelemetrySource.WEBSOCKET -> "Source: read-only WebSocket"
-                            PilotTelemetrySource.OFFLINE_FIXTURE -> "Source: offline telemetry fixture"
-                        })
+                    if (snapshot.source == PilotTelemetrySource.OFFLINE_FIXTURE) {
+                        snapshot.cleaning?.let { metrics ->
+                            snapshot.cleaningReceiptMs?.let { receipt ->
+                                Text("Cleaning source: training-cleaning-v1 (offline fixture)")
+                                Text(fieldAge("Cleaning", receipt, state.observationNowMs))
+                            }
+                            Text("Cleaning duration: " + (metrics.durationSeconds?.let { "$it s" } ?: "Unknown"))
+                            Text("Cleaned area: " + (metrics.squareMetres?.let { "$it m²" } ?: "Unknown"))
+                            Text("Cleaning progress: " + (metrics.progressPercent?.let { "$it%" } ?: "Unknown"))
+                        }
+                    }
+                    sourceLabel?.let { label ->
+                        Text(label)
                         if (snapshot.batteryPercentage != null) Text(fieldAge("Battery", snapshot.batteryReceiptMs, state.observationNowMs))
                         if (snapshot.mode != null) Text(fieldAge("Mode", snapshot.modeReceiptMs, state.observationNowMs))
                         if (snapshot.errorCode != null) Text(fieldAge("Error", snapshot.errorReceiptMs, state.observationNowMs))
@@ -896,6 +896,7 @@ fun PilotReadinessSheet(
                                 text = "Sign-in stopped. Complete verification manually with the account provider.",
                                 style = MaterialTheme.typography.bodySmall
                             )
+                            UnavailableAccountActions()
                         }
                     }
                     state.lastDisconnectResult?.let { res ->
@@ -929,6 +930,45 @@ fun PilotReadinessSheet(
         }
 
         Spacer(modifier = Modifier.height(8.dp))
+    }
+}
+
+@Composable
+private fun PilotSheetLayout(
+    modifier: Modifier,
+    modeLabel: String,
+    sourceLabel: String?,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(modifier = modifier.fillMaxWidth().padding(16.dp)) {
+        Surface(
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            shape = RoundedCornerShape(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("pilot_mode_badge")
+                .semantics(mergeDescendants = true) {}
+        ) {
+            Column(modifier = Modifier.padding(12.dp)) {
+                Text(
+                    text = modeLabel,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                if (sourceLabel != null) {
+                    Text(sourceLabel, modifier = Modifier.testTag("pilot_selected_source"))
+                }
+                Text(
+                    text = stringResource(R.string.pilot_offline_disclosure),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+        Column(
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            content = content
+        )
     }
 }
 

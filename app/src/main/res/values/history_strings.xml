@@ -1,0 +1,30 @@
+<resources>
+    <string name="history_title">Cleaning history</string>
+    <string name="history_no_device">Select a device to view its history.</string>
+    <string name="history_unavailable">Cleaning history is not available for this device.</string>
+    <string name="history_open_sample">View sample history</string>
+    <string name="history_source">Source: in-memory fixture · Sample robot</string>
+    <string name="history_empty">No cleaning runs on this page.</string>
+    <string name="history_load_more">Load more runs</string>
+    <string name="history_request_removal">Remove sample run</string>
+    <string name="history_removal_failed">Removal failed. The run is still displayed.</string>
+    <string name="history_back_to_runs">Back to runs</string>
+    <string name="history_remove">Remove</string>
+    <string name="history_cancel">Cancel</string>
+    <string name="history_close_sample">Close sample history</string>
+    <string name="history_no_start">Start not available</string>
+    <string name="history_run_row">Run %1$s · %2$s</string>
+    <string name="history_confirm_removal">Remove sample run %1$s?</string>
+    <string name="history_missing">Not available</string>
+    <string name="history_seconds">%1$d s</string>
+    <string name="history_square_metres">%1$s m²</string>
+    <string name="history_completed">Completed</string>
+    <string name="history_interrupted">Interrupted</string>
+    <string name="history_unknown">Unknown</string>
+    <string name="history_run">Run %1$s</string>
+    <string name="history_start">Start (UTC): %1$s</string>
+    <string name="history_end">End (UTC): %1$s</string>
+    <string name="history_duration">Duration: %1$s</string>
+    <string name="history_area">Area: %1$s</string>
+    <string name="history_outcome">Outcome: %1$s</string>
+</resources>

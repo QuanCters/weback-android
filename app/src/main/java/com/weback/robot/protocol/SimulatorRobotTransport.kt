@@ -17,7 +17,6 @@ import com.weback.robot.domain.settings.SettingRequest
 import com.weback.robot.domain.settings.SettingStatus
 import com.weback.robot.domain.settings.SimulatorSetting
 import com.weback.robot.domain.settings.SimulatorSettingsProfile
-import com.weback.robot.domain.settings.allowsSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -41,15 +40,26 @@ import kotlinx.coroutines.sync.withLock
  * Deterministic offline simulator implementing unified [stateMutex] mutation ownership,
  * generation-scoped virtual-time progression, and explicit [close] lifecycle cleanup.
  */
-class SimulatorRobotTransport internal constructor(
+class SimulatorRobotTransport private constructor(
     initialState: RobotState,
     dispatcherProvider: DispatcherProvider,
     private val config: SimulatorConfig,
     private val clock: MonotonicClock,
     internal val settingsProfile: SimulatorSettingsProfile,
     private val autoReportSettings: Boolean,
-    private val onFixtureWrite: (SettingRequest) -> Unit
+    private val onFixtureWrite: (SettingRequest) -> Unit,
+    locateWriter: SimulatorLocateWriter?
 ) : RobotTransport, AutoCloseable {
+
+    internal constructor(
+        initialState: RobotState,
+        dispatcherProvider: DispatcherProvider,
+        config: SimulatorConfig,
+        clock: MonotonicClock,
+        settingsProfile: SimulatorSettingsProfile,
+        autoReportSettings: Boolean,
+        onFixtureWrite: (SettingRequest) -> Unit
+    ) : this(initialState, dispatcherProvider, config, clock, settingsProfile, autoReportSettings, onFixtureWrite, null)
 
     internal constructor(
         initialState: RobotState,
@@ -71,6 +81,12 @@ class SimulatorRobotTransport internal constructor(
         RobotState(), DefaultDispatcherProvider(), SimulatorConfig(), SystemMonotonicClock, settingsProfile
     )
 
+    internal constructor(
+        settingsProfile: SimulatorSettingsProfile,
+        locateWriter: SimulatorLocateWriter,
+        dispatcherProvider: DispatcherProvider = DefaultDispatcherProvider()
+    ) : this(RobotState(), dispatcherProvider, SimulatorConfig(), SystemMonotonicClock, settingsProfile, true, {}, locateWriter)
+
     private val directSendMutex = Mutex()
     private val stateMutex = Mutex()
     private val commitLock = Any()
@@ -80,12 +96,13 @@ class SimulatorRobotTransport internal constructor(
     private val _robotState = MutableStateFlow(normalizeState(initialState))
     override val robotState: StateFlow<RobotState> = _robotState.asStateFlow()
 
-    private val fixtureSettings = mutableMapOf<SimulatorSetting, Int>()
+    private val fixtureWrites = mutableMapOf<SimulatorSetting, SettingRequest>()
     private val settingOwner = Any()
     private val feedback = MutableStateFlow(SettingFeedback())
     internal val settingFeedback = feedback.asStateFlow()
 
     internal val commandSession by lazy { SimulatorCommandSession(robotState.value) }
+    internal val locate = locateWriter?.let { SimulatorLocate(commandSession, scope, commitLock, config.ackDelayMs, it) }
 
     private var stateGeneration: Long = 0L
 
@@ -105,8 +122,7 @@ class SimulatorRobotTransport internal constructor(
 
     internal fun submitSetting(setting: SimulatorSetting, key: Int): SettingRequest? {
         val request = synchronized(commitLock) {
-            if (closed || !robotState.value.allowsSettings() ||
-                settingsProfile.choices(setting).none { it.key == key }) return null
+            if (closed || !settingsProfile.canApply(setting, key, robotState.value)) return null
             val id = commandSession.reserve(settingOwner) ?: return null
             SettingRequest(id, setting, key).also {
                 feedback.value = feedback.value.copy(request = it, status = SettingStatus.Pending)
@@ -117,13 +133,13 @@ class SimulatorRobotTransport internal constructor(
             synchronized(commitLock) {
                 if (!closed && feedback.value.request === request &&
                     feedback.value.status in setOf(SettingStatus.Pending, SettingStatus.Uncertain)) {
-                    if (!robotState.value.allowsSettings()) {
+                    if (!settingsProfile.canApply(setting, key, robotState.value)) {
                         rejectSetting(request)
                         return@synchronized
                     }
-                    fixtureSettings[setting] = key
+                    fixtureWrites[setting] = request
                     onFixtureWrite(request)
-                    if (autoReportSettings) receiveSettingReport(request, setting, fixtureSettings.getValue(setting))
+                    if (autoReportSettings) receiveSettingReport(request, setting, fixtureWrites.getValue(setting).key)
                 }
             }
         }
@@ -144,6 +160,7 @@ class SimulatorRobotTransport internal constructor(
             val current = feedback.value
             if (closed || current.request !== request || setting != request.setting ||
                 current.status !in setOf(SettingStatus.Pending, SettingStatus.Uncertain)) return
+            if (setting == SimulatorSetting.MODE && value == request.key && fixtureWrites[setting] !== request) return
             when {
                 value == request.key -> feedback.value = current.copy(
                     status = SettingStatus.Applied, reported = current.reported + (setting to value)
@@ -298,6 +315,7 @@ class SimulatorRobotTransport internal constructor(
         synchronized(commitLock) {
             if (closed) return
             closed = true
+            locate?.close()
             _robotState.value = _robotState.value.copy(hasCurrentStatus = false)
             if (feedback.value.status == SettingStatus.Pending) {
                 feedback.value = feedback.value.copy(status = SettingStatus.Uncertain)
