@@ -55,7 +55,7 @@ fun DashboardScreen(
     viewModel: DashboardViewModel,
     modifier: Modifier = Modifier,
     onOpenPilotSheet: (() -> Unit)? = null,
-    pilotButtonLabel: String = "Pilot Readiness (Offline / Mock)",
+    pilotButtonLabel: String = stringResource(R.string.pilot_nav_entry_mock),
     onOpenLocalMap: (() -> Unit)? = null
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -76,7 +76,7 @@ fun DashboardScreen(
     onIntent: (DashboardIntent) -> Unit,
     modifier: Modifier = Modifier,
     onOpenPilotSheet: (() -> Unit)? = null,
-    pilotButtonLabel: String = "Pilot Readiness (Offline / Mock)",
+    pilotButtonLabel: String = stringResource(R.string.pilot_nav_entry_mock),
     unresolvedCleanupNotice: String? = null,
     onOpenLocalMap: (() -> Unit)? = null,
     schedulePanel: (@Composable () -> Unit)? = null,

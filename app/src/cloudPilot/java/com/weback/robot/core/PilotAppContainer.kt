@@ -14,8 +14,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.weback.robot.BuildConfig
+import com.weback.robot.R
 import com.weback.robot.app.local.LocalDiagnosticLogger
 import com.weback.robot.app.local.LocalDiagnosticSink
 import com.weback.robot.app.local.LocalMapRepository
@@ -858,9 +860,9 @@ internal class PilotCapabilityBridgeImpl(
                         showPilotSheet = true
                     },
                     if (isLivePilotSupported) {
-                        "Pilot Readiness (Offline / Live Review)"
+                        stringResource(R.string.pilot_nav_entry_live)
                     } else {
-                        "Pilot Readiness (Offline / Mock)"
+                        stringResource(R.string.pilot_nav_entry_mock)
                     },
                     cleanupFailureNotice,
                     showPilotSheet,
@@ -896,11 +898,11 @@ internal class PilotCapabilityBridgeImpl(
                                 authorizationId = activeGate.currentContext?.authorizationId
                                     ?: "DISABLED (OFFLINE)",
                                 modeLabel = if (isLivePilotSupported && activeWorkflow == PilotUiWorkflow.LIVE) {
-                                    "PILOT BUILD (${BuildConfig.APPLICATION_ID}) — CONTROLLED AUTH & SINGLE INVENTORY (ZERO WS)"
+                                    stringResource(R.string.pilot_nav_pilot_live_badge, BuildConfig.APPLICATION_ID)
                                 } else if (BuildConfig.PILOT_INTERNET_CAPABLE) {
-                                    "PILOT BUILD (${BuildConfig.APPLICATION_ID}) — OFFLINE DEFAULT / SYNTHETIC MOCK WORKFLOW ONLY"
+                                    stringResource(R.string.pilot_nav_pilot_offline_badge, BuildConfig.APPLICATION_ID)
                                 } else {
-                                    "OFFLINE / MOCK PILOT WORKFLOW — SYNTHETIC FIXTURES ONLY (NO NETWORK)"
+                                    stringResource(R.string.pilot_nav_mock_badge)
                                 },
                                 approvedAuthOrigin = activeGate.currentContext
                                     ?.endpointConfig?.approvedAuthOrigin ?: "DISABLED",
