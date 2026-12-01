@@ -4883,7 +4883,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "d088149c64d45128f785a46d3c18c8c122609e28",
+      "candidate_sha": "f9bc3b66e3b6ebd1fd8208d9ac22cd209ab3286e",
       "tests": [
         {
           "requirement": "WB-033-REQ-01",
@@ -5147,6 +5147,32 @@
           "evidence": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-d088149-details-Debug.json"
           ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "com.weback.robot.map.fixture.LocalizedRegionControlsTest.switchedMapNamesItsTargetAndBlocksUncalibratedConfirmation",
+          "oracle": "The translated dialog preserves both fixture target identities. Selecting a point without calibration shows the invalid region, disables confirmation, and retains zero writes.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f9bc3b6-region-focused.json"
+          ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "com.weback.robot.map.fixture.LocalizedRegionControlsTest.spokenGridActionsPreviewCoordinatesAndOnlyConfirmationSubmits",
+          "oracle": "All five spoken grid actions are localized. Cursor moves and previews issue no write. Confirmation issues one write and the fixture reports the two calibrated corners in centimetres.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f9bc3b6-region-focused.json"
+          ]
         }
       ],
       "blockers": [],
@@ -5395,10 +5421,24 @@
             "rejected": "63% substituted for 64%",
             "neighbor_passes": 2
           }
+        },
+        "region_locale": {
+          "candidate": "f9bc3b66e3b6ebd1fd8208d9ac22cd209ab3286e",
+          "landing": "74dac72cc97760c70f33e5e0d86cebf1f49f32d6",
+          "focused": {
+            "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f9bc3b6-region-focused.json"
+          },
+          "red": {
+            "candidate": "44c3bf8623f9c2ec3da76b287181a2170ce2b408",
+            "failed": 2,
+            "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-44c3bf8-region-red-failed-xml/TEST-com.weback.robot.map.fixture.LocalizedRegionControlsTest.xml"
+          },
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f9bc3b6-region-review.md",
+          "joined_validation": "PENDING"
         }
       },
-      "integration_sha": "1a55062c8a3ae9bcea593bb0091217fa468e0c4f",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-d088149-details-review-recovered.md",
+      "integration_sha": "74dac72cc97760c70f33e5e0d86cebf1f49f32d6",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f9bc3b6-region-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json"
     },
     {
@@ -7146,6 +7186,29 @@
         "rejected": "63% substituted for 64%",
         "neighbor_passes": 2
       }
+    },
+    {
+      "id": "WB033-REGION-LOCALE",
+      "feature": "WB-033",
+      "requirement": "WB-033-REQ-04",
+      "root_cause": "The Debug region editor rendered its action, preview, readback and spoken grid text from fixed English literals.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "regression": [
+        "com.weback.robot.map.fixture.LocalizedRegionControlsTest.switchedMapNamesItsTargetAndBlocksUncalibratedConfirmation",
+        "com.weback.robot.map.fixture.LocalizedRegionControlsTest.spokenGridActionsPreviewCoordinatesAndOnlyConfirmationSubmits"
+      ],
+      "candidate": "f9bc3b66e3b6ebd1fd8208d9ac22cd209ab3286e",
+      "landing": "74dac72cc97760c70f33e5e0d86cebf1f49f32d6",
+      "focused": {
+        "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f9bc3b6-region-focused.json"
+      },
+      "red": {
+        "candidate": "44c3bf8623f9c2ec3da76b287181a2170ce2b408",
+        "failed": 2,
+        "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-44c3bf8-region-red-failed-xml/TEST-com.weback.robot.map.fixture.LocalizedRegionControlsTest.xml"
+      },
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f9bc3b6-region-review.md",
+      "joined_validation": "PENDING"
     }
   ],
   "approval_register": "approval-register.md",
