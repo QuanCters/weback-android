@@ -2,6 +2,7 @@ package com.weback.robot.map.fixture
 
 import android.content.res.Configuration
 import android.os.Looper
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -135,6 +136,21 @@ class TrainingBoundaryContractTest {
     private val seed = TrainingBoundary(BoundaryShape.Wall, BoundaryCell(0, 0), BoundaryCell(2, 0))
     private val zone = TrainingBoundary(BoundaryShape.Zone, BoundaryCell(1, 2), BoundaryCell(4, 4))
     private val add = BoundaryDraft(BoundaryChange.Add, 2, zone, map, 0)
+
+    @Test fun retiringReviewedSessionLeavesComposeIdle() = runTest {
+        val editor = TrainingBoundaryEditor(target, SimulatorCommandSession(RobotState()), backgroundScope, { target }) {}
+        editor.edit(add)
+        val snapshot = Snapshot.takeMutableSnapshot()
+        try {
+            snapshot.enter {
+                assertFalse(snapshot.hasPendingChanges())
+                editor.close()
+                assertFalse("Retired session left pending composition work", snapshot.hasPendingChanges())
+            }
+        } finally {
+            snapshot.dispose()
+        }
+    }
 
     @Test fun rejectedRequestsRequireANewConfirmation() = runTest {
         val writes = mutableListOf<BoundaryRequest>()
