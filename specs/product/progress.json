@@ -4880,7 +4880,7 @@
     },
     {
       "id": "WB-033",
-      "implementation": "BASIC_TEST_PASS",
+      "implementation": "IMPLEMENTING",
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "05b75e6b42146e5ad7be0fa323c580481321df80",
@@ -5033,7 +5033,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Verify the repaired inspector and prior joined features in the combined four-variant matrix and protected lane.",
+      "next_action": "Verify the packaged settings and map actions in Vietnamese and English, then obtain exact-candidate review.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -5207,6 +5207,13 @@
             "Release": 84
           },
           "joined_validation": "PENDING"
+        },
+        "catalog_69be8e3": {
+          "criterion": "WB-033-VAL-04",
+          "result": "HOLD",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-69be8e3-catalog-review.md",
+          "subject": "69be8e3b7453113de01d907a2760e9a56fd685f6",
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-e4aa158-localization-red-failed-xml/TEST-com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.xml"
         }
       },
       "integration_sha": "42fea95e88adb99066939c9d3a546348ca200283",
@@ -5260,7 +5267,7 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [],
-      "next_action": "Revalidate the repaired local join and retain exact protected and matrix APKs before offline assurance.",
+      "next_action": "Resolve the WB-033 locale finding and qualify the actual successor under the required checks.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -5283,6 +5290,20 @@
           "result": "FAIL",
           "matrix": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-844e1a1-failure.json",
           "limitation": "805 of 806 Debug tests passed. The remaining variants did not run on that invocation."
+        },
+        "69be8e3": {
+          "matrix": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-69be8e3.json",
+          "subject": "69be8e3b7453113de01d907a2760e9a56fd685f6",
+          "catalog_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-69be8e3-catalog-review.md",
+          "protected_report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/protected-candidate-runs/protected-69be8e3/report.json",
+          "protected_audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/protected-69be8e3-audit.log",
+          "protected_apk_subjects": "sessions/01a22abb-3560-7e62-8681-b56df366be64/protected-69be8e3-retained-apks/subjects.json",
+          "result": "FAIL",
+          "timeout": [
+            "android-unit-tests",
+            "pilot-android-unit-tests",
+            "local-android-unit-tests"
+          ]
         }
       }
     }
@@ -6837,6 +6858,21 @@
       "mutation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-1422bfb-safe08-oracle.json",
       "approved_blob": "ad89d9e7cffd4873479320a1ae54a31592a6856b",
       "owner_decision": "Approve the exact SAFE-08 pin and rerun"
+    },
+    {
+      "id": "WB033-LOCALIZED-ACTIONS",
+      "feature": "WB-033",
+      "requirement": "WB-033-REQ-04 / WB-033-VAL-04",
+      "status": "REPRODUCED",
+      "candidate": "69be8e3b7453113de01d907a2760e9a56fd685f6",
+      "root_cause": "The simulator settings panel renders fixture display strings and interpolated English UI text. The map entry bypasses the existing translated Diagnostics resource.",
+      "regression": "LocalizedSimulatorActionsTest",
+      "red": {
+        "candidate": "e4aa158401d88933708c54b87b7aa37e51db194b",
+        "failed": 4,
+        "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-e4aa158-localization-red-failed-xml/TEST-com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.xml"
+      },
+      "catalog_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-69be8e3-catalog-review.md"
     }
   ],
   "approval_register": "approval-register.md",
