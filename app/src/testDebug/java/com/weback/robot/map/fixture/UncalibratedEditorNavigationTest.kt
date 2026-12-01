@@ -41,7 +41,7 @@ class UncalibratedEditorNavigationTest {
         ui.onNodeWithText("Use calibrated training map").performScrollTo().performClick()
         ui.onNodeWithText("Target: Training map A").performScrollTo().assertIsDisplayed()
         confirm.assertIsNotEnabled()
-        ui.onNodeWithText("Spot").performScrollTo().performClick()
+        ui.onNode(hasText("Spot") and hasAnyAncestor(isDialog())).performScrollTo().performClick()
         tapCell(2, 2)
         confirm.assertIsEnabled().performClick()
         ui.onNodeWithText("Simulator writes: 1").performScrollTo().assertIsDisplayed()
