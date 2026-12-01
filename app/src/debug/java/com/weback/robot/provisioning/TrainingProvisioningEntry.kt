@@ -26,12 +26,20 @@ internal fun TrainingProvisioningEntry() {
 }
 
 @Composable
-private fun TrainingWizard(dismiss: () -> Unit) {
+internal fun TrainingWizard(
+    clientFactory: (kotlinx.coroutines.CoroutineScope) -> TrainingClient = ::InProcessTrainingClient,
+    dismiss: () -> Unit
+) {
     val scope = rememberCoroutineScope()
     var prompt by remember { mutableStateOf("") }
-    val wizard = remember(scope) { TrainingProvisioning(scope, InProcessTrainingClient(scope)) { prompt = it } }
+    val wizard = remember(scope) { TrainingProvisioning(scope, clientFactory(scope)) { prompt = it } }
     val state by wizard.state.collectAsState()
     var secret by remember { mutableStateOf(charArrayOf()) }
+    fun closeWizard() {
+        secret.fill('\u0000')
+        wizard.cancel()
+        dismiss()
+    }
     DisposableEffect(wizard) {
         onDispose {
             secret.fill('\u0000')
@@ -39,13 +47,14 @@ private fun TrainingWizard(dismiss: () -> Unit) {
         }
     }
     AlertDialog(
-        onDismissRequest = dismiss,
+        onDismissRequest = ::closeWizard,
         properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn),
         title = { Text("Training robot setup") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text("In-process simulator only")
                 Text("Client network: ${state.network}")
+                Text("Client phase: ${state.clientPhase}")
                 when (state.phase) {
                     TrainingPhase.Permission -> {
                         Text("Training permission: $prompt")
@@ -53,6 +62,12 @@ private fun TrainingWizard(dismiss: () -> Unit) {
                         TextButton(onClick = { wizard.permission(false) }) { Text("Deny") }
                     }
                     TrainingPhase.Ready -> {
+                        val transport = when (state.profile) {
+                            TrainingProfile.Ble -> "BLE"
+                            TrainingProfile.SoftAp -> "SoftAP"
+                            else -> error("Ready requires a supported training profile")
+                        }
+                        Text("Training robot · $transport")
                         CompositionLocalProvider(LocalSaveableStateRegistry provides null) {
                             OutlinedTextField(
                                 value = secret.concatToString(),
@@ -92,7 +107,7 @@ private fun TrainingWizard(dismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = dismiss) {
+            TextButton(onClick = ::closeWizard) {
                 Text(if (state.phase == TrainingPhase.Transferring) "Cancel training setup" else "Close")
             }
         }

@@ -16,7 +16,14 @@ internal enum class TrainingPhase {
     Insecure, Transferring, Confirmed, TimedOut, Failed
 }
 
-internal data class TrainingState(val phase: TrainingPhase, val network: String)
+internal enum class TrainingClientPhase { Idle, Transferring, Configured }
+
+internal data class TrainingState(
+    val phase: TrainingPhase,
+    val network: String,
+    val clientPhase: TrainingClientPhase = TrainingClientPhase.Idle,
+    val profile: TrainingProfile = TrainingProfile.Unknown
+)
 
 internal interface TrainingClient {
     val secure: Boolean
@@ -59,7 +66,10 @@ internal class TrainingProvisioning(
     private val current = MutableStateFlow(TrainingState(TrainingPhase.Idle, client.network))
     val state = current.asStateFlow()
     private var profile = TrainingProfile.Unknown
-    private class Transfer(val previousNetwork: String, var timer: Job? = null)
+    private var clientPhase = TrainingClientPhase.Idle
+    private class Transfer(val previousNetwork: String, val previousPhase: TrainingClientPhase) {
+        var timer: Job? = null
+    }
     private var transfer: Transfer? = null
 
     fun select(selection: TrainingProfile) {
@@ -92,23 +102,25 @@ internal class TrainingProvisioning(
                 show(TrainingPhase.Failed)
                 return
             }
-            val active = Transfer(client.network)
+            val active = Transfer(client.network, clientPhase)
             transfer = active
+            clientPhase = TrainingClientPhase.Transferring
             show(TrainingPhase.Transferring)
             try {
                 active.timer = scope.launch {
                     delay(5_000)
                     if (transfer === active) retire(TrainingPhase.TimedOut)
                 }
+                var beginReturned = false
+                var receivedConfirmation = false
                 client.begin(profile, frames) {
-                    if (transfer === active) {
-                        active.timer?.cancel()
-                        transfer = null
-                        show(TrainingPhase.Confirmed)
-                    }
+                    receivedConfirmation = true
+                    if (beginReturned) settle(active)
                 }
+                beginReturned = true
+                if (receivedConfirmation) settle(active)
                 if (transfer === active) show(TrainingPhase.Transferring)
-            } catch (_: RuntimeException) {
+            } catch (_: Exception) {
                 if (transfer === active) retire(TrainingPhase.Failed)
             } finally {
                 frames.forEach { it.fill(0) }
@@ -120,15 +132,26 @@ internal class TrainingProvisioning(
 
     fun cancel() = retire(TrainingPhase.Idle)
 
+    private fun settle(active: Transfer) {
+        if (transfer !== active) return
+        active.timer?.cancel()
+        transfer = null
+        clientPhase = TrainingClientPhase.Configured
+        show(TrainingPhase.Confirmed)
+    }
+
     private fun retire(phase: TrainingPhase) {
         val active = transfer
         transfer = null
         active?.timer?.cancel()
-        if (active != null) client.restore(active.previousNetwork)
+        if (active != null) {
+            client.restore(active.previousNetwork)
+            clientPhase = active.previousPhase
+        }
         show(phase)
     }
 
     private fun show(phase: TrainingPhase) {
-        current.value = TrainingState(phase, client.network)
+        current.value = TrainingState(phase, client.network, clientPhase, profile)
     }
 }

@@ -80,6 +80,7 @@ class TrainingProvisioningTest {
             if (timeout) { advanceTimeBy(5_000); runCurrent() } else session.cancel()
             late()
             assertEquals(if (timeout) TrainingPhase.TimedOut else TrainingPhase.Idle, session.state.value.phase)
+            assertEquals(TrainingClientPhase.Idle, session.state.value.clientPhase)
             assertEquals("network-A", session.state.value.network)
             assertEquals(1, client.restores)
             assertEquals(1, client.sends)
