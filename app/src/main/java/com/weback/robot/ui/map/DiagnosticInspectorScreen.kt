@@ -62,6 +62,8 @@ internal fun DiagnosticInspectorScreen(
                 val style = MaterialTheme.typography.bodySmall
                 val measurer = rememberTextMeasurer()
                 val width = Constraints(maxWidth = constraints.maxWidth)
+                val useActionColumn = maxWidth > maxHeight && measurer.measure(reason,
+                    MaterialTheme.typography.headlineSmall, constraints = width).lineCount > 1
                 val noticeHeight = measurer.measure(clipboardNotice, style, constraints = width).size.height +
                     measurer.measure(disclosure, style, constraints = width).size.height
                 val minimumBody = with(LocalDensity.current) { 48.dp.roundToPx() }
@@ -100,9 +102,7 @@ internal fun DiagnosticInspectorScreen(
                                     Text("Export details")
                                 }
                             }
-                            val wrapReason = measurer.measure(reason, MaterialTheme.typography.headlineSmall,
-                                constraints = width).lineCount > 1
-                            if (maxWidth > maxHeight && wrapReason) {
+                            if (useActionColumn) {
                                 // Give a long terminal code its own column so it can wrap alongside the actions.
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Column(Modifier.weight(1f)) { facts() }
