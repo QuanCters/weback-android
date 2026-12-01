@@ -1,21 +1,66 @@
 package com.weback.robot.map.fixture
 
+import android.os.Looper
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.weback.robot.MainActivity
+import com.weback.robot.WeBackApplication
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.protocol.SimulatorCommandSession
+import com.weback.robot.protocol.SimulatorRobotTransport
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
+import java.time.Duration
 
 @RunWith(AndroidJUnit4::class)
 class TrainingRoomSelectionTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+
+    private fun openRooms() = ui.onNodeWithText("Training rooms").performScrollTo().performClick()
+
+    private fun transport() = (ui.activity.application as WeBackApplication).container.robotTransport as SimulatorRobotTransport
+
+    @Test fun retainedRoomConfirmationCannotSubmitAnExpandedSelection() {
+        openRooms()
+        ui.onNodeWithText("Room A").performScrollTo().performClick()
+        val saved = requireNotNull(ui.onNodeWithText("Confirm Room A on Training map A")
+            .assertIsEnabled().fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        ui.onNodeWithText("Room B").performScrollTo().performClick()
+        val expanded = ui.onNodeWithText("Confirm Room A, Room B on Training map A")
+        expanded.assertIsEnabled()
+        val session = transport().commandSession
+        ui.runOnIdle {
+            saved()
+            assertFalse("A discarded preview reserved the command session", session.state.value.reserved)
+        }
+        ui.onNodeWithText("Training requests: 0").assertExists()
+        expanded.performClick()
+        ui.onNodeWithText("Training requests: 1").assertExists()
+    }
+
+    @Test fun activityRecreationPreservesThePendingRequestUntilItsReport() {
+        openRooms()
+        ui.onNodeWithText("Room A").performScrollTo().performClick()
+        val original = transport()
+        ui.onNodeWithText("Confirm Room A on Training map A").performClick()
+        assertTrue(original.commandSession.state.value.reserved)
+        ui.activityRule.scenario.recreate()
+        assertSame(original, transport())
+        assertTrue("Recreation released a pending room request", original.commandSession.state.value.reserved)
+        openRooms()
+        ui.onNodeWithText("Training requests: 1").assertExists()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(250))
+        ui.onNodeWithText("Training selection confirmed").assertExists()
+        ui.onNodeWithText("Training requests: 1").assertExists()
+        assertFalse(original.commandSession.state.value.reserved)
+    }
 
     @Test fun draggingAcrossBothRoomsOnlyUpdatesThePreview() {
         ui.onNodeWithText("Training rooms").performScrollTo().performClick()
