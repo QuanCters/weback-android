@@ -2,10 +2,12 @@ package com.weback.robot.ui.pilot
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasAnyChild
-import androidx.compose.ui.test.hasParent
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.assertTextContains
@@ -73,9 +75,15 @@ class ReportedInventoryRoleTest {
     @Test fun listShowsOnlyTheRoleReportedForEachRow() {
         val items = inventory()
         showSheet { state(PilotModeState.Observing("fixture", 90_000L, null), InventoryState.Loaded(items, 1L), false) }
-        for ((nickname, role) in listOf("Second fixture" to "false", "Third fixture" to "true", "First fixture" to "Unknown")) {
-            val sameRow = hasParent(hasAnyChild(hasText("$nickname [", substring = true)))
-            ui.onNode(hasText("admin=$role |", substring = true) and sameRow, useUnmergedTree = true)
+        val rows = ui.onAllNodes(hasAnyAncestor(hasTestTag("pilot_device_list")) and
+            (hasText("fixture [", substring = true) or hasText(" | admin=", substring = true)), useUnmergedTree = true)
+        val displayed = rows.fetchSemanticsNodes().map { node ->
+            val text = node.config[SemanticsProperties.Text].single().text
+            if (" | admin=" in text) text.substringAfter(" | admin=").substringBefore(" |") else text.substringBefore(" [")
+        }
+        assertEquals(listOf("First fixture", "Unknown", "Second fixture", "false", "Third fixture", "true"), displayed)
+        for (role in listOf("Unknown", "false", "true")) {
+            ui.onNodeWithText("admin=$role |", substring = true, useUnmergedTree = true)
                 .performScrollTo().assertIsDisplayed()
         }
     }
