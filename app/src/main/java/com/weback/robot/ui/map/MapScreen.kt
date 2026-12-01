@@ -686,19 +686,18 @@ private fun LiveLanControlsCard(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = "Local LAN Read-Only HOSLAM Stream (Fixed Port ${uiState.targetPort})",
+                text = stringResource(R.string.map_live_heading, uiState.targetPort),
                 modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
-                text = "Warning: HOSLAM TCP port ${uiState.targetPort} is unauthenticated and unencrypted on your local LAN. This client is strictly receive-only (0 outbound command bytes). " +
-                    "Confirming the IP address allows map observation only. The robot's identity is unverified. Physical commands are blocked.",
+                text = stringResource(R.string.map_live_security_warning, uiState.targetPort),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.testTag("local_live_security_warning")
             )
             Text(
-                text = "Trust Notice: Android INTERNET permission and canonical RFC1918 IPv4 checks (.1-.254, zero DNS) are application-level controls, not kernel network isolation.",
+                text = stringResource(R.string.map_live_isolation_disclosure),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.testTag("local_live_isolation_disclosure")
             )
@@ -709,7 +708,7 @@ private fun LiveLanControlsCard(
             OutlinedTextField(
                 value = uiState.targetHostInput,
                 onValueChange = onTargetHostChanged,
-                label = { Text("Canonical RFC1918 IPv4 (Port ${uiState.targetPort})") },
+                label = { Text(stringResource(R.string.map_live_endpoint_label, uiState.targetPort)) },
                 singleLine = true,
                 isError = uiState.targetValidationError != null,
                 modifier = Modifier
@@ -736,7 +735,7 @@ private fun LiveLanControlsCard(
                     modifier = Modifier.padding(12.dp)
                 )
                 Text(
-                    text = "Confirm manual RFC1918 read-only observation on port ${uiState.targetPort}",
+                    text = stringResource(R.string.map_live_consent_label, uiState.targetPort),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
