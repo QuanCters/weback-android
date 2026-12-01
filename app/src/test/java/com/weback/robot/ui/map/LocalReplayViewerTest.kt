@@ -29,6 +29,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -62,13 +63,19 @@ class LocalReplayViewerTest {
     @Test
     fun syntheticAssetReplaySupportsPlayPauseRestartAndVisualPanZoomReset() {
         val context = ApplicationProvider.getApplicationContext<Context>()
+        val scheduler = TestCoroutineScheduler()
+        val dispatcher = StandardTestDispatcher(scheduler)
+        val dispatchers = TestDispatcherProvider(dispatcher)
+        val stepDelayMs = 80L
         val source = SyntheticReplayTelemetrySource.fromAssetManager(
             assetManager = context.assets,
             chunkSizeBytes = 44,
-            stepDelayMs = 80L
+            stepDelayMs = stepDelayMs,
+            ioDispatcher = dispatcher
         )
-        val repository = LocalMapRepository(streamSource = source)
-        val viewModel = MapViewModel(repository = repository)
+        val repository = LocalMapRepository(source, dispatchers, MonotonicClock { scheduler.currentTime })
+        val scope = CoroutineScope(SupervisorJob() + dispatcher)
+        val viewModel = MapViewModel(repository, dispatchers, scope)
         try {
             composeRule.setContent {
                 WeBackTheme(dynamicColor = false) {
@@ -78,23 +85,26 @@ class LocalReplayViewerTest {
                     )
                 }
             }
+            scheduler.runCurrent()
             composeRule.waitForIdle()
             composeRule.onNodeWithTag("local_map_source_badge").assertTextContains("SYNTHETIC REPLAY", substring = true)
 
             // Play packaged valid_mixed.bin -> pause mid-replay -> resume -> finish 4 maps
             composeRule.onNodeWithTag("btn_replay_play").performScrollTo().performClick()
-            composeRule.waitUntil(timeoutMillis = 3_000L) {
-                repository.state.value.mapCount >= 1L
-            }
+            scheduler.runCurrent()
+            assertEquals(1L, repository.state.value.mapCount)
             composeRule.onNodeWithTag("btn_replay_pause").performScrollTo().performClick()
+            // Five chunk intervals exceed the duration of the entire unpaused fixture.
+            scheduler.advanceTimeBy(5 * stepDelayMs)
+            scheduler.runCurrent()
+            assertEquals(1L, repository.state.value.mapCount)
             composeRule.waitForIdle()
             composeRule.onNodeWithTag("local_map_state_label").assertTextContains("PAUSED (SYNTHETIC REPLAY)")
 
             composeRule.onNodeWithTag("btn_replay_play").performScrollTo().performClick()
-            composeRule.waitUntil(timeoutMillis = 3_000L) {
-                repository.state.value.connectionState == LocalMapConnectionState.DISCONNECTED &&
-                    repository.state.value.mapCount == 4L
-            }
+            scheduler.advanceUntilIdle()
+            assertEquals(LocalMapConnectionState.DISCONNECTED, repository.state.value.connectionState)
+            assertEquals(4L, repository.state.value.mapCount)
             composeRule.waitForIdle()
 
             composeRule.onNodeWithTag("local_map_counters_label")
@@ -117,15 +127,14 @@ class LocalReplayViewerTest {
 
             // Restart replays cleanly from 0 through 4 maps again
             composeRule.onNodeWithTag("btn_replay_restart").performScrollTo().performClick()
-            composeRule.waitUntil(timeoutMillis = 3_000L) {
-                repository.state.value.connectionState == LocalMapConnectionState.DISCONNECTED &&
-                    repository.state.value.mapCount == 4L &&
-                    repository.state.value.frameGeneration >= 8L
-            }
+            scheduler.advanceUntilIdle()
+            assertEquals(LocalMapConnectionState.DISCONNECTED, repository.state.value.connectionState)
+            assertTrue(repository.state.value.frameGeneration >= 8L)
             composeRule.waitForIdle()
             assertEquals(4L, repository.state.value.mapCount)
         } finally {
             repository.close()
+            scope.cancel()
         }
     }
 
