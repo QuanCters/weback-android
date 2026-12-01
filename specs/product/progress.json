@@ -3791,12 +3791,17 @@
           "scope": "Memory-only software",
           "oracle": "Cancelling the training deletion retains the fixture revision and sends zero robot commands.",
           "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
+        },
+        {
+          "requirement": "WB-023-REQ-02",
+          "case": "TrainingMapVariantBoundaryTest.localViewerDoesNotExposeTrainingMapMutations (Local, Pilot, Release)",
+          "oracle": "Actual viewer transitions to SYNTHETIC_REPLAY; three named English training UI nodes absent. Prior Debug Browse/row/cancel test is positive control. No inference about unrendered controls or real device mutations."
         }
       ],
       "blockers": [
         "SNAPSHOT-STORAGE-AND-MAP-IDS"
       ],
-      "next_action": "Memory-only browsing, catalog validation, explicit Stop, same-process relaunch and inspector dismissal passed. Actual Android process-death assurance is unverified. Raster export, import and deletion require an explicitly approved opt-in storage policy. Device map mutations require verified model-scoped IDs and revisions.",
+      "next_action": "Verify joined successor; raster persistence/export requires separate approved opt-in policy; actual process death and real device contracts remain unverified.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -3830,6 +3835,19 @@
           "result": "NOT_RUN",
           "reason": "No approved persistent snapshot format, storage policy or raster exporter.",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb023-9d6be3b-review.md"
+        },
+        "nondebug_replay_boundary": {
+          "candidate": "bfd115ad0b64e7f8bc5ee5631af646f58945df20",
+          "landing": "23eeb6c1294f7e23f05c8d88d5cb48f233d4fab4",
+          "manifests": [
+            "sessions/01a23282-ff29-7f13-93ca-81889f13372f/wb023-bfd115a-boundary-Local.json",
+            "sessions/01a23282-ff29-7f13-93ca-81889f13372f/wb023-bfd115a-boundary-Pilot.json",
+            "sessions/01a23282-ff29-7f13-93ca-81889f13372f/wb023-bfd115a-boundary-Release.json"
+          ],
+          "review": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/wb023-bfd115a-independent-review.txt",
+          "debug_positive": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/integrated-f474272.json",
+          "scope": "Named English training map UI nodes absent after verified synthetic replay; no claim for arbitrary alternative controls, disk persistence, export or process death.",
+          "joined_validation": "PENDING"
         }
       },
       "delta_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb023-delta-review.md",
