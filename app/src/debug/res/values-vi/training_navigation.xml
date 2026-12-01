@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="training_nav_setup_entry">Thiết lập rô-bốt mô phỏng</string>
+    <string name="training_nav_setup_title">Thiết lập rô-bốt huấn luyện</string>
+    <string name="training_nav_setup_disclosure">Chỉ mô phỏng trong tiến trình ứng dụng</string>
+    <string name="training_nav_setup_network">Mạng của máy khách: %1$s</string>
+    <string name="training_nav_setup_phase">Trạng thái máy khách: %1$s</string>
+    <string name="training_nav_setup_idle">Đang chờ</string>
+    <string name="training_nav_setup_transferring">Đang truyền</string>
+    <string name="training_nav_setup_configured">Đã cấu hình</string>
+    <string name="training_nav_setup_permission">Quyền mô phỏng: %1$s</string>
+    <string name="training_nav_setup_nearby_device">thiết bị ở gần</string>
+    <string name="training_nav_setup_nearby_wifi">mạng Wi-Fi ở gần</string>
+    <string name="training_nav_setup_allow">Cho phép trong mô phỏng</string>
+    <string name="training_nav_setup_deny">Từ chối</string>
+    <string name="training_nav_setup_robot">Rô-bốt huấn luyện · %1$s</string>
+    <string name="training_nav_setup_password">Mật khẩu giả lập</string>
+    <string name="training_nav_setup_confirm">Xác nhận thiết lập mô phỏng</string>
+    <string name="training_nav_setup_wait">Đang chờ rô-bốt huấn luyện</string>
+    <string name="training_nav_setup_confirmed">Đã xác nhận thiết lập mô phỏng</string>
+    <string name="training_nav_setup_denied">Đã từ chối quyền mô phỏng</string>
+    <string name="training_nav_setup_unknown">Chưa rõ mẫu rô-bốt huấn luyện</string>
+    <string name="training_nav_setup_unsupported">Không hỗ trợ phương thức kết nối mô phỏng</string>
+    <string name="training_nav_setup_insecure">Kết nối mô phỏng không an toàn</string>
+    <string name="training_nav_setup_timeout">Đã hết thời gian chờ thiết lập mô phỏng</string>
+    <string name="training_nav_setup_failed">Thiết lập mô phỏng thất bại</string>
+    <string name="training_nav_setup_ble">Mô phỏng bằng BLE</string>
+    <string name="training_nav_setup_softap">Mô phỏng bằng SoftAP</string>
+    <string name="training_nav_setup_try_unknown">Thử mẫu chưa xác định</string>
+    <string name="training_nav_setup_try_unsupported">Thử phương thức kết nối không được hỗ trợ</string>
+    <string name="training_nav_setup_cancel">Hủy thiết lập mô phỏng</string>
+    <string name="training_nav_setup_close">Đóng</string>
+    <string name="training_nav_filter_remaining">Bộ lọc mô phỏng còn lại: %1$d%%</string>
+    <string name="training_nav_filter_requests">Số yêu cầu đặt lại mô phỏng: %1$d</string>
+    <string name="training_nav_filter_wait">Đang chờ kết quả đọc lại bộ lọc</string>
+    <string name="training_nav_filter_uncertain">Chưa rõ kết quả đặt lại bộ lọc</string>
+    <string name="training_nav_filter_confirmed">Đã xác nhận đặt lại bộ lọc qua kết quả đọc lại từ trình mô phỏng</string>
+    <string name="training_nav_filter_reset">Đặt lại bộ lọc mô phỏng</string>
+    <string name="training_nav_filter_question">Đặt lại bộ đếm của bộ lọc mô phỏng?</string>
+    <string name="training_nav_filter_confirm">Xác nhận đặt lại</string>
+    <string name="training_nav_filter_cancel">Hủy</string>
+</resources>

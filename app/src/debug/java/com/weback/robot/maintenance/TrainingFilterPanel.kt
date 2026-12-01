@@ -4,6 +4,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.res.stringResource
+import com.weback.robot.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.key
@@ -58,29 +60,29 @@ internal fun TrainingFilterPanel(transport: SimulatorRobotTransport, available: 
         }
     }
 
-    Text("Training filter remaining: ${counter.remaining}%")
-    Text("Fixture reset requests: ${counter.requests}")
+    Text(stringResource(R.string.training_nav_filter_remaining, counter.remaining))
+    Text(stringResource(R.string.training_nav_filter_requests, counter.requests))
     when (counter.phase) {
-        FilterResetPhase.Pending -> Text("Waiting for filter readback")
-        FilterResetPhase.Uncertain -> Text("Filter reset outcome uncertain")
-        FilterResetPhase.Confirmed -> Text("Filter reset confirmed by simulator readback")
+        FilterResetPhase.Pending -> Text(stringResource(R.string.training_nav_filter_wait))
+        FilterResetPhase.Uncertain -> Text(stringResource(R.string.training_nav_filter_uncertain))
+        FilterResetPhase.Confirmed -> Text(stringResource(R.string.training_nav_filter_confirmed))
         FilterResetPhase.Ready -> Unit
     }
     Button(enabled = available && !counter.closed && transport.simulatorLifetime.isActive, onClick = {
         if (mounted && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) review = filter.review()
-    }) { Text("Reset training filter") }
+    }) { Text(stringResource(R.string.training_nav_filter_reset)) }
     val token = review
     if (token != null && !counter.closed) key(token) {
         AlertDialog(
             onDismissRequest = { dismiss(token) },
-            title = { Text("Reset the training filter counter?") },
+            title = { Text(stringResource(R.string.training_nav_filter_question)) },
             confirmButton = {
                 TextButton(enabled = available, onClick = {
                     if (mounted && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) filter.confirm(token)
                     dismiss(token)
-                }) { Text("Confirm reset") }
+                }) { Text(stringResource(R.string.training_nav_filter_confirm)) }
             },
-            dismissButton = { TextButton(onClick = { dismiss(token) }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { dismiss(token) }) { Text(stringResource(R.string.training_nav_filter_cancel)) } }
         )
     }
 }
