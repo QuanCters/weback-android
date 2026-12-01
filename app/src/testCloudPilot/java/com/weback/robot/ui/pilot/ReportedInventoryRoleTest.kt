@@ -1,0 +1,105 @@
+package com.weback.robot.ui.pilot
+
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyChild
+import androidx.compose.ui.test.hasParent
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.assertTextContains
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.weback.robot.core.AuthMonotonicClock
+import com.weback.robot.domain.model.ConnectionState
+import com.weback.robot.domain.model.ConnectivityError
+import com.weback.robot.domain.model.DeviceInventoryItem
+import com.weback.robot.domain.model.InventoryState
+import com.weback.robot.domain.model.SessionCredentials
+import com.weback.robot.domain.pilot.PilotModeState
+import com.weback.robot.domain.pilot.TargetInventorySummary
+import com.weback.robot.protocol.inventory.InventoryFetchResult
+import com.weback.robot.protocol.inventory.OkHttpDeviceInventoryGateway
+import com.weback.robot.security.TestLoopbackTrustPolicy
+import com.weback.robot.security.UriValidator
+import kotlinx.coroutines.runBlocking
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.net.InetAddress
+
+@RunWith(AndroidJUnit4::class)
+class ReportedInventoryRoleTest {
+    @get:Rule val ui = createComposeRule()
+
+    private fun fetch(rows: String): InventoryFetchResult = MockWebServer().use { server ->
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
+        val port = server.port
+        val origin = UriValidator.NormalizedOrigin("http", "127.0.0.1", port)
+        val gateway = OkHttpDeviceInventoryGateway(TestLoopbackTrustPolicy(setOf(origin)), AuthMonotonicClock { 1_000L })
+        val session = SessionCredentials("fixture", "http://127.0.0.1:$port/api", "ws://127.0.0.1:$port/ws", "fixture", 3600L, 0L)
+        server.enqueue(MockResponse().setBody("""{"code":1,"data":{"thing_list":[$rows]}}"""))
+        runBlocking { gateway.fetchThings(session) }.also { assertEquals(1, server.requestCount) }
+    }
+
+    private fun inventory(): List<DeviceInventoryItem> {
+        val rows = """
+            {"thing_name":"a","thing_nickname":"First fixture","sub_type":"xs-x8-eu"},
+            {"thing_name":"b","thing_nickname":"Second fixture","sub_type":"xs-x8-eu","is_admin":false},
+            {"thing_name":"c","thing_nickname":"Third fixture","sub_type":"xs-x8-eu","is_admin":true}
+        """.trimIndent()
+        return (fetch(rows) as InventoryFetchResult.Success).items
+    }
+
+    private fun showSheet(state: () -> PilotSheetUiState) {
+        ui.setContent {
+            PilotReadinessSheet(state = state(), onSubmitCredentials = { error("unexpected sign-in") },
+                onCancelCredentialEntry = { error("unexpected cancel") }, onRefreshInventory = { error("unexpected refresh") },
+                onSelectDevice = { error("unexpected selection") }, onEmergencyDisconnect = { error("unexpected disconnect") },
+                onDismissSheet = { error("unexpected dismissal") })
+        }
+    }
+
+    private fun state(mode: PilotModeState, list: InventoryState, strict: Boolean) = PilotSheetUiState(
+        modeState = mode, authorizationId = "fixture", modeLabel = "Mock", approvedAuthOrigin = "",
+        pinnedApiOrigin = null, pinnedWssOrigin = null, remainingObservationMs = 90_000L,
+        connectionState = ConnectionState.Disconnected(), inventoryState = list, selectedDevice = null,
+        lastAbortReason = null, lastDisconnectResult = null, isLiveWorkflowActive = strict
+    )
+
+    @Test fun listShowsOnlyTheRoleReportedForEachRow() {
+        val items = inventory()
+        showSheet { state(PilotModeState.Observing("fixture", 90_000L, null), InventoryState.Loaded(items, 1L), false) }
+        for ((nickname, role) in listOf("Second fixture" to "false", "Third fixture" to "true", "First fixture" to "Unknown")) {
+            val sameRow = hasParent(hasAnyChild(hasText("$nickname [", substring = true)))
+            ui.onNode(hasText("admin=$role |", substring = true) and sameRow, useUnmergedTree = true)
+                .performScrollTo().assertIsDisplayed()
+        }
+    }
+
+    @Test fun targetCardDistinguishesAnOmittedRoleFromReportedFalse() {
+        val items = inventory()
+        val current = mutableStateOf(1)
+        showSheet {
+            val row = items[current.value]
+            val target = TargetInventorySummary("TARGET", row.nickname, row.capability.normalizedSubType,
+                row.isAdmin, row.capability.compatibility)
+            state(PilotModeState.InventoryVerified("fixture", 90_000L, target), InventoryState.Idle, true)
+        }
+        val card = ui.onNodeWithTag("target_inventory_summary").performScrollTo()
+        for ((idx, role) in listOf(1 to "false", 2 to "true", 0 to "Unknown")) {
+            ui.runOnIdle { current.value = idx }
+            card.assertTextContains("admin=$role |", substring = true)
+        }
+    }
+
+    @Test fun malformedPresentRolesStillRejectInventory() {
+        for (literal in listOf("null", "123", "{}", "[]", "\"invalid\"")) {
+            val result = fetch("""{"thing_name":"a","sub_type":"xs-x8-eu","is_admin":$literal}""")
+            assertEquals(InventoryFetchResult.Failure(ConnectivityError.MalformedPayload), result)
+        }
+    }
+}

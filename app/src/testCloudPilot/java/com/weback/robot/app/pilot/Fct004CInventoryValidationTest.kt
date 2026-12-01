@@ -369,6 +369,13 @@ class Fct004CInventoryValidationTest {
         }
     }
 
+    @Test fun omittedRoleStaysUnknownInTheAuthorizedTargetSummary() = runTest {
+        withReceivedInventory { controller, _, _, _ ->
+            val target = requireNotNull(controller.fetchAndValidateTargetInventory())
+            assertNull("The accepted target did not report is_admin", target.isAdmin)
+        }
+    }
+
     private suspend fun kotlinx.coroutines.test.TestScope.withReceivedInventory(
         verify: suspend (PilotSessionController, (Long) -> Unit, Int, DeviceInventoryRepository) -> Unit
     ) {
