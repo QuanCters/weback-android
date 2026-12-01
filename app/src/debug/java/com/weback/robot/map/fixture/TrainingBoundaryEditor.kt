@@ -45,6 +45,8 @@ internal data class TrainingBoundary(val shape: BoundaryShape, val first: Bounda
 
 internal data class BoundaryDraft(val change: BoundaryChange, val slot: Int, val geometry: TrainingBoundary,
     val map: SyntheticMapScope, val revision: Long, val units: String = "cell")
+// Equal geometry can be reviewed twice. Each review owns its own confirmation.
+internal class BoundaryReview(val draft: BoundaryDraft)
 internal data class BoundaryRequest(val id: Long, val draft: BoundaryDraft, val target: String,
     val firstCm: CentimetrePoint, val lastCm: CentimetrePoint)
 internal enum class BoundaryResult { Editing, Pending, Confirmed, Rejected, Uncertain }
@@ -66,6 +68,8 @@ internal class TrainingBoundaryEditor(
         private set
     var draft by mutableStateOf<BoundaryDraft?>(null, referentialEqualityPolicy())
         private set
+    var review by mutableStateOf<BoundaryReview?>(null)
+        private set
     var result by mutableStateOf(BoundaryResult.Editing)
         private set
     var writes by mutableStateOf(0)
@@ -74,13 +78,25 @@ internal class TrainingBoundaryEditor(
     private var timer: Job? = null
     private var closed = false
 
-    init { scope.coroutineContext[Job]?.invokeOnCompletion { close() } }
+    private val lifetimeRegistration = scope.coroutineContext[Job]?.invokeOnCompletion { close() }
 
     @Synchronized fun edit(value: BoundaryDraft) {
-        if (!closed && scope.isActive && pending == null) {
+        if (!closed && scope.isActive && pending == null && value.revision == revision &&
+            value.map == map.scope && currentMap() == map) {
             draft = value
+            review = BoundaryReview(value)
             result = BoundaryResult.Editing
         }
+    }
+
+    @Synchronized fun reviewDraft(shown: BoundaryDraft) {
+        if (!closed && scope.isActive && pending == null && draft === shown && review == null) {
+            review = BoundaryReview(shown)
+        }
+    }
+
+    @Synchronized fun cancelReview(shown: BoundaryReview?) {
+        if (review === shown) review = null
     }
 
     fun valid(value: BoundaryDraft): Boolean {
@@ -98,7 +114,8 @@ internal class TrainingBoundaryEditor(
     }
 
     @Synchronized fun confirm(shown: BoundaryDraft, eligible: () -> Boolean) {
-        fun current() = eligible() && !closed && scope.isActive && draft === shown && pending == null && valid(shown)
+        fun current() = eligible() && !closed && scope.isActive && review?.draft === shown &&
+            pending == null && valid(shown)
         if (!current()) return
         val transform = map.calibration ?: return
         val first = transform.project(shown.map, shown.geometry.first.raster()) ?: return
@@ -110,6 +127,7 @@ internal class TrainingBoundaryEditor(
         }
         val request = BoundaryRequest(id, shown, map.target, first, last)
         pending = request
+        review = null
         writes++
         result = BoundaryResult.Pending
         timer = scope.launch {
@@ -138,7 +156,10 @@ internal class TrainingBoundaryEditor(
     }
 
     @Synchronized fun close() {
+        if (closed) return
         closed = true
+        lifetimeRegistration?.dispose()
+        review = null
         if (pending != null) result = BoundaryResult.Uncertain
         finish()
     }

@@ -4,6 +4,8 @@
     <string name="training_boundary_count">Confirmed training boundaries: %1$d</string>
     <string name="training_boundary_confirmed">Confirmed %1$d · %2$s (%3$d,%4$d) to (%5$d,%6$d)</string>
     <string name="training_boundary_draft">Draft %1$d · %2$s · map revision %3$d</string>
+    <string name="training_boundary_draft_wall">Draft shape: Virtual wall</string>
+    <string name="training_boundary_draft_zone">Draft shape: No-go zone</string>
     <string name="training_boundary_wall">Draft virtual wall</string>
     <string name="training_boundary_zone">Draft no-go zone</string>
     <string name="training_boundary_edit">Edit boundary %1$d</string>

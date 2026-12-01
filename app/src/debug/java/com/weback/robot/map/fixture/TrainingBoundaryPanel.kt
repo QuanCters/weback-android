@@ -69,16 +69,22 @@ private fun BoundaryDialog(transport: SimulatorRobotTransport, editor: TrainingB
     val admission by transport.commandSession.state.collectAsStateWithLifecycle()
     var mounted by remember { mutableStateOf(true) }
     DisposableEffect(Unit) { onDispose { mounted = false } }
-    var reviewing by rememberSaveable(map.scope.generation) { mutableStateOf(editor.draft != null) }
+    val review = editor.review
     val draft = editor.draft
     val confirmed = editor.confirmed
+    val shownRevision = editor.revision
     val ready = editor.result != BoundaryResult.Pending && editor.result != BoundaryResult.Uncertain
     fun edit(change: BoundaryChange, slot: Int, geometry: TrainingBoundary) {
         if (!mounted || !ready) return
-        editor.edit(BoundaryDraft(change, slot, geometry, map.scope, editor.revision))
-        reviewing = true
+        editor.edit(BoundaryDraft(change, slot, geometry, map.scope, shownRevision))
     }
-    AlertDialog(onDismissRequest = close, title = { Text(stringResource(R.string.training_boundaries)) },
+    fun dismiss() {
+        if (!mounted) return
+        mounted = false
+        editor.cancelReview(editor.review)
+        close()
+    }
+    AlertDialog(onDismissRequest = ::dismiss, title = { Text(stringResource(R.string.training_boundaries)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.training_boundary_scope))
@@ -86,7 +92,7 @@ private fun BoundaryDialog(transport: SimulatorRobotTransport, editor: TrainingB
                 for ((slot, shape) in confirmed) {
                     Text(stringResource(R.string.training_boundary_confirmed, slot, shape.shape.name,
                         shape.first.x, shape.first.y, shape.last.x, shape.last.y))
-                    if (ready) {
+                    if (ready) key(shownRevision, slot) {
                         TextButton(onClick = { edit(BoundaryChange.Update, slot, shape) }) {
                             Text(stringResource(R.string.training_boundary_edit, slot))
                         }
@@ -103,6 +109,8 @@ private fun BoundaryDialog(transport: SimulatorRobotTransport, editor: TrainingB
                 }
                 if (draft != null) {
                     Text(stringResource(R.string.training_boundary_draft, draft.slot, map.target, draft.map.generation))
+                    Text(stringResource(if (draft.geometry.shape == BoundaryShape.Wall)
+                        R.string.training_boundary_draft_wall else R.string.training_boundary_draft_zone))
                     if (draft.change != BoundaryChange.Remove && ready) {
                         for (first in listOf(true, false)) {
                             val point = if (first) draft.geometry.first else draft.geometry.last
@@ -122,22 +130,31 @@ private fun BoundaryDialog(transport: SimulatorRobotTransport, editor: TrainingB
                         }
                     }
                     if (!editor.valid(draft)) Text(stringResource(R.string.training_boundary_invalid))
-                    if (ready) TextButton(onClick = { reviewing = !reviewing }) {
-                        Text(stringResource(if (reviewing) R.string.training_boundary_cancel else R.string.training_boundary_review))
+                    if (ready) key(review) {
+                        TextButton(onClick = {
+                            if (mounted) {
+                                if (review == null) editor.reviewDraft(draft) else editor.cancelReview(review)
+                            }
+                        }) {
+                            Text(stringResource(if (review != null) R.string.training_boundary_cancel else R.string.training_boundary_review))
+                        }
                     }
                 }
                 Text(stringResource(R.string.training_boundary_writes, editor.writes))
                 Text(stringResource(R.string.training_boundary_outcome, editor.result.name))
             }
         }, confirmButton = {
-            if (reviewing && draft != null) Button(enabled = ready && mounted && editor.valid(draft) && !admission.reserved &&
-                phase.isAtLeast(Lifecycle.State.RESUMED) && robot.hasCurrentStatus && ControlAvailability.from(robot, admission.command).canClean,
-                onClick = {
-                    editor.confirm(draft) {
-                        val current = transport.robotState.value
-                        mounted && reviewing && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
-                            current.hasCurrentStatus && ControlAvailability.from(current, transport.commandSession.state.value.command).canClean
-                    }
-                }) { Text(stringResource(R.string.training_boundary_confirm, draft.change.name.lowercase(), map.target)) }
-        }, dismissButton = { TextButton(onClick = { mounted = false; close() }) { Text(stringResource(R.string.training_boundary_close)) } })
+            if (review != null) key(review) {
+                val shown = review.draft
+                Button(enabled = ready && mounted && editor.valid(shown) && !admission.reserved &&
+                    phase.isAtLeast(Lifecycle.State.RESUMED) && robot.hasCurrentStatus && ControlAvailability.from(robot, admission.command).canClean,
+                    onClick = {
+                        editor.confirm(shown) {
+                            val current = transport.robotState.value
+                            mounted && editor.review === review && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+                                current.hasCurrentStatus && ControlAvailability.from(current, transport.commandSession.state.value.command).canClean
+                        }
+                    }) { Text(stringResource(R.string.training_boundary_confirm, shown.change.name.lowercase(), map.target)) }
+            }
+        }, dismissButton = { TextButton(onClick = ::dismiss) { Text(stringResource(R.string.training_boundary_close)) } })
 }
