@@ -64,6 +64,45 @@ class DiagnosticInspectorLayoutMatrixTest(private val fontScale: Float) {
         streamErrorCode = LocalStreamFailureCode.IO_FAILURE
     ))
 
+    @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")
+    fun rotationReasonAndRejectedCopyKeepHistoryReachable() {
+        val summary = DiagnosticSummary.from(LocalMapRepositoryState(
+            sourceKind = com.weback.robot.protocol.local.LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY,
+            connectionState = LocalMapConnectionState.DISCONNECTED,
+            terminalReason = LocalMapTerminalReason.CONFIG_CHANGE_RECONNECT_REQUIRED
+        ))
+        val history = List(24) { "fixture event $it" }
+        ui.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+                WeBackTheme(dynamicColor = false) {
+                    DiagnosticInspectorScreen(summary, history, {}) { _, _, _ ->
+                        DiagnosticExportRejection.STALE_GENERATION
+                    }
+                }
+            }
+        }
+        fun inspect() {
+            for (tag in listOf("diagnostic_source_badge", "diagnostic_state_label", "diagnostic_terminal_reason")) {
+                val field = ui.onNodeWithTag(tag).assertIsDisplayed().assert(!hasAnyAncestor(hasScrollAction()))
+                val layouts = mutableListOf<TextLayoutResult>()
+                field.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+                val text = layouts.single()
+                assertTrue("clipped $tag", !text.hasVisualOverflow)
+                assertEquals(text.layoutInput.text.length, text.getLineEnd(text.lineCount - 1))
+            }
+            ui.onNodeWithTag("diagnostic_history_list").assertIsDisplayed().performScrollToNode(hasText(history.last()))
+            ui.onNodeWithText(history.last()).assertIsDisplayed()
+            for (label in listOf("Back to Map", "Copy summary", "Export details")) {
+                ui.onNodeWithText(label).assertIsDisplayed().assert(!hasAnyAncestor(hasScrollAction()))
+            }
+        }
+        inspect()
+        ui.onNodeWithTag("btn_diagnostic_copy_summary").performClick()
+        ui.onNodeWithTag("btn_diagnostic_export_details").assertIsNotEnabled()
+        ui.onNodeWithTag("diagnostic_stale_generation_notice").assertExists()
+        inspect()
+    }
+
     private fun checkInspector(state: LocalMapRepositoryState = LocalMapRepositoryState()) {
         val taps = mutableListOf<String>()
         val history = List(24) { "fixture event $it" }
