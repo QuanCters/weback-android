@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.platform.testTag
@@ -290,6 +291,36 @@ class WorkspaceAccessibilityTest {
             assertThrows(AssertionError::class.java) {
                 assertVisibleText(ui.onNodeWithTag("erased_descenders"), "gyp")
             }
+        }
+    }
+
+    @Test @Config(qualifiers = "w320dp-h640dp-port-mdpi")
+    fun gradientCoveringWhiteDescendersMustBeRejected() {
+        ActivityScenario.launch(ComponentActivity::class.java).use { activity ->
+            activity.onActivity { host -> host.setContent {
+                Column(Modifier.background(Color.Black)) {
+                    for (covered in listOf(false, true)) {
+                        Text("gyp", Modifier.testTag(if (covered) "gradient_cover" else "gradient_backing").drawWithContent {
+                            if (covered) drawContent()
+                            // An opaque linear gradient, specified independently of the glyph mask.
+                            // Its lower strip crosses the tails of g, y and p at native 22 px.
+                            val top = size.height - 5f
+                            for (x in 0 until size.width.toInt()) {
+                                val t = x.coerceAtMost(31) / 31f
+                                val shade = Color(247, 247 + (6 * t).roundToInt(), 247 + (8 * t).roundToInt())
+                                drawRect(shade, Offset(x.toFloat(), top), Size(1f, 3f))
+                            }
+                            if (!covered) drawContent()
+                        }, color = Color.White, fontSize = 22.sp)
+                    }
+                }
+            } }
+            assertVisibleText(ui.onNodeWithTag("gradient_backing"), "gyp")
+            val error = assertThrows(AssertionError::class.java) {
+                assertVisibleText(ui.onNodeWithTag("gradient_cover"), "gyp")
+            }
+            assertTrue("Expected an ink failure, got ${error.message}",
+                error.message.orEmpty().contains("ink") || error.message.orEmpty().contains("background"))
         }
     }
 
