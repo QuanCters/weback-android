@@ -4883,7 +4883,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "fa7afc82fb8e4094853ebfc8aaedb089f5a3afb0",
+      "candidate_sha": "f34eec45254cd252543935be337dc0e37fec0809",
       "tests": [
         {
           "requirement": "WB-033-REQ-01",
@@ -5238,6 +5238,32 @@
           "evidence": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa7afc8-workflow-Debug.json"
           ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "com.weback.robot.ui.navigation.LocalMapGuidanceResourcesTest.localViewerResolvesGuidanceForAnUnavailableCloudAndInvalidTarget",
+          "oracle": "The Local host displays the cloud limit and exact NON_CANONICAL_IPV4 guidance, keeps Connect disabled and includes both messages in its packaged resource table.",
+          "variants": [
+            "local"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f34eec4-local-guidance-focused.json"
+          ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "com.weback.robot.ui.navigation.LocalMapGuidanceResourcesTest.mapPresentationKeepsGuidanceProseInResources",
+          "oracle": "The map presentation contains neither operator-facing guidance literal.",
+          "variants": [
+            "local"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f34eec4-local-guidance-focused.json"
+          ]
         }
       ],
       "blockers": [],
@@ -5590,10 +5616,24 @@
           },
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa7afc8-workflow-review.md",
           "joined_validation": "PENDING"
+        },
+        "local_guidance_locale": {
+          "candidate": "f34eec45254cd252543935be337dc0e37fec0809",
+          "landing": "e47429482244525be5d547e9ac6ced348d21aeca",
+          "focused": {
+            "Local": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f34eec4-local-guidance-focused.json"
+          },
+          "red": {
+            "candidate": "f863144766075096359f288e9533eea3677fbc7f",
+            "failed": 2,
+            "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f863144-local-guidance-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalMapGuidanceResourcesTest.xml"
+          },
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f34eec4-guidance-review.md",
+          "joined_validation": "PENDING"
         }
       },
-      "integration_sha": "4667baecfc87d81db8c202cf88fb17303d97a2ad",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa7afc8-workflow-review.md",
+      "integration_sha": "e47429482244525be5d547e9ac6ced348d21aeca",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f34eec4-guidance-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
     },
     {
@@ -7459,6 +7499,29 @@
         "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-49311fe-workflow-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotWorkflowTest.xml"
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa7afc8-workflow-review.md",
+      "joined_validation": "PENDING"
+    },
+    {
+      "id": "WB033-LOCAL-GUIDANCE-LOCALE",
+      "feature": "WB-033",
+      "requirement": "WB-033-REQ-04",
+      "root_cause": "The live map card embedded its cloud-unavailable sentence and formatted LAN target guidance in the composable, outside the packaged message table.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "regression": [
+        "com.weback.robot.ui.navigation.LocalMapGuidanceResourcesTest.localViewerResolvesGuidanceForAnUnavailableCloudAndInvalidTarget",
+        "com.weback.robot.ui.navigation.LocalMapGuidanceResourcesTest.mapPresentationKeepsGuidanceProseInResources"
+      ],
+      "candidate": "f34eec45254cd252543935be337dc0e37fec0809",
+      "landing": "e47429482244525be5d547e9ac6ced348d21aeca",
+      "focused": {
+        "Local": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f34eec4-local-guidance-focused.json"
+      },
+      "red": {
+        "candidate": "f863144766075096359f288e9533eea3677fbc7f",
+        "failed": 2,
+        "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f863144-local-guidance-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalMapGuidanceResourcesTest.xml"
+      },
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f34eec4-guidance-review.md",
       "joined_validation": "PENDING"
     }
   ],
