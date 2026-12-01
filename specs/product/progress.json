@@ -3301,19 +3301,90 @@
     },
     {
       "id": "WB-024",
-      "implementation": "RECONCILING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
-      "tests": [],
+      "candidate_sha": "7a7da7119b15b60a50d5f4ede66db5fd21f081b7",
+      "tests": [
+        {
+          "requirement": "WB-024-REQ-01",
+          "validation_id": "WB-024-VAL-01",
+          "case": "com.weback.robot.map.fixture.TrainingRoomDispatchTest.invalidMembershipCalibrationRevisionAndEligibilityHaveZeroWrites",
+          "oracle": "Unknown or stale membership, wrong calibration and ineligible targets produce zero writes.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Synthetic Debug rooms",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-visible-gestures.json"
+        },
+        {
+          "requirement": "WB-024-REQ-02",
+          "validation_id": "WB-024-VAL-02",
+          "case": "com.weback.robot.map.fixture.TrainingRoomSelectionTest.cancelledPreviewNeverWritesAndConfirmationNamesTheTrainingTarget",
+          "oracle": "Cancel is local. Confirm displays the training target and records one request with the named rooms.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Synthetic Debug rooms",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-visible-gestures.json"
+        },
+        {
+          "requirement": "WB-024-REQ-02",
+          "validation_id": "WB-024-VAL-02",
+          "case": "com.weback.robot.map.fixture.TrainingRoomSelectionTest.shortViewportCannotAddHiddenRoomB",
+          "oracle": "Horizontal input in a clipped dialog only selects visible rooms.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Synthetic Debug rooms",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-visible-gestures.json"
+        },
+        {
+          "requirement": "WB-024-REQ-02",
+          "validation_id": "WB-024-VAL-02",
+          "case": "com.weback.robot.map.fixture.TrainingRoomSelectionTest.verticalRoomSwipeScrollsWithoutSelecting",
+          "oracle": "A vertical swipe advances scrolling and leaves selection and admission untouched.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Synthetic Debug rooms",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-visible-gestures.json"
+        },
+        {
+          "requirement": "WB-024-REQ-03",
+          "validation_id": "WB-024-VAL-03",
+          "case": "com.weback.robot.map.fixture.TrainingRoomDispatchTest.onlyTheMatchingTrainingReadbackSettlesTheCurrentRequest",
+          "oracle": "Only the current matching report settles a pending training-room request.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Synthetic Debug rooms",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-visible-gestures.json"
+        }
+      ],
       "blockers": [],
-      "next_action": "Implement the separately scoped synthetic fixture and negative controls from the criterion audit. Target protocol and physical authorization remain outstanding.",
-      "integration": "NOT_RUN",
+      "next_action": "Verify the joined candidate. Physical room selection and cleaning require model-specific geometry, command and readback evidence and separate operator authorization.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
-        "criteria_beac112": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-026-beac112-criteria.md"
-      }
+        "criteria_beac112": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-026-beac112-criteria.md",
+        "reviewed_rooms": {
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-visible-gestures.json",
+          "passed": 35,
+          "predecessor_identities": 32,
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-7a7da71-exact-review.md",
+          "scope": "Offline Debug fixture",
+          "joined_validation": "PENDING"
+        }
+      },
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-7a7da71-exact-review.md",
+      "integration_sha": "086e2adc396819bae0d3188bb5de77178690bbb9"
     },
     {
       "id": "WB-025",
@@ -5654,6 +5725,126 @@
         "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-selected-painter-Debug.json"
       ],
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-3c7b2b4-exact-review.md"
+    },
+    {
+      "id": "WB024-RETAINED-PREVIEW",
+      "feature": "WB-024",
+      "requirement": "WB-024-VAL-02",
+      "root_cause": "A retained confirmation read a later draft and the pending outcome was lost on recreation.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-held-actions-red-failed-xml",
+      "regression": [
+        "com.weback.robot.map.fixture.TrainingRoomSelectionTest.activityRecreationPreservesThePendingRequestUntilItsReport",
+        "com.weback.robot.map.fixture.TrainingRoomSelectionTest.retainedRoomConfirmationCannotSubmitAnExpandedSelection"
+      ],
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-visible-gestures.json"
+      ],
+      "candidate": "7a7da7119b15b60a50d5f4ede66db5fd21f081b7",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-7a7da71-exact-review.md"
+    },
+    {
+      "id": "WB024-RTL-TARGET",
+      "feature": "WB-024",
+      "requirement": "WB-024-VAL-02",
+      "root_cause": "Hit testing assigned room IDs in the opposite order from the RTL display.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-red-rtlDragSelectsTheRoomWhoseLabelWasTouched-failed-xml",
+      "regression": [
+        "com.weback.robot.map.fixture.TrainingRoomSelectionTest.rtlDragSelectsTheRoomWhoseLabelWasTouched"
+      ],
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-visible-gestures.json"
+      ],
+      "candidate": "7a7da7119b15b60a50d5f4ede66db5fd21f081b7",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-7a7da71-exact-review.md"
+    },
+    {
+      "id": "WB024-STALE-CANCEL",
+      "feature": "WB-024",
+      "requirement": "WB-024-VAL-02",
+      "root_cause": "A cancel callback could clear a newer room preview.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-red-savedCancelCannotDiscardANewerRoomPreview-failed-xml",
+      "regression": [
+        "com.weback.robot.map.fixture.TrainingRoomSelectionTest.savedCancelCannotDiscardANewerRoomPreview"
+      ],
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-visible-gestures.json"
+      ],
+      "candidate": "7a7da7119b15b60a50d5f4ede66db5fd21f081b7",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-7a7da71-exact-review.md"
+    },
+    {
+      "id": "WB024-DRAG-BOUNDS",
+      "feature": "WB-024",
+      "requirement": "WB-024-VAL-02",
+      "root_cause": "Hit testing omitted the initial pointer location and included room locations beyond the row.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-drag-paths-red-failed-xml",
+      "regression": [
+        "com.weback.robot.map.fixture.TrainingRoomSelectionTest.crossingTheDividerBeforeTouchSlopInRtlIncludesTheDownRoom",
+        "com.weback.robot.map.fixture.TrainingRoomSelectionTest.crossingTheDividerBeforeTouchSlopIncludesTheDownRoom",
+        "com.weback.robot.map.fixture.TrainingRoomSelectionTest.movingBelowTheSecondRoomInRtlKeepsOnlyTheFirstRoom",
+        "com.weback.robot.map.fixture.TrainingRoomSelectionTest.movingBelowTheSecondRoomKeepsOnlyTheFirstRoom"
+      ],
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-visible-gestures.json"
+      ],
+      "candidate": "7a7da7119b15b60a50d5f4ede66db5fd21f081b7",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-7a7da71-exact-review.md"
+    },
+    {
+      "id": "WB024-CONSUMED-ENTRY",
+      "feature": "WB-024",
+      "requirement": "WB-024-VAL-02",
+      "root_cause": "Saved Rooms and Regions entry actions could reopen a dismissed dialog.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-025-editor-entry-red-failed-xml",
+      "regression": [
+        "com.weback.robot.map.fixture.TrainingDialogEntryTest.savedRegionsEntryCannotReopenADismissedDialog",
+        "com.weback.robot.map.fixture.TrainingDialogEntryTest.savedRoomsEntryCannotReopenADismissedDialog"
+      ],
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-visible-gestures.json"
+      ],
+      "candidate": "7a7da7119b15b60a50d5f4ede66db5fd21f081b7",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-7a7da71-exact-review.md"
+    },
+    {
+      "id": "WB024-ODD-DIVIDER",
+      "feature": "WB-024",
+      "requirement": "WB-024-VAL-02",
+      "root_cause": "The midpoint and the measured button divider can differ on an odd-width row.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-odd-divider-red-failed-xml",
+      "regression": [
+        "com.weback.robot.map.fixture.TrainingRoomSelectionTest.oddWidthDragInsideRoomBConfirmsOnlyB",
+        "com.weback.robot.map.fixture.TrainingRoomSelectionTest.oddWidthDragInsideRoomBInRtlConfirmsOnlyB"
+      ],
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-visible-gestures.json"
+      ],
+      "candidate": "7a7da7119b15b60a50d5f4ede66db5fd21f081b7",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-7a7da71-exact-review.md"
+    },
+    {
+      "id": "WB024-SCROLL-VIEWPORT",
+      "feature": "WB-024",
+      "requirement": "WB-024-VAL-02",
+      "root_cause": "Using full room bounds allowed selection beyond the visible dialog. Consuming vertical gestures prevented parent scrolling.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-measured-viewport-red-failed-xml",
+      "regression": [
+        "com.weback.robot.map.fixture.TrainingRoomSelectionTest.shortViewportCannotAddHiddenRoomB",
+        "com.weback.robot.map.fixture.TrainingRoomSelectionTest.shortViewportInRtlCannotAddHiddenRoomB",
+        "com.weback.robot.map.fixture.TrainingRoomSelectionTest.verticalRoomSwipeScrollsWithoutSelecting"
+      ],
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-visible-gestures.json"
+      ],
+      "candidate": "7a7da7119b15b60a50d5f4ede66db5fd21f081b7",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-7a7da71-exact-review.md"
     }
   ],
   "approval_register": "approval-register.md",
