@@ -26,16 +26,20 @@ import java.util.concurrent.TimeUnit
 import kotlin.coroutines.coroutineContext
 import com.weback.robot.security.useSessionResponse
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.decodeFromJsonElement
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -69,14 +73,29 @@ class OkHttpDeviceInventoryGateway(
     ) {
         @Serializable
         data class InventoryData(
-            @SerialName("thing_list") val thingList: List<JsonObject>? = null
+            @SerialName("thing_list") val thingList: List<ThingDto>? = null
         )
 
+        // Only an omitted key uses the default. Every present value goes through
+        // the same streaming Boolean decoder as the original inventory contract.
+        @Serializable(with = ReportedAdmin.Serializer::class)
+        data class ReportedAdmin(val value: Boolean?) {
+            object Serializer : KSerializer<ReportedAdmin> {
+                override val descriptor = Boolean.serializer().descriptor
+                override fun deserialize(decoder: Decoder) = ReportedAdmin(decoder.decodeBoolean())
+                override fun serialize(encoder: Encoder, value: ReportedAdmin) =
+                    encoder.encodeBoolean(requireNotNull(value.value))
+            }
+        }
+
+        @OptIn(ExperimentalSerializationApi::class)
         @Serializable
         data class ThingDto(
             @SerialName("thing_name") val thingName: String? = null,
             @SerialName("sub_type") val subType: String? = null,
             @SerialName("thing_nickname") val thingNickname: String? = null,
+            @EncodeDefault(EncodeDefault.Mode.NEVER)
+            @SerialName("is_admin") val isAdmin: ReportedAdmin = ReportedAdmin(null),
             @SerialName("brand_icon") val brandIcon: String? = null,
             @SerialName("thing_status") val thingStatus: ThingStatusDto? = null
         )
@@ -201,10 +220,7 @@ class OkHttpDeviceInventoryGateway(
         }
 
         val items = mutableListOf<DeviceInventoryItem>()
-        for (row in parsed.data.thingList) {
-            val dto = json.decodeFromJsonElement<InventoryResponseEnvelope.ThingDto>(row)
-            // A missing key has no reported value. A present key must decode as a Boolean.
-            val isAdmin = row["is_admin"]?.let { json.decodeFromJsonElement<Boolean>(it) }
+        for (dto in parsed.data.thingList) {
             val thingName = dto.thingName?.takeIf { it.isNotBlank() }
                 ?: return InventoryFetchResult.Failure(ConnectivityError.MalformedPayload)
             val subType = dto.subType.orEmpty()
@@ -232,7 +248,7 @@ class OkHttpDeviceInventoryGateway(
                     thingName = thingName,
                     subType = subType,
                     nickname = nickname,
-                    isAdmin = isAdmin,
+                    isAdmin = dto.isAdmin.value,
                     brandIcon = dto.brandIcon,
                     capability = capability,
                     initialState = initialState,
