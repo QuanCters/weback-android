@@ -5370,7 +5370,7 @@
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-exact-review.md",
           "control": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-c3db9cc-locale-control-failed-xml/TEST-com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.xml",
           "control_sha": "c3db9ccd5f2c0b4dc6cb9841dd5ecb2550a70c9f",
-          "joined_validation": "PENDING"
+          "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
         },
         "pilot_navigation_locale": {
           "candidate": "fbbd56576f89a3ec3c6555fe86890e688e4ff07f",
@@ -5385,7 +5385,7 @@
             "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-a2203f3-pilot-nav-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotNavigationTest.xml"
           },
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fbbd565-pilot-nav-review.md",
-          "joined_validation": "PENDING"
+          "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
         },
         "training_navigation_locale": {
           "candidate": "fa67a76887e80e2021c20592a2a184dc9dbba11b",
@@ -5399,7 +5399,7 @@
             "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-ca0587a-training-nav-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedTrainingNavigationTest.xml"
           },
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa67a76-training-review.md",
-          "joined_validation": "PENDING"
+          "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
         },
         "device_details_locale": {
           "candidate": "d088149c64d45128f785a46d3c18c8c122609e28",
@@ -5414,7 +5414,7 @@
             "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fc5c001-device-details-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotDetailsTest.xml"
           },
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-d088149-details-review-recovered.md",
-          "joined_validation": "PENDING",
+          "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json",
           "negative_control": {
             "candidate": "4146515ac341e22ca2859f03a2854283a4cf7724",
             "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-4146515-detail-readback-control-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotDetailsTest.xml",
@@ -5434,12 +5434,39 @@
             "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-44c3bf8-region-red-failed-xml/TEST-com.weback.robot.map.fixture.LocalizedRegionControlsTest.xml"
           },
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f9bc3b6-region-review.md",
-          "joined_validation": "PENDING"
+          "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
+        },
+        "matrix_8f29fe4": {
+          "candidate": "8f29fe448712aefa73ea4476bdf77d9d7a0a3bcf",
+          "baseline": "69be8e3b7453113de01d907a2760e9a56fd685f6",
+          "tree": "fe12770d734343c7f28e81d78b550961ddf1290c",
+          "matrix": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json",
+          "counts": {
+            "Debug": 817,
+            "Local": 457,
+            "Pilot": 638,
+            "Release": 408
+          },
+          "preserved": {
+            "Debug": 806,
+            "Local": 457,
+            "Pilot": 638,
+            "Release": 408
+          },
+          "retained_apks": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4-retained-apks/subjects.json",
+          "nested_criteria": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-8f29fe4-nested-criteria.json",
+          "slices": [
+            "settings_map_localization",
+            "pilot_navigation_locale",
+            "training_navigation_locale",
+            "device_details_locale",
+            "region_locale"
+          ]
         }
       },
       "integration_sha": "74dac72cc97760c70f33e5e0d86cebf1f49f32d6",
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f9bc3b6-region-review.md",
-      "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json"
+      "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
     },
     {
       "id": "WB-034",
@@ -7084,7 +7111,7 @@
       "id": "WB033-LOCALIZED-ACTIONS",
       "feature": "WB-033",
       "requirement": "WB-033-REQ-04 / WB-033-VAL-04",
-      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "status": "FIXED_REGRESSION_PROTECTED",
       "candidate": "cf27269bda33ad18e9962fa767ca557466081363",
       "root_cause": "The simulator settings panel renders fixture display strings and interpolated English UI text. The map entry bypasses the existing translated Diagnostics resource.",
       "regression": [
@@ -7109,14 +7136,14 @@
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-exact-review.md",
       "control": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-c3db9cc-locale-control-failed-xml/TEST-com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.xml",
       "control_sha": "c3db9ccd5f2c0b4dc6cb9841dd5ecb2550a70c9f",
-      "joined_validation": "PENDING"
+      "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
     },
     {
       "id": "WB033-PILOT-NAVIGATION-LOCALE",
       "feature": "WB-033",
       "requirement": "WB-033-REQ-04",
       "root_cause": "The mock Pilot entry, source badge and navigation actions used English literals outside the scoped app language resources.",
-      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "status": "FIXED_REGRESSION_PROTECTED",
       "regression": [
         "com.weback.robot.ui.navigation.LocalizedPilotNavigationTest.dashboardEntryChangesLanguageAndOpensTheOfflineSheet",
         "com.weback.robot.ui.navigation.LocalizedPilotNavigationTest.sheetKeepsTheOfflineSourceAndLocalizesItsNavigationActions"
@@ -7133,14 +7160,14 @@
         "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-a2203f3-pilot-nav-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotNavigationTest.xml"
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fbbd565-pilot-nav-review.md",
-      "joined_validation": "PENDING"
+      "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
     },
     {
       "id": "WB033-TRAINING-NAVIGATION-LOCALE",
       "feature": "WB-033",
       "requirement": "WB-033-REQ-04",
       "root_cause": "The Debug provisioning and filter-reset entries and dialog labels bypassed the scoped app language resources.",
-      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "status": "FIXED_REGRESSION_PROTECTED",
       "regression": [
         "com.weback.robot.ui.navigation.LocalizedTrainingNavigationTest.cancellingTranslatedFilterConfirmationPreservesTheFixtureCounter",
         "com.weback.robot.ui.navigation.LocalizedTrainingNavigationTest.trainingSetupDisclosesSimulationAndNamesEachRequestedPermission"
@@ -7156,14 +7183,14 @@
         "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-ca0587a-training-nav-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedTrainingNavigationTest.xml"
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa67a76-training-review.md",
-      "joined_validation": "PENDING"
+      "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
     },
     {
       "id": "WB033-DEVICE-DETAILS-LOCALE",
       "feature": "WB-033",
       "requirement": "WB-033-REQ-04",
       "root_cause": "The device dialog bypassed the app locale for its navigation actions, inventory provenance and device facts.",
-      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "status": "FIXED_REGRESSION_PROTECTED",
       "regression": [
         "com.weback.robot.ui.navigation.LocalizedPilotDetailsTest.selectedFixtureShowsLocalizedReadOnlyDetailsAndReturnsToItsEntry"
       ],
@@ -7179,7 +7206,7 @@
         "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fc5c001-device-details-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotDetailsTest.xml"
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-d088149-details-review-recovered.md",
-      "joined_validation": "PENDING",
+      "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json",
       "negative_control": {
         "candidate": "4146515ac341e22ca2859f03a2854283a4cf7724",
         "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-4146515-detail-readback-control-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotDetailsTest.xml",
@@ -7192,7 +7219,7 @@
       "feature": "WB-033",
       "requirement": "WB-033-REQ-04",
       "root_cause": "The Debug region editor rendered its action, preview, readback and spoken grid text from fixed English literals.",
-      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "status": "FIXED_REGRESSION_PROTECTED",
       "regression": [
         "com.weback.robot.map.fixture.LocalizedRegionControlsTest.switchedMapNamesItsTargetAndBlocksUncalibratedConfirmation",
         "com.weback.robot.map.fixture.LocalizedRegionControlsTest.spokenGridActionsPreviewCoordinatesAndOnlyConfirmationSubmits"
@@ -7208,7 +7235,7 @@
         "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-44c3bf8-region-red-failed-xml/TEST-com.weback.robot.map.fixture.LocalizedRegionControlsTest.xml"
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f9bc3b6-region-review.md",
-      "joined_validation": "PENDING"
+      "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
     }
   ],
   "approval_register": "approval-register.md",
@@ -7229,6 +7256,6 @@
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
   "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
-  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json",
   "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }
