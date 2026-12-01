@@ -4883,7 +4883,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "fa67a76887e80e2021c20592a2a184dc9dbba11b",
+      "candidate_sha": "d088149c64d45128f785a46d3c18c8c122609e28",
       "tests": [
         {
           "requirement": "WB-033-REQ-01",
@@ -5134,6 +5134,19 @@
           "evidence": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa67a76-training-nav-green.json"
           ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "com.weback.robot.ui.navigation.LocalizedPilotDetailsTest.selectedFixtureShowsLocalizedReadOnlyDetailsAndReturnsToItsEntry",
+          "oracle": "The Vietnamese selected-fixture dialog reports its source, unknown fields, 64 percent filter and unavailable parts. Its sole action dismisses back to the selected fixture.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-d088149-details-Debug.json"
+          ]
         }
       ],
       "blockers": [],
@@ -5361,10 +5374,31 @@
           },
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa67a76-training-review.md",
           "joined_validation": "PENDING"
+        },
+        "device_details_locale": {
+          "candidate": "d088149c64d45128f785a46d3c18c8c122609e28",
+          "landing": "1a55062c8a3ae9bcea593bb0091217fa468e0c4f",
+          "focused": {
+            "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-d088149-details-Debug.json",
+            "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-d088149-details-Pilot.json"
+          },
+          "red": {
+            "candidate": "fc5c0013a19009a53340d1b09b3fe431a2cb6ed7",
+            "failed": 1,
+            "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fc5c001-device-details-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotDetailsTest.xml"
+          },
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-d088149-details-review-recovered.md",
+          "joined_validation": "PENDING",
+          "negative_control": {
+            "candidate": "4146515ac341e22ca2859f03a2854283a4cf7724",
+            "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-4146515-detail-readback-control-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotDetailsTest.xml",
+            "rejected": "63% substituted for 64%",
+            "neighbor_passes": 2
+          }
         }
       },
-      "integration_sha": "cc84c338038fd8283162a69b6da12d67f5577c3b",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa67a76-training-review.md",
+      "integration_sha": "1a55062c8a3ae9bcea593bb0091217fa468e0c4f",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-d088149-details-review-recovered.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json"
     },
     {
@@ -7083,6 +7117,35 @@
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa67a76-training-review.md",
       "joined_validation": "PENDING"
+    },
+    {
+      "id": "WB033-DEVICE-DETAILS-LOCALE",
+      "feature": "WB-033",
+      "requirement": "WB-033-REQ-04",
+      "root_cause": "The device dialog bypassed the app locale for its navigation actions, inventory provenance and device facts.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "regression": [
+        "com.weback.robot.ui.navigation.LocalizedPilotDetailsTest.selectedFixtureShowsLocalizedReadOnlyDetailsAndReturnsToItsEntry"
+      ],
+      "candidate": "d088149c64d45128f785a46d3c18c8c122609e28",
+      "landing": "1a55062c8a3ae9bcea593bb0091217fa468e0c4f",
+      "focused": {
+        "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-d088149-details-Debug.json",
+        "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-d088149-details-Pilot.json"
+      },
+      "red": {
+        "candidate": "fc5c0013a19009a53340d1b09b3fe431a2cb6ed7",
+        "failed": 1,
+        "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fc5c001-device-details-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotDetailsTest.xml"
+      },
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-d088149-details-review-recovered.md",
+      "joined_validation": "PENDING",
+      "negative_control": {
+        "candidate": "4146515ac341e22ca2859f03a2854283a4cf7724",
+        "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-4146515-detail-readback-control-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotDetailsTest.xml",
+        "rejected": "63% substituted for 64%",
+        "neighbor_passes": 2
+      }
     }
   ],
   "approval_register": "approval-register.md",
