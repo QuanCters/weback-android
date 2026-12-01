@@ -1,24 +1,91 @@
 package com.weback.robot.map.fixture
 
 import android.content.res.Configuration
+import android.os.Looper
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.weback.robot.MainActivity
+import com.weback.robot.WeBackApplication
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.protocol.SimulatorCommandSession
+import com.weback.robot.protocol.SimulatorRobotTransport
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.DisposableHandle
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.time.Duration
+import kotlin.coroutines.CoroutineContext
 
 @RunWith(AndroidJUnit4::class)
 class TrainingBoundaryEditorTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+
+    private val confirm get() = ui.onNodeWithText("Confirm add on Training map A")
+    private val admission get() =
+        ((ui.activity.application as WeBackApplication).container.robotTransport as SimulatorRobotTransport).commandSession
+
+    private fun tap(label: String) = ui.onNodeWithText(label).performScrollTo().performClick()
+    private fun savedAction(node: SemanticsNodeInteraction) =
+        requireNotNull(node.assertIsEnabled().fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+
+    private fun openDraft() {
+        tap("Training boundaries")
+        tap("Draft virtual wall")
+    }
+
+    @Test fun changedShapeInvalidatesThePreviousConfirmation() {
+        openDraft()
+        val old = savedAction(confirm)
+        tap("Draft no-go zone")
+        ui.runOnIdle { old() }
+        ui.onNodeWithText("Training boundary requests: 0").assertExists()
+        assertFalse(admission.state.value.reserved)
+        ui.onNodeWithText("Draft shape: No-go zone").assertExists()
+        confirm.assertIsEnabled().performClick()
+        ui.onNodeWithText("Training boundary requests: 1").assertExists()
+    }
+
+    @Test fun reselectingTheSameWallAllowsExactlyOneFreshConfirmation() {
+        openDraft()
+        tap("Draft virtual wall")
+        confirm.assertIsEnabled().performClick()
+        ui.onNodeWithText("Training boundary requests: 1").assertExists()
+    }
+
+    @Test fun reviewingAgainNeverRevivesTheCancelledConfirmation() {
+        openDraft()
+        val old = savedAction(confirm)
+        tap("Cancel confirmation")
+        tap("Review draft")
+        ui.runOnIdle { old() }
+        ui.onNodeWithText("Training boundary requests: 0").assertExists()
+        assertFalse(admission.state.value.reserved)
+        confirm.performClick()
+        ui.onNodeWithText("Training boundary requests: 1").assertExists()
+    }
+
+    @Test fun editActionFromAnOlderReportedRevisionCannotStartAnotherDraft() {
+        openDraft()
+        val old = savedAction(ui.onNodeWithText("Edit boundary 1"))
+        confirm.performClick()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(250))
+        ui.onNodeWithText("Confirmed training boundaries: 2").assertExists()
+        ui.runOnIdle { old() }
+        ui.onNodeWithText("Confirm update on Training map A").assertDoesNotExist()
+        ui.onNodeWithText("Training boundary requests: 1").assertExists()
+        tap("Edit boundary 1")
+        ui.onNodeWithText("Confirm update on Training map A").assertIsEnabled()
+    }
 
     @Test @Config(qualifiers = "w360dp-h780dp-port-mdpi")
     fun boundaryDraftSurvivesRotationWithoutAWriteOrAnEnforcementClaim() {
@@ -54,6 +121,44 @@ class TrainingBoundaryContractTest {
     private val seed = TrainingBoundary(BoundaryShape.Wall, BoundaryCell(0, 0), BoundaryCell(2, 0))
     private val zone = TrainingBoundary(BoundaryShape.Zone, BoundaryCell(1, 2), BoundaryCell(4, 4))
     private val add = BoundaryDraft(BoundaryChange.Add, 2, zone, map, 0)
+
+    @Test fun rejectedRequestsRequireANewConfirmation() = runTest {
+        val writes = mutableListOf<BoundaryRequest>()
+        val admission = SimulatorCommandSession(RobotState())
+        val editor = TrainingBoundaryEditor(target, admission, backgroundScope, { target }, writes::add)
+        editor.edit(add)
+        editor.confirm(add) { true }
+        editor.report(writes.single(), 1, null)
+        editor.confirm(add) { true }
+        assertEquals(1, writes.size)
+        assertFalse(admission.state.value.reserved)
+        val fresh = add.copy()
+        editor.edit(fresh)
+        editor.confirm(fresh) { true }
+        assertEquals(2, writes.size)
+    }
+
+    @Test fun retiredEditorsReleaseTheirLifetimeRegistration() {
+        val parent = Job()
+        var registrations = 0
+        val tracked = object : Job by parent {
+            override fun invokeOnCompletion(handler: (Throwable?) -> Unit): DisposableHandle {
+                val handle = parent.invokeOnCompletion(handler)
+                registrations++
+                return DisposableHandle { handle.dispose(); registrations-- }
+            }
+            override fun <E : CoroutineContext.Element> get(key: CoroutineContext.Key<E>): E? = super<Job>.get(key)
+        }
+        val scope = CoroutineScope(tracked)
+        repeat(10) {
+            val editor = TrainingBoundaryEditor(target, SimulatorCommandSession(RobotState()), scope, { target }) {}
+            assertEquals(1, registrations)
+            editor.close()
+            editor.close()
+            assertEquals(0, registrations)
+        }
+        parent.cancel()
+    }
 
     @Test fun invalidGeometryMembershipUnitsAndRevisionNeverWrite() = runTest {
         var current = target
