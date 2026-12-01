@@ -1,0 +1,29 @@
+<resources>
+    <string name="fixture_region_target">Mục tiêu: %1$s</string>
+    <string name="fixture_region_no_calibration">Chưa có hiệu chuẩn</string>
+    <string name="fixture_region_use_calibrated">Dùng bản đồ huấn luyện đã hiệu chuẩn</string>
+    <string name="fixture_region_use_uncalibrated">Dùng bản đồ huấn luyện chưa hiệu chuẩn</string>
+    <string name="fixture_region_spot">Điểm</string>
+    <string name="fixture_region_rectangle">Hình chữ nhật</string>
+    <string name="fixture_region_select_spot">Chọn một điểm</string>
+    <string name="fixture_region_select_first">Chọn góc đầu tiên</string>
+    <string name="fixture_region_select_opposite">Chọn góc đối diện</string>
+    <string name="fixture_region_spot_preview">Điểm: %1$s px</string>
+    <string name="fixture_region_rectangle_preview">Hình chữ nhật: %1$s đến %2$s px</string>
+    <string name="fixture_region_invalid">Vùng không hợp lệ</string>
+    <string name="fixture_region_writes">Số lần ghi mô phỏng: %1$d</string>
+    <string name="fixture_region_pending">Đang chờ kết quả mô phỏng</string>
+    <string name="fixture_region_uncertain">Chưa rõ kết quả</string>
+    <string name="fixture_region_report">Kết quả mô phỏng: %1$s cm</string>
+    <string name="fixture_region_point_separator">" đến "</string>
+    <string name="fixture_region_undo">Hoàn tác</string>
+    <string name="fixture_region_cancel">Hủy bản nháp</string>
+    <string name="fixture_region_confirm">Xác nhận vùng</string>
+    <string name="fixture_region_close">Đóng</string>
+    <string name="fixture_region_grid">Lưới mô phỏng 8 × 8, con trỏ %1$s</string>
+    <string name="fixture_region_left">Sang trái</string>
+    <string name="fixture_region_right">Sang phải</string>
+    <string name="fixture_region_up">Lên trên</string>
+    <string name="fixture_region_down">Xuống dưới</string>
+    <string name="fixture_region_select">Chọn ô</string>
+</resources>
