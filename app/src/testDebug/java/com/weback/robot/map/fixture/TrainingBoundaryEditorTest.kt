@@ -74,6 +74,11 @@ class TrainingBoundaryEditorTest {
 
     @Test fun savedAddCannotUseANewerFreeSlot() {
         openDraft()
+        // Keep the submitted wall outside the default zone so a fresh Add can be reviewed.
+        ui.onAllNodesWithText("Y−")[0].performScrollTo().performClick()
+        repeat(3) { ui.onAllNodesWithText("Y−")[1].performScrollTo().performClick() }
+        ui.onNodeWithText("Start cell (1,1)").assertExists()
+        ui.onNodeWithText("End cell (4,1)").assertExists()
         val old = savedAction(ui.onNodeWithText("Draft no-go zone"))
         confirm.performClick()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(250))
