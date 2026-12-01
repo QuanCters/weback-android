@@ -196,7 +196,8 @@
         "focused_debug_repair": 70,
         "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-defdb66-verification.json",
         "prior_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-delta-review.md",
-        "final_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-d99de5f-final-review.md"
+        "final_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-d99de5f-final-review.md",
+        "deferred_assurance_DA06": "sessions/01a22abb-3560-7e62-8681-b56df366be64/da06-replay-clock-bde1fbf.json"
       },
       "oracle_decisions": [
         "4c4b1e0 TEST-REP-011 fixture",
@@ -3644,10 +3645,10 @@
     },
     {
       "id": "WB-030",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "6487d11c1c17e32afd05efb383ab1211466e9703",
+      "candidate_sha": "28dd74b30775285c60dc71127c3dba2625017245",
       "tests": [
         {
           "requirement": "WB-030-REQ-01",
@@ -3696,15 +3697,28 @@
           "result": "PASS",
           "scope": "Offline software",
           "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
+        },
+        {
+          "requirement": "WB-030-REQ-02",
+          "validation_id": "WB-030-VAL-02",
+          "case": "com.weback.robot.ui.screens.AppLanguageIsolationTest.appLanguageChangesWithoutSendingDeviceCommands",
+          "oracle": "English and Vietnamese survive Activity recreation within the process. The recording simulator sees zero writes through language changes and exactly one Clean after its own explicit action.",
+          "scope": "Offline Debug dashboard",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "tested_sha": "f7d26cb0094bc553bbcb003dbb2054c532aa8244",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f7d26cb-rerun.json"
         }
       ],
       "blockers": [],
-      "next_action": "Verify an app-only en-to-vi change with zero command writes. Real device settings require model-scoped evidence and authorization.",
+      "next_action": "Real settings require verified target identity, model-specific support, an authorized writer, explicit consent and correlated readback.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "integration_sha": "bde1fbfe1339663fb936ca35d30438cf2f5c102f",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb030-6487d11-supplement.md",
+      "integration_sha": "f7d26cb0094bc553bbcb003dbb2054c532aa8244",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb030-28dd74b-language-review.md",
       "validation": {
         "debug": 4,
         "pilot": 4,
@@ -3727,6 +3741,16 @@
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb030-6487d11-supplement.md",
           "review_sha256": "2336c502954986da15e4191c42087200bbfd2a620a79af2b51d74bf598f3f7ae",
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
+        },
+        "integrated_f7d26cb_language": {
+          "candidate": "28dd74b30775285c60dc71127c3dba2625017245",
+          "landing": "f9e5578",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb030-28dd74b-language-review.md",
+          "review_sha256": "2eaaeb4ca18c724d1d363322aa3a1db8abff366f5f2795fc1184850c3bd9bbab",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb030-language-command-clock-Debug.json"
+          ],
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f7d26cb-rerun.json"
         }
       },
       "combined_validation": {
@@ -5202,6 +5226,6 @@
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
   "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
-  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f7d26cb-rerun.json",
   "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }
