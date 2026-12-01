@@ -59,7 +59,7 @@ internal class SimulatorLocate(
     }
 
     private fun settle(id: Long, accepted: Boolean) = synchronized(lock) {
-        if (!closed && writtenId == id) {
+        if (!closed && writtenId == id && current.value == LocateFeedback(id, LocateOutcome.Pending)) {
             writtenId = null
             deadline?.cancel()
             current.value = LocateFeedback(id, if (accepted) LocateOutcome.Accepted else LocateOutcome.Rejected)
