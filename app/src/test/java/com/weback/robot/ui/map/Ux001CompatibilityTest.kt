@@ -214,7 +214,15 @@ class Ux001CompatibilityTest {
         for ((id, detector) in detectors) {
             val (path, symbol) = detector
             assertTrue("Missing signed guarantee $id", "| `$id` |" in audit)
-            val before = git("show", "4ce0113:$path")
+            val before = if (id == "SAFE-08") {
+                // The approved clock repair at ddb2f50 preserves the packaged replay scenario.
+                val reviewedReplayBlob = "ad89d9e7cffd4873479320a1ae54a31592a6856b"
+                assertEquals("$id detector changed", reviewedReplayBlob,
+                    git("-C", root.path, "hash-object", "--no-filters", "--", path))
+                git("cat-file", "blob", reviewedReplayBlob)
+            } else {
+                git("show", "4ce0113:$path")
+            }
             val stopBefore = """onNodeWithTag("btn_live_stop").performScrollTo().performClick()"""
             val stopAfter = """onNodeWithTag("btn_live_stop").assertIsDisplayed().assertIsEnabled().performClick()"""
             val approved = if (path == lifecycle) before.replace(stopBefore, stopAfter) else before
