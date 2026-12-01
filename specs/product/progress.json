@@ -4883,7 +4883,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "05b75e6b42146e5ad7be0fa323c580481321df80",
+      "candidate_sha": "cf27269bda33ad18e9962fa767ca557466081363",
       "tests": [
         {
           "requirement": "WB-033-REQ-01",
@@ -5030,10 +5030,62 @@
           "evidence": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-05b75e6-Debug.json"
           ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.settingsReadbackAndDraftUseTheChosenLanguage",
+          "oracle": "Selecting Strong leaves readback unknown. Explicit Apply shows reported Strong and Applied in Vietnamese, then Strong in English after switching back.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-localization-green.json"
+          ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.choiceAndApplyActionsExposeLocalizedLabels",
+          "oracle": "All eight option buttons and four Apply actions show Vietnamese labels. Apply starts disabled and the simulator Locate action names its source.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-localization-green.json"
+          ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.mapEntryUsesTheLanguageSelectedInTheDashboard",
+          "oracle": "The translated Diagnostics button opens the inspector. The translated Back to Map action returns to the same entry.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-localization-green.json"
+          ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.configuredSpotTextSurvivesCollisionWithAnEnglishChoice",
+          "oracle": "Automatic key 11 is localized. Spot key 31 with a supplied Automatic label keeps the original text on its button and selected draft.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-localization-green.json"
+          ]
         }
       ],
       "blockers": [],
-      "next_action": "Verify the packaged settings and map actions in Vietnamese and English, then obtain exact-candidate review.",
+      "next_action": "Complete separate pilot and training navigation labels and remaining signed workspace audit before WB-035 requalification.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -5214,10 +5266,24 @@
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-69be8e3-catalog-review.md",
           "subject": "69be8e3b7453113de01d907a2760e9a56fd685f6",
           "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-e4aa158-localization-red-failed-xml/TEST-com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.xml"
+        },
+        "settings_map_localization": {
+          "candidate": "cf27269bda33ad18e9962fa767ca557466081363",
+          "landing": "4f78cb18afe2be6bc773d494e4656347f1729807",
+          "focused": {
+            "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-localization-green.json",
+            "Local": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-localization-Local.json",
+            "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-localization-Pilot.json",
+            "Release": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-localization-Release.json"
+          },
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-exact-review.md",
+          "control": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-c3db9cc-locale-control-failed-xml/TEST-com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.xml",
+          "control_sha": "c3db9ccd5f2c0b4dc6cb9841dd5ecb2550a70c9f",
+          "joined_validation": "PENDING"
         }
       },
-      "integration_sha": "42fea95e88adb99066939c9d3a546348ca200283",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-05b75e6-exact-review.md",
+      "integration_sha": "4f78cb18afe2be6bc773d494e4656347f1729807",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-exact-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json"
     },
     {
@@ -6863,16 +6929,32 @@
       "id": "WB033-LOCALIZED-ACTIONS",
       "feature": "WB-033",
       "requirement": "WB-033-REQ-04 / WB-033-VAL-04",
-      "status": "REPRODUCED",
-      "candidate": "69be8e3b7453113de01d907a2760e9a56fd685f6",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "candidate": "cf27269bda33ad18e9962fa767ca557466081363",
       "root_cause": "The simulator settings panel renders fixture display strings and interpolated English UI text. The map entry bypasses the existing translated Diagnostics resource.",
-      "regression": "LocalizedSimulatorActionsTest",
+      "regression": [
+        "com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.settingsReadbackAndDraftUseTheChosenLanguage",
+        "com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.choiceAndApplyActionsExposeLocalizedLabels",
+        "com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.mapEntryUsesTheLanguageSelectedInTheDashboard",
+        "com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.configuredSpotTextSurvivesCollisionWithAnEnglishChoice"
+      ],
       "red": {
         "candidate": "e4aa158401d88933708c54b87b7aa37e51db194b",
         "failed": 4,
         "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-e4aa158-localization-red-failed-xml/TEST-com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.xml"
       },
-      "catalog_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-69be8e3-catalog-review.md"
+      "catalog_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-69be8e3-catalog-review.md",
+      "landing": "4f78cb18afe2be6bc773d494e4656347f1729807",
+      "focused": {
+        "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-localization-green.json",
+        "Local": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-localization-Local.json",
+        "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-localization-Pilot.json",
+        "Release": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-localization-Release.json"
+      },
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-exact-review.md",
+      "control": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-c3db9cc-locale-control-failed-xml/TEST-com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.xml",
+      "control_sha": "c3db9ccd5f2c0b4dc6cb9841dd5ecb2550a70c9f",
+      "joined_validation": "PENDING"
     }
   ],
   "approval_register": "approval-register.md",
