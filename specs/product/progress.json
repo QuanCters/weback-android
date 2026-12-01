@@ -156,6 +156,25 @@
           ],
           "result": "PASS",
           "scope": "Synthetic replay and live non-regression"
+        },
+        {
+          "requirement": "WB-003-REQ-01/02",
+          "validation_id": "WB-003-VAL-01/02",
+          "case": "com.weback.robot.ui.map.LocalReplayViewerTest.syntheticAssetReplaySupportsPlayPauseRestartAndVisualPanZoomReset",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "oracle": "Pause retains the first 2x2 raster for five 80 ms steps. Resume finishes the original session. Restart finishes a new session. Both retain the final 1x1 ff raster after four maps and clean EOF.",
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-ddb2f50-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-ddb2f50-Local.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-ddb2f50-Pilot.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-ddb2f50-Release.json"
+          ]
         }
       ],
       "blockers": [],
@@ -197,7 +216,24 @@
         "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-defdb66-verification.json",
         "prior_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-delta-review.md",
         "final_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-d99de5f-final-review.md",
-        "deferred_assurance_DA06": "sessions/01a22abb-3560-7e62-8681-b56df366be64/da06-replay-clock-bde1fbf.json"
+        "deferred_assurance_DA06": "sessions/01a22abb-3560-7e62-8681-b56df366be64/da06-replay-clock-bde1fbf.json",
+        "packaged_fixture_clock": {
+          "candidate": "ddb2f50baa45bb0adb24444c9a003666cabfbe35",
+          "landing": "34276440d9ca5ef7af7f0847338ce33ae735a34a",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-ddb2f50-exact-review.md",
+          "focused": {
+            "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-ddb2f50-Debug.json",
+            "Local": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-ddb2f50-Local.json",
+            "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-ddb2f50-Pilot.json",
+            "Release": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-ddb2f50-Release.json"
+          },
+          "red": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/wb020-neighbor-intermittent.xml",
+          "owner_decision": "Approve the fixture-only clock repair",
+          "preserved_scenario": "com.weback.robot.ui.map.LocalReplayViewerTest.syntheticAssetReplaySupportsPlayPauseRestartAndVisualPanZoomReset",
+          "scope": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-ddb2f50-fixture-scope.json",
+          "verifier_controls": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-ddb2f50-oracle-controls.json",
+          "prior_hold": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-39dd0d0-exact-review.md"
+        }
       },
       "oracle_decisions": [
         "4c4b1e0 TEST-REP-011 fixture",
@@ -795,6 +831,34 @@
           ],
           "result": "PASS",
           "scope": "Offline fixture only"
+        },
+        {
+          "requirement": "WB-006-REQ-02",
+          "validation_id": "WB-006-VAL-02",
+          "case": "com.weback.robot.protocol.fixture.SimulatorDeviceCommandSessionTest.identityEndpointAuthorizationCapabilityAndClockGateWriterConstruction",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "oracle": "Missing, changed, unauthorized, future-issued, expired and read-only bindings fail. A valid binding sends once at 99 ms and expires at 100 ms. Expiry during writer construction also prevents sending. This is a synthetic identity contract.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-006-REQ-02",
+          "validation_id": "WB-006-VAL-02",
+          "case": "com.weback.robot.protocol.fixture.SimulatorDeviceCommandSessionTest.expirationDuringConstructionPreventsSendAndReleasesAdmission",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "oracle": "Missing, changed, unauthorized, future-issued, expired and read-only bindings fail. A valid binding sends once at 99 ms and expires at 100 ms. Expiry during writer construction also prevents sending. This is a synthetic identity contract.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
         }
       ],
       "blockers": [
@@ -1203,7 +1267,7 @@
       "implementation": "BASIC_TEST_PASS",
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "2c46f44bad87b1da82b6c645f54f239020eb69de",
+      "candidate_sha": "5a80fd6f7c20cf193613c2dd9bad7ea2ce45c096",
       "tests": [
         {
           "requirement": "WB-008-REQ-01",
@@ -1214,6 +1278,214 @@
           ],
           "result": "PASS",
           "oracle": "Both orders of conflicting duplicate identities and two identical rows reject the summary and revoke the run. Each case sends exactly the permitted POST login and inventory calls with no upgrade."
+        },
+        {
+          "requirement": "WB-008-REQ-01",
+          "validation_id": "WB-008-VAL-01",
+          "case": "com.weback.robot.ui.pilot.ReportedInventoryRoleTest.listShowsOnlyTheRoleReportedForEachRow",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "oracle": "The ordered list shows Unknown, false and true beside their respective synthetic nicknames.",
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Pilot.json"
+          ]
+        },
+        {
+          "requirement": "WB-008-REQ-01",
+          "validation_id": "WB-008-VAL-01",
+          "case": "com.weback.robot.ui.pilot.ReportedInventoryRoleTest.targetCardDistinguishesAnOmittedRoleFromReportedFalse",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "oracle": "The target card updates across a reported false, reported true, and omitted role.",
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Pilot.json"
+          ]
+        },
+        {
+          "requirement": "WB-008-REQ-01",
+          "validation_id": "WB-008-VAL-01",
+          "case": "com.weback.robot.app.pilot.Fct004CInventoryValidationTest.omittedRoleStaysUnknownInTheAuthorizedTargetSummary",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "oracle": "The strict controller keeps the omitted role unknown in the sole admitted target summary.",
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Pilot.json"
+          ]
+        },
+        {
+          "requirement": "WB-008-REQ-01",
+          "validation_id": "WB-008-VAL-01",
+          "case": "com.weback.robot.ui.pilot.ReportedInventoryRoleTest.malformedPresentRolesStillRejectInventory",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "oracle": "Explicit null, number, object, array and invalid string each reject the inventory response.",
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Pilot.json"
+          ]
+        },
+        {
+          "requirement": "WB-008-REQ-01",
+          "validation_id": "WB-008-VAL-01",
+          "case": "com.weback.robot.ui.pilot.ReportedInventoryRoleTest.invalidFaultCodeDoesNotBecomeAReportedNumber",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "oracle": "A malformed fault-code string rejects the row instead of publishing its numeric prefix.",
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Pilot.json"
+          ]
+        },
+        {
+          "requirement": "WB-008-REQ-01",
+          "validation_id": "WB-008-VAL-01",
+          "case": "com.weback.robot.ui.pilot.ReportedInventoryRoleTest.escapedRoleSpellingKeepsTheOriginalBooleanDecoderContract",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "oracle": "Escaping part of the Boolean spelling in a quoted role preserves the original rejection.",
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Pilot.json"
+          ]
+        },
+        {
+          "requirement": "WB-008-REQ-01",
+          "validation_id": "WB-008-VAL-01",
+          "case": "com.weback.robot.ui.pilot.ReportedInventoryRoleTest.reportedScalarsKeepTheirValuesBesideAnIgnoredExtension",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "oracle": "The previously supported quoted uppercase Boolean and numeric fault survive an unrelated extension object.",
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Pilot.json"
+          ]
+        },
+        {
+          "requirement": "WB-008-REQ-01",
+          "validation_id": "WB-008-VAL-01",
+          "case": "com.weback.robot.ui.pilot.ReportedInventoryRoleTest.unknownExtensionsAreDiscardedWhenTheEnvelopeIsDecoded",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "oracle": "Two decoded envelopes compare equal after adding an ignored subtree. A different reported role changes the decoded envelope.",
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Pilot.json"
+          ]
+        },
+        {
+          "requirement": "WB-008-REQ-01",
+          "validation_id": "WB-008-VAL-01",
+          "case": "com.weback.robot.app.pilot.Fct004CInventoryValidationTest.missingMismatchedUnsupportedOrMalformedTargetTerminatesRunSafely",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "oracle": "A malformed scalar withdraws the target and session. Each case records exactly two HTTP POSTs, both without an upgrade.",
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Pilot.json"
+          ]
+        },
+        {
+          "requirement": "WB-008-REQ-02",
+          "validation_id": "WB-008-VAL-02",
+          "case": "com.weback.robot.ui.pilot.InventorySelectionSheetTest.switchingRowsRejectsDelayedTelemetryAndRendersFreshSelectedReadings",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "oracle": "After A=17 and B=82, late A=3 leaves B’s visible identity, source and 82% intact. Fresh B=46 updates the sheet. The map separately requires the selected laser and connection generation.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-008-REQ-02",
+          "validation_id": "WB-008-VAL-02",
+          "case": "com.weback.robot.protocol.ws.OfflineCloudMapFixtureTest.displayRequiresMatchingSelectedLaserAndConnectedGeneration",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "oracle": "After A=17 and B=82, late A=3 leaves B’s visible identity, source and 82% intact. Fresh B=46 updates the sheet. The map separately requires the selected laser and connection generation.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-008-REQ-03",
+          "validation_id": "WB-008-VAL-03",
+          "case": "com.weback.robot.ui.pilot.ReadOnlyInventoryManagementTest.adminAndUnknownDeviceRowsOfferOnlyReadOnlyInventoryActions",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "oracle": "Row taps produce zero callbacks. Only Refresh and eligible Observe are actionable. Rename, share, unbind and remove have no supported mutation path. Destructive cancellation and successful device-scoped mutation remain **unexercised and contract-dependent**.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-008-REQ-04",
+          "validation_id": "WB-008-VAL-04",
+          "case": "com.weback.robot.core.WanUnavailableManualMapTest.manualMapWithoutWanShowsExactRasterAndDisablesCommandsWithoutFallback",
+          "variants": [
+            "local"
+          ],
+          "result": "PASS",
+          "oracle": "With no account or active Android network, manual consent opens the synthetic local source once. The host stays in memory. Classpath assertions and the earlier Local APK check support cloud-code exclusion.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-008-REQ-04",
+          "validation_id": "WB-008-VAL-04",
+          "case": "com.weback.robot.core.LocalBuildSeparationTest.testCloudPilotClassesAndCloudTestSuitesAbsentFromLocalClasspath",
+          "variants": [
+            "local"
+          ],
+          "result": "PASS",
+          "oracle": "With no account or active Android network, manual consent opens the synthetic local source once. The host stays in memory. Classpath assertions and the earlier Local APK check support cloud-code exclusion.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
         }
       ],
       "blockers": [],
@@ -1221,8 +1493,8 @@
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "integration_sha": "0766db31a28015da4bced2bb6363cabc10c49820",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-2c46f44-wb010-994dd98-review.md",
+      "integration_sha": "18e56097891ad6b4701196cf87de4f6ac9aef25c",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-exact-review.md",
       "validation": {
         "reviewed_batch_8ddb370": {
           "candidate": "7f46e28",
@@ -1273,6 +1545,21 @@
           "scope": "Read-only inventory, selection and unsupported management. Destructive cancellation and successful mutation remain blocked by the management contract and authorization.",
           "audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-beac112-criteria.md",
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0766db3.json"
+        },
+        "reported_admin": {
+          "candidate": "5a80fd6f7c20cf193613c2dd9bad7ea2ce45c096",
+          "landing": "18e56097891ad6b4701196cf87de4f6ac9aef25c",
+          "focused": {
+            "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Debug.json",
+            "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Pilot.json"
+          },
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-exact-review.md",
+          "red": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-admin-role-red-failed-xml/TEST-com.weback.robot.app.pilot.Fct004CInventoryValidationTest.xml",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-admin-role-red-failed-xml/TEST-com.weback.robot.ui.pilot.ReportedInventoryRoleTest.xml",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-admin-list-ordered-red-failed-xml/TEST-com.weback.robot.ui.pilot.ReportedInventoryRoleTest.xml"
+          ],
+          "prejoin": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-prejoin-ef73014-5a80fd6.json"
         }
       }
     },
@@ -1293,6 +1580,94 @@
           ],
           "result": "PASS",
           "scope": "Offline tested slice"
+        },
+        {
+          "requirement": "WB-009-REQ-01",
+          "validation_id": "WB-009-VAL-01",
+          "case": "com.weback.robot.protocol.ws.TelemetryOwnershipTest.initialAdmissionRejectsWrongOriginAndExpiredSessionBeforeOpeningASocket",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "oracle": "Wrong origin and expired session make zero socket opens and refuse send. The valid control opens once, and a foreign reading leaves the selected 73% intact. The strict inventory workflow makes zero WS connections.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-009-REQ-01",
+          "validation_id": "WB-009-VAL-01",
+          "case": "com.weback.robot.app.pilot.Fct004CInventoryValidationTest.preApprovedOriginPermitsOneTargetInventoryQueryWithZeroWsAndExposesTargetOnly",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "oracle": "Wrong origin and expired session make zero socket opens and refuse send. The valid control opens once, and a foreign reading leaves the selected 73% intact. The strict inventory workflow makes zero WS connections.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-009-REQ-03",
+          "validation_id": "WB-009-VAL-03",
+          "case": "com.weback.robot.protocol.fixture.ShadowContractFixtureTest.flatRealtimeStateAndNestedTimerDesiredStateMatchIndependentLiterals",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "oracle": "Literal `topic_payload.state` and `thing_shadow.state.desired` differ. Unknown model, field and value reject. Queuing and correlated rejection leave reported state unchanged. The fixture establishes the envelope distinction only for its synthetic field.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-009-REQ-03",
+          "validation_id": "WB-009-VAL-03",
+          "case": "com.weback.robot.protocol.fixture.ShadowContractFixtureTest.localQueueAcceptanceCanBeRejectedAndDoesNotCommitReportedState",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "oracle": "Literal `topic_payload.state` and `thing_shadow.state.desired` differ. Unknown model, field and value reject. Queuing and correlated rejection leave reported state unchanged. The fixture establishes the envelope distinction only for its synthetic field.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-009-REQ-04",
+          "validation_id": "WB-009-VAL-04",
+          "case": "com.weback.robot.protocol.ws.TelemetryOwnershipTest.cleanCloseDuringReceiptFencesTheOldListenerUntilExplicitReconnect",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "oracle": "Clean close fences late callbacks. Failure admits only the scheduled same-transport retry, and close cancels it. The adapter has no alternate transport or command replay path.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-009-REQ-04",
+          "validation_id": "WB-009-VAL-04",
+          "case": "com.weback.robot.protocol.ws.TelemetryOwnershipTest.failedSocketCannotPublishDuringBackoffOrDisplaceItsScheduledRetry",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "oracle": "Clean close fences late callbacks. Failure admits only the scheduled same-transport retry, and close cancels it. The adapter has no alternate transport or command replay path.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
         }
       ],
       "blockers": [],
@@ -1410,6 +1785,20 @@
           "result": "PASS",
           "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
           "scope": "Offline fixture"
+        },
+        {
+          "requirement": "WB-010-REQ-03",
+          "validation_id": "WB-010-VAL-03",
+          "case": "com.weback.robot.core.HoslamUnavailableTelemetryTest.mapAndOpaquePacketsNeverSupplyDashboardTelemetry",
+          "variants": [
+            "local"
+          ],
+          "result": "PASS",
+          "oracle": "After MAP, AUX and TRAJ deliveries, the viewer reports counters and unsupported telemetry. The separate simulator dashboard retains 37% and CHARGING. The inventory fixture supplies the positive known-field control.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
         }
       ],
       "blockers": [],
@@ -1627,6 +2016,53 @@
           ],
           "result": "PASS",
           "scope": "Offline tested slice"
+        },
+        {
+          "requirement": "WB-011-REQ-02",
+          "validation_id": "WB-011-VAL-02",
+          "case": "com.weback.robot.ui.map.UncalibratedCleaningMetricsTest.sixtyFourUncalibratedMapsNeverRenderCleaningAreaOrProgress",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "oracle": "After each of 64 changing rasters and one-second clock advances, the counter increments and the visible and accessibility semantics contain no cleaning-area or progress estimate.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-011-REQ-03",
+          "validation_id": "WB-011-VAL-03",
+          "case": "com.weback.robot.protocol.ws.FixtureCleaningReportTest.reconnectRetainsTheRunAndNewConfirmationFencesObsoleteReadings",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "oracle": "Same-run reconnect retains totals. Confirmed new-run start resets them. Old run, device, selection and epoch callbacks cannot publish over the current run.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-011-REQ-03",
+          "validation_id": "WB-011-VAL-03",
+          "case": "com.weback.robot.protocol.ws.FixtureCleaningReportTest.reconnectAfterReselectingPackagedDeviceRetainsLatestRunUntilEpochRetires",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "oracle": "Same-run reconnect retains totals. Confirmed new-run start resets them. Old run, device, selection and epoch callbacks cannot publish over the current run.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
         }
       ],
       "blockers": [],
@@ -1724,6 +2160,81 @@
           "result": "PASS",
           "tested_sha": "1132e7063fa150e181a33efbfab372ef6a091965",
           "scope": "Offline fixture"
+        },
+        {
+          "requirement": "WB-012-REQ-01",
+          "validation_id": "WB-012-VAL-01",
+          "case": "com.weback.robot.app.pilot.Fct004CInventoryValidationTest.unknownCapabilityCannotDispatchMovement",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "oracle": "Each scenario leaves zero command calls and zero pilot-boundary attempts after the permitted login and inventory requests. Positive controls exercise the counters. These cases prove denial by the read-only pilot. The Local zero-byte oracle is under 006-04.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-012-REQ-01",
+          "validation_id": "WB-012-VAL-01",
+          "case": "com.weback.robot.app.pilot.Fct004CInventoryValidationTest.expiredTargetAuthorizationCannotDispatchMovement",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "oracle": "Each scenario leaves zero command calls and zero pilot-boundary attempts after the permitted login and inventory requests. Positive controls exercise the counters. These cases prove denial by the read-only pilot. The Local zero-byte oracle is under 006-04.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-012-REQ-01",
+          "validation_id": "WB-012-VAL-01",
+          "case": "com.weback.robot.app.pilot.Fct004CInventoryValidationTest.validReadOnlyTargetCannotDispatchMovement",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "oracle": "Each scenario leaves zero command calls and zero pilot-boundary attempts after the permitted login and inventory requests. Positive controls exercise the counters. These cases prove denial by the read-only pilot. The Local zero-byte oracle is under 006-04.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-012-REQ-01",
+          "validation_id": "WB-012-VAL-01",
+          "case": "com.weback.robot.app.pilot.Fct004CInventoryValidationTest.wrongDeviceCannotDispatchMovement",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "oracle": "Each scenario leaves zero command calls and zero pilot-boundary attempts after the permitted login and inventory requests. Positive controls exercise the counters. These cases prove denial by the read-only pilot. The Local zero-byte oracle is under 006-04.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-012-REQ-01",
+          "validation_id": "WB-012-VAL-01",
+          "case": "com.weback.robot.app.pilot.Fct004CInventoryValidationTest.activeAuthorizationWithChangedSelectionCannotDispatchMovement",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "result": "PASS",
+          "oracle": "Each scenario leaves zero command calls and zero pilot-boundary attempts after the permitted login and inventory requests. Positive controls exercise the counters. These cases prove denial by the read-only pilot. The Local zero-byte oracle is under 006-04.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
         }
       ],
       "blockers": [],
@@ -3568,7 +4079,134 @@
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "48dbbcb426a31c2f21a22945593146235104deb2",
-      "tests": [],
+      "tests": [
+        {
+          "requirement": "WB-027-REQ-01",
+          "validation_id": "WB-027-VAL-01",
+          "case": "com.weback.robot.schedule.SimulatorScheduleTest.midnightAndWeekdayUseSyntheticZone",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "oracle": "Fixed instants pin weekday midnight, reject DST gaps and ambiguous overlaps, and preserve elapsed countdown time across DST. The zone is the simulator’s `America/New_York`.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-027-REQ-01",
+          "validation_id": "WB-027-VAL-01",
+          "case": "com.weback.robot.schedule.SimulatorScheduleTest.gapAndOverlapAreInvalidAndCountdownUsesElapsedTime",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "oracle": "Fixed instants pin weekday midnight, reject DST gaps and ambiguous overlaps, and preserve elapsed countdown time across DST. The zone is the simulator’s `America/New_York`.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-027-REQ-01",
+          "validation_id": "WB-027-VAL-01",
+          "case": "com.weback.robot.schedule.SimulatorScheduleTest.overlapStillRequiresRejectionBetweenOccurrences",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "oracle": "Fixed instants pin weekday midnight, reject DST gaps and ambiguous overlaps, and preserve elapsed countdown time across DST. The zone is the simulator’s `America/New_York`.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-027-REQ-02",
+          "validation_id": "WB-027-VAL-02",
+          "case": "com.weback.robot.schedule.SimulatorScheduleTest.unsupportedActionCannotBeReviewed",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "oracle": "Unsupported and cancelled operations make zero requests. Repeated confirmation makes one. Create, edit, disable, re-enable and delete affect the reviewed simulator row.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-027-REQ-02",
+          "validation_id": "WB-027-VAL-02",
+          "case": "com.weback.robot.schedule.SimulatorScheduleTest.cancelReplayDuplicateAndStaleRow",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "oracle": "Unsupported and cancelled operations make zero requests. Repeated confirmation makes one. Create, edit, disable, re-enable and delete affect the reviewed simulator row.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-027-REQ-02",
+          "validation_id": "WB-027-VAL-02",
+          "case": "com.weback.robot.schedule.SimulatorScheduleTest.confirmingReactivationTwiceSendsOneRequestForTheExistingRow",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "oracle": "Unsupported and cancelled operations make zero requests. Repeated confirmation makes one. Create, edit, disable, re-enable and delete affect the reviewed simulator row.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-027-REQ-03",
+          "validation_id": "WB-027-VAL-03",
+          "case": "com.weback.robot.schedule.SimulatorScheduleTest.delayedReadbackConflictAndDeleteFailure",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "oracle": "Acceptance alone leaves the verified list empty. Conflicting edit and failed delete preserve the displayed row. Reload exposes the competing 9-minute value.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-027-REQ-03",
+          "validation_id": "WB-027-VAL-03",
+          "case": "com.weback.robot.schedule.SchedulePanelTest.reloadShowsCompetingScheduleBeforeUserCanChangeIt",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "oracle": "Acceptance alone leaves the verified list empty. Conflicting edit and failed delete preserve the displayed row. Reload exposes the competing 9-minute value.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-027-REQ-04",
+          "validation_id": "WB-027-VAL-04",
+          "case": "com.weback.robot.schedule.LocalScheduleBoundaryTest.receiveOnlyBuildHasNoScheduleEntryOrSimulatorEditor",
+          "variants": [
+            "local"
+          ],
+          "result": "PASS",
+          "oracle": "Local returns no entry and cannot load `SimulatorSchedules`. Pilot and Release also return null. Debug uses an in-memory schedule fixture with no network or future cleaning job.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        }
+      ],
       "blockers": [],
       "next_action": "Simulator schedules. Device timezone and schedule mutation require approved model evidence.",
       "integration": "LOCALLY_INTEGRATED",
@@ -3635,7 +4273,127 @@
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "2fa273bd73e775ee29c9c305c6c1970ff9e8089a",
-      "tests": [],
+      "tests": [
+        {
+          "requirement": "WB-028-REQ-01",
+          "validation_id": "WB-028-VAL-01",
+          "case": "com.weback.robot.domain.history.CleaningHistoryTest.unavailableAndEmptyAreDistinct",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "oracle": "Unavailable and empty sources both yield zero rows. Paging skips foreign records, deduplicates by identity and retains the first record. Device selection withdraws the labeled sample.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-028-REQ-01",
+          "validation_id": "WB-028-VAL-01",
+          "case": "com.weback.robot.domain.history.CleaningHistoryTest.pagesAdvanceAcrossEmptyAndForeignPagesAndKeepFirstIdentity",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "oracle": "Unavailable and empty sources both yield zero rows. Paging skips foreign records, deduplicates by identity and retains the first record. Device selection withdraws the labeled sample.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-028-REQ-02",
+          "validation_id": "WB-028-VAL-02",
+          "case": "com.weback.robot.domain.history.CleaningHistoryTest.partialMetricsKeepUnitsUtcAndUnknownOutcome",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "oracle": "Timestamps normalize to UTC. Reversed or malformed times, inconsistent duration and invalid area become unknown where applicable. The detail screen displays the missing fields and unknown outcome explicitly.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-028-REQ-02",
+          "validation_id": "WB-028-VAL-02",
+          "case": "com.weback.robot.ui.history.CleaningHistoryPanelTest.sampleDetailsPagingAndConfirmedRemoval",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "oracle": "Timestamps normalize to UTC. Reversed or malformed times, inconsistent duration and invalid area become unknown where applicable. The detail screen displays the missing fields and unknown outcome explicitly.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-028-REQ-03",
+          "validation_id": "WB-028-VAL-03",
+          "case": "com.weback.robot.ui.history.HistoryActivityRelaunchTest.aNewActivityReopensTheOriginalSampleAfterConfirmedRemoval",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "oracle": "Confirmed removal disappears, then the original sample returns after closing and launching a new Activity. Cancellation preserves the row. A competing deletion leaves the failed row visible and sends zero robot commands. This is same-process Activity relaunch and in-memory removal.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-028-REQ-03",
+          "validation_id": "WB-028-VAL-03",
+          "case": "com.weback.robot.domain.history.CleaningHistoryTest.cancellationFailureAndSuccessAreScopedToSelectedRow",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "oracle": "Confirmed removal disappears, then the original sample returns after closing and launching a new Activity. Cancellation preserves the row. A competing deletion leaves the failed row visible and sends zero robot commands. This is same-process Activity relaunch and in-memory removal.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        },
+        {
+          "requirement": "WB-028-REQ-03",
+          "validation_id": "WB-028-VAL-03",
+          "case": "com.weback.robot.ui.navigation.HistoryRemovalFailureTest.competingSampleRemovalLeavesTheDisplayedDetailAndMakesNoRobotRequest",
+          "variants": [
+            "debug",
+            "local",
+            "pilot",
+            "release"
+          ],
+          "result": "PASS",
+          "oracle": "Confirmed removal disappears, then the original sample returns after closing and launching a new Activity. Cancellation preserves the row. A competing deletion leaves the failed row visible and sends zero robot commands. This is same-process Activity relaunch and in-memory removal.",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
+          ]
+        }
+      ],
       "blockers": [],
       "next_action": "Packaged history and in-memory removal. Real history access and deletion require approved model evidence.",
       "integration": "LOCALLY_INTEGRATED",
@@ -4487,6 +5245,14 @@
           "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-e8bcef8-failure.json",
           "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-e8bcef8-partial-assurance.json",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-e8bcef8-join-review.md"
+        },
+        "ef73014": {
+          "matrix": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
+          "result": "HOLD",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/protected-candidate-runs/protected-ef73014/report.json",
+          "audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/protected-ef73014-qualified-audit.log",
+          "criteria": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-ef73014-nested-criteria.json",
+          "limitation": "Debug and Pilot timed out under the signed deadline. Local passed."
         }
       }
     }
@@ -5954,6 +6720,75 @@
       ],
       "candidate": "05b75e6b42146e5ad7be0fa323c580481321df80",
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-05b75e6-exact-review.md"
+    },
+    {
+      "id": "WB008-UNREPORTED-ADMIN",
+      "feature": "WB-008",
+      "requirement": "WB-008-REQ-01",
+      "root_cause": "The inventory decoder assigned false to a missing is_admin field, which propagated to both read-only views.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "red": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-admin-role-red-failed-xml/TEST-com.weback.robot.app.pilot.Fct004CInventoryValidationTest.xml",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-admin-role-red-failed-xml/TEST-com.weback.robot.ui.pilot.ReportedInventoryRoleTest.xml",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-admin-list-ordered-red-failed-xml/TEST-com.weback.robot.ui.pilot.ReportedInventoryRoleTest.xml"
+      ],
+      "regression": [
+        "com.weback.robot.app.pilot.Fct004CInventoryValidationTest.omittedRoleStaysUnknownInTheAuthorizedTargetSummary",
+        "com.weback.robot.ui.pilot.ReportedInventoryRoleTest.listShowsOnlyTheRoleReportedForEachRow",
+        "com.weback.robot.ui.pilot.ReportedInventoryRoleTest.malformedPresentRolesStillRejectInventory",
+        "com.weback.robot.ui.pilot.ReportedInventoryRoleTest.targetCardDistinguishesAnOmittedRoleFromReportedFalse"
+      ],
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Pilot.json"
+      ],
+      "candidate": "5a80fd6f7c20cf193613c2dd9bad7ea2ce45c096",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-exact-review.md"
+    },
+    {
+      "id": "WB008-INVENTORY-SCALAR-DECODING",
+      "feature": "WB-008",
+      "requirement": "WB-008-REQ-01",
+      "root_cause": "Candidate 28240ee replaced streaming typed rows with JSON trees, which changed decoding of existing scalar fields and retained ignored object contents.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "red": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-streaming-contract-red-failed-xml/TEST-com.weback.robot.ui.pilot.ReportedInventoryRoleTest.xml",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-retention-behavioral-red-failed-xml/TEST-com.weback.robot.ui.pilot.ReportedInventoryRoleTest.xml"
+      ],
+      "prior_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-28240ee-exact-review.md",
+      "regression": [
+        "com.weback.robot.app.pilot.Fct004CInventoryValidationTest.missingMismatchedUnsupportedOrMalformedTargetTerminatesRunSafely",
+        "com.weback.robot.ui.pilot.ReportedInventoryRoleTest.escapedRoleSpellingKeepsTheOriginalBooleanDecoderContract",
+        "com.weback.robot.ui.pilot.ReportedInventoryRoleTest.invalidFaultCodeDoesNotBecomeAReportedNumber",
+        "com.weback.robot.ui.pilot.ReportedInventoryRoleTest.reportedScalarsKeepTheirValuesBesideAnIgnoredExtension",
+        "com.weback.robot.ui.pilot.ReportedInventoryRoleTest.unknownExtensionsAreDiscardedWhenTheEnvelopeIsDecoded"
+      ],
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-Pilot.json"
+      ],
+      "candidate": "5a80fd6f7c20cf193613c2dd9bad7ea2ce45c096",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb008-5a80fd6-exact-review.md"
+    },
+    {
+      "id": "WB003-REPLAY-PAUSE-TEST-TIMING",
+      "feature": "WB-003",
+      "requirement": "WB-003-REQ-01/02",
+      "root_cause": "The wall-clock fixture could reach EOF between observing the first map and tapping Pause.",
+      "red": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/wb020-neighbor-intermittent.xml",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "regression": [
+        "com.weback.robot.ui.map.LocalReplayViewerTest.syntheticAssetReplaySupportsPlayPauseRestartAndVisualPanZoomReset"
+      ],
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-ddb2f50-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-ddb2f50-Local.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-ddb2f50-Pilot.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-ddb2f50-Release.json"
+      ],
+      "candidate": "ddb2f50baa45bb0adb24444c9a003666cabfbe35",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-ddb2f50-exact-review.md",
+      "verifier_controls": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-ddb2f50-oracle-controls.json"
     }
   ],
   "approval_register": "approval-register.md",
@@ -5964,7 +6799,7 @@
     "REP-011-ORACLE": "RESOLVED by PO and Lead at 4c4b1e0. Corrected fixture produced the required behavioral RED at c45e229.",
     "U03-U06-CALIBRATION": "No externally labelled metric landmarks, units, orientation or occupancy labels for the observed R8S LAN raster. Require held-out evidence before physical interpretation.",
     "U04-TRAJECTORY": "Opaque eight-byte slots have no confirmed coordinate encoding or order. Require time-aligned observations from distinct runs.",
-    "REPLAY-PAUSE-TEST-TIMING": "LocalReplayViewerTest synthetic asset replay uses an 80 ms wall-clock step. At 3a99703 the test observed terminal DISCONNECTED / STALE before Pause. Evidence: wb020-neighbor-intermittent.xml. Preserve assertions and investigate deterministic scheduling with the replay owner. Open after the later green integrated run.",
+    "REPLAY-PAUSE-TEST-TIMING": "Owner-approved single-scenario clock injection at ddb2f50 passed all four focused host variants. The 80 ms source steps and all original UI assertions remain. See WB003-REPLAY-PAUSE-TEST-TIMING.",
     "SNAPSHOT-STORAGE-AND-MAP-IDS": "No opt-in household-map storage policy or device map revision/mutation contract. Memory-only viewing remains the approved subset.",
     "WB007-PROTECTED-FIX405": "RESOLVED on candidate 89e936e. The delayed fixture read the port while shutdown held the server monitor. Owner-approved port capture. Both Debug and Pilot passed fix405."
   },
@@ -5974,6 +6809,6 @@
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
   "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
-  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f7d26cb-rerun.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
   "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }
