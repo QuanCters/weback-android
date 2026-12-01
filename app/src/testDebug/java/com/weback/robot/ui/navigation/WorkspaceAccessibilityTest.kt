@@ -13,6 +13,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.Color
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -331,6 +332,41 @@ class WorkspaceAccessibilityTest {
             }
             assertTrue("Expected an ink failure, got ${error.message}",
                 error.message.orEmpty().contains("ink") || error.message.orEmpty().contains("background"))
+        }
+    }
+
+    @Test @Config(qualifiers = "w320dp-h640dp-port-mdpi")
+    fun siblingGlyphCannotReplaceTheSelectedLabelsDescender() {
+        ActivityScenario.launch(ComponentActivity::class.java).use { activity ->
+            activity.onActivity { host -> host.setContent {
+                Column(Modifier.background(Color.Black)) {
+                    for (covered in listOf(false, true)) {
+                        Box {
+                            Text("gyp", Modifier.testTag(if (covered) "covered_target" else "intact_target")
+                                .drawWithContent {
+                                    drawContent()
+                                    if (covered) {
+                                        drawRect(Color.Black, Offset(0f, size.height - 4f), Size(12f, 3f))
+                                    }
+                                }, color = Color.White, fontSize = 22.sp)
+                            if (covered) {
+                                // This sibling alone supplies the missing tail of the first glyph.
+                                Text("g", Modifier.drawWithContent {
+                                    clipRect(0f, size.height - 4f, 12f, size.height - 1f) {
+                                        this@drawWithContent.drawContent()
+                                    }
+                                }, color = Color.White, fontSize = 22.sp)
+                            }
+                        }
+                    }
+                }
+            } }
+            assertVisibleText(ui.onNodeWithTag("intact_target"), "gyp")
+            val failure = assertThrows(AssertionError::class.java) {
+                assertVisibleText(ui.onNodeWithTag("covered_target"), "gyp")
+            }
+            assertTrue("Expected an ink failure, got ${failure.message}",
+                failure.message.orEmpty().contains("ink") || failure.message.orEmpty().contains("background"))
         }
     }
 
