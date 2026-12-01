@@ -22,6 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowDialog
 import org.robolectric.annotation.Config
 import java.time.Duration
 import kotlin.coroutines.CoroutineContext
@@ -72,6 +73,19 @@ class TrainingBoundaryEditorTest {
         assertFalse(admission.state.value.reserved)
         confirm.performClick()
         ui.onNodeWithText("Training boundary requests: 1").assertExists()
+    }
+
+    @Test fun dialogBackInvalidatesAQueuedConfirmationBeforeDisposal() {
+        openDraft()
+        val queued = savedAction(confirm)
+        ui.runOnIdle {
+            requireNotNull(ShadowDialog.getLatestDialog()).onBackPressed()
+            queued()
+            assertFalse("Dismissed confirmation reserved admission", admission.state.value.reserved)
+        }
+        confirm.assertDoesNotExist()
+        tap("Training boundaries")
+        ui.onNodeWithText("Training boundary requests: 0").assertExists()
     }
 
     @Test fun editActionFromAnOlderReportedRevisionCannotStartAnotherDraft() {
