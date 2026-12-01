@@ -16,8 +16,10 @@ import com.weback.robot.WeBackApplication
 import com.weback.robot.core.DefaultPilotContainer
 import com.weback.robot.core.MonotonicClock
 import com.weback.robot.core.VariantAppContainerFactory
+import com.weback.robot.domain.model.CommandRejectionReason
 import com.weback.robot.domain.model.CommandResult
 import com.weback.robot.domain.model.RobotCommand
+import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.protocol.RobotTransport
 import com.weback.robot.testutils.TestDispatcherProvider
@@ -99,6 +101,36 @@ class LocalizedCommandFeedbackTest {
             ui.onNodeWithTag("btn_dismiss_feedback").performScrollTo().performClick()
             ui.onNodeWithTag("busy_conflict_banner").assertDoesNotExist()
             ui.onNodeWithTag("btn_clean").assertIsNotEnabled()
+            assertEquals(listOf(RobotCommand.CLEAN), sent)
+        }
+    }
+
+    @Test fun guardDetailsUseTheRejectedReportAndPreserveTheReasonCode() {
+        withDashboard { host ->
+            fun check(state: RobotState, intent: DashboardIntent, expected: String) {
+                reports.value = state
+                host.submit(intent)
+                ui.onNodeWithTag("command_status_banner").performScrollTo().assertTextContains(expected)
+            }
+            check(RobotState(mode = RobotMode.FAULT, errorCode = 19), DashboardIntent.Clean,
+                "Đã từ chối (FAULT_ACTIVE): Đang có lỗi (chế độ=FAULT, mã lỗi=19). Đã chặn CLEAN.")
+            check(RobotState(hasCurrentStatus = false), DashboardIntent.Dock,
+                "Đã từ chối (INVALID_TRANSITION): Chưa có trạng thái hiện tại của trình mô phỏng.")
+            check(RobotState(mode = RobotMode.CLEAN, supportsDock = false), DashboardIntent.Dock,
+                "Đã từ chối (INVALID_TRANSITION): Trình mô phỏng này không hỗ trợ quay về đế sạc.")
+            check(RobotState(mode = RobotMode.DOCK), DashboardIntent.Pause,
+                "Đã từ chối (INVALID_TRANSITION): Lệnh PAUSE không hợp lệ ở chế độ DOCK.")
+            assertEquals(emptyList<RobotCommand>(), sent)
+        }
+    }
+
+    @Test fun transportSuppliedRejectionRetainsItsOwnDetail() {
+        withDashboard { host ->
+            result.complete(CommandResult.Rejected(CommandRejectionReason.LOW_BATTERY, "fixture detail 42"))
+            host.submit(DashboardIntent.Clean)
+            ui.onNodeWithTag("command_status_banner").performScrollTo().assertTextContains(
+                "Đã từ chối (LOW_BATTERY): fixture detail 42"
+            )
             assertEquals(listOf(RobotCommand.CLEAN), sent)
         }
     }
