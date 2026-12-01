@@ -1,5 +1,6 @@
 package com.weback.robot.map.fixture
 
+import android.content.res.Configuration
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -12,12 +13,15 @@ import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 class TrainingBoundaryEditorTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
-    @Test fun boundaryDraftSurvivesRotationWithoutAWriteOrAnEnforcementClaim() {
+    @Test @Config(qualifiers = "w360dp-h780dp-port-mdpi")
+    fun boundaryDraftSurvivesRotationWithoutAWriteOrAnEnforcementClaim() {
         fun tap(label: String) = ui.onNodeWithText(label).performScrollTo().performClick()
         tap("Training boundaries")
         ui.onNodeWithText("Simulator only · no physical enforcement").assertIsDisplayed()
@@ -25,13 +29,17 @@ class TrainingBoundaryEditorTest {
         tap("Draft virtual wall")
         ui.onNodeWithText("Draft 2 · Training map A · map revision 1").assertExists()
         ui.onNodeWithText("Confirm add on Training map A").assertIsEnabled()
+        assertEquals(Configuration.ORIENTATION_PORTRAIT, ui.activity.resources.configuration.orientation)
+        RuntimeEnvironment.setQualifiers("w780dp-h360dp-land-mdpi")
         ui.activityRule.scenario.recreate()
+        assertEquals(Configuration.ORIENTATION_LANDSCAPE, ui.activity.resources.configuration.orientation)
         ui.onNodeWithText("Confirm add on Training map A").assertIsEnabled()
         ui.onNodeWithText("Training boundary requests: 0").assertExists()
         tap("Cancel confirmation")
         ui.onNodeWithText("Confirmed training boundaries: 1").assertExists()
         ui.onNodeWithText("Training boundary requests: 0").assertExists()
-        tap("Close training boundaries")
+        ui.onNodeWithText("Review draft").assertExists()
+        ui.onNodeWithText("Close training boundaries").assertIsDisplayed().assertIsEnabled().performClick()
         ui.onNodeWithText("Confirm add on Training map A").assertDoesNotExist()
     }
 }
