@@ -29,6 +29,7 @@ fun DiagnosticInspectorScreen(viewModel: DiagnosticInspectorViewModel, onBack: (
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DiagnosticInspectorScreen(
     summary: DiagnosticSummary,
@@ -60,7 +61,7 @@ internal fun DiagnosticInspectorScreen(
             }
             Text("Terminal reason", style = MaterialTheme.typography.labelMedium)
             Text(reason, Modifier.testTag("diagnostic_terminal_reason"), style = MaterialTheme.typography.headlineSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(enabled = !rejected, onClick = { rejected = copy(summary, false, label) != null },
                     modifier = Modifier.heightIn(min = 48.dp).testTag("btn_diagnostic_copy_summary")) {
                     Text("Copy summary")
