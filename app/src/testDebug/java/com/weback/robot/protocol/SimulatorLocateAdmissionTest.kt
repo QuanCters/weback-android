@@ -41,6 +41,25 @@ class SimulatorLocateAdmissionTest {
         }
     }
 
+    @Test fun lateAcceptanceCannotReopenAdmission() = checkLateReply(true)
+
+    @Test fun lateRejectionCannotReopenAdmission() = checkLateReply(false)
+
+    private fun checkLateReply(accepted: Boolean) {
+        trainingRobot().use { robot ->
+            val locate = requireNotNull(robot.locate)
+            val id = requireNotNull(locate.submit())
+            advance(250)
+            advance(5_000)
+            replies.single()(accepted)
+            assertEquals(LocateFeedback(id, LocateOutcome.UnknownOutcome), locate.feedback.value)
+            assertTrue(robot.commandSession.state.value.reserved)
+            assertNull(locate.submit())
+            advance(250)
+            assertEquals(listOf(id), writes)
+        }
+    }
+
     @Test fun correlatedRepliesChangeOnlyLocateFeedbackAndAnOldReplyCannotSettleANewRequest() {
         trainingRobot().use { robot ->
             val initial = robot.robotState.value
