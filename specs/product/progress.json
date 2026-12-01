@@ -454,6 +454,21 @@
           ],
           "result": "PASS",
           "scope": "Automated offline acceptance; additional signed cases in the independent review."
+        },
+        {
+          "requirement": "WB-005-REQ-04",
+          "validation_id": "WB-005-VAL-04",
+          "case": "com.weback.robot.ui.map.Ux001CompatibilityTest.signedSafetyRowsRetainTheirRegressionDetectors",
+          "variants": [
+            "debug"
+          ],
+          "oracle": "All ten signed detectors and symbols remain present. SAFE-08 requires the exact independently reviewed replay test bytes.",
+          "scope": "Regression detector integrity",
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-1422bfb-safe08.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-1422bfb-safe08-oracle.json"
+          ]
         }
       ],
       "blockers": [],
@@ -799,6 +814,16 @@
           "screenshot_review": "NOT_RUN",
           "real_talkback": "NOT_RUN",
           "physical_HIL": "NOT_RUN"
+        },
+        "safe08_replay_pin": {
+          "candidate": "1422bfbfde7ac94ea1aea587596c1e116f07ac7a",
+          "local_landing": "be67a1c280b9eaa253b8c1bd0a07be1afc6b3199",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-1422bfb-exact-review.md",
+          "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-844e1a1-failure.json",
+          "focused": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-1422bfb-safe08.json",
+          "mutation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-1422bfb-safe08-oracle.json",
+          "approved_blob": "ad89d9e7cffd4873479320a1ae54a31592a6856b",
+          "owner_decision": "Approve the exact SAFE-08 pin and rerun"
         }
       },
       "feature_start": "0d4b288b4e00ffd359e12ef23bec44c34fbfdada",
@@ -5253,6 +5278,11 @@
           "audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/protected-ef73014-qualified-audit.log",
           "criteria": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-ef73014-nested-criteria.json",
           "limitation": "Debug and Pilot timed out under the signed deadline. Local passed."
+        },
+        "844e1a1": {
+          "result": "FAIL",
+          "matrix": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-844e1a1-failure.json",
+          "limitation": "805 of 806 Debug tests passed. The remaining variants did not run on that invocation."
         }
       }
     }
@@ -6789,6 +6819,24 @@
       "candidate": "ddb2f50baa45bb0adb24444c9a003666cabfbe35",
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-ddb2f50-exact-review.md",
       "verifier_controls": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb003-ddb2f50-oracle-controls.json"
+    },
+    {
+      "id": "WB005-SAFE08-REPLAY-PIN",
+      "feature": "WB-005",
+      "requirement": "WB-005-REQ-04",
+      "root_cause": "The signed UX safety detector still compared the approved replay clock repair with the pre-repair bytes.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "regression": [
+        "com.weback.robot.ui.map.Ux001CompatibilityTest.signedSafetyRowsRetainTheirRegressionDetectors"
+      ],
+      "candidate": "1422bfbfde7ac94ea1aea587596c1e116f07ac7a",
+      "local_landing": "be67a1c280b9eaa253b8c1bd0a07be1afc6b3199",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-1422bfb-exact-review.md",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-844e1a1-failure.json",
+      "focused": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-1422bfb-safe08.json",
+      "mutation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-1422bfb-safe08-oracle.json",
+      "approved_blob": "ad89d9e7cffd4873479320a1ae54a31592a6856b",
+      "owner_decision": "Approve the exact SAFE-08 pin and rerun"
     }
   ],
   "approval_register": "approval-register.md",
