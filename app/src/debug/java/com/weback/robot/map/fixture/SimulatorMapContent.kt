@@ -32,10 +32,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-private fun trainingMap(): RegionMap {
-    val scope = SyntheticMapScope("training", "v1", "A", 8, 8, RasterPoint(0.0, 0.0), 1)
+private fun trainingMap(calibrated: Boolean, generation: Long): RegionMap {
+    val id = if (calibrated) "A" else "B"
+    val scope = SyntheticMapScope("training", "v1", id, 8, 8, RasterPoint(0.0, 0.0), generation)
+    if (!calibrated) return RegionMap("Training map B", scope, null, supportsSpot = true, supportsZone = true)
     val calibration = SyntheticCalibration.fit(scope, listOf(
         Landmark(RasterPoint(0.0, 0.0), CentimetrePoint(0.0, 7.0)),
         Landmark(RasterPoint(4.0, 0.0), CentimetrePoint(4.0, 7.0)),
@@ -45,13 +48,23 @@ private fun trainingMap(): RegionMap {
 }
 
 private class TrainingRegionSession(admission: SimulatorCommandSession, lifetime: Job) {
-    val map = trainingMap()
+    var map by mutableStateOf(trainingMap(calibrated = true, generation = 1))
+        private set
     private val scope = CoroutineScope(lifetime + Dispatchers.Main.immediate)
     var writes by mutableIntStateOf(0)
         private set
     var readback by mutableStateOf<RegionRequest?>(null)
         private set
     val editor = SyntheticRegionEditor(map, admission, scope, ::submit)
+
+    fun switchMap() {
+        val outcome = editor.state.value.outcome
+        if (!scope.isActive || outcome == RegionOutcome.Pending || outcome == RegionOutcome.Uncertain) return
+        val next = trainingMap(map.calibration == null, map.scope.generation + 1)
+        editor.bind(next)
+        readback = null
+        map = next
+    }
 
     private fun submit(request: RegionRequest) {
         writes++
@@ -123,6 +136,15 @@ private fun RegionDialog(transport: SimulatorRobotTransport, fixture: TrainingRe
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text("Target: ${fixture.map.target}")
+                if (fixture.map.calibration == null) Text("Calibration unavailable")
+                TextButton(enabled = editing, onClick = {
+                    if (visible && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                        first = null
+                        fixture.switchMap()
+                    }
+                }) {
+                    Text(if (fixture.map.calibration == null) "Use calibrated training map" else "Use uncalibrated training map")
+                }
                 Row {
                     TextButton(onClick = { clear(); zone = false }, enabled = editing) { Text("Spot") }
                     TextButton(onClick = { clear(); zone = true }, enabled = editing) { Text("Rectangle") }
