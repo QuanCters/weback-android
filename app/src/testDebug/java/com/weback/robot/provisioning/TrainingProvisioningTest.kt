@@ -135,4 +135,38 @@ class TrainingProvisioningTest {
         assertFalse(wizard.state.value.toString().contains("fixture-pass-31"))
         assertTrue(secret.all { it == '\u0000' })
     }
+
+    @Test fun inlineConfirmationCannotSettleATransferWhoseBeginFails() = runTest {
+        lateinit var wizard: TrainingProvisioning
+        var observedAfterReply: TrainingPhase? = null
+        val client = object : TrainingClient {
+            override val secure = true
+            override var network = "network-A"
+            var restores = 0
+
+            override fun begin(profile: TrainingProfile, frames: List<ByteArray>, confirmed: () -> Unit) {
+                assertEquals(TrainingProfile.Ble, profile)
+                assertArrayEquals("test".toByteArray(), frames.single().drop(2).toByteArray())
+                network = "network-B"
+                confirmed()
+                observedAfterReply = wizard.state.value.phase
+                throw IllegalStateException("fixture failure after inline reply")
+            }
+
+            override fun restore(previous: String) {
+                restores++
+                network = previous
+            }
+        }
+        wizard = TrainingProvisioning(this, client) {}
+        wizard.select(TrainingProfile.Ble)
+        wizard.permission(true)
+        wizard.confirm("test".toCharArray())
+        assertEquals(TrainingPhase.Transferring, observedAfterReply)
+        assertEquals(TrainingPhase.Failed, wizard.state.value.phase)
+        assertEquals(TrainingClientPhase.Idle, wizard.state.value.clientPhase)
+        assertEquals("network-A", wizard.state.value.network)
+        assertEquals("network-A", client.network)
+        assertEquals(1, client.restores)
+    }
 }
