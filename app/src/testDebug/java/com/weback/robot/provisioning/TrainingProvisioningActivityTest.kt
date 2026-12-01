@@ -82,10 +82,8 @@ class TrainingProvisioningActivityTest {
         }.toMap()
     }
 
-    @Test fun failureShowsFixedErrorAndPasswordIsAbsentFromSavedStateStorageAndDiagnostics() {
-        val client = FixtureClient(fails = true)
-        val initialFiles = privateFiles()
-        enterPassword(client)
+    @Test fun activityStateSavedWhilePasswordIsEnteredExcludesTheSecret() {
+        enterPassword(FixtureClient(fails = false))
         val saved = ui.runOnIdle {
             val state = Bundle()
             InstrumentationRegistry.getInstrumentation().callActivityOnSaveInstanceState(ui.activity, state)
@@ -101,6 +99,12 @@ class TrainingProvisioningActivityTest {
         val encodings = listOf(Charsets.UTF_8, Charsets.UTF_16LE, Charsets.UTF_16BE).map { saved.toString(it) }
         assertTrue(encodings.any { "saved-state-positive" in it })
         assertTrue(encodings.none { "fixture-pass-31" in it })
+    }
+
+    @Test fun failureShowsFixedErrorAndPasswordIsAbsentFromStorageAndDiagnostics() {
+        val client = FixtureClient(fails = true)
+        val initialFiles = privateFiles()
+        enterPassword(client)
         ui.onNodeWithText("Confirm training setup").performScrollTo().performClick()
         ui.onNodeWithText("Training setup failed").assertIsDisplayed()
         ui.onNodeWithText("Client phase: Idle").assertIsDisplayed()
