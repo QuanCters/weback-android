@@ -5308,10 +5308,20 @@
           "evidence": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-661a6a6-pilot-layout.json"
           ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "case": "MapPresentationResourcesTest; LocalMapTruthfulnessUiTest; Ux001AccessibilityTest; Ux001GestureTest; Ux001CompatibilityTest",
+          "oracle": "Signed English and raster semantics remain exact; resource and source checks; 4 focused and 29 neighboring Local cases passed."
+        },
+        {
+          "requirement": "WB-033-REQ-02",
+          "case": "PilotInventoryStatePresentationTest.mockInventoryStatesRenderWithoutStartingActions",
+          "oracle": "Offline mock injectable Idle, Loading, Empty and safe Error text; rendering does not invoke callbacks. Loaded selection has separate coverage."
         }
       ],
       "blockers": [],
-      "next_action": "Finish eight remaining inline map presentation strings with identical signed English text, then qualify the joined successor; independent remaining-scope audit in progress.",
+      "next_action": "Run joined four-variant successor verification and unchanged protected qualification; retain distinct human gates.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -5711,9 +5721,52 @@
           ],
           "inherited_owner": "01a22abb-3560-7e62-8681-b56df366be64",
           "joined_validation": "PENDING"
+        },
+        "map_presentation": {
+          "owner": "01a23282-ff29-7f13-93ca-81889f13372f",
+          "base": "df8fc09",
+          "branch": "fix/wb033-map-presentation-resources",
+          "worktree": ".worktrees/wb033-map-presentation-resources",
+          "allowed_paths": [
+            "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt",
+            "app/src/main/java/com/weback/robot/ui/map/MapCanvas.kt",
+            "app/src/main/res/values/map_presentation.xml",
+            "app/src/test/java/com/weback/robot/ui/map/MapPresentationResourcesTest.kt"
+          ],
+          "oracle": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/wb033-map-presentation-oracle.json",
+          "phase": "INTEGRATED",
+          "test_candidate": "7c3c9d4",
+          "candidate": "e6aa1d8",
+          "landing": "250a7211da6642ce2d5372a46be7c263e0fb1960",
+          "tree": "e1f1f6c806762c14915b838c39d6ceacc30c7b94",
+          "joined_validation": "PENDING",
+          "review": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/wb033-e6aa1d8-independent-review.txt",
+          "focused": [
+            "sessions/01a23282-ff29-7f13-93ca-81889f13372f/wb033-e6aa1d8-map-presentation-green.json",
+            "sessions/01a23282-ff29-7f13-93ca-81889f13372f/wb033-e6aa1d8-map-neighbors.json"
+          ],
+          "red": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/wb033-7c3c9d4-map-presentation-red.log"
+        },
+        "pilot_inventory_states": {
+          "owner": "01a23282-ff29-7f13-93ca-81889f13372f",
+          "base": "22795f1",
+          "branch": "test/wb033-pilot-inventory-states",
+          "worktree": ".worktrees/wb033-pilot-inventory-states",
+          "allowed_paths": [
+            "app/src/testCloudPilot/java/com/weback/robot/ui/pilot/PilotInventoryStatePresentationTest.kt"
+          ],
+          "oracle": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/wb033-pilot-inventory-state-oracle.txt",
+          "phase": "INTEGRATED",
+          "candidate": "053b194",
+          "landing": "d6f98b7f89a22a9c23d7121b4205255e2d759f1e",
+          "tree": "4d66afb93f8a8013154ee1d6a4f2c15f0f7eeca1",
+          "joined_validation": "PENDING",
+          "review": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/wb033-053b194-independent-review.txt",
+          "focused": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/wb033-053b194-pilot-inventory-states.json",
+          "scope_review": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/remaining-scope-independent-review.txt"
         }
       },
-      "integration_sha": "df8fc0908756f67f6e64f99367e83de7d189eade",
+      "integration_sha": "d6f98b7f89a22a9c23d7121b4205255e2d759f1e",
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f34eec4-guidance-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
     },
