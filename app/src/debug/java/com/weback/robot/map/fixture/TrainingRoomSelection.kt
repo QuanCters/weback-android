@@ -133,67 +133,76 @@ internal fun TrainingRoomsPanel(transport: SimulatorRobotTransport, currentMap: 
             val handle = transport.simulatorLifetime.invokeOnCompletion { editor.retire() }
             onDispose { handle.dispose(); editor.retire() }
         }
-        if (!open) return@key
-        var visible by remember { mutableStateOf(true) }
-        val lifecycle = LocalLifecycleOwner.current.lifecycle
-        val phase by lifecycle.currentStateFlow.collectAsState()
-        val robot by transport.robotState.collectAsStateWithLifecycle()
-        val admission by transport.commandSession.state.collectAsStateWithLifecycle()
-        fun active() = visible && transport.simulatorLifetime.isActive && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
-        fun close() {
-            if (visible) { visible = false; editor.cancel(); open = false }
-        }
-        DisposableEffect(editor) { onDispose { visible = false; editor.cancel() } }
-        val labels = mapOf("a" to stringResource(R.string.training_room_a), "b" to stringResource(R.string.training_room_b))
-        val draft = editor.preview
-        fun select(id: String, toggle: Boolean) {
-            if (!active()) return
-            val selected = editor.preview?.rooms.orEmpty()
-            val next = when {
-                id !in selected -> selected + id
-                toggle -> selected - id
-                else -> return
-            }
-            editor.select(map, next)
-        }
-        AlertDialog(onDismissRequest = ::close, title = { Text(stringResource(R.string.training_rooms)) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Text(stringResource(R.string.training_room_target, map.map.target, map.map.scope.generation))
-                    if (map.ids == null || !map.accepts(map.ids)) Text(stringResource(R.string.training_room_unavailable))
-                    else Row(Modifier.fillMaxWidth().testTag("training_room_regions").pointerInput(map) {
-                        detectDragGestures { change, _ ->
-                            change.consume()
-                            select(if (change.position.x < size.width / 2f) "a" else "b", toggle = false)
-                        }
-                    }) {
-                        for (id in map.ids) OutlinedButton(onClick = { select(id, toggle = true) }, modifier = Modifier.weight(1f)) {
-                            Text(labels.getValue(id))
-                        }
-                    }
-                    Text(stringResource(R.string.training_room_writes, editor.writes))
-                    val status = when (editor.outcome) {
-                        RegionOutcome.Editing -> null
-                        RegionOutcome.Pending -> R.string.training_room_pending
-                        RegionOutcome.Uncertain -> R.string.training_room_uncertain
-                        RegionOutcome.Confirmed -> R.string.training_room_confirmed
-                    }
-                    if (status != null) Text(stringResource(status))
-                    if (draft != null) TextButton(onClick = { if (active() && editor.preview === draft) editor.cancel() }) {
-                        Text(stringResource(R.string.training_room_cancel))
-                    }
-                }
-            },
-            confirmButton = {
-                if (draft != null) Button(enabled = phase.isAtLeast(Lifecycle.State.RESUMED) && !admission.reserved &&
-                    robot.hasCurrentStatus && ControlAvailability.from(robot, admission.command).canClean,
-                    onClick = { editor.confirm(draft) {
-                        val current = transport.robotState.value
-                        active() && current.hasCurrentStatus && ControlAvailability.from(current, transport.commandSession.state.value.command).canClean
-                    } }) {
-                    Text(stringResource(R.string.training_room_confirm, draft.rooms.joinToString { labels.getValue(it) }, map.map.target))
-                }
-            },
-            dismissButton = { TextButton(onClick = ::close) { Text(stringResource(R.string.training_room_close)) } })
+        if (open) TrainingRoomsDialog(transport, map, editor) { open = false }
     }
+}
+
+@Composable
+private fun TrainingRoomsDialog(
+    transport: SimulatorRobotTransport,
+    map: TrainingRoomMap,
+    editor: TrainingRoomSelection,
+    dismiss: () -> Unit
+) {
+    var visible by remember { mutableStateOf(true) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val phase by lifecycle.currentStateFlow.collectAsState()
+    val robot by transport.robotState.collectAsStateWithLifecycle()
+    val admission by transport.commandSession.state.collectAsStateWithLifecycle()
+    fun active() = visible && transport.simulatorLifetime.isActive && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+    fun close() {
+        if (visible) { visible = false; editor.cancel(); dismiss() }
+    }
+    DisposableEffect(editor) { onDispose { visible = false; editor.cancel() } }
+    val labels = mapOf("a" to stringResource(R.string.training_room_a), "b" to stringResource(R.string.training_room_b))
+    val draft = editor.preview
+    fun select(id: String, toggle: Boolean) {
+        if (!active()) return
+        val selected = editor.preview?.rooms.orEmpty()
+        val next = when {
+            id !in selected -> selected + id
+            toggle -> selected - id
+            else -> return
+        }
+        editor.select(map, next)
+    }
+    AlertDialog(onDismissRequest = ::close, title = { Text(stringResource(R.string.training_rooms)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.training_room_target, map.map.target, map.map.scope.generation))
+                if (map.ids == null || !map.accepts(map.ids)) Text(stringResource(R.string.training_room_unavailable))
+                else Row(Modifier.fillMaxWidth().testTag("training_room_regions").pointerInput(map) {
+                    detectDragGestures { change, _ ->
+                        change.consume()
+                        select(if (change.position.x < size.width / 2f) "a" else "b", toggle = false)
+                    }
+                }) {
+                    for (id in map.ids) OutlinedButton(onClick = { select(id, toggle = true) }, modifier = Modifier.weight(1f)) {
+                        Text(labels.getValue(id))
+                    }
+                }
+                Text(stringResource(R.string.training_room_writes, editor.writes))
+                val status = when (editor.outcome) {
+                    RegionOutcome.Editing -> null
+                    RegionOutcome.Pending -> R.string.training_room_pending
+                    RegionOutcome.Uncertain -> R.string.training_room_uncertain
+                    RegionOutcome.Confirmed -> R.string.training_room_confirmed
+                }
+                if (status != null) Text(stringResource(status))
+                if (draft != null) TextButton(onClick = { if (active() && editor.preview === draft) editor.cancel() }) {
+                    Text(stringResource(R.string.training_room_cancel))
+                }
+            }
+        },
+        confirmButton = {
+            if (draft != null) Button(enabled = phase.isAtLeast(Lifecycle.State.RESUMED) && !admission.reserved &&
+                robot.hasCurrentStatus && ControlAvailability.from(robot, admission.command).canClean,
+                onClick = { editor.confirm(draft) {
+                    val current = transport.robotState.value
+                    active() && current.hasCurrentStatus && ControlAvailability.from(current, transport.commandSession.state.value.command).canClean
+                } }) {
+                Text(stringResource(R.string.training_room_confirm, draft.rooms.joinToString { labels.getValue(it) }, map.map.target))
+            }
+        },
+        dismissButton = { TextButton(onClick = ::close) { Text(stringResource(R.string.training_room_close)) } })
 }
