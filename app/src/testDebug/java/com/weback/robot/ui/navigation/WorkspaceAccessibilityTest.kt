@@ -1,6 +1,8 @@
 package com.weback.robot.ui.navigation
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -146,10 +148,11 @@ class WorkspaceAccessibilityTest {
         val h = maxOf(reference.size.height, layout.size.height)
         val expected = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         reference.multiParagraph.paint(androidx.compose.ui.graphics.Canvas(expected.asImageBitmap()), Color.White)
-        val actual = ui.runOnIdle {
+        val actual = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val backdrop = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        ui.runOnIdle {
             val host = (node.root as ViewRootForTest).view
-            Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { image ->
-                val canvas = android.graphics.Canvas(image)
+            for (canvas in listOf(Canvas(actual), LabelBackdropCanvas(backdrop, label))) {
                 canvas.translate(-origin.x, -origin.y)
                 host.draw(canvas)
             }
@@ -169,45 +172,48 @@ class WorkspaceAccessibilityTest {
         val background = surface.maxByOrNull { it.value }?.key
         val foreground = input.style.color
         assertTrue("$label needs a resolved foreground", foreground != Color.Unspecified)
-        fun localBackground(x: Int, y: Int): Int {
-            // A second paint can cover the descenders and the space beside them.
-            for (distance in 1 until w) {
-                for (column in listOf(x - distance, x + distance)) {
-                    if (column in 0 until layout.size.width && expected.getPixel(column, y) == 0) {
-                        return actual.getPixel(column, y)
-                    }
-                }
-            }
-            return requireNotNull(background)
-        }
-        // Native glyph antialiasing depends on the foreground and backing pixels.
-        // Repaint the independently measured literal onto its sampled backdrop.
-        val nativeReference = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        val backdropPixels = IntArray(w * h) { index ->
-            val x = index % w
-            val y = index / w
-            if (expected.getPixel(x, y) == 0) actual.getPixel(x, y) else localBackground(x, y)
-        }
-        nativeReference.setPixels(backdropPixels, 0, w, 0, 0, w, h)
+        // Capture the same coordinate with the label's native text draw omitted.
+        // Paints before and after the label, including an overlay, still execute.
+        val nativeReference = backdrop.copy(Bitmap.Config.ARGB_8888, true)
         reference.multiParagraph.paint(androidx.compose.ui.graphics.Canvas(nativeReference.asImageBitmap()), foreground)
         for (y in 0 until h) for (x in 0 until w) {
             if (android.graphics.Color.alpha(expected.getPixel(x, y)) >= 192) {
                 ink++
                 val observed = actual.getPixel(x, y)
                 assertTrue("$label missing ink at ($x,$y)", observed != background)
-                val backdrop = backdropPixels[y * w + x]
-                assertTrue("$label indistinguishable from local background at ($x,$y)", observed != backdrop)
+                val backing = backdrop.getPixel(x, y)
+                assertTrue("$label indistinguishable from local background at ($x,$y)", observed != backing)
                 val predicted = nativeReference.getPixel(x, y)
                 // Allow small integer rounding differences in native antialiasing.
                 for (shift in listOf(0, 8, 16, 24)) {
                     val difference = abs(((observed ushr shift) and 255) - ((predicted ushr shift) and 255))
                     assertTrue("$label ink at ($x,$y): actual=${observed.toUInt().toString(16)}, " +
-                        "expected=${predicted.toUInt().toString(16)}, background=${backdrop.toUInt().toString(16)}",
+                        "expected=${predicted.toUInt().toString(16)}, background=${backing.toUInt().toString(16)}",
                         difference <= 8)
                 }
             }
         }
         assertTrue("$label has no reference ink", ink > 0)
+    }
+
+    private class LabelBackdropCanvas(bitmap: Bitmap, private val label: String) : Canvas(bitmap) {
+        override fun drawText(text: String, x: Float, y: Float, paint: Paint) {
+            if (text !in label) super.drawText(text, x, y, paint)
+        }
+
+        override fun drawTextRun(text: CharSequence, start: Int, end: Int, contextStart: Int,
+                                 contextEnd: Int, x: Float, y: Float, isRtl: Boolean, paint: Paint) {
+            if (text.subSequence(start, end) !in label) {
+                super.drawTextRun(text, start, end, contextStart, contextEnd, x, y, isRtl, paint)
+            }
+        }
+
+        override fun drawTextRun(text: CharArray, index: Int, count: Int, contextIndex: Int,
+                                 contextCount: Int, x: Float, y: Float, isRtl: Boolean, paint: Paint) {
+            if (String(text, index, count) !in label) {
+                super.drawTextRun(text, index, count, contextIndex, contextCount, x, y, isRtl, paint)
+            }
+        }
     }
 
     @Test fun visibilityOracleRejectsTruncationPaintClipsAndViewportEdges() {
