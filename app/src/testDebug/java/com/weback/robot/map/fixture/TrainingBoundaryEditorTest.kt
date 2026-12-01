@@ -47,6 +47,25 @@ class TrainingBoundaryEditorTest {
 
     private val startXPlus get() = ui.onAllNodesWithText("X+")[0]
 
+    @Test fun savedEntryCannotReopenTheDialogDuringDismissal() {
+        val entry = ui.onNodeWithText("Training boundaries")
+        val close = ui.onNodeWithText("Close training boundaries")
+        val oldEntry = savedAction(entry)
+        entry.performScrollTo().performClick()
+        val dismiss = savedAction(close)
+        ui.runOnIdle {
+            dismiss()
+            oldEntry()
+        }
+        close.assertDoesNotExist()
+        assertFalse(admission.state.value.reserved)
+        entry.performScrollTo().performClick()
+        ui.onNodeWithText("Training boundary requests: 0").assertExists()
+        close.assertIsEnabled().performClick()
+        close.assertDoesNotExist()
+        assertFalse(admission.state.value.reserved)
+    }
+
     private fun assertDraftCells(start: String) {
         ui.onNodeWithText(start).assertExists()
         ui.onNodeWithText("End cell (4,4)").assertExists()
