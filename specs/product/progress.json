@@ -5321,7 +5321,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Run joined four-variant successor verification and unchanged protected qualification; retain distinct human gates.",
+      "next_action": "Resolve Vietnamese resource coverage against signed map localization boundary; requalify the actual successor. Preserve English, safety meaning and protected gates.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -5764,11 +5764,17 @@
           "review": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/wb033-053b194-independent-review.txt",
           "focused": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/wb033-053b194-pilot-inventory-states.json",
           "scope_review": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/remaining-scope-independent-review.txt"
+        },
+        "f474272_joined": {
+          "candidate": "f474272556dd167f480967d4a50ab39820d86e3a",
+          "matrix": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/integrated-f474272.json",
+          "apks": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/integrated-f474272-retained-apks/subjects.json",
+          "scope_audit": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/wb033-lint-scope-audit.txt"
         }
       },
       "integration_sha": "d6f98b7f89a22a9c23d7121b4205255e2d759f1e",
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f34eec4-guidance-review.md",
-      "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
+      "integrated_verification": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/integrated-f474272.json"
     },
     {
       "id": "WB-034",
@@ -5817,9 +5823,10 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "WB035-PROTECTED-UNIT-DEADLINE"
+        "WB035-PROTECTED-UNIT-DEADLINE",
+        "WB035-PROTECTED-LINT-FAILURE"
       ],
-      "next_action": "Complete WB-033, run the signed protected checks on the actual successor using this runner and record each timeout as an assurance blocker.",
+      "next_action": "Resolve approved localization boundary and protected lint failure; requalify actual successor under unchanged checks and deadlines.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -5955,6 +5962,16 @@
           "protected_audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/protected-8f29fe4-audit.log",
           "protected_apk_subjects": "sessions/01a22abb-3560-7e62-8681-b56df366be64/protected-8f29fe4-retained-apks/subjects.json",
           "matrix": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
+        },
+        "f474272": {
+          "candidate": "f474272556dd167f480967d4a50ab39820d86e3a",
+          "matrix": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/integrated-f474272.json",
+          "protected_report": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/protected-candidate-runs/protected-f474272-retry1/report.json",
+          "audit": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/protected-f474272-retry1-audit.log",
+          "retained_apks": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/protected-f474272-retry1-retained-apks/subjects.json",
+          "full_debug_lint": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/protected-f474272-retry1-debug-lint-full.txt",
+          "interrupted_log": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/protected-f474272.log",
+          "result": "FAIL: Debug lint MissingTranslation; Debug, Pilot and Local unit tests and Pilot lint timeout under unchanged deadlines."
         }
       }
     }
