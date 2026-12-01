@@ -26,10 +26,16 @@ import java.util.concurrent.TimeUnit
 import kotlin.coroutines.coroutineContext
 import com.weback.robot.security.useSessionResponse
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -70,12 +76,26 @@ class OkHttpDeviceInventoryGateway(
             @SerialName("thing_list") val thingList: List<ThingDto>? = null
         )
 
+        // Only an omitted key uses the default. Every present value goes through
+        // the same streaming Boolean decoder as the original inventory contract.
+        @Serializable(with = ReportedAdmin.Serializer::class)
+        data class ReportedAdmin(val value: Boolean?) {
+            object Serializer : KSerializer<ReportedAdmin> {
+                override val descriptor = Boolean.serializer().descriptor
+                override fun deserialize(decoder: Decoder) = ReportedAdmin(decoder.decodeBoolean())
+                override fun serialize(encoder: Encoder, value: ReportedAdmin) =
+                    encoder.encodeBoolean(requireNotNull(value.value))
+            }
+        }
+
+        @OptIn(ExperimentalSerializationApi::class)
         @Serializable
         data class ThingDto(
             @SerialName("thing_name") val thingName: String? = null,
             @SerialName("sub_type") val subType: String? = null,
             @SerialName("thing_nickname") val thingNickname: String? = null,
-            @SerialName("is_admin") val isAdmin: Boolean = false,
+            @EncodeDefault(EncodeDefault.Mode.NEVER)
+            @SerialName("is_admin") val isAdmin: ReportedAdmin = ReportedAdmin(null),
             @SerialName("brand_icon") val brandIcon: String? = null,
             @SerialName("thing_status") val thingStatus: ThingStatusDto? = null
         )
@@ -228,7 +248,7 @@ class OkHttpDeviceInventoryGateway(
                     thingName = thingName,
                     subType = subType,
                     nickname = nickname,
-                    isAdmin = dto.isAdmin,
+                    isAdmin = dto.isAdmin.value,
                     brandIcon = dto.brandIcon,
                     capability = capability,
                     initialState = initialState,

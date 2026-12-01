@@ -722,7 +722,11 @@ fun PilotReadinessSheet(
                     Text("Authorized Target Robot (Read-Only Inventory, Zero WS)", fontWeight = FontWeight.Medium)
                     Text("${targetSummary.nickname} [${targetSummary.thingNameRedacted}]", fontWeight = FontWeight.SemiBold)
                     Text(
-                        "subType=${targetSummary.normalizedSubType} | admin=${targetSummary.isAdmin} | ${targetSummary.compatibility.name}",
+                        stringResource(
+                            R.string.pilot_inventory_metadata, targetSummary.normalizedSubType,
+                            targetSummary.isAdmin?.toString() ?: stringResource(R.string.pilot_inventory_role_unknown),
+                            targetSummary.compatibility.name
+                        ),
                         style = MaterialTheme.typography.bodySmall
                     )
                     Text("Historical cloud inventory snapshot · Device update time unknown")
@@ -795,7 +799,11 @@ fun PilotReadinessSheet(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text("$displayNickname [$redactedTag]", fontWeight = FontWeight.SemiBold)
                                     Text(
-                                        "subType=${item.capability.normalizedSubType} | admin=${item.isAdmin} | ${item.capability.compatibility.name}",
+                                        stringResource(
+                                            R.string.pilot_inventory_metadata, item.capability.normalizedSubType,
+                                            item.isAdmin?.toString() ?: stringResource(R.string.pilot_inventory_role_unknown),
+                                            item.capability.compatibility.name
+                                        ),
                                         style = MaterialTheme.typography.bodySmall
                                     )
                                 }
