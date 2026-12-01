@@ -24,7 +24,20 @@
       "id": "WB-033-REQ-04",
       "validation_id": "WB-033-VAL-04",
       "result": "NOT_RUN",
-      "test_case": null
+      "test_case": "WorkspaceAccessibilityTest, DiagnosticInspectorLayoutMatrixTest, InspectorActivityContrastTest and DiagnosticInspectorScreenTest",
+      "defect_evidence": {
+        "behavioral_red": "b1c947c compactPortraitWithEnlargedText: Export details reference ink outside the text box at (2,314)",
+        "neighbor_red": "cf5f390: no displayed history viewport in six enlarged layouts. Six other flags measured paint bounds.",
+        "repair": "Wrap actions to their natural widths. Measure notice height against the space left by pinned controls and footer. Use Compose input bounds for target sizing and independent native text geometry for containment.",
+        "owner_decision": "QuanCters approved adaptive notice placement and input-bounds measurement on 2026-12-01. Both complete notices move together when pinning them would leave less than one 48 dp body target.",
+        "scope": "320, 360, 412 dp short side in both orientations at 1.0, 1.5, 2.0 font scales. Refer to the integration tracker for exact-candidate verification and reviews.",
+        "review_hold": "76f0078 passed its focused suites. Exact review reproduced low Activity contrast, stale-export feedback displacing history, and erased foreground pixels passing the verifier.",
+        "review_red": "f5cfb43 Debug reproduced all four review regressions. 7f62ba3 retained six false negatives on native antialiasing and a clipped long rotation case.",
+        "rotation": "2ae29f7 passed 33 Debug inspector tests including long reasons at 1.0, 1.5 and 2.0 after rotation. Actions and terminal facts stay pinned. Feedback is reachable in history.",
+        "ink": "Owner approved painting independently laid-out reference glyphs with native foreground compositing over sampled local backgrounds. Compare channels at every high-opacity reference pixel. Preserve wrap, truncation, viewport, clipping, undersized-box and two-color erasure controls.",
+        "inverted_ink_red": "At a2c4fb8, whiteDescendersOnBlackMustSurviveANearWhiteOverlay accepted erased descenders. Require high-opacity ink to differ from its local backdrop in addition to matching the native reference.",
+        "stop_contrast_red": "At a2c4fb8, activeInspectorStopMeetsDayContrast measured 1.324:1. The transparent Stop row exposed the activity window. Paint the inspector route with the theme surface and verify the active action in both day and night modes."
+      }
     }
   ]
 }

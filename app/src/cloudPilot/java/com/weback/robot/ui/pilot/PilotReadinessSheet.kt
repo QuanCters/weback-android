@@ -254,6 +254,7 @@ fun PilotReadinessSheet(
         ) {
             Text(
                 text = "Read-Only Pilot Readiness",
+                modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleLarge
             )
             TextButton(
