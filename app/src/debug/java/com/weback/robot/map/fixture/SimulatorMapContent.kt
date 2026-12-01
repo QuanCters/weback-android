@@ -164,37 +164,44 @@ private fun RegionDialog(transport: SimulatorRobotTransport, fixture: TrainingRe
         title = { Text(stringResource(R.string.fixture_regions)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("Target: ${map.target}")
-                if (map.calibration == null) Text("Calibration unavailable")
+                Text(stringResource(R.string.fixture_region_target, map.target))
+                if (map.calibration == null) Text(stringResource(R.string.fixture_region_no_calibration))
                 TextButton(enabled = editing, onClick = {
                     if (canEdit()) fixture.switchMap(map, calibrated = map.calibration == null)
                 }) {
-                    Text(if (map.calibration == null) "Use calibrated training map" else "Use uncalibrated training map")
+                    Text(stringResource(if (map.calibration == null) R.string.fixture_region_use_calibrated else R.string.fixture_region_use_uncalibrated))
                 }
                 Row {
-                    TextButton(onClick = { if (canEdit()) { clear(); zone = false } }, enabled = editing) { Text("Spot") }
-                    TextButton(onClick = { if (canEdit()) { clear(); zone = true } }, enabled = editing) { Text("Rectangle") }
+                    TextButton(onClick = { if (canEdit()) { clear(); zone = false } }, enabled = editing) { Text(stringResource(R.string.fixture_region_spot)) }
+                    TextButton(onClick = { if (canEdit()) { clear(); zone = true } }, enabled = editing) { Text(stringResource(R.string.fixture_region_rectangle)) }
                 }
-                Text(if (!zone) "Select a spot" else if (first == null) "Select the first corner" else "Select the opposite corner")
+                val instruction = when {
+                    !zone -> R.string.fixture_region_select_spot
+                    first == null -> R.string.fixture_region_select_first
+                    else -> R.string.fixture_region_select_opposite
+                }
+                Text(stringResource(instruction))
                 RegionGrid(first, state.draft, ::choose)
                 when (val shape = state.draft) {
-                    is RegionDraft.Spot -> Text("Spot: ${shape.point.label()} px")
-                    is RegionDraft.Rectangle -> Text("Rectangle: ${shape.first.label()} to ${shape.last.label()} px")
+                    is RegionDraft.Spot -> Text(stringResource(R.string.fixture_region_spot_preview, shape.point.label()))
+                    is RegionDraft.Rectangle -> Text(stringResource(R.string.fixture_region_rectangle_preview, shape.first.label(), shape.last.label()))
                     null -> Unit
                 }
-                if (state.draft != null && editing && !state.valid) Text("Invalid region")
-                Text("Simulator writes: ${fixture.writes}")
+                if (state.draft != null && editing && !state.valid) Text(stringResource(R.string.fixture_region_invalid))
+                Text(stringResource(R.string.fixture_region_writes, fixture.writes))
                 when (state.outcome) {
-                    RegionOutcome.Pending -> Text("Waiting for fixture report")
-                    RegionOutcome.Uncertain -> Text("Outcome uncertain")
+                    RegionOutcome.Pending -> Text(stringResource(R.string.fixture_region_pending))
+                    RegionOutcome.Uncertain -> Text(stringResource(R.string.fixture_region_uncertain))
                     RegionOutcome.Confirmed -> fixture.readback?.let { request ->
-                        Text("Fixture report: " + request.pointsCm.joinToString(" to ") { "(${it.x}, ${it.y})" } + " cm")
+                        val separator = stringResource(R.string.fixture_region_point_separator)
+                        val coordinates = request.pointsCm.joinToString(separator) { "(${it.x}, ${it.y})" }
+                        Text(stringResource(R.string.fixture_region_report, coordinates))
                     }
                     RegionOutcome.Editing -> Unit
                 }
                 Row {
-                    TextButton(onClick = { if (canEdit()) { first = null; editor.undo() } }, enabled = editing) { Text("Undo") }
-                    TextButton(onClick = { if (canEdit()) clear() }, enabled = editing) { Text("Cancel draft") }
+                    TextButton(onClick = { if (canEdit()) { first = null; editor.undo() } }, enabled = editing) { Text(stringResource(R.string.fixture_region_undo)) }
+                    TextButton(onClick = { if (canEdit()) clear() }, enabled = editing) { Text(stringResource(R.string.fixture_region_cancel)) }
                 }
             }
         },
@@ -208,10 +215,10 @@ private fun RegionDialog(transport: SimulatorRobotTransport, fixture: TrainingRe
                     }
                 }, enabled = first == null && preview.valid && !session.reserved &&
                     phase.isAtLeast(Lifecycle.State.RESUMED) && transport.simulatorLifetime.isActive &&
-                    ControlAvailability.from(robot, session.command).canClean) { Text("Confirm region") }
+                    ControlAvailability.from(robot, session.command).canClean) { Text(stringResource(R.string.fixture_region_confirm)) }
             }
         },
-        dismissButton = { TextButton(onClick = ::dismiss) { Text("Close") } }
+        dismissButton = { TextButton(onClick = ::dismiss) { Text(stringResource(R.string.fixture_region_close)) } }
     )
 }
 
@@ -226,12 +233,18 @@ private fun RegionGrid(first: RasterPoint?, shape: RegionDraft?, choose: (Raster
         cursor = RasterPoint((cursor.x + x).coerceIn(0.0, 7.0), (cursor.y + y).coerceIn(0.0, 7.0))
         return true
     }
+    val description = stringResource(R.string.fixture_region_grid, cursor.label())
+    val moveLeft = stringResource(R.string.fixture_region_left)
+    val moveRight = stringResource(R.string.fixture_region_right)
+    val moveUp = stringResource(R.string.fixture_region_up)
+    val moveDown = stringResource(R.string.fixture_region_down)
+    val selectCell = stringResource(R.string.fixture_region_select)
     Canvas(Modifier.fillMaxWidth().aspectRatio(1f).testTag("fixture_region_grid").semantics {
-        contentDescription = "Training grid, 8 by 8, cursor ${cursor.label()}"
+        contentDescription = description
         customActions = listOf(
-            CustomAccessibilityAction("Move left") { move(-1, 0) }, CustomAccessibilityAction("Move right") { move(1, 0) },
-            CustomAccessibilityAction("Move up") { move(0, -1) }, CustomAccessibilityAction("Move down") { move(0, 1) },
-            CustomAccessibilityAction("Select cell") { select(cursor); true }
+            CustomAccessibilityAction(moveLeft) { move(-1, 0) }, CustomAccessibilityAction(moveRight) { move(1, 0) },
+            CustomAccessibilityAction(moveUp) { move(0, -1) }, CustomAccessibilityAction(moveDown) { move(0, 1) },
+            CustomAccessibilityAction(selectCell) { select(cursor); true }
         )
     }.pointerInput(Unit) {
         detectTapGestures { position ->
