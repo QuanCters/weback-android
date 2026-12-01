@@ -26,8 +26,10 @@ import kotlinx.coroutines.withContext
 internal fun TrainingObservationMap(lifetime: Job) = key(lifetime) {
     var active by remember { mutableStateOf(lifetime.isActive) }
     DisposableEffect(lifetime) {
-        val registration = lifetime.invokeOnCompletion { active = false }
-        onDispose { registration.dispose() }
+        // A child with no pending work observes cancellation even while sibling jobs unwind.
+        val viewer = Job(lifetime)
+        viewer.invokeOnCompletion { active = false }
+        onDispose { viewer.cancel() }
     }
     var open by remember { mutableStateOf(false) }
     OutlinedButton(enabled = active, onClick = { if (lifetime.isActive) open = !open }) {
