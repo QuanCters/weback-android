@@ -16,7 +16,8 @@ internal enum class FilterResetPhase { Ready, Pending, Confirmed, Uncertain }
 internal data class FilterCounter(
     val remaining: Int = 64,
     val phase: FilterResetPhase = FilterResetPhase.Ready,
-    val requests: Int = 0
+    val requests: Int = 0,
+    val closed: Boolean = false
 )
 
 /** In-process training counter. Only a matching post-write report changes the percentage. */
@@ -37,14 +38,14 @@ internal class TrainingFilterReset(
     private var draft: Review? = null
     private var pending: Long? = null
     private var deadline: Job? = null
-    private var closed = false
+    private var startedMs = 0L
 
     init {
         scope.coroutineContext[Job]?.invokeOnCompletion { close() }
     }
 
     @Synchronized fun review(): Review? {
-        if (!supported || closed || !scope.isActive || pending != null) return null
+        if (!supported || current.value.closed || !scope.isActive || pending != null) return null
         return Review().also { draft = it }
     }
 
@@ -53,17 +54,18 @@ internal class TrainingFilterReset(
     }
 
     @Synchronized fun confirm(review: Review) {
-        if (draft !== review || closed || !scope.isActive) return
+        if (draft !== review || current.value.closed || !scope.isActive) return
         draft = null
         val id = admission.reserve(this) ?: return
-        if (closed || !scope.isActive) {
+        if (current.value.closed || !scope.isActive) {
             admission.releaseReservation(this)
             return
         }
         pending = id
+        startedMs = clock.elapsedMs()
         current.value = current.value.copy(phase = FilterResetPhase.Pending, requests = current.value.requests + 1)
         deadline = scope.launch {
-            delay(5_000)
+            delay(TIMEOUT_MS)
             markUncertain(id)
         }
         try {
@@ -80,7 +82,11 @@ internal class TrainingFilterReset(
     }
 
     @Synchronized private fun settle(id: Long) {
-        if (closed || !scope.isActive || pending != id || current.value.phase != FilterResetPhase.Pending) return
+        if (current.value.closed || !scope.isActive || pending != id || current.value.phase != FilterResetPhase.Pending) return
+        if (clock.elapsedMs() - startedMs >= TIMEOUT_MS) {
+            markUncertain(id)
+            return
+        }
         pending = null
         deadline?.cancel()
         current.value = current.value.copy(remaining = 100, phase = FilterResetPhase.Confirmed)
@@ -88,11 +94,15 @@ internal class TrainingFilterReset(
     }
 
     @Synchronized fun close() {
-        closed = true
+        current.value = current.value.copy(closed = true)
         draft = null
         pending?.let { markUncertain(it) }
         pending = null
         deadline?.cancel()
         admission.releaseReservation(this)
+    }
+
+    private companion object {
+        const val TIMEOUT_MS = 5_000L
     }
 }

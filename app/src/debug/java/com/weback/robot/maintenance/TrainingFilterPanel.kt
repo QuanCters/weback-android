@@ -6,6 +6,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,16 +43,17 @@ internal fun TrainingFilterPanel(transport: SimulatorRobotTransport, available: 
     var review by remember(filter) { mutableStateOf<TrainingFilterReset.Review?>(null) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var mounted by remember(filter, lifecycle) { mutableStateOf(true) }
-    fun dismiss() {
-        review?.let(filter::cancel)
+    fun dismiss(token: TrainingFilterReset.Review?) {
+        if (token == null || review !== token) return
+        filter.cancel(token)
         review = null
     }
     DisposableEffect(filter, lifecycle) {
-        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_PAUSE) dismiss() }
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_PAUSE) dismiss(review) }
         lifecycle.addObserver(observer)
         onDispose {
             mounted = false
-            dismiss()
+            dismiss(review)
             lifecycle.removeObserver(observer)
         }
     }
@@ -64,16 +66,21 @@ internal fun TrainingFilterPanel(transport: SimulatorRobotTransport, available: 
         FilterResetPhase.Confirmed -> Text("Filter reset confirmed by simulator readback")
         FilterResetPhase.Ready -> Unit
     }
-    Button(enabled = available && transport.simulatorLifetime.isActive, onClick = {
+    Button(enabled = available && !counter.closed && transport.simulatorLifetime.isActive, onClick = {
         if (mounted && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) review = filter.review()
     }) { Text("Reset training filter") }
-    review?.let { token ->
-        AlertDialog(onDismissRequest = ::dismiss, title = { Text("Reset the training filter counter?") },
+    val token = review
+    if (token != null && !counter.closed) key(token) {
+        AlertDialog(
+            onDismissRequest = { dismiss(token) },
+            title = { Text("Reset the training filter counter?") },
             confirmButton = {
                 TextButton(enabled = available, onClick = {
                     if (mounted && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) filter.confirm(token)
-                    dismiss()
+                    dismiss(token)
                 }) { Text("Confirm reset") }
-            }, dismissButton = { TextButton(onClick = ::dismiss) { Text("Cancel") } })
+            },
+            dismissButton = { TextButton(onClick = { dismiss(token) }) { Text("Cancel") } }
+        )
     }
 }
