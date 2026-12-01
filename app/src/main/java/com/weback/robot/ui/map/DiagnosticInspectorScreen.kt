@@ -50,8 +50,11 @@ internal fun DiagnosticInspectorScreen(
     val reason = summary.terminalReason.name
 
     val listState = rememberLazyListState()
-    LaunchedEffect(rejected) {
-        if (rejected) listState.scrollToItem(0)
+    fun requestExport(details: Boolean) {
+        if (copy(summary, details, label) != null) {
+            rejected = true
+            listState.requestScrollToItem(0)
+        }
     }
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 12.dp)
@@ -77,29 +80,32 @@ internal fun DiagnosticInspectorScreen(
                 Column(Modifier.fillMaxSize()) {
                     Column(Modifier.fillMaxWidth().testTag("diagnostic_header")) {
                         Column(Modifier.fillMaxWidth().onSizeChanged { controlsHeight = it.height }) {
-                            val back: @Composable () -> Unit = { TextButton(onClick = onBack) { Text("Back to Map") } }
-                            val title: @Composable () -> Unit = { Text("Diagnostics", style = MaterialTheme.typography.titleLarge) }
+                            val back: @Composable () -> Unit = { TextButton(onClick = onBack) { Text(stringResource(R.string.diagnostic_back)) } }
+                            val title: @Composable () -> Unit = { Text(stringResource(R.string.diagnostic_title), style = MaterialTheme.typography.titleLarge) }
                             val facts: @Composable () -> Unit = {
+                                val description = stringResource(
+                                    R.string.diagnostic_spoken_summary, source, connection, reason,
+                                    summary.mapCount, summary.sessionGeneration
+                                )
                                 FlowRow(Modifier.fillMaxWidth().semantics {
-                                    contentDescription = "Diagnostics, $source, $connection, terminal reason $reason, " +
-                                        "${summary.mapCount} map frames, generation ${summary.sessionGeneration}"
+                                    contentDescription = description
                                 }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Text(source, Modifier.testTag("diagnostic_source_badge"))
                                     Text(connection, Modifier.testTag("diagnostic_state_label"))
                                 }
-                                Text("Terminal reason", style = MaterialTheme.typography.labelMedium)
+                                Text(stringResource(R.string.diagnostic_terminal_heading), style = MaterialTheme.typography.labelMedium)
                                 Text(reason, Modifier.testTag("diagnostic_terminal_reason"), style = MaterialTheme.typography.headlineSmall)
                             }
                             val copySummary: @Composable () -> Unit = {
-                                Button(enabled = !rejected, onClick = { rejected = copy(summary, false, label) != null },
+                                Button(enabled = !rejected, onClick = { requestExport(false) },
                                     modifier = Modifier.heightIn(min = 48.dp).testTag("btn_diagnostic_copy_summary")) {
-                                    Text("Copy summary")
+                                    Text(stringResource(R.string.diagnostic_copy_summary))
                                 }
                             }
                             val exportDetails: @Composable () -> Unit = {
-                                OutlinedButton(enabled = !rejected, onClick = { rejected = copy(summary, true, label) != null },
+                                OutlinedButton(enabled = !rejected, onClick = { requestExport(true) },
                                     modifier = Modifier.heightIn(min = 48.dp).testTag("btn_diagnostic_export_details")) {
-                                    Text("Export details")
+                                    Text(stringResource(R.string.diagnostic_export_details))
                                 }
                             }
                             if (useActionColumn) {
@@ -135,7 +141,7 @@ internal fun DiagnosticInspectorScreen(
                         }
                         if (!pinNotices) item(key = "notices") { notices() }
                         item(key = "fields") {
-                            Text("Classification", style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.diagnostic_classification), style = MaterialTheme.typography.titleMedium)
                             DiagnosticField("classification", "connection_state", connection)
                             DiagnosticField("classification", "terminal_reason", reason)
                             DiagnosticField("classification", "codec_error_code", summary.codecErrorCode.name)
@@ -143,24 +149,24 @@ internal fun DiagnosticInspectorScreen(
                             if (summary.streamErrorCode == LocalStreamFailureCode.IO_FAILURE) {
                                 Text(stringResource(R.string.diagnostic_io_notice), Modifier.testTag("diagnostic_io_failure_notice"))
                             }
-                            Text("Session", style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.diagnostic_session), style = MaterialTheme.typography.titleMedium)
                             DiagnosticField("session", "session_generation", summary.sessionGeneration.toString())
                             DiagnosticField("session", "session_elapsed_ms", summary.sessionElapsedMs.toString())
-                            Text("Frame counts (session-scoped)", style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.diagnostic_frame_counts), style = MaterialTheme.typography.titleMedium)
                             DiagnosticField("counters", "map_count", summary.mapCount.toString())
-                            DiagnosticField("counters", "aux_count", "${summary.auxCount} (opaque counts only)")
-                            DiagnosticField("counters", "traj_count", "${summary.trajCount} (opaque counts only)")
+                            DiagnosticField("counters", "aux_count", stringResource(R.string.diagnostic_opaque_count, summary.auxCount))
+                            DiagnosticField("counters", "traj_count", stringResource(R.string.diagnostic_opaque_count, summary.trajCount))
                             DiagnosticField("counters", "last_frame_width", summary.lastFrameWidth?.toString() ?: "NULL")
                             DiagnosticField("counters", "last_frame_height", summary.lastFrameHeight?.toString() ?: "NULL")
                             if (summary.connectionState == LocalMapConnectionState.IDLE) {
                                 Text(stringResource(R.string.diagnostic_reset_notice), Modifier.testTag("diagnostic_counter_reset_notice"))
                             }
-                            Text("Transition history", style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.diagnostic_history), style = MaterialTheme.typography.titleMedium)
                         }
                         items(history) { Text(it, style = MaterialTheme.typography.bodySmall) }
                         item {
                             OutlinedTextField(value = label, onValueChange = { label = it.take(64) },
-                                singleLine = true, label = { Text("Operator label (optional)") },
+                                singleLine = true, label = { Text(stringResource(R.string.diagnostic_operator_label)) },
                                 modifier = Modifier.fillMaxWidth().testTag("diagnostic_operator_label_input"))
                         }
                     }
