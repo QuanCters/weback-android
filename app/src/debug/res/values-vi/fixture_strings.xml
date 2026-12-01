@@ -54,7 +54,7 @@
     <string name="training_switch_observation_map">Đổi bản đồ huấn luyện</string>
     <string name="history_title">Lịch sử dọn dẹp</string>
     <string name="history_no_device">Chọn thiết bị để xem lịch sử.</string>
-    <string name="history_unavailable">Không có lịch sử dọn dẹp cho thiết bị này.</string>
+    <string name="history_unavailable">Không thể xem lịch sử dọn dẹp của thiết bị này.</string>
     <string name="history_open_sample">Xem lịch sử mẫu</string>
     <string name="history_source">Nguồn: dữ liệu mẫu trong bộ nhớ · Rô-bốt mẫu</string>
     <string name="history_empty">Trang này chưa có lượt dọn dẹp nào.</string>
@@ -115,7 +115,7 @@
     <string name="local_unsupported_btn_resume">Tiếp tục chạy rô-bốt — KHÔNG HỖ TRỢ</string>
     <string name="local_unsupported_btn_dock">Về đế sạc — KHÔNG HỖ TRỢ</string>
     <string name="local_unsupported_btn_locate">Định vị — KHÔNG HỖ TRỢ</string>
-    <string name="diagnostic_disclosure_text">Dữ liệu chẩn đoán chỉ nằm trong RAM và sẽ bị xóa khi tiến trình ứng dụng kết thúc. Ứng dụng không tải dữ liệu lên, không thu thập dữ liệu đo từ xa và không ghi gì ra đĩa. Ứng dụng không bao giờ ghi lại khung dữ liệu thô, hình ảnh bản đồ, địa chỉ IP, tên mạng Wi-Fi hoặc thông báo lỗi.</string>
+    <string name="diagnostic_disclosure_text">Dữ liệu chẩn đoán chỉ nằm trong RAM và sẽ bị xóa khi tiến trình ứng dụng kết thúc. Trình chẩn đoán không tải dữ liệu lên, không thu thập dữ liệu đo từ xa và không ghi gì ra đĩa. Trình chẩn đoán không bao giờ ghi lại khung dữ liệu thô, hình ảnh bản đồ, địa chỉ IP, tên mạng Wi-Fi hoặc thông báo lỗi.</string>
     <string name="diagnostic_clipboard_notice">Bản sao trên bảng nhớ tạm của hệ thống có thể còn tồn tại sau khi ứng dụng kết thúc và các ứng dụng khác có thể đọc được.</string>
     <string name="diagnostic_io_notice">IO_FAILURE không xác định nguyên nhân. Ở mức bảo vệ quyền riêng tư này, việc đóng kết nối từ xa, đóng kết nối cục bộ và lỗi đọc đều cho cùng một kết quả.</string>
     <string name="diagnostic_reset_notice">Các bộ đếm chỉ áp dụng cho phiên hiện tại và được đặt lại khi dừng. Hãy sao chép bản tóm tắt trước khi dừng phiên.</string>
