@@ -87,7 +87,9 @@ class DiagnosticInspectorLayoutMatrixTest(private val fontScale: Float) {
                 val layouts = mutableListOf<TextLayoutResult>()
                 field.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
                 val text = layouts.single()
-                assertTrue("clipped $tag", !text.hasVisualOverflow)
+                assertTrue("clipped $tag: layout=${text.size}, paragraph=${text.multiParagraph.width} x " +
+                    "${text.multiParagraph.height}, bounds=${field.fetchSemanticsNode().boundsInRoot}, " +
+                    "lines=${text.lineCount}, last=${text.getLineEnd(text.lineCount - 1)}", !text.hasVisualOverflow)
                 assertEquals(text.layoutInput.text.length, text.getLineEnd(text.lineCount - 1))
             }
             ui.onNodeWithTag("diagnostic_history_list").assertIsDisplayed().performScrollToNode(hasText(history.last()))
