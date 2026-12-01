@@ -4883,7 +4883,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "f9bc3b66e3b6ebd1fd8208d9ac22cd209ab3286e",
+      "candidate_sha": "5375bef12a1327a4a9bdc99a38c7e4ea5c40e6b9",
       "tests": [
         {
           "requirement": "WB-033-REQ-01",
@@ -5172,6 +5172,19 @@
           "result": "PASS",
           "evidence": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f9bc3b6-region-focused.json"
+          ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "com.weback.robot.schedule.LocalizedScheduleWeekdayTest.weekdayMenuReviewAndReadbackFollowTheDashboardLanguage",
+          "oracle": "All seven Vietnamese weekday options are available. Selecting Friday persists at 09:00 in the review, confirmed readback, and English dashboard.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-5375bef-weekday-focused.json"
           ]
         }
       ],
@@ -5462,10 +5475,30 @@
             "device_details_locale",
             "region_locale"
           ]
+        },
+        "weekday_locale": {
+          "candidate": "5375bef12a1327a4a9bdc99a38c7e4ea5c40e6b9",
+          "landing": "2daf781f3981a74cead7d3d997819b5af34810fc",
+          "focused": {
+            "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-5375bef-weekday-focused.json"
+          },
+          "red": {
+            "candidate": "cff349fb81e540efde725760780ff5ae977c4ed9",
+            "failed": 1,
+            "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-weekday-first-red-failed-xml/TEST-com.weback.robot.schedule.LocalizedScheduleWeekdayTest.xml"
+          },
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-5375bef-weekday-review.md",
+          "joined_validation": "PENDING",
+          "deadline_control": {
+            "revision": "8d11afaa23ee93bc7597a8b23e92e3d3b199a060",
+            "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-8d11afa-weekday-expiry-control-failed-xml/TEST-com.weback.robot.schedule.LocalizedScheduleWeekdayTest.xml",
+            "red_test_blob": "6b46eeb92f98043d2ace17bf49932244e23def04",
+            "reviewed_test_blob": "a13a4470a249ef623107f60298d2f561dbc7347c"
+          }
         }
       },
-      "integration_sha": "74dac72cc97760c70f33e5e0d86cebf1f49f32d6",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f9bc3b6-region-review.md",
+      "integration_sha": "2daf781f3981a74cead7d3d997819b5af34810fc",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-5375bef-weekday-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
     },
     {
@@ -7236,6 +7269,34 @@
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f9bc3b6-region-review.md",
       "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
+    },
+    {
+      "id": "WB033-WEEKDAY-LOCALE",
+      "feature": "WB-033",
+      "requirement": "WB-033-REQ-04",
+      "root_cause": "The schedule editor and readback displayed DayOfWeek enum names after a language switch. The original host test also used wall time across the weekly expiry boundary.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "regression": [
+        "com.weback.robot.schedule.LocalizedScheduleWeekdayTest.weekdayMenuReviewAndReadbackFollowTheDashboardLanguage"
+      ],
+      "candidate": "5375bef12a1327a4a9bdc99a38c7e4ea5c40e6b9",
+      "landing": "2daf781f3981a74cead7d3d997819b5af34810fc",
+      "focused": {
+        "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-5375bef-weekday-focused.json"
+      },
+      "red": {
+        "candidate": "cff349fb81e540efde725760780ff5ae977c4ed9",
+        "failed": 1,
+        "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-weekday-first-red-failed-xml/TEST-com.weback.robot.schedule.LocalizedScheduleWeekdayTest.xml"
+      },
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-5375bef-weekday-review.md",
+      "joined_validation": "PENDING",
+      "deadline_control": {
+        "revision": "8d11afaa23ee93bc7597a8b23e92e3d3b199a060",
+        "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-8d11afa-weekday-expiry-control-failed-xml/TEST-com.weback.robot.schedule.LocalizedScheduleWeekdayTest.xml",
+        "red_test_blob": "6b46eeb92f98043d2ace17bf49932244e23def04",
+        "reviewed_test_blob": "a13a4470a249ef623107f60298d2f561dbc7347c"
+      }
     }
   ],
   "approval_register": "approval-register.md",
