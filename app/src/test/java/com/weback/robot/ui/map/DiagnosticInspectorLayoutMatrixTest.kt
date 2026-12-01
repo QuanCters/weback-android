@@ -78,9 +78,10 @@ class DiagnosticInspectorLayoutMatrixTest(private val fontScale: Float) {
             assertTrue("$label clipped within action $box",
                 origin.x >= box.left - 0.5f && origin.x + layout.size.width <= box.right + 0.5f &&
                     origin.y >= box.top - 0.5f && origin.y + layout.size.height <= box.bottom + 0.5f)
-            assertTrue("$label touch target $box", box.width >= 48f && box.height >= 48f)
+            val touch = button.touchBoundsInRoot
+            assertTrue("$label input bounds $touch, painted bounds $box", touch.width >= 48f && touch.height >= 48f)
             for (line in 0 until layout.lineCount) assertTrue(!layout.isLineEllipsized(line))
-            box
+            touch
         }
         for (i in bounds.indices) for (j in 0 until i) {
             assertTrue("overlapping controls: ${labels[i]} and ${labels[j]}", !bounds[i].overlaps(bounds[j]))
