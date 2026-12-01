@@ -154,6 +154,14 @@ class WorkspaceAccessibilityTest {
                 host.draw(canvas)
             }
         }
+        if (label == "gyp") {
+            println("native mask ${w}x${h}: " + (0 until h).joinToString("/") { y ->
+                (0 until w).joinToString("") { x ->
+                    val a = android.graphics.Color.alpha(expected.getPixel(x, y))
+                    when { a >= 192 -> "X"; a > 0 -> "+"; else -> "." }
+                }
+            })
+        }
         val surface = HashMap<Int, Int>()
         var ink = 0
         for (y in 0 until h) for (x in 0 until w) {
@@ -319,6 +327,7 @@ class WorkspaceAccessibilityTest {
             val error = assertThrows(AssertionError::class.java) {
                 assertVisibleText(ui.onNodeWithTag("gradient_cover"), "gyp")
             }
+            println("Cover rejection: ${error.message}")
             assertTrue("Expected an ink failure, got ${error.message}",
                 error.message.orEmpty().contains("ink") || error.message.orEmpty().contains("background"))
         }
