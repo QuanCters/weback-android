@@ -8,8 +8,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -157,6 +159,7 @@ private fun TrainingRoomsDialog(
     val labels = mapOf("a" to stringResource(R.string.training_room_a), "b" to stringResource(R.string.training_room_b))
     val state by editor.state.collectAsStateWithLifecycle()
     val draft = state.preview
+    val direction = LocalLayoutDirection.current
     fun select(id: String, toggle: Boolean) {
         if (!active()) return
         val selected = editor.preview?.rooms.orEmpty()
@@ -172,10 +175,12 @@ private fun TrainingRoomsDialog(
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.training_room_target, map.map.target, map.map.scope.generation))
                 if (map.ids == null || !map.accepts(map.ids)) Text(stringResource(R.string.training_room_unavailable))
-                else Row(Modifier.fillMaxWidth().testTag("training_room_regions").pointerInput(map) {
+                else Row(Modifier.fillMaxWidth().testTag("training_room_regions").pointerInput(map, direction) {
                     detectDragGestures { change, _ ->
                         change.consume()
-                        select(if (change.position.x < size.width / 2f) "a" else "b", toggle = false)
+                        val onLeft = change.position.x < size.width / 2f
+                        val atStart = onLeft == (direction == LayoutDirection.Ltr)
+                        select(if (atStart) map.ids.first() else map.ids.last(), toggle = false)
                     }
                 }) {
                     for (id in map.ids) OutlinedButton(onClick = { select(id, toggle = true) }, modifier = Modifier.weight(1f)) {
@@ -190,8 +195,10 @@ private fun TrainingRoomsDialog(
                     RegionOutcome.Confirmed -> R.string.training_room_confirmed
                 }
                 if (status != null) Text(stringResource(status))
-                if (draft != null) TextButton(onClick = { if (active() && editor.preview === draft) editor.cancel() }) {
-                    Text(stringResource(R.string.training_room_cancel))
+                if (draft != null) key(draft) {
+                    TextButton(onClick = { if (active() && editor.preview === draft) editor.cancel() }) {
+                        Text(stringResource(R.string.training_room_cancel))
+                    }
                 }
             }
         },
