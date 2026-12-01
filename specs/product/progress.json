@@ -3421,19 +3421,75 @@
     },
     {
       "id": "WB-026",
-      "implementation": "RECONCILING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
-      "tests": [],
+      "candidate_sha": "b4984b7e20c17d3e580454a046246baa9d856895",
+      "tests": [
+        {
+          "requirement": "WB-026-REQ-01",
+          "validation_id": "WB-026-VAL-01",
+          "case": "com.weback.robot.map.fixture.TrainingBoundaryContractTest.rejectionTimeoutAndStaleReadbackPreserveOnlyThePreviousReport",
+          "oracle": "Only a current matching readback replaces the confirmed fixture boundaries.",
+          "scope": "Offline Debug fixture",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb026-consumed-entry.json"
+        },
+        {
+          "requirement": "WB-026-REQ-02",
+          "validation_id": "WB-026-VAL-02",
+          "case": "com.weback.robot.map.fixture.TrainingBoundaryContractTest.invalidGeometryMembershipUnitsAndRevisionNeverWrite",
+          "oracle": "Invalid geometry, count, membership, units or map revision produces zero requests.",
+          "scope": "Offline Debug fixture",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb026-consumed-entry.json"
+        },
+        {
+          "requirement": "WB-026-REQ-03",
+          "validation_id": "WB-026-VAL-03",
+          "case": "com.weback.robot.map.fixture.TrainingBoundaryEditorTest.boundaryDraftSurvivesRotationWithoutAWriteOrAnEnforcementClaim",
+          "oracle": "Rotation preserves the draft. The UI makes no enforcement claim and records zero requests.",
+          "scope": "Offline Debug fixture",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb026-consumed-entry.json"
+        },
+        {
+          "requirement": "WB-026-REQ-03",
+          "validation_id": "WB-026-VAL-03",
+          "case": "com.weback.robot.map.fixture.TrainingBoundaryContractTest.explicitAddUpdateAndRemoveWriteLiteralTargetCoordinatesOnceEach",
+          "oracle": "Explicit add, update and remove each write the independent literal coordinates once for the displayed target.",
+          "scope": "Offline Debug fixture",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb026-consumed-entry.json"
+        }
+      ],
       "blockers": [],
-      "next_action": "Implement the separately scoped synthetic fixture and negative controls from the criterion audit. Target protocol and physical authorization remain outstanding.",
-      "integration": "NOT_RUN",
+      "next_action": "Verify the joined candidate. Physical activation requires model-specific geometry, target identity, persistence and readback evidence, plus owner authorization.",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
-        "criteria_beac112": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-026-beac112-criteria.md"
-      }
+        "criteria_beac112": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb024-026-beac112-criteria.md",
+        "reviewed_offline_slice": {
+          "candidate": "b4984b7e20c17d3e580454a046246baa9d856895",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb026-consumed-entry.json",
+          "scope": "Focused Debug simulator. Joined four-variant validation pending."
+        }
+      },
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb026-b4984b7-exact-review.md",
+      "integration_sha": "a80853e9afa2a5fe3a4fdc8c0d7f0bf2cd8d9090"
     },
     {
       "id": "WB-027",
@@ -3648,7 +3704,7 @@
       "implementation": "BASIC_TEST_PASS",
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "28dd74b30775285c60dc71127c3dba2625017245",
+      "candidate_sha": "456dc2d98b0e7cbab5696e3b1aa8c080352a4dc0",
       "tests": [
         {
           "requirement": "WB-030-REQ-01",
@@ -3710,6 +3766,42 @@
           "result": "PASS",
           "tested_sha": "f7d26cb0094bc553bbcb003dbb2054c532aa8244",
           "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f7d26cb-rerun.json"
+        },
+        {
+          "requirement": "WB-030-REQ-02",
+          "validation_id": "WB-030-VAL-02",
+          "case": "com.weback.robot.ui.screens.DebugVietnameseResourcesTest.unavailableHistoryDoesNotClaimThereAreNoRuns",
+          "oracle": "Vietnamese copy distinguishes an unavailable history from an empty page.",
+          "scope": "Offline Debug fixture",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb030-scoped-vi.json"
+        },
+        {
+          "requirement": "WB-030-REQ-02",
+          "validation_id": "WB-030-VAL-02",
+          "case": "com.weback.robot.ui.screens.DebugVietnameseResourcesTest.privacyDisclosureNamesTheInspectorAsTheScopeOfItsGuarantees",
+          "oracle": "Vietnamese copy attributes the RAM, upload and storage guarantees to the inspector.",
+          "scope": "Offline Debug fixture",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb030-scoped-vi.json"
+        },
+        {
+          "requirement": "WB-030-REQ-02",
+          "validation_id": "WB-030-VAL-02",
+          "case": "com.weback.robot.ui.screens.DebugVietnameseResourcesTest.simulatorDetailsAndSafetyDisclosuresResolveInVietnamese",
+          "oracle": "Vietnamese Android resource lookups include simulator details and safety disclosures.",
+          "scope": "Offline Debug fixture",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb030-scoped-vi.json"
         }
       ],
       "blockers": [],
@@ -3717,8 +3809,8 @@
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "integration_sha": "f7d26cb0094bc553bbcb003dbb2054c532aa8244",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb030-28dd74b-language-review.md",
+      "integration_sha": "05537f7a58ad0594218f67d1c47dcfc6c3a769a3",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb030-456dc2d-exact-review.md",
       "validation": {
         "debug": 4,
         "pilot": 4,
@@ -3751,6 +3843,12 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb030-language-command-clock-Debug.json"
           ],
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f7d26cb-rerun.json"
+        },
+        "reviewed_offline_slice": {
+          "candidate": "456dc2d98b0e7cbab5696e3b1aa8c080352a4dc0",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb030-scoped-vi.json",
+          "scope": "Focused Debug simulator. Joined four-variant validation pending.",
+          "lint": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb030-scoped-vi-lint.xml"
         }
       },
       "combined_validation": {
@@ -5206,6 +5304,95 @@
       ],
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb031-44042a8-review.md",
       "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
+    },
+    {
+      "id": "WB026-RETIRED-SESSION-IDLING",
+      "feature": "WB-026",
+      "requirement": "WB-026-VAL-03",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "root_cause": "Retiring an editor left Compose work scheduled after the session ended.",
+      "regression": [
+        "com.weback.robot.map.fixture.TrainingBoundaryContractTest.retiringReviewedSessionLeavesComposeIdle"
+      ],
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb026-retirement-idle-red-failed-xml",
+      "candidate": "b4984b7e20c17d3e580454a046246baa9d856895",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb026-consumed-entry.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb026-b4984b7-exact-review.md"
+    },
+    {
+      "id": "WB026-RETAINED-REVIEW-ACTIONS",
+      "feature": "WB-026",
+      "requirement": "WB-026-VAL-03",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "root_cause": "Retained editor actions outlived their displayed report, confirmation or session registration.",
+      "regression": [
+        "com.weback.robot.map.fixture.TrainingBoundaryContractTest.rejectedRequestsRequireANewConfirmation",
+        "com.weback.robot.map.fixture.TrainingBoundaryContractTest.retiredEditorsReleaseTheirLifetimeRegistration",
+        "com.weback.robot.map.fixture.TrainingBoundaryEditorTest.changedShapeInvalidatesThePreviousConfirmation",
+        "com.weback.robot.map.fixture.TrainingBoundaryEditorTest.editActionFromAnOlderReportedRevisionCannotStartAnotherDraft",
+        "com.weback.robot.map.fixture.TrainingBoundaryEditorTest.reselectingTheSameWallAllowsExactlyOneFreshConfirmation",
+        "com.weback.robot.map.fixture.TrainingBoundaryEditorTest.reviewingAgainNeverRevivesTheCancelledConfirmation"
+      ],
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb026-review-actions-red-failed-xml",
+      "candidate": "b4984b7e20c17d3e580454a046246baa9d856895",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb026-consumed-entry.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb026-b4984b7-exact-review.md"
+    },
+    {
+      "id": "WB026-RETAINED-COORDINATES-ADD-REVIEW",
+      "feature": "WB-026",
+      "requirement": "WB-026-VAL-03",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "root_cause": "Saved coordinate, Add and Review callbacks could act on replacement state. Fresh identical selections also needed their own callback identity.",
+      "regression": [
+        "com.weback.robot.map.fixture.TrainingBoundaryEditorTest.freshNudgeMovesTheReselectedIdenticalWall",
+        "com.weback.robot.map.fixture.TrainingBoundaryEditorTest.savedAddCannotUseANewerFreeSlot",
+        "com.weback.robot.map.fixture.TrainingBoundaryEditorTest.savedNudgeCannotMoveTheReplacementZone",
+        "com.weback.robot.map.fixture.TrainingBoundaryEditorTest.savedReviewCannotReopenAfterASecondCancellation"
+      ],
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb026-callbacks-red-failed-xml",
+      "candidate": "b4984b7e20c17d3e580454a046246baa9d856895",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb026-consumed-entry.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb026-b4984b7-exact-review.md"
+    },
+    {
+      "id": "WB026-RETAINED-DIALOG-ENTRY",
+      "feature": "WB-026",
+      "requirement": "WB-026-VAL-03",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "root_cause": "A saved entry could reopen a dismissed dialog in the same UI turn.",
+      "regression": [
+        "com.weback.robot.map.fixture.TrainingBoundaryEditorTest.savedEntryCannotReopenTheDialogDuringDismissal"
+      ],
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb026-entry-dismissal-red-failed-xml",
+      "candidate": "b4984b7e20c17d3e580454a046246baa9d856895",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb026-consumed-entry.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb026-b4984b7-exact-review.md"
+    },
+    {
+      "id": "WB030-VI-DISCLOSURE-SCOPE",
+      "feature": "WB-030",
+      "requirement": "WB-030-VAL-02",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "root_cause": "Vietnamese resources described unavailable history as empty and attributed inspector privacy guarantees to the entire application.",
+      "regression": [
+        "com.weback.robot.ui.screens.DebugVietnameseResourcesTest.privacyDisclosureNamesTheInspectorAsTheScopeOfItsGuarantees",
+        "com.weback.robot.ui.screens.DebugVietnameseResourcesTest.unavailableHistoryDoesNotClaimThereAreNoRuns"
+      ],
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb030-vi-scope-red-failed-xml",
+      "candidate": "456dc2d98b0e7cbab5696e3b1aa8c080352a4dc0",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb030-scoped-vi.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb030-456dc2d-exact-review.md"
     }
   ],
   "approval_register": "approval-register.md",
