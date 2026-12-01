@@ -242,4 +242,19 @@ class WorkspaceAccessibilityTest {
             RuntimeEnvironment.setFontScale(previous)
         }
     }
+
+    @Test fun visibilityOracleRejectsNearWhitePaintOverDescenders() {
+        ActivityScenario.launch(ComponentActivity::class.java).use { activity ->
+            activity.onActivity { host -> host.setContent {
+                Text("gyp", Modifier.testTag("erased_descenders").background(Color.White).drawWithContent {
+                    drawContent()
+                    drawRect(Color(0xfffefefe), Offset(0f, size.height * 0.65f),
+                        Size(size.width, size.height * 0.35f))
+                }, color = Color.Black, fontSize = 22.sp)
+            } }
+            assertThrows(AssertionError::class.java) {
+                assertVisibleText(ui.onNodeWithTag("erased_descenders"), "gyp")
+            }
+        }
+    }
 }

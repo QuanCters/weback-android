@@ -171,4 +171,31 @@ class DiagnosticInspectorLayoutMatrixTest(private val fontScale: Float) {
         ui.onNodeWithText(labels.first()).performClick()
         assertEquals(listOf("summary", "details", "back"), taps)
     }
+
+    @Test @Config(qualifiers = "w640dp-h320dp-land-mdpi")
+    fun staleExportShowsRejectionAndStillAllowsHistoryScroll() {
+        val history = List(24) { "fixture event $it" }
+        val summary = DiagnosticSummary.from(LocalMapRepositoryState(
+            connectionState = LocalMapConnectionState.ERROR,
+            terminalReason = LocalMapTerminalReason.STREAM_IO_ERROR,
+            streamErrorCode = LocalStreamFailureCode.IO_FAILURE
+        ))
+        ui.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+                WeBackTheme(dynamicColor = false) {
+                    DiagnosticInspectorScreen(summary, history, {}) { _, _, _ ->
+                        DiagnosticExportRejection.STALE_GENERATION
+                    }
+                }
+            }
+        }
+        val list = ui.onNodeWithTag("diagnostic_history_list")
+        list.performScrollToNode(hasText(history.last()))
+        ui.onNodeWithTag("btn_diagnostic_export_details").performClick()
+        ui.onNodeWithTag("diagnostic_stale_generation_notice").assertIsDisplayed()
+        ui.onNodeWithTag("btn_diagnostic_copy_summary").assertIsNotEnabled()
+        list.assertIsDisplayed().performScrollToNode(hasText(history.last()))
+        ui.onNodeWithText(history.last()).assertIsDisplayed()
+        ui.onNodeWithText("Back to Map").assertIsDisplayed().assertHasClickAction()
+    }
 }
