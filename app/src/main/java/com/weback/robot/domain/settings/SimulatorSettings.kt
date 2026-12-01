@@ -14,7 +14,18 @@ enum class SimulatorSetting(val title: String) {
     SOUND("Sound")
 }
 
-data class SettingChoice(val key: Int, val label: String)
+data class SettingChoice(val key: Int, val label: String) {
+    internal companion object {
+        val Off = SettingChoice(0, "Off")
+        val On = SettingChoice(1, "On")
+        val Quiet = SettingChoice(4, "Quiet")
+        val Strong = SettingChoice(19, "Strong")
+        val Low = SettingChoice(7, "Low")
+        val High = SettingChoice(23, "High")
+        val Automatic = SettingChoice(SimulatorCleaningMode.AUTOMATIC.key, "Automatic")
+        val Spot = SettingChoice(SimulatorCleaningMode.SPOT.key, "Spot")
+    }
+}
 
 /** Synthetic device capabilities and initial tank observation for one transport lifetime. */
 data class SimulatorSettingsProfile(
@@ -22,7 +33,7 @@ data class SimulatorSettingsProfile(
     val supportsWater: Boolean = false,
     val tankPresent: Boolean? = null,
     val supportsModes: Boolean = true,
-    val spotLabel: String = "Spot",
+    val spotLabel: String = SettingChoice.Spot.label,
     val modeModel: SimulatorModeModel = SimulatorModeModel.STANDARD,
     val initialSoundEnabled: Boolean? = null
 ) {
@@ -36,19 +47,19 @@ data class SimulatorSettingsProfile(
 
     internal fun choices(setting: SimulatorSetting): List<SettingChoice> = when (setting) {
         SimulatorSetting.SOUND -> if (initialSoundEnabled != null) {
-            listOf(SettingChoice(0, "Off"), SettingChoice(1, "On"))
+            listOf(SettingChoice.Off, SettingChoice.On)
         } else emptyList()
         SimulatorSetting.SUCTION -> if (supportsSuction) {
-            listOf(SettingChoice(4, "Quiet"), SettingChoice(19, "Strong"))
+            listOf(SettingChoice.Quiet, SettingChoice.Strong)
         } else emptyList()
         SimulatorSetting.WATER -> if (supportsWater && tankPresent == true) {
-            listOf(SettingChoice(7, "Low"), SettingChoice(23, "High"))
+            listOf(SettingChoice.Low, SettingChoice.High)
         } else emptyList()
         SimulatorSetting.MODE -> modes.map { mode ->
-            SettingChoice(mode.key, when (mode) {
-                SimulatorCleaningMode.AUTOMATIC -> "Automatic"
-                SimulatorCleaningMode.SPOT -> spotLabel
-            })
+            when (mode) {
+                SimulatorCleaningMode.AUTOMATIC -> SettingChoice.Automatic
+                SimulatorCleaningMode.SPOT -> SettingChoice.Spot.copy(label = spotLabel)
+            }
         }
     }
 }
