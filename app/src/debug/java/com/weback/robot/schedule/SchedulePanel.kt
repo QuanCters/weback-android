@@ -17,13 +17,17 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import com.weback.robot.R
 
 @Composable
+private fun DayOfWeek.displayLabel() = stringArrayResource(R.array.schedule_weekdays)[value - 1]
+
+@Composable
 private fun Timing.label() = when (this) {
     is Countdown -> stringResource(R.string.schedule_countdown_label, minutes)
-    is Weekly -> stringResource(R.string.schedule_weekly_label, day, time)
+    is Weekly -> stringResource(R.string.schedule_weekly_label, day.displayLabel(), time)
 }
 
 private val displayTime = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss XXX").withZone(scheduleZone)
@@ -117,10 +121,10 @@ private fun ScheduleEditor(initial: Timing?, error: Boolean, cancel: () -> Unit,
                 }
                 if (countdown) OutlinedTextField(minutes, { minutes = it }, label = { Text(stringResource(R.string.schedule_minutes)) }, singleLine = true)
                 else {
-                    TextButton(onClick = { choosingDay = true }) { Text(day.name) }
+                    TextButton(onClick = { choosingDay = true }) { Text(day.displayLabel()) }
                     DropdownMenu(choosingDay, { choosingDay = false }) {
                         DayOfWeek.values().forEach {
-                            DropdownMenuItem(text = { Text(it.name) }, onClick = { day = it; choosingDay = false })
+                            DropdownMenuItem(text = { Text(it.displayLabel()) }, onClick = { day = it; choosingDay = false })
                         }
                     }
                     OutlinedTextField(time, { time = it }, label = { Text(stringResource(R.string.schedule_time)) }, singleLine = true)
