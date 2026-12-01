@@ -4,6 +4,11 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.weback.robot.MainActivity
+import com.weback.robot.domain.model.RobotState
+import com.weback.robot.protocol.SimulatorCommandSession
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -11,6 +16,16 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class TrainingRoomSelectionTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+
+    @Test fun draggingAcrossBothRoomsOnlyUpdatesThePreview() {
+        ui.onNodeWithText("Training rooms").performScrollTo().performClick()
+        ui.onNodeWithTag("training_room_regions").performTouchInput { swipeRight() }
+        ui.onNodeWithText("Confirm Room A, Room B on Training map A").assertIsEnabled()
+        ui.onNodeWithText("Training requests: 0").assertExists()
+        ui.onNodeWithText("Cancel selection").performClick()
+        ui.onNodeWithText("Training requests: 0").assertExists()
+        ui.onNodeWithText("Confirm Room A, Room B on Training map A").assertDoesNotExist()
+    }
 
     @Test fun cancelledPreviewNeverWritesAndConfirmationNamesTheTrainingTarget() {
         fun tap(text: String) = ui.onNodeWithText(text).performScrollTo().performClick()
@@ -23,5 +38,88 @@ class TrainingRoomSelectionTest {
         tap("Room B")
         tap("Confirm Room B on Training map A")
         ui.onNodeWithText("Training requests: 1").assertExists()
+    }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class TrainingRoomDispatchTest {
+    private val mapScope = SyntheticMapScope("training", "v1", "A", 8, 8, RasterPoint(0.0, 0.0), 7)
+    private fun landmark(x: Double, y: Double) = Landmark(RasterPoint(x, y), CentimetrePoint(x, y))
+    private val calibration = requireNotNull(SyntheticCalibration.fit(mapScope, listOf(
+        landmark(0.0, 0.0), landmark(4.0, 0.0), landmark(0.0, 4.0)
+    ), landmark(1.0, 3.0), 0.0))
+    private val initial = trainingRooms(RegionMap("Training map A", mapScope, calibration, true, true))
+
+    @Test fun invalidMembershipCalibrationRevisionAndEligibilityHaveZeroWrites() = runTest {
+        var source = initial
+        val admission = SimulatorCommandSession(RobotState())
+        val writes = mutableListOf<TrainingRoomRequest>()
+        val editor = TrainingRoomSelection(admission, backgroundScope, { source }) { request, _ -> writes.add(request) }
+        for (ids in listOf(emptyList(), listOf("a", "a"), listOf("missing"))) {
+            editor.select(initial, ids)
+            assertNull(editor.preview)
+        }
+        for (invalid in listOf(initial.copy(ids = null), initial.copy(ids = listOf("a", "a")),
+            initial.copy(map = initial.map.copy(calibration = null)))) {
+            source = invalid
+            editor.select(invalid, listOf("a"))
+            assertNull(editor.preview)
+        }
+        for (changed in listOf(initial.copy(ids = listOf("b")), initial.copy(map = initial.map.copy(target = "Other")),
+            initial.copy(map = initial.map.copy(scope = mapScope.copy(mapId = "B"))),
+            initial.copy(map = initial.map.copy(scope = mapScope.copy(generation = 8))))) {
+            source = initial
+            editor.select(initial, listOf("a"))
+            val shown = requireNotNull(editor.preview)
+            source = changed
+            editor.confirm(shown) { true }
+            assertFalse(admission.state.value.reserved)
+        }
+        source = initial
+        editor.select(initial, listOf("a"))
+        val shown = requireNotNull(editor.preview)
+        var checks = 0
+        editor.confirm(shown) { ++checks == 1 }
+        assertEquals(2, checks)
+        assertTrue(writes.isEmpty())
+        assertFalse(admission.state.value.reserved)
+        editor.cancel()
+        editor.confirm(shown) { true }
+        assertTrue(writes.isEmpty())
+    }
+
+    @Test fun onlyTheMatchingTrainingReadbackSettlesTheCurrentRequest() = runTest {
+        val admission = SimulatorCommandSession(RobotState())
+        val writes = mutableListOf<TrainingRoomRequest>()
+        lateinit var report: (TrainingRoomRequest) -> Unit
+        val editor = TrainingRoomSelection(admission, backgroundScope, { initial }) { request, callback ->
+            writes += request
+            report = callback
+        }
+        editor.select(initial, listOf("b", "a"))
+        val shown = requireNotNull(editor.preview)
+        editor.confirm(shown) { true }
+        editor.confirm(shown) { true }
+        val expected = TrainingRoomRequest(1, "Training map A", mapScope, listOf("b", "a"))
+        assertEquals(listOf(expected), writes)
+        report(expected.copy(rooms = listOf("a")))
+        report(expected.copy(scope = mapScope.copy(generation = 8)))
+        report(expected.copy(id = 2))
+        assertEquals(RegionOutcome.Pending, editor.outcome)
+        testScheduler.advanceTimeBy(5001)
+        assertEquals(RegionOutcome.Uncertain, editor.outcome)
+        assertTrue(admission.state.value.reserved)
+        report(expected)
+        assertEquals(RegionOutcome.Confirmed, editor.outcome)
+        assertFalse(admission.state.value.reserved)
+        editor.select(initial, listOf("a"))
+        editor.confirm(requireNotNull(editor.preview)) { true }
+        editor.retire()
+        report(writes.last())
+        editor.select(initial, listOf("a"))
+        assertNull(editor.preview)
+        assertEquals(RegionOutcome.Uncertain, editor.outcome)
+        assertEquals(2, writes.size)
+        assertFalse(admission.state.value.reserved)
     }
 }

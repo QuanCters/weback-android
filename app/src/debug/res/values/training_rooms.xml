@@ -1,0 +1,14 @@
+<resources>
+    <string name="training_rooms">Training rooms</string>
+    <string name="training_room_a">Room A</string>
+    <string name="training_room_b">Room B</string>
+    <string name="training_room_target">Simulator target: %1$s · revision %2$d</string>
+    <string name="training_room_confirm">Confirm %1$s on %2$s</string>
+    <string name="training_room_writes">Training requests: %1$d</string>
+    <string name="training_room_cancel">Cancel selection</string>
+    <string name="training_room_close">Close training rooms</string>
+    <string name="training_room_unavailable">Room selection unavailable for this training map</string>
+    <string name="training_room_pending">Awaiting training readback</string>
+    <string name="training_room_uncertain">Training outcome unknown</string>
+    <string name="training_room_confirmed">Training selection confirmed</string>
+</resources>

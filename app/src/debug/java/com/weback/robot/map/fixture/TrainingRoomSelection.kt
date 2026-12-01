@@ -1,0 +1,199 @@
+package com.weback.robot.map.fixture
+
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.weback.robot.R
+import com.weback.robot.domain.model.ControlAvailability
+import com.weback.robot.protocol.SimulatorCommandSession
+import com.weback.robot.protocol.SimulatorRobotTransport
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+/** The packaged 8 × 8 fixture has two vertical regions, each four cells wide. */
+internal data class TrainingRoomMap(val map: RegionMap, val ids: List<String>?) {
+    fun accepts(rooms: List<String>): Boolean {
+        val known = ids ?: return false
+        return map.target.isNotBlank() && map.calibration?.project(map.scope, map.scope.origin) != null &&
+            known.size == known.distinct().size && rooms.isNotEmpty() && rooms.size == rooms.distinct().size &&
+            rooms.all { it in known }
+    }
+}
+
+internal fun trainingRooms(map: RegionMap): TrainingRoomMap {
+    val scope = map.scope
+    val known = scope.model == "training" && scope.firmware == "v1" && scope.mapId == "A" &&
+        scope.width == 8 && scope.height == 8
+    return TrainingRoomMap(map, if (known) listOf("a", "b") else null)
+}
+
+internal data class RoomPreview(val source: TrainingRoomMap, val rooms: List<String>)
+internal data class TrainingRoomRequest(val id: Long, val target: String, val scope: SyntheticMapScope, val rooms: List<String>)
+
+internal class TrainingRoomSelection(
+    private val admission: SimulatorCommandSession,
+    private val scope: CoroutineScope,
+    private val source: () -> TrainingRoomMap,
+    private val write: (TrainingRoomRequest, (TrainingRoomRequest) -> Unit) -> Unit
+) {
+    var preview by mutableStateOf<RoomPreview?>(null)
+        private set
+    var outcome by mutableStateOf(RegionOutcome.Editing)
+        private set
+    var writes by mutableIntStateOf(0)
+        private set
+    private var pending: TrainingRoomRequest? = null
+    private var timer: Job? = null
+
+    private var retired = false
+
+    @Synchronized fun select(map: TrainingRoomMap, rooms: List<String>) {
+        if (retired || !scope.isActive || pending != null || map != source()) return
+        preview = if (map.accepts(rooms)) RoomPreview(map, rooms.toList()) else null
+        outcome = RegionOutcome.Editing
+    }
+
+    @Synchronized fun cancel() { preview = null }
+
+    @Synchronized fun confirm(shown: RoomPreview, eligible: () -> Boolean) {
+        fun current() = eligible() && !retired && scope.isActive && preview === shown && pending == null &&
+            source().let { it == shown.source && it.accepts(shown.rooms) }
+        if (!current()) return
+        val id = admission.reserve(this) ?: return
+        if (!current()) {
+            admission.releaseReservation(this)
+            return
+        }
+        val map = shown.source.map
+        val request = TrainingRoomRequest(id, map.target, map.scope, shown.rooms)
+        preview = null
+        pending = request
+        outcome = RegionOutcome.Pending
+        writes++
+        timer = scope.launch {
+            delay(5_000)
+            synchronized(this@TrainingRoomSelection) {
+                if (pending === request) outcome = RegionOutcome.Uncertain
+            }
+        }
+        write(request, ::report)
+    }
+
+    @Synchronized private fun report(report: TrainingRoomRequest) {
+        val map = source()
+        if (!scope.isActive || pending != report || report.scope != map.map.scope ||
+            report.target != map.map.target || !map.accepts(report.rooms)) return
+        pending = null
+        timer?.cancel()
+        admission.releaseReservation(this)
+        outcome = RegionOutcome.Confirmed
+    }
+
+    @Synchronized fun retire() {
+        retired = true
+        if (pending != null) outcome = RegionOutcome.Uncertain
+        preview = null
+        pending = null
+        timer?.cancel()
+        admission.releaseReservation(this)
+    }
+}
+
+@Composable
+internal fun TrainingRoomsPanel(transport: SimulatorRobotTransport, currentMap: () -> RegionMap) {
+    var open by remember(transport) { mutableStateOf(false) }
+    OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.training_rooms)) }
+    val map = trainingRooms(currentMap())
+    key(transport, map) {
+        val editor = remember {
+            val scope = CoroutineScope(transport.simulatorLifetime + Dispatchers.Main.immediate)
+            TrainingRoomSelection(transport.commandSession, scope, { trainingRooms(currentMap()) }) { request, report ->
+                scope.launch {
+                    delay(250)
+                    val current = trainingRooms(currentMap())
+                    if (current.map.scope == request.scope && current.accepts(request.rooms)) report(request)
+                }
+            }
+        }
+        DisposableEffect(editor) {
+            val handle = transport.simulatorLifetime.invokeOnCompletion { editor.retire() }
+            onDispose { handle.dispose(); editor.retire() }
+        }
+        if (!open) return@key
+        var visible by remember { mutableStateOf(true) }
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
+        val phase by lifecycle.currentStateFlow.collectAsState()
+        val robot by transport.robotState.collectAsStateWithLifecycle()
+        val admission by transport.commandSession.state.collectAsStateWithLifecycle()
+        fun active() = visible && transport.simulatorLifetime.isActive && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+        fun close() {
+            if (visible) { visible = false; editor.cancel(); open = false }
+        }
+        DisposableEffect(editor) { onDispose { visible = false; editor.cancel() } }
+        val labels = mapOf("a" to stringResource(R.string.training_room_a), "b" to stringResource(R.string.training_room_b))
+        val draft = editor.preview
+        fun select(id: String, toggle: Boolean) {
+            if (!active()) return
+            val selected = editor.preview?.rooms.orEmpty()
+            val next = when {
+                id !in selected -> selected + id
+                toggle -> selected - id
+                else -> return
+            }
+            editor.select(map, next)
+        }
+        AlertDialog(onDismissRequest = ::close, title = { Text(stringResource(R.string.training_rooms)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(stringResource(R.string.training_room_target, map.map.target, map.map.scope.generation))
+                    if (map.ids == null || !map.accepts(map.ids)) Text(stringResource(R.string.training_room_unavailable))
+                    else Row(Modifier.fillMaxWidth().testTag("training_room_regions").pointerInput(map) {
+                        detectDragGestures { change, _ ->
+                            change.consume()
+                            select(if (change.position.x < size.width / 2f) "a" else "b", toggle = false)
+                        }
+                    }) {
+                        for (id in map.ids) OutlinedButton(onClick = { select(id, toggle = true) }, modifier = Modifier.weight(1f)) {
+                            Text(labels.getValue(id))
+                        }
+                    }
+                    Text(stringResource(R.string.training_room_writes, editor.writes))
+                    val status = when (editor.outcome) {
+                        RegionOutcome.Editing -> null
+                        RegionOutcome.Pending -> R.string.training_room_pending
+                        RegionOutcome.Uncertain -> R.string.training_room_uncertain
+                        RegionOutcome.Confirmed -> R.string.training_room_confirmed
+                    }
+                    if (status != null) Text(stringResource(status))
+                    if (draft != null) TextButton(onClick = { if (active() && editor.preview === draft) editor.cancel() }) {
+                        Text(stringResource(R.string.training_room_cancel))
+                    }
+                }
+            },
+            confirmButton = {
+                if (draft != null) Button(enabled = phase.isAtLeast(Lifecycle.State.RESUMED) && !admission.reserved &&
+                    robot.hasCurrentStatus && ControlAvailability.from(robot, admission.command).canClean,
+                    onClick = { editor.confirm(draft) {
+                        val current = transport.robotState.value
+                        active() && current.hasCurrentStatus && ControlAvailability.from(current, transport.commandSession.state.value.command).canClean
+                    } }) {
+                    Text(stringResource(R.string.training_room_confirm, draft.rooms.joinToString { labels.getValue(it) }, map.map.target))
+                }
+            },
+            dismissButton = { TextButton(onClick = ::close) { Text(stringResource(R.string.training_room_close)) } })
+    }
+}
