@@ -3191,7 +3191,7 @@
     },
     {
       "id": "WB-023",
-      "implementation": "IMPLEMENTING",
+      "implementation": "BLOCKED",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "9d6be3b82c0340526c0c3fb22649343ad73462c9",
@@ -3206,12 +3206,60 @@
             "local"
           ],
           "result": "PASS"
+        },
+        {
+          "requirement": "WB-023-REQ-01",
+          "validation_id": "WB-023-VAL-01",
+          "case": "MapSnapshotRetentionTest.leavingDiagnosticsWithARasterWritesNeitherClipboardNorFiles",
+          "variants": [
+            "local"
+          ],
+          "result": "PASS",
+          "scope": "Memory-only software",
+          "oracle": "Opening and leaving inspector details preserves the pre-existing clipboard, raster and file digests. An explicit summary copy changes the clipboard once.",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
+        },
+        {
+          "requirement": "WB-023-REQ-02",
+          "validation_id": "WB-023-VAL-02",
+          "case": "TrainingMapIdentityTest.unknownAndDuplicateIdsCannotBeSelectedOrRemoved",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Memory-only software",
+          "oracle": "An unknown catalog or duplicate ID permits no selection or removal.",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
+        },
+        {
+          "requirement": "WB-023-REQ-02",
+          "validation_id": "WB-023-VAL-02",
+          "case": "TrainingMapIdentityTest.replacingTheRevisionInvalidatesRetainedSelectionAndConfirmation",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Memory-only software",
+          "oracle": "Replacing the revision invalidates previously retained actions.",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
+        },
+        {
+          "requirement": "WB-023-REQ-02",
+          "validation_id": "WB-023-VAL-02",
+          "case": "TrainingMapListTest.cancelRemovalKeepsTheTrainingRevisionAndSendsNoCommand",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Memory-only software",
+          "oracle": "Cancelling the training deletion retains the fixture revision and sends zero robot commands.",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
         }
       ],
       "blockers": [
         "SNAPSHOT-STORAGE-AND-MAP-IDS"
       ],
-      "next_action": "Inspector dismissal preserves memory, clipboard and storage in Local. Verify map identity, raster export consent, process death and opted-in storage separately.",
+      "next_action": "Memory-only browsing, catalog validation, explicit Stop, same-process relaunch and inspector dismissal passed. Actual Android process-death assurance is unverified. Raster export, import and deletion require an explicitly approved opt-in storage policy. Device map mutations require verified model-scoped IDs and revisions.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -3239,6 +3287,12 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb023-list-9d6be3b-Debug.json"
           ],
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f99f9bb.json"
+        },
+        "conditional_snapshot_round_trip": {
+          "validation_id": "WB-023-VAL-03",
+          "result": "NOT_RUN",
+          "reason": "No approved persistent snapshot format, storage policy or raster exporter.",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb023-9d6be3b-review.md"
         }
       },
       "delta_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb023-delta-review.md",
