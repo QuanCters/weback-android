@@ -1,0 +1,143 @@
+package com.weback.robot.map.fixture
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.weback.robot.R
+import com.weback.robot.domain.model.ControlAvailability
+import com.weback.robot.protocol.SimulatorRobotTransport
+import java.util.WeakHashMap
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+private data class BoundarySession(val map: RegionMap, val editor: TrainingBoundaryEditor)
+private val sessions = WeakHashMap<SimulatorRobotTransport, BoundarySession>()
+
+private fun session(transport: SimulatorRobotTransport, map: RegionMap, currentMap: () -> RegionMap): BoundarySession =
+    synchronized(sessions) {
+        val old = sessions[transport]
+        if (old != null && old.map == map) return@synchronized old
+        old?.editor?.close()
+        val scope = CoroutineScope(transport.simulatorLifetime + Dispatchers.Main.immediate)
+        val stored = mutableMapOf(1 to TrainingBoundary(BoundaryShape.Wall, BoundaryCell(0, 0), BoundaryCell(2, 0)))
+        var revision = 0L
+        lateinit var editor: TrainingBoundaryEditor
+        editor = TrainingBoundaryEditor(map, transport.commandSession, scope, currentMap) { request ->
+            scope.launch {
+                delay(250)
+                val draft = request.draft
+                if (currentMap() == map && draft.revision == revision) {
+                    val changed = when (draft.change) {
+                        BoundaryChange.Add -> stored.putIfAbsent(draft.slot, draft.geometry) == null
+                        BoundaryChange.Update -> stored.replace(draft.slot, draft.geometry) != null
+                        BoundaryChange.Remove -> stored.remove(draft.slot, draft.geometry)
+                    }
+                    if (changed) {
+                        revision++
+                        editor.report(request, revision, stored.toMap())
+                    } else editor.report(request, revision + 1, null)
+                }
+            }
+        }
+        BoundarySession(map, editor).also { sessions[transport] = it }
+    }
+
+@Composable
+internal fun TrainingBoundaryPanel(transport: SimulatorRobotTransport, currentMap: () -> RegionMap) {
+    val map = currentMap()
+    val editor = remember(transport, map) { session(transport, map, currentMap).editor }
+    var open by rememberSaveable(map.scope.generation) { mutableStateOf(false) }
+    OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.training_boundaries)) }
+    if (open) BoundaryDialog(transport, editor, map) { open = false }
+}
+
+@Composable
+private fun BoundaryDialog(transport: SimulatorRobotTransport, editor: TrainingBoundaryEditor, map: RegionMap, close: () -> Unit) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val phase by lifecycle.currentStateFlow.collectAsState()
+    val robot by transport.robotState.collectAsStateWithLifecycle()
+    val admission by transport.commandSession.state.collectAsStateWithLifecycle()
+    var mounted by remember { mutableStateOf(true) }
+    DisposableEffect(Unit) { onDispose { mounted = false } }
+    var reviewing by rememberSaveable(map.scope.generation) { mutableStateOf(editor.draft != null) }
+    val draft = editor.draft
+    val confirmed = editor.confirmed
+    val ready = editor.result != BoundaryResult.Pending && editor.result != BoundaryResult.Uncertain
+    fun edit(change: BoundaryChange, slot: Int, geometry: TrainingBoundary) {
+        if (!mounted || !ready) return
+        editor.edit(BoundaryDraft(change, slot, geometry, map.scope, editor.revision))
+        reviewing = true
+    }
+    AlertDialog(onDismissRequest = close, title = { Text(stringResource(R.string.training_boundaries)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.training_boundary_scope))
+                Text(stringResource(R.string.training_boundary_count, confirmed.size))
+                for ((slot, shape) in confirmed) {
+                    Text(stringResource(R.string.training_boundary_confirmed, slot, shape.shape.name,
+                        shape.first.x, shape.first.y, shape.last.x, shape.last.y))
+                    if (ready) {
+                        TextButton(onClick = { edit(BoundaryChange.Update, slot, shape) }) {
+                            Text(stringResource(R.string.training_boundary_edit, slot))
+                        }
+                        TextButton(onClick = { edit(BoundaryChange.Remove, slot, shape) }) {
+                            Text(stringResource(R.string.training_boundary_remove, slot))
+                        }
+                    }
+                }
+                val free = (1..4).firstOrNull { it !in confirmed }
+                for (shape in BoundaryShape.entries) {
+                    OutlinedButton(enabled = map.calibration != null && ready && free != null, onClick = {
+                        if (free != null) edit(BoundaryChange.Add, free, TrainingBoundary(shape, BoundaryCell(1, 2), BoundaryCell(4, 4)))
+                    }) { Text(stringResource(if (shape == BoundaryShape.Wall) R.string.training_boundary_wall else R.string.training_boundary_zone)) }
+                }
+                if (draft != null) {
+                    Text(stringResource(R.string.training_boundary_draft, draft.slot, map.target, draft.map.generation))
+                    if (draft.change != BoundaryChange.Remove && ready) {
+                        for (first in listOf(true, false)) {
+                            val point = if (first) draft.geometry.first else draft.geometry.last
+                            Text(stringResource(if (first) R.string.training_boundary_first else R.string.training_boundary_last,
+                                point.x, point.y))
+                            Row {
+                                for ((label, step) in listOf("X−" to (-1 to 0), "X+" to (1 to 0), "Y−" to (0 to -1), "Y+" to (0 to 1))) {
+                                    TextButton(onClick = {
+                                        if (editor.draft === draft) {
+                                            val next = BoundaryCell((point.x + step.first).coerceIn(0, map.scope.width - 1),
+                                                (point.y + step.second).coerceIn(0, map.scope.height - 1))
+                                            edit(draft.change, draft.slot, if (first) draft.geometry.copy(first = next) else draft.geometry.copy(last = next))
+                                        }
+                                    }) { Text(label) }
+                                }
+                            }
+                        }
+                    }
+                    if (!editor.valid(draft)) Text(stringResource(R.string.training_boundary_invalid))
+                    if (ready) TextButton(onClick = { reviewing = !reviewing }) {
+                        Text(stringResource(if (reviewing) R.string.training_boundary_cancel else R.string.training_boundary_review))
+                    }
+                }
+                Text(stringResource(R.string.training_boundary_writes, editor.writes))
+                Text(stringResource(R.string.training_boundary_outcome, editor.result.name))
+            }
+        }, confirmButton = {
+            if (reviewing && draft != null) Button(enabled = ready && mounted && editor.valid(draft) && !admission.reserved &&
+                phase.isAtLeast(Lifecycle.State.RESUMED) && robot.hasCurrentStatus && ControlAvailability.from(robot, admission.command).canClean,
+                onClick = {
+                    editor.confirm(draft) {
+                        val current = transport.robotState.value
+                        mounted && reviewing && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+                            current.hasCurrentStatus && ControlAvailability.from(current, transport.commandSession.state.value.command).canClean
+                    }
+                }) { Text(stringResource(R.string.training_boundary_confirm, draft.change.name.lowercase(), map.target)) }
+        }, dismissButton = { TextButton(onClick = { mounted = false; close() }) { Text(stringResource(R.string.training_boundary_close)) } })
+}
