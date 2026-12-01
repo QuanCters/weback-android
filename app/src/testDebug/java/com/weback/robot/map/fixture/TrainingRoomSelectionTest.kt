@@ -1,6 +1,13 @@
 package com.weback.robot.map.fixture
 
 import android.os.Looper
+import android.view.View
+import android.view.ViewGroup
+import androidx.activity.compose.setContent
+import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.window.DialogWindowProvider
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
@@ -84,6 +91,55 @@ class TrainingRoomSelectionTest {
         ui.onNodeWithText("Confirm $expected on Training map A").assertIsEnabled()
         ui.onNodeWithText("Training requests: 0").assertExists()
         assertFalse(transport().commandSession.state.value.reserved)
+    }
+
+    @Test @Config(qualifiers = "w360dp-h780dp-port-mdpi")
+    fun oddWidthDragInsideRoomBConfirmsOnlyB() = checkOddRoomDivider(rtl = false)
+
+    @Test @Config(qualifiers = "he-ldrtl-w360dp-h780dp-port-mdpi")
+    fun oddWidthDragInsideRoomBInRtlConfirmsOnlyB() = checkOddRoomDivider(rtl = true)
+
+    @OptIn(androidx.compose.ui.InternalComposeUiApi::class)
+    private fun checkOddRoomDivider(rtl: Boolean) {
+        val transport = transport()
+        val scope = SyntheticMapScope("training", "v1", "A", 8, 8, RasterPoint(0.0, 0.0), 7)
+        fun landmark(x: Double, y: Double) = Landmark(RasterPoint(x, y), CentimetrePoint(x, y))
+        val calibration = requireNotNull(SyntheticCalibration.fit(scope,
+            listOf(landmark(0.0, 0.0), landmark(4.0, 0.0), landmark(0.0, 4.0)), landmark(1.0, 3.0), 0.0))
+        val map = RegionMap("Training map A", scope, calibration, true, true)
+        val writes = mutableListOf<TrainingRoomRequest>()
+        val editor = TrainingRoomSelection(transport.commandSession,
+            CoroutineScope(transport.simulatorLifetime + Dispatchers.Main.immediate), { trainingRooms(map) }) { request, report ->
+            writes.add(request)
+            report(request)
+        }
+        ui.runOnIdle { ui.activity.setContent { TrainingRoomsPanel(transport, map, editor) } }
+        ui.onNodeWithText("Training rooms").performClick()
+        val row = ui.onNodeWithTag("training_room_regions")
+        val host = (row.fetchSemanticsNode().root as ViewRootForTest).view
+        ui.runOnIdle {
+            val dialog = generateSequence(host) { it.parent as? View }.filterIsInstance<DialogWindowProvider>().first()
+            dialog.window.setLayout(289, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        val rowBounds = row.fetchSemanticsNode().boundsInRoot
+        val roomB = ui.onNodeWithText("Room B").fetchSemanticsNode().boundsInRoot
+        assertEquals("Expected an odd-width room row, got $rowBounds", 1, rowBounds.width.toInt() % 2)
+        assertEquals(rtl, roomB.center.x < rowBounds.center.x)
+        val startX = (if (rtl) roomB.right - 0.25f else roomB.left + 0.25f) - rowBounds.left
+        row.performTouchInput {
+            val step = if (rtl) -30f else 30f
+            down(Offset(startX, center.y))
+            moveTo(Offset(startX + step, center.y))
+            moveTo(Offset(startX + step * 2, center.y))
+            up()
+        }
+        ui.runOnIdle {
+            assertTrue(writes.isEmpty())
+            assertFalse(transport.commandSession.state.value.reserved)
+            assertEquals(listOf("b"), editor.preview?.rooms)
+        }
+        ui.onNodeWithText("Confirm Room B on Training map A").assertIsEnabled().performClick()
+        ui.runOnIdle { assertEquals(listOf(listOf("b")), writes.map { it.rooms }) }
     }
 
     @Test fun savedCancelCannotDiscardANewerRoomPreview() {
