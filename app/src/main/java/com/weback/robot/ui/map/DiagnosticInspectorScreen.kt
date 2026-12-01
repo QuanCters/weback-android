@@ -3,6 +3,7 @@ package com.weback.robot.ui.map
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -48,92 +49,100 @@ internal fun DiagnosticInspectorScreen(
     val connection = summary.connectionState.name
     val reason = summary.terminalReason.name
 
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 12.dp)
-        .testTag("diagnostic_inspector_screen")) {
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            val clipboardNotice = stringResource(R.string.diagnostic_clipboard_notice)
-            val disclosure = stringResource(R.string.diagnostic_disclosure_text)
-            val style = MaterialTheme.typography.bodySmall
-            val measurer = rememberTextMeasurer()
-            val width = Constraints(maxWidth = constraints.maxWidth)
-            val noticeHeight = measurer.measure(clipboardNotice, style, constraints = width).size.height +
-                measurer.measure(disclosure, style, constraints = width).size.height
-            val minimumBody = with(LocalDensity.current) { 48.dp.roundToPx() }
-            var controlsHeight by remember { mutableIntStateOf(-1) }
-            val pinNotices = controlsHeight >= 0 &&
-                controlsHeight + noticeHeight + minimumBody <= constraints.maxHeight
-            val notices: @Composable () -> Unit = {
-                Text(clipboardNotice, style = style)
-                Text(disclosure, Modifier.testTag("diagnostic_disclosure"), style = style)
-            }
-            Column(Modifier.fillMaxSize()) {
-                Column(Modifier.fillMaxWidth().testTag("diagnostic_header")) {
-                    Column(Modifier.fillMaxWidth().onSizeChanged { controlsHeight = it.height }) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            TextButton(onClick = onBack) { Text("Back to Map") }
-                            Text("Diagnostics", style = MaterialTheme.typography.titleLarge)
-                        }
-                        FlowRow(Modifier.fillMaxWidth().semantics {
-                            contentDescription = "Diagnostics, $source, $connection, terminal reason $reason, " +
-                                "${summary.mapCount} map frames, generation ${summary.sessionGeneration}"
-                        }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(source, Modifier.testTag("diagnostic_source_badge"))
-                            Text(connection, Modifier.testTag("diagnostic_state_label"))
-                        }
-                        Text("Terminal reason", style = MaterialTheme.typography.labelMedium)
-                        Text(reason, Modifier.testTag("diagnostic_terminal_reason"), style = MaterialTheme.typography.headlineSmall)
-                        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(enabled = !rejected, onClick = { rejected = copy(summary, false, label) != null },
-                                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_diagnostic_copy_summary")) {
-                                Text("Copy summary")
-                            }
-                            OutlinedButton(enabled = !rejected, onClick = { rejected = copy(summary, true, label) != null },
-                                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_diagnostic_export_details")) {
-                                Text("Export details")
-                            }
-                        }
-                        if (rejected) Text(stringResource(R.string.diagnostic_stale_notice),
-                            Modifier.testTag("diagnostic_stale_generation_notice"))
-                    }
-                    if (pinNotices) notices()
+    val listState = rememberLazyListState()
+    LaunchedEffect(rejected) {
+        if (rejected) listState.scrollToItem(0)
+    }
+    Surface(modifier = Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 12.dp)
+            .testTag("diagnostic_inspector_screen")) {
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                val clipboardNotice = stringResource(R.string.diagnostic_clipboard_notice)
+                val disclosure = stringResource(R.string.diagnostic_disclosure_text)
+                val style = MaterialTheme.typography.bodySmall
+                val measurer = rememberTextMeasurer()
+                val width = Constraints(maxWidth = constraints.maxWidth)
+                val noticeHeight = measurer.measure(clipboardNotice, style, constraints = width).size.height +
+                    measurer.measure(disclosure, style, constraints = width).size.height
+                val minimumBody = with(LocalDensity.current) { 48.dp.roundToPx() }
+                var controlsHeight by remember { mutableIntStateOf(-1) }
+                val pinNotices = controlsHeight >= 0 &&
+                    controlsHeight + noticeHeight + minimumBody <= constraints.maxHeight
+                val notices: @Composable () -> Unit = {
+                    Text(clipboardNotice, style = style)
+                    Text(disclosure, Modifier.testTag("diagnostic_disclosure"), style = style)
                 }
-                LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag("diagnostic_history_list")) {
-                    if (!pinNotices) item(key = "notices") { notices() }
-                    item(key = "fields") {
-                        Text("Classification", style = MaterialTheme.typography.titleMedium)
-                        DiagnosticField("classification", "connection_state", connection)
-                        DiagnosticField("classification", "terminal_reason", reason)
-                        DiagnosticField("classification", "codec_error_code", summary.codecErrorCode.name)
-                        DiagnosticField("classification", "stream_error_code", summary.streamErrorCode?.name ?: "NULL")
-                        if (summary.streamErrorCode == LocalStreamFailureCode.IO_FAILURE) {
-                            Text(stringResource(R.string.diagnostic_io_notice), Modifier.testTag("diagnostic_io_failure_notice"))
+                Column(Modifier.fillMaxSize()) {
+                    Column(Modifier.fillMaxWidth().testTag("diagnostic_header")) {
+                        Column(Modifier.fillMaxWidth().onSizeChanged { controlsHeight = it.height }) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                TextButton(onClick = onBack) { Text("Back to Map") }
+                                Text("Diagnostics", style = MaterialTheme.typography.titleLarge)
+                            }
+                            FlowRow(Modifier.fillMaxWidth().semantics {
+                                contentDescription = "Diagnostics, $source, $connection, terminal reason $reason, " +
+                                    "${summary.mapCount} map frames, generation ${summary.sessionGeneration}"
+                            }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(source, Modifier.testTag("diagnostic_source_badge"))
+                                Text(connection, Modifier.testTag("diagnostic_state_label"))
+                            }
+                            Text("Terminal reason", style = MaterialTheme.typography.labelMedium)
+                            Text(reason, Modifier.testTag("diagnostic_terminal_reason"), style = MaterialTheme.typography.headlineSmall)
+                            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(enabled = !rejected, onClick = { rejected = copy(summary, false, label) != null },
+                                    modifier = Modifier.heightIn(min = 48.dp).testTag("btn_diagnostic_copy_summary")) {
+                                    Text("Copy summary")
+                                }
+                                OutlinedButton(enabled = !rejected, onClick = { rejected = copy(summary, true, label) != null },
+                                    modifier = Modifier.heightIn(min = 48.dp).testTag("btn_diagnostic_export_details")) {
+                                    Text("Export details")
+                                }
+                            }
                         }
-                        Text("Session", style = MaterialTheme.typography.titleMedium)
-                        DiagnosticField("session", "session_generation", summary.sessionGeneration.toString())
-                        DiagnosticField("session", "session_elapsed_ms", summary.sessionElapsedMs.toString())
-                        Text("Frame counts (session-scoped)", style = MaterialTheme.typography.titleMedium)
-                        DiagnosticField("counters", "map_count", summary.mapCount.toString())
-                        DiagnosticField("counters", "aux_count", "${summary.auxCount} (opaque counts only)")
-                        DiagnosticField("counters", "traj_count", "${summary.trajCount} (opaque counts only)")
-                        DiagnosticField("counters", "last_frame_width", summary.lastFrameWidth?.toString() ?: "NULL")
-                        DiagnosticField("counters", "last_frame_height", summary.lastFrameHeight?.toString() ?: "NULL")
-                        if (summary.connectionState == LocalMapConnectionState.IDLE) {
-                            Text(stringResource(R.string.diagnostic_reset_notice), Modifier.testTag("diagnostic_counter_reset_notice"))
-                        }
-                        Text("Transition history", style = MaterialTheme.typography.titleMedium)
+                        if (pinNotices) notices()
                     }
-                    items(history) { Text(it, style = MaterialTheme.typography.bodySmall) }
-                    item {
-                        OutlinedTextField(value = label, onValueChange = { label = it.take(64) },
-                            singleLine = true, label = { Text("Operator label (optional)") },
-                            modifier = Modifier.fillMaxWidth().testTag("diagnostic_operator_label_input"))
+                    LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag("diagnostic_history_list"), state = listState) {
+                        if (rejected) item(key = "stale-generation") {
+                            Text(stringResource(R.string.diagnostic_stale_notice),
+                                Modifier.testTag("diagnostic_stale_generation_notice"))
+                        }
+                        if (!pinNotices) item(key = "notices") { notices() }
+                        item(key = "fields") {
+                            Text("Classification", style = MaterialTheme.typography.titleMedium)
+                            DiagnosticField("classification", "connection_state", connection)
+                            DiagnosticField("classification", "terminal_reason", reason)
+                            DiagnosticField("classification", "codec_error_code", summary.codecErrorCode.name)
+                            DiagnosticField("classification", "stream_error_code", summary.streamErrorCode?.name ?: "NULL")
+                            if (summary.streamErrorCode == LocalStreamFailureCode.IO_FAILURE) {
+                                Text(stringResource(R.string.diagnostic_io_notice), Modifier.testTag("diagnostic_io_failure_notice"))
+                            }
+                            Text("Session", style = MaterialTheme.typography.titleMedium)
+                            DiagnosticField("session", "session_generation", summary.sessionGeneration.toString())
+                            DiagnosticField("session", "session_elapsed_ms", summary.sessionElapsedMs.toString())
+                            Text("Frame counts (session-scoped)", style = MaterialTheme.typography.titleMedium)
+                            DiagnosticField("counters", "map_count", summary.mapCount.toString())
+                            DiagnosticField("counters", "aux_count", "${summary.auxCount} (opaque counts only)")
+                            DiagnosticField("counters", "traj_count", "${summary.trajCount} (opaque counts only)")
+                            DiagnosticField("counters", "last_frame_width", summary.lastFrameWidth?.toString() ?: "NULL")
+                            DiagnosticField("counters", "last_frame_height", summary.lastFrameHeight?.toString() ?: "NULL")
+                            if (summary.connectionState == LocalMapConnectionState.IDLE) {
+                                Text(stringResource(R.string.diagnostic_reset_notice), Modifier.testTag("diagnostic_counter_reset_notice"))
+                            }
+                            Text("Transition history", style = MaterialTheme.typography.titleMedium)
+                        }
+                        items(history) { Text(it, style = MaterialTheme.typography.bodySmall) }
+                        item {
+                            OutlinedTextField(value = label, onValueChange = { label = it.take(64) },
+                                singleLine = true, label = { Text("Operator label (optional)") },
+                                modifier = Modifier.fillMaxWidth().testTag("diagnostic_operator_label_input"))
+                        }
                     }
                 }
             }
+            Text(stringResource(R.string.diagnostic_footer_text), Modifier.testTag("diagnostic_non_capability_footer"),
+                style = MaterialTheme.typography.labelSmall)
         }
-        Text(stringResource(R.string.diagnostic_footer_text), Modifier.testTag("diagnostic_non_capability_footer"),
-            style = MaterialTheme.typography.labelSmall)
     }
 }
 

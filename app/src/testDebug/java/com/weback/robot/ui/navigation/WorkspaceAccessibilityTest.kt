@@ -12,6 +12,9 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.ColorUtils
+import kotlin.math.abs
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.platform.testTag
@@ -165,10 +168,36 @@ class WorkspaceAccessibilityTest {
             }
         }
         val background = surface.maxByOrNull { it.value }?.key
+        val foreground = input.style.color
+        assertTrue("$label needs a resolved foreground", foreground != Color.Unspecified)
+        val paint = foreground.toArgb()
+        fun localBackground(x: Int, y: Int): Int {
+            // A second paint can cover the descenders and the space beside them.
+            for (distance in 1 until w) {
+                for (column in listOf(x - distance, x + distance)) {
+                    if (column in 0 until layout.size.width && expected.getPixel(column, y) == 0) {
+                        return actual.getPixel(column, y)
+                    }
+                }
+            }
+            return requireNotNull(background)
+        }
         for (y in 0 until h) for (x in 0 until w) {
             if (android.graphics.Color.alpha(expected.getPixel(x, y)) >= 192) {
                 ink++
-                assertTrue("$label missing ink at ($x,$y)", actual.getPixel(x,y) != background)
+                val observed = actual.getPixel(x, y)
+                assertTrue("$label missing ink at ($x,$y)", observed != background)
+                val backdrop = localBackground(x, y)
+                val coverage = android.graphics.Color.alpha(expected.getPixel(x, y))
+                val alpha = (android.graphics.Color.alpha(paint) * coverage + 127) / 255
+                val predicted = ColorUtils.compositeColors(ColorUtils.setAlphaComponent(paint, alpha), backdrop)
+                // Allow small integer rounding differences in native antialiasing.
+                for (shift in listOf(0, 8, 16, 24)) {
+                    val difference = abs(((observed ushr shift) and 255) - ((predicted ushr shift) and 255))
+                    assertTrue("$label ink at ($x,$y): actual=${observed.toUInt().toString(16)}, " +
+                        "expected=${predicted.toUInt().toString(16)}, background=${backdrop.toUInt().toString(16)}",
+                        difference <= 8)
+                }
             }
         }
         assertTrue("$label has no reference ink", ink > 0)
