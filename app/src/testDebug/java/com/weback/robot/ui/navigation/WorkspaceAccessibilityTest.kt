@@ -2,7 +2,8 @@ package com.weback.robot.ui.navigation
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Paint
+import android.view.View
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -153,10 +154,10 @@ class WorkspaceAccessibilityTest {
         val backdrop = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         ui.runOnIdle {
             val host = (node.root as ViewRootForTest).view
-            for (canvas in listOf(Canvas(actual), LabelBackdropCanvas(backdrop, label))) {
-                canvas.translate(-origin.x, -origin.y)
-                host.draw(canvas)
-            }
+            val scene = Canvas(actual).apply { translate(-origin.x, -origin.y) }
+            host.draw(scene)
+            val withoutLabel = Canvas(backdrop).apply { translate(-origin.x, -origin.y) }
+            drawWithoutLabelInk(node, host, withoutLabel)
         }
         val surface = HashMap<Int, Int>()
         var ink = 0
@@ -197,27 +198,31 @@ class WorkspaceAccessibilityTest {
         assertTrue("$label has no reference ink", ink > 0)
     }
 
-    private class LabelBackdropCanvas(bitmap: Bitmap, private val label: String) : Canvas(bitmap) {
-        override fun drawText(text: String, x: Float, y: Float, paint: Paint) {
-            if (text !in label) super.drawText(text, x, y, paint)
-        }
-
-        override fun drawText(text: CharSequence, start: Int, end: Int, x: Float, y: Float, paint: Paint) {
-            if (text.subSequence(start, end) !in label) super.drawText(text, start, end, x, y, paint)
-        }
-
-        override fun drawTextRun(text: CharSequence, start: Int, end: Int, contextStart: Int,
-                                 contextEnd: Int, x: Float, y: Float, isRtl: Boolean, paint: Paint) {
-            if (text.subSequence(start, end) !in label) {
-                super.drawTextRun(text, start, end, contextStart, contextEnd, x, y, isRtl, paint)
+    // The semantics layout can be a newly measured copy. Use the selected node's
+    // own text painter so siblings, including matching glyphs, draw normally.
+    @Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
+    private fun drawWithoutLabelInk(node: SemanticsNode, host: View, canvas: Canvas) {
+        val target = node.layoutNode
+        val original = target.modifier
+        var painters = 0
+        var omitted = 0
+        val backdrop = original.foldIn<Modifier>(Modifier) { outer, element ->
+            when (element) {
+                is androidx.compose.foundation.text.modifiers.TextStringSimpleElement,
+                is androidx.compose.foundation.text.modifiers.TextAnnotatedStringElement -> {
+                    painters++
+                    outer.drawWithContent { omitted++ }.then(element)
+                }
+                else -> outer.then(element)
             }
         }
-
-        override fun drawTextRun(text: CharArray, index: Int, count: Int, contextIndex: Int,
-                                 contextCount: Int, x: Float, y: Float, isRtl: Boolean, paint: Paint) {
-            if (String(text, index, count) !in label) {
-                super.drawTextRun(text, index, count, contextIndex, contextCount, x, y, isRtl, paint)
-            }
+        assertEquals("Expected a single text painter on the selected node", 1, painters)
+        try {
+            target.modifier = backdrop
+            host.draw(canvas)
+            assertTrue("Selected text painter was never reached", omitted > 0)
+        } finally {
+            target.modifier = original
         }
     }
 
