@@ -108,13 +108,14 @@ fun MapCanvas(
                 .height(mapHeight)
         ) {
             if (snapshot == null || cachedBitmap == null) {
+                val emptyDescription = stringResource(R.string.map_empty_description)
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .fillMaxSize()
                         .testTag("map_empty_placeholder")
                         .semantics {
-                            contentDescription = "No valid map raster received"
+                            contentDescription = emptyDescription
                         }
                 ) {
                     Text(
@@ -125,7 +126,7 @@ fun MapCanvas(
                 }
             } else {
                 val canvasDesc =
-                    "Local HOSLAM map raster ${snapshot.width} by ${snapshot.height}, generation ${snapshot.frameGeneration}"
+                    stringResource(R.string.map_raster_description, snapshot.width, snapshot.height, snapshot.frameGeneration)
                 val hatchColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.30f)
                 val gestureModifier = if (interactionActive) {
                     Modifier.pointerInput(Unit) {
@@ -196,7 +197,7 @@ fun MapCanvas(
         Text(
             text = String.format(
                 Locale.US,
-                "Zoom: %.1fx | Pan: (%.0f, %.0f)",
+                stringResource(R.string.map_viewport_format),
                 scale,
                 offsetX,
                 offsetY
