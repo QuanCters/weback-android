@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_language_session">App language (this session)</string>
+    <string name="app_language_en" translatable="false">English</string>
+    <string name="app_language_vi" translatable="false">Tiếng Việt</string>
+</resources>

@@ -5,6 +5,8 @@ import com.weback.robot.core.AppContainer
 import com.weback.robot.core.VariantAppContainerFactory
 
 class WeBackApplication : Application() {
+    internal var sessionUiLocale: java.util.Locale? = null
+
     lateinit var container: AppContainer
         private set
 
