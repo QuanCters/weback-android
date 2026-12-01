@@ -2,7 +2,13 @@ package com.weback.robot.ui.screens
 
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.weback.robot.WeBackApplication
+import com.weback.robot.core.DefaultPilotContainer
+import com.weback.robot.core.VariantAppContainerFactory
 import com.weback.robot.MainActivity
 import org.junit.Rule
 import org.junit.Test
@@ -41,6 +47,44 @@ class TrainingSoundSettingsTest {
     }
 }
 
+@RunWith(AndroidJUnit4::class)
+@OptIn(ExperimentalCoroutinesApi::class)
+class TrainingSoundDraftNavigationTest {
+    @get:Rule val ui = createEmptyComposeRule()
+
+    @Test fun leavingWithADraftPreservesReportedOffAndSendsNothing() {
+        val app = ApplicationProvider.getApplicationContext<WeBackApplication>()
+        val dispatcher = StandardTestDispatcher()
+        val writes = mutableListOf<SettingRequest>()
+        val sim = SimulatorRobotTransport(RobotState(), TestDispatcherProvider(dispatcher), SimulatorConfig(),
+            MonotonicClock { dispatcher.scheduler.currentTime }, SimulatorSettingsProfile(initialSoundEnabled = false),
+            autoReportSettings = false, onFixtureWrite = writes::add)
+        app.replaceContainerForTesting(DefaultPilotContainer(context = app, robotTransportOverride = sim))
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { activity ->
+                ui.onNodeWithTag("settings_SOUND_1").performScrollTo().performClick()
+                ui.onNodeWithText("Selected: On").assertExists()
+                ui.onNodeWithTag("btn_open_pilot_readiness").performScrollTo().performClick()
+                ui.onNodeWithTag("pilot_mode_badge").assertIsDisplayed()
+                ui.onNodeWithTag("settings_SOUND_apply").assertDoesNotExist()
+                ui.runOnIdle { dispatcher.scheduler.advanceTimeBy(501) }
+                activity.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+                ui.onNodeWithText("Sound reported: Off").performScrollTo().assertIsDisplayed()
+                ui.onNodeWithTag("settings_SOUND_apply").assertIsNotEnabled()
+                assertEquals(emptyList<SettingRequest>(), writes)
+
+                ui.onNodeWithTag("settings_SOUND_1").performScrollTo().performClick()
+                ui.onNodeWithTag("settings_SOUND_apply").performScrollTo().performClick()
+                ui.runOnIdle { dispatcher.scheduler.advanceTimeBy(251) }
+                assertEquals(listOf(SettingRequest(1, SOUND, 1)), writes)
+            }
+        } finally {
+            app.replaceContainerForTesting(VariantAppContainerFactory.create(app))
+            sim.close()
+        }
+    }
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class TrainingSoundReadbackTest {
     @Test fun unsupportedAndUnconfirmedSoundNeverWriteOrChangeTheLastReport() {
@@ -49,9 +93,14 @@ class TrainingSoundReadbackTest {
         fun fixture(sound: Boolean?) = SimulatorRobotTransport(RobotState(), TestDispatcherProvider(dispatcher),
             SimulatorConfig(), MonotonicClock { dispatcher.scheduler.currentTime },
             SimulatorSettingsProfile(initialSoundEnabled = sound), autoReportSettings = false, onFixtureWrite = writes::add)
-        fixture(null).use { assertNull(it.submitSetting(SOUND, 1)) }
+        fixture(null).use { sim ->
+            assertNull(sim.submitSetting(SOUND, 1))
+            dispatcher.scheduler.advanceTimeBy(251)
+            assertEquals(emptyList<SettingRequest>(), writes)
+        }
         fixture(false).use { sim ->
             assertNull(sim.submitSetting(SOUND, 2))
+            dispatcher.scheduler.advanceTimeBy(251)
             assertEquals(emptyList<SettingRequest>(), writes)
             val first = requireNotNull(sim.submitSetting(SOUND, 1))
             sim.receiveSettingReport(first, SOUND, 1)
