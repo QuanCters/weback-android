@@ -154,14 +154,6 @@ class WorkspaceAccessibilityTest {
                 host.draw(canvas)
             }
         }
-        if (label == "gyp") {
-            println("native mask ${w}x${h}: " + (0 until h).joinToString("/") { y ->
-                (0 until w).joinToString("") { x ->
-                    val a = android.graphics.Color.alpha(expected.getPixel(x, y))
-                    when { a >= 192 -> "X"; a > 0 -> "+"; else -> "." }
-                }
-            })
-        }
         val surface = HashMap<Int, Int>()
         var ink = 0
         for (y in 0 until h) for (x in 0 until w) {
@@ -312,10 +304,10 @@ class WorkspaceAccessibilityTest {
                             if (covered) drawContent()
                             // An opaque linear gradient, specified independently of the glyph mask.
                             // Its lower strip crosses the tails of g, y and p at native 22 px.
-                            val top = size.height - 5f
+                            val top = size.height - 4f
                             for (x in 0 until size.width.toInt()) {
                                 val t = x.coerceAtMost(31) / 31f
-                                val shade = Color(247, 247 + (6 * t).roundToInt(), 247 + (8 * t).roundToInt())
+                                val shade = Color(247 + t.roundToInt(), 247 + (6 * t).roundToInt(), 247 + (8 * t).roundToInt())
                                 drawRect(shade, Offset(x.toFloat(), top), Size(1f, 3f))
                             }
                             if (!covered) drawContent()
@@ -327,7 +319,6 @@ class WorkspaceAccessibilityTest {
             val error = assertThrows(AssertionError::class.java) {
                 assertVisibleText(ui.onNodeWithTag("gradient_cover"), "gyp")
             }
-            println("Cover rejection: ${error.message}")
             assertTrue("Expected an ink failure, got ${error.message}",
                 error.message.orEmpty().contains("ink") || error.message.orEmpty().contains("background"))
         }
