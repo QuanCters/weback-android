@@ -4097,8 +4097,8 @@
     },
     {
       "id": "WB-033",
-      "implementation": "BASIC_TEST_PASS",
-      "assurance": "BASIC_PASS",
+      "implementation": "IMPLEMENTING",
+      "assurance": "FAIL",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "3c7b2b4af6d8e69f10804f2ae8760b473fece48d",
       "tests": [
@@ -4205,7 +4205,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Verify the joined candidate. Human visual and TalkBack acceptance and conditional TEST-OBS-605 remain open.",
+      "next_action": "Restore TEST-OBS-622 and centralize inspector labels. Rerun and review the repaired candidate.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -4358,7 +4358,9 @@
             "Pilot": 40,
             "Release": 34
           },
-          "joined_validation": "PENDING"
+          "joined_validation": "FAIL",
+          "joined_report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-e8bcef8-failure.json",
+          "joined_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-e8bcef8-join-review.md"
         }
       },
       "integration_sha": "7e9feaef2661e776b97c18779a118400e7a0a2e6",
@@ -4406,16 +4408,24 @@
     },
     {
       "id": "WB-035",
-      "implementation": "NOT_STARTED_IN_THIS_PACK",
-      "assurance": "NOT_RUN",
+      "implementation": "IMPLEMENTING",
+      "assurance": "FAIL",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
       "blockers": [],
-      "next_action": "Reconcile existing implementation and applicable evidence",
+      "next_action": "Revalidate the repaired local join and retain exact protected and matrix APKs before offline assurance.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
-      "release_readiness": "NOT_AUTHORIZED"
+      "release_readiness": "NOT_AUTHORIZED",
+      "validation": {
+        "e8bcef8": {
+          "result": "HOLD",
+          "debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-e8bcef8-failure.json",
+          "report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-e8bcef8-partial-assurance.json",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-e8bcef8-join-review.md"
+        }
+      }
     }
   ],
   "bugs": [
