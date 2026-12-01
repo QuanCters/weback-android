@@ -669,7 +669,11 @@ class Fct004CInventoryValidationTest {
                 // Unsupported capability (visual/gyro instead of LaserSlam)
                 """{"code":1,"data":{"thing_list":[{"thing_name":"laser_target_01","sub_type":"yw-vs01","thing_nickname":"Gyro","is_admin":true}]}}""",
                 // Malformed payload
-                """{"code":1,"data":{"thing_list":"invalid"}}"""
+                """{"code":1,"data":{"thing_list":"invalid"}}""",
+                // A malformed reported scalar invalidates the entire read-only response.
+                """{"code":1,"data":{"thing_list":[{"thing_name":"laser_target_01","sub_type":"xs-x8-eu","thing_status":{"error_info":"7 8"}}]}}""",
+                """{"code":1,"data":{"thing_list":[{"thing_name":"laser_target_01","sub_type":"xs-x8-eu","thing_status":{"connected":"tr\u0075e"}}]}}""",
+                """{"code":1,"data":{"thing_list":[{"thing_name":"laser_target_01","sub_type":"xs-x8-eu","is_admin":"tr\u0075e"}]}}"""
             )
             badInventories.forEachIndexed { idx, invBody ->
                 assertTrue(

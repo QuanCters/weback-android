@@ -25,6 +25,8 @@ import com.weback.robot.protocol.inventory.OkHttpDeviceInventoryGateway
 import com.weback.robot.security.TestLoopbackTrustPolicy
 import com.weback.robot.security.UriValidator
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.json.Json
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals
@@ -126,5 +128,22 @@ class ReportedInventoryRoleTest {
         val item = (result as InventoryFetchResult.Success).items.single()
         assertEquals(true, item.isAdmin)
         assertEquals(7, item.observation?.errorCode)
+    }
+
+    @Test fun unknownExtensionsAreDiscardedWhenTheEnvelopeIsDecoded() {
+        // Inspect the wire envelope before projection. A public item can look identical
+        // even when every ignored tree was held in memory throughout row processing.
+        val envelope = OkHttpDeviceInventoryGateway::class.java.declaredClasses.single {
+            it.simpleName == "InventoryResponseEnvelope"
+        }
+        val companion = envelope.getDeclaredField("Companion").apply { isAccessible = true }.get(null)
+        val codec = companion.javaClass.getDeclaredMethod("serializer").apply { isAccessible = true }
+            .invoke(companion) as DeserializationStrategy<*>
+        val format = Json { ignoreUnknownKeys = true }
+        fun decode(row: String) = format.decodeFromString(codec, """{"code":1,"data":{"thing_list":[$row]}}""")
+        val plain = decode("""{"thing_name":"a","is_admin":false}""")
+        val extended = decode("""{"thing_name":"a","is_admin":false,"ignored":{"samples":[0,1,2]}}""")
+        assertEquals(plain, extended)
+        org.junit.Assert.assertNotEquals(plain, decode("""{"thing_name":"a","is_admin":true}"""))
     }
 }
