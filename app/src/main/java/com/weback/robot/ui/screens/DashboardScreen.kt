@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.weback.robot.ui.history.CleaningHistoryPanel
+import com.weback.robot.provisioning.TrainingProvisioningEntry
 import com.weback.robot.R
 import com.weback.robot.domain.model.CommandExecutionState
 import com.weback.robot.domain.model.RobotMode
@@ -157,6 +158,7 @@ fun DashboardScreen(
                         Text(text = stringResource(id = R.string.action_open_local_map))
                     }
                 }
+                TrainingProvisioningEntry()
                 schedulePanel?.invoke()
                 CleaningHistoryPanel(selectedDeviceId, handleBack = dashboardVisible)
                 Spacer(modifier = Modifier.height(8.dp))
