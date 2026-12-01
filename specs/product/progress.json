@@ -4883,7 +4883,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "95bc0faef75b43fded3f4eed34c64a67352e6c05",
+      "candidate_sha": "cae383783bf21f1b468ab71e5f3e333fe2b2e6d6",
       "tests": [
         {
           "requirement": "WB-033-REQ-01",
@@ -5198,6 +5198,19 @@
           "result": "PASS",
           "evidence": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-95bc0fa-boundary-focused.json"
+          ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "com.weback.robot.ui.screens.LocalizedDashboardVersionTest.switchingLanguageRefreshesTheDisplayedMilestone",
+          "oracle": "The displayed milestone follows the selected app language across activity recreation and returning to English.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cae3837-version-focused.json"
           ]
         }
       ],
@@ -5522,10 +5535,24 @@
           },
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-95bc0fa-boundary-review.md",
           "joined_validation": "PENDING"
+        },
+        "version_locale": {
+          "candidate": "cae383783bf21f1b468ab71e5f3e333fe2b2e6d6",
+          "landing": "f8edf050661a58336a0d67b36d8a61af14e089f6",
+          "focused": {
+            "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cae3837-version-focused.json"
+          },
+          "red": {
+            "candidate": "aa4fbd88a9bc150914d4c99a559bea7b5a0a8892",
+            "failed": 1,
+            "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-aa4fbd8-version-red-failed-xml/TEST-com.weback.robot.ui.screens.LocalizedDashboardVersionTest.xml"
+          },
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cae3837-version-review.md",
+          "joined_validation": "PENDING"
         }
       },
-      "integration_sha": "7d19e90e2d0d41be9bcef3ca9e909ace1d27ce3c",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-95bc0fa-boundary-review.md",
+      "integration_sha": "f8edf050661a58336a0d67b36d8a61af14e089f6",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cae3837-version-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
     },
     {
@@ -7345,6 +7372,28 @@
         "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-72e15ac-boundary-red-failed-xml/TEST-com.weback.robot.map.fixture.LocalizedBoundaryControlsTest.xml"
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-95bc0fa-boundary-review.md",
+      "joined_validation": "PENDING"
+    },
+    {
+      "id": "WB033-VERSION-LOCALE",
+      "feature": "WB-033",
+      "requirement": "WB-033-REQ-04",
+      "root_cause": "The retained dashboard ViewModel captured a localized version caption from the preceding activity configuration.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "regression": [
+        "com.weback.robot.ui.screens.LocalizedDashboardVersionTest.switchingLanguageRefreshesTheDisplayedMilestone"
+      ],
+      "candidate": "cae383783bf21f1b468ab71e5f3e333fe2b2e6d6",
+      "landing": "f8edf050661a58336a0d67b36d8a61af14e089f6",
+      "focused": {
+        "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cae3837-version-focused.json"
+      },
+      "red": {
+        "candidate": "aa4fbd88a9bc150914d4c99a559bea7b5a0a8892",
+        "failed": 1,
+        "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-aa4fbd8-version-red-failed-xml/TEST-com.weback.robot.ui.screens.LocalizedDashboardVersionTest.xml"
+      },
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cae3837-version-review.md",
       "joined_validation": "PENDING"
     }
   ],
