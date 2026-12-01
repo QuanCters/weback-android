@@ -19,6 +19,7 @@ import com.weback.robot.domain.model.RobotState
 import com.weback.robot.protocol.RobotTransport
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -52,5 +53,50 @@ class TrainingMapListTest {
         } finally {
             app.replaceContainerForTesting(VariantAppContainerFactory.create(app))
         }
+    }
+}
+
+class TrainingMapIdentityTest {
+    private val old = TrainingMapRevision("M", 7)
+    private val latest = TrainingMapRevision("M", 8)
+
+    @Test fun unknownAndDuplicateIdsCannotBeSelectedOrRemoved() {
+        for (list in listOf(null, listOf(old, latest))) {
+            val catalog = TrainingMapCatalog(list)
+            catalog.select(old)
+            catalog.requestRemoval(old)
+            assertNull(catalog.rows)
+            assertNull(catalog.selected)
+            assertNull(catalog.removal)
+        }
+    }
+
+    @Test fun replacingTheRevisionInvalidatesRetainedSelectionAndConfirmation() {
+        val catalog = TrainingMapCatalog(listOf(old))
+        catalog.select(old)
+        catalog.requestRemoval(old)
+        val stale = requireNotNull(catalog.removal)
+        catalog.replace(listOf(latest))
+        catalog.select(old)
+        catalog.requestRemoval(old)
+        catalog.finishRemoval(stale, true)
+        assertNull(catalog.selected)
+        assertNull(catalog.removal)
+        assertEquals(listOf(latest), catalog.rows)
+    }
+
+    @Test fun cancelledTokenCannotRemoveTheSameRevisionAfterReopening() {
+        val catalog = TrainingMapCatalog(listOf(latest))
+        catalog.select(latest)
+        catalog.requestRemoval(latest)
+        val cancelled = requireNotNull(catalog.removal)
+        catalog.finishRemoval(cancelled, false)
+        assertEquals(listOf(latest), catalog.rows)
+        catalog.requestRemoval(latest)
+        val current = requireNotNull(catalog.removal)
+        catalog.finishRemoval(cancelled, true)
+        assertEquals(listOf(latest), catalog.rows)
+        catalog.finishRemoval(current, true)
+        assertEquals(emptyList<TrainingMapRevision>(), catalog.rows)
     }
 }

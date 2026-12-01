@@ -248,6 +248,9 @@ fun MapScreen(
                 SyntheticReplayControlsCard(uiState, onPlayOrResume, onPauseReplay, onRestartReplay)
                 StatusTruthfulnessCard(uiState)
                 UnsupportedCapabilitiesCard()
+                if (uiState.sourceKind == com.weback.robot.protocol.local.LocalTelemetrySourceKind.SYNTHETIC_REPLAY) {
+                    TrainingMapList()
+                }
             }
             val body = Modifier.fillMaxSize().padding(innerPadding)
             if (twoPane) {
