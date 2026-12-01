@@ -2548,7 +2548,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "6981d231ec9b225c49ccf3d8b7987de5ab587ef4",
+      "candidate_sha": "b030703bf2d482304fe15235a9fb6c6762df6962",
       "tests": [
         {
           "requirement": "WB-019-REQ-01",
@@ -2622,10 +2622,21 @@
           ],
           "landing": "adead97",
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
+        },
+        "integrated_f070ef2_WB-019-calibration": {
+          "candidate": "b030703bf2d482304fe15235a9fb6c6762df6962",
+          "landing": "f070ef2",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-b030703-supplement.md",
+          "review_sha256": "c5d8f0efd0366a8391f0f87628645784b31c930414a38a626ae21bb01844cb72",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-stale-b030703-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-editor-neighbors-b030703-Debug.json"
+          ],
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
         }
       },
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-6981d23-wb020-3919383-review.md",
-      "integration_sha": "3fb5d17bf031f717b09b14a75e84f6136dd889f2"
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-b030703-supplement.md",
+      "integration_sha": "f070ef2c727e61b2b05232244e8aea1e9065834f"
     },
     {
       "id": "WB-020",
@@ -3258,7 +3269,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "bf1524c63221111a155c98a6a92a70cfe7bdcd3a",
+      "candidate_sha": "5dc89a5b4cb4fb9481851297886db5cb2ca859b1",
       "tests": [
         {
           "requirement": "WB-029-REQ-01",
@@ -3287,7 +3298,7 @@
       ],
       "blockers": [],
       "next_action": "Verify fixture Reset confirmation, timeout and correlated readback.",
-      "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0",
+      "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
@@ -3302,11 +3313,22 @@
           "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-6e707a1.json",
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb027-031-6e707a1-criteria.md",
           "sha256": "d0ab5db037e4e62ffe83c445970b7b381844a83a5f9275ec1cb312f47d5535bc"
+        },
+        "integrated_f070ef2_WB-029-filter": {
+          "candidate": "5dc89a5b4cb4fb9481851297886db5cb2ca859b1",
+          "landing": "3bac135",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb029-5dc89a5-review.md",
+          "review_sha256": "da147230a0650e1c5a958d4c43ea43c7d10063a15c61c6bf60e4bf2d700d418f",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb029-retirement-5dc89a5-Debug.json"
+          ],
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
         }
       },
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/maintenance-review.md",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb029-5dc89a5-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-defdb66-verification.json",
-      "host_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/combined-host-review.md"
+      "host_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/combined-host-review.md",
+      "integration_sha": "f070ef2c727e61b2b05232244e8aea1e9065834f"
     },
     {
       "id": "WB-030",
@@ -3378,7 +3400,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "9d176413e0515ad1b69b9163d7cbd8b5bb5e7037",
+      "candidate_sha": "44042a85f22bd4354a49ba880bc860ce05dce084",
       "tests": [],
       "blockers": [],
       "next_action": "Repair checked-exception rollback, synchronous cancellation and credential evidence before exact review.",
@@ -3411,10 +3433,20 @@
           "focused": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb031-wizard-c5cb2f1-Debug.json"
           ]
+        },
+        "integrated_f070ef2_WB-031-wizard": {
+          "candidate": "44042a85f22bd4354a49ba880bc860ce05dce084",
+          "landing": "34c41a0",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb031-44042a8-review.md",
+          "review_sha256": "39ff198521829e5c70289bb56dfb90963f125f06fdb99dd5923fab8066849cc9",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb031-callbacks-44042a8-Debug.json"
+          ],
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
         }
       },
-      "integration_sha": "b44674218bd7a8c04ddd2f950de2a1a23b7163a9",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb031-9d17641-review.md"
+      "integration_sha": "f070ef2c727e61b2b05232244e8aea1e9065834f",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb031-44042a8-review.md"
     },
     {
       "id": "WB-032",
@@ -3480,7 +3512,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "a649bdf1264117b5410b2f163c70a150530c281d",
+      "candidate_sha": "d4cb269ec67466475ef3ea2dac1e5360288feb7f",
       "tests": [],
       "blockers": [],
       "next_action": "Integrate cleared source-specific slices, finish Settings Back/readback and failed history removal, and reconcile the signed six-surface matrix.",
@@ -3590,10 +3622,33 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-source-states-a649bdf-Release.json"
           ],
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-598aa9c.json"
+        },
+        "integrated_f070ef2_WB-033-settings": {
+          "candidate": "15323f59a223b1457defcda8dc158c596a16c8e0",
+          "landing": "477f8d5",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-15323f5-review.md",
+          "review_sha256": "078ce80369da3a3c17292353009a6da3db7b36e4e38b069dabc1096ffa4044b7",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-settings-15323f5-Debug.json"
+          ],
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
+        },
+        "integrated_f070ef2_WB-033-history-failure": {
+          "candidate": "d4cb269ec67466475ef3ea2dac1e5360288feb7f",
+          "landing": "0245b85",
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-d4cb269-review.md",
+          "review_sha256": "881d9d6c2fb6915a3ce928bc693e4b0407ebecd992f1370a51f89bc9817168c3",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-failure-d4cb269-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-failure-d4cb269-Local.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-failure-d4cb269-Pilot.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-failure-d4cb269-Release.json"
+          ],
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
         }
       },
-      "integration_sha": "598aa9cba5dd3e52048b328736a1c9402ce3da02",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-a649bdf-review.md",
+      "integration_sha": "f070ef2c727e61b2b05232244e8aea1e9065834f",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-d4cb269-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json"
     },
     {
@@ -4680,6 +4735,6 @@
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
   "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
-  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-598aa9c.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json",
   "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }
