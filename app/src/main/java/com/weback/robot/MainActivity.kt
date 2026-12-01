@@ -1,5 +1,7 @@
 package com.weback.robot
 
+import android.content.Context
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -34,6 +36,7 @@ import com.weback.robot.ui.map.DiagnosticInspectorViewModel
 import com.weback.robot.ui.map.MapScreen
 import com.weback.robot.ui.map.MapViewModel
 import com.weback.robot.ui.screens.SimulatorSettingsPanel
+import com.weback.robot.ui.screens.AppLanguagePreference
 import com.weback.robot.ui.screens.DashboardScreen
 import com.weback.robot.ui.theme.WeBackTheme
 import kotlinx.coroutines.launch
@@ -63,6 +66,13 @@ class MainActivity : ComponentActivity() {
 
     private val inspectorViewModel: DiagnosticInspectorViewModel by viewModels {
         DiagnosticInspectorViewModel.Factory((application as WeBackApplication).container.localMapRepository)
+    }
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        (newBase.applicationContext as? WeBackApplication)?.sessionUiLocale?.let { language ->
+            applyOverrideConfiguration(Configuration().apply { setLocale(language) })
+        }
     }
 
     override fun onResume() {
@@ -144,6 +154,12 @@ class MainActivity : ComponentActivity() {
                         onOpenLocalMap = { showLocalMapViewer = true },
                         settings = {
                             if (BuildConfig.BUILD_TYPE == "debug" && !hideLocalMapForPilotSheet) {
+                                AppLanguagePreference { selected ->
+                                    if (app.sessionUiLocale != selected) {
+                                        app.sessionUiLocale = selected
+                                        recreate()
+                                    }
+                                }
                                 viewModel.simulatorSettingsSource?.let { simulator ->
                                     SimulatorSettingsPanel(simulator)
                                     SimulatorMapContent(simulator)

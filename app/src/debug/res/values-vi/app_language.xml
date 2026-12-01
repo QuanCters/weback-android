@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_language_session">Ngôn ngữ ứng dụng (phiên này)</string>
+    <string name="app_name">Điều khiển rô-bốt WeBack</string>
+    <string name="simulator_badge">Chế độ mô phỏng (ngoại tuyến)</string>
+    <string name="simulator_badge_tag">NGOẠI TUYẾN</string>
+    <string name="simulator_disclaimer">Chỉ mô phỏng trên thiết bị. Không kết nối dịch vụ đám mây hoặc rô-bốt thật.</string>
+    <string name="telemetry_title">Trạng thái rô-bốt</string>
+    <string name="telemetry_battery">Pin</string>
+    <string name="telemetry_status">Trạng thái</string>
+    <string name="telemetry_dustbin">Hộp bụi</string>
+    <string name="telemetry_mode">Chế độ</string>
+    <string name="telemetry_error">Mã lỗi mô phỏng</string>
+    <string name="status_docked">Đang ở đế sạc</string>
+    <string name="status_undocked">Đã rời đế sạc</string>
+    <string name="status_clean">Sạch</string>
+    <string name="status_full">Đầy</string>
+    <string name="controls_title">Điều khiển rô-bốt</string>
+    <string name="action_clean">Dọn dẹp</string>
+    <string name="action_pause">Tạm dừng</string>
+    <string name="action_resume">Tiếp tục</string>
+    <string name="action_stop_cleaning_unsupported">Dừng dọn dẹp (không hỗ trợ)</string>
+    <string name="action_dock">Về đế sạc</string>
+    <string name="status_unavailable">Không có thông tin trạng thái hiện tại</string>
+    <string name="command_status_title">Trạng thái lệnh</string>
+    <string name="action_open_local_map">Xem lại bản đồ cục bộ (ngoại tuyến)</string>
+</resources>
