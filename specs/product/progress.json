@@ -5733,6 +5733,94 @@
             "local-android-unit-tests"
           ],
           "retained_deadline_seconds": 180
+        },
+        "8f29fe4": {
+          "subject": "8f29fe448712aefa73ea4476bdf77d9d7a0a3bcf",
+          "tree": "fe12770d734343c7f28e81d78b550961ddf1290c",
+          "result": "FAIL",
+          "checks": {
+            "spec-hygiene": {
+              "status": "PASS",
+              "exit_code": 0,
+              "duration_seconds": 0.4049
+            },
+            "harness-selftests": {
+              "status": "PASS",
+              "exit_code": 0,
+              "duration_seconds": 17.8968
+            },
+            "gradle-wrapper-validation": {
+              "status": "PASS",
+              "exit_code": 0,
+              "duration_seconds": 0.0615
+            },
+            "android-lint": {
+              "status": "PASS",
+              "exit_code": 0,
+              "duration_seconds": 235.0785
+            },
+            "android-unit-tests": {
+              "status": "TIMEOUT",
+              "exit_code": 124,
+              "duration_seconds": 182.0511,
+              "cleanup_failed": true
+            },
+            "android-build": {
+              "status": "PASS",
+              "exit_code": 0,
+              "duration_seconds": 45.4892
+            },
+            "apk-validation": {
+              "status": "PASS",
+              "exit_code": 0,
+              "duration_seconds": 5.7693
+            },
+            "pilot-android-lint": {
+              "status": "PASS",
+              "exit_code": 0,
+              "duration_seconds": 172.3827
+            },
+            "pilot-android-unit-tests": {
+              "status": "TIMEOUT",
+              "exit_code": 124,
+              "duration_seconds": 182.0148,
+              "cleanup_failed": true
+            },
+            "pilot-android-build": {
+              "status": "PASS",
+              "exit_code": 0,
+              "duration_seconds": 43.9295
+            },
+            "pilot-apk-validation": {
+              "status": "PASS",
+              "exit_code": 0,
+              "duration_seconds": 5.8064
+            },
+            "local-android-lint": {
+              "status": "PASS",
+              "exit_code": 0,
+              "duration_seconds": 138.0047
+            },
+            "local-android-unit-tests": {
+              "status": "PASS",
+              "exit_code": 0,
+              "duration_seconds": 162.4419
+            },
+            "local-android-build": {
+              "status": "PASS",
+              "exit_code": 0,
+              "duration_seconds": 38.8859
+            },
+            "local-apk-validation": {
+              "status": "PASS",
+              "exit_code": 0,
+              "duration_seconds": 6.0692
+            }
+          },
+          "protected_report": "sessions/01a22abb-3560-7e62-8681-b56df366be64/protected-candidate-runs/protected-8f29fe4/report.json",
+          "protected_audit": "sessions/01a22abb-3560-7e62-8681-b56df366be64/protected-8f29fe4-audit.log",
+          "protected_apk_subjects": "sessions/01a22abb-3560-7e62-8681-b56df366be64/protected-8f29fe4-retained-apks/subjects.json",
+          "matrix": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
         }
       }
     }
