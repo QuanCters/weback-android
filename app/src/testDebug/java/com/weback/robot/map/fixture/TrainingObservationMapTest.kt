@@ -72,10 +72,13 @@ class TrainingObservationMapTest {
         ui.onNodeWithText("Training map B").assertExists()
         ui.onNodeWithText("Current route: 0 points").assertExists()
         ui.onNodeWithTag("fixture_pose_marker").assertDoesNotExist()
-        val replacement = image()
-        for ((x,y) in listOf(1 to 1, 3 to 3, 5 to 5)) {
-            assertEquals("Unexpected route ink on B", Color.red(replacement.cell(x,y)), Color.green(replacement.cell(x,y)))
+        fun assertRouteCleared(replacement: Bitmap) {
+            for ((x,y) in listOf(1 to 1, 3 to 3, 5 to 5)) {
+                assertEquals("Unexpected route ink on B", Color.red(replacement.cell(x,y)), Color.green(replacement.cell(x,y)))
+            }
         }
+        assertThrows(AssertionError::class.java) { assertRouteCleared(withRoute) }
+        assertRouteCleared(image())
     }
 }
 
