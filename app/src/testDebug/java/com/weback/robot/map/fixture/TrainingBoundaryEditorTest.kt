@@ -45,6 +45,62 @@ class TrainingBoundaryEditorTest {
         tap("Draft virtual wall")
     }
 
+    private val startXPlus get() = ui.onAllNodesWithText("X+")[0]
+
+    private fun assertDraftCells(start: String) {
+        ui.onNodeWithText(start).assertExists()
+        ui.onNodeWithText("End cell (4,4)").assertExists()
+        ui.onNodeWithText("Training boundary requests: 0").assertExists()
+        assertFalse(admission.state.value.reserved)
+    }
+
+    @Test fun savedNudgeCannotMoveTheReplacementZone() {
+        openDraft()
+        val old = savedAction(startXPlus)
+        tap("Draft no-go zone")
+        ui.onNodeWithText("Draft shape: No-go zone").assertExists()
+        ui.runOnIdle { old() }
+        assertDraftCells("Start cell (1,2)")
+        startXPlus.performScrollTo().performClick()
+        assertDraftCells("Start cell (2,2)")
+    }
+
+    @Test fun freshNudgeMovesTheReselectedIdenticalWall() {
+        openDraft()
+        tap("Draft virtual wall")
+        startXPlus.performScrollTo().performClick()
+        assertDraftCells("Start cell (2,2)")
+    }
+
+    @Test fun savedAddCannotUseANewerFreeSlot() {
+        openDraft()
+        val old = savedAction(ui.onNodeWithText("Draft no-go zone"))
+        confirm.performClick()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(250))
+        ui.onNodeWithText("Confirmed training boundaries: 2").assertExists()
+        ui.runOnIdle { old() }
+        confirm.assertDoesNotExist()
+        ui.onNodeWithText("Training boundary requests: 1").assertExists()
+        assertFalse(admission.state.value.reserved)
+        tap("Draft no-go zone")
+        ui.onNodeWithText("Draft 3 · Training map A · map revision 1").assertExists()
+        confirm.assertIsEnabled()
+    }
+
+    @Test fun savedReviewCannotReopenAfterASecondCancellation() {
+        openDraft()
+        tap("Cancel confirmation")
+        val old = savedAction(ui.onNodeWithText("Review draft"))
+        tap("Review draft")
+        confirm.assertIsEnabled()
+        tap("Cancel confirmation")
+        ui.runOnIdle { old() }
+        confirm.assertDoesNotExist()
+        assertDraftCells("Start cell (1,2)")
+        tap("Review draft")
+        confirm.assertIsEnabled()
+    }
+
     @Test fun changedShapeInvalidatesThePreviousConfirmation() {
         openDraft()
         val old = savedAction(confirm)
