@@ -204,4 +204,38 @@ class WorkspaceAccessibilityTest {
             }
         }
     }
+
+    @Test fun visibilityOracleRejectsAnUndersizedNativeTextBox() {
+        ActivityScenario.launch(ComponentActivity::class.java).use { activity ->
+            activity.onActivity { host -> host.setContent {
+                Text("gyp", Modifier.background(Color.White).height(20.dp).clipToBounds().testTag("descender"),
+                    color = Color.Black, fontSize = 22.sp, maxLines = 1)
+            } }
+            assertThrows(AssertionError::class.java) {
+                assertVisibleText(ui.onNodeWithTag("descender", useUnmergedTree = true), "gyp")
+            }
+        }
+    }
+
+    @Test fun visibilityOracleAcceptsNaturalWrapAtBothFontScales() {
+        val previous = RuntimeEnvironment.getFontScale()
+        try {
+            for (scale in listOf(1f, 2f)) {
+                RuntimeEnvironment.setFontScale(scale)
+                ActivityScenario.launch(ComponentActivity::class.java).use { activity ->
+                    activity.onActivity { host -> host.setContent {
+                        Text("top top top", Modifier.width(64.dp).background(Color.White).testTag("natural"),
+                            color = Color.Black, fontSize = 14.sp)
+                    } }
+                    val text = ui.onNodeWithTag("natural", useUnmergedTree = true)
+                    val layouts = mutableListOf<TextLayoutResult>()
+                    text.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+                    assertTrue(layouts.single().lineCount >= 2)
+                    assertVisibleText(text, "top top top")
+                }
+            }
+        } finally {
+            RuntimeEnvironment.setFontScale(previous)
+        }
+    }
 }
