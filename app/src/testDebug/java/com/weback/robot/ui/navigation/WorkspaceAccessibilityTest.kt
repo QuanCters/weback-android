@@ -12,8 +12,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
-import androidx.core.graphics.ColorUtils
 import kotlin.math.abs
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ViewRootForTest
@@ -170,7 +168,6 @@ class WorkspaceAccessibilityTest {
         val background = surface.maxByOrNull { it.value }?.key
         val foreground = input.style.color
         assertTrue("$label needs a resolved foreground", foreground != Color.Unspecified)
-        val paint = foreground.toArgb()
         fun localBackground(x: Int, y: Int): Int {
             // A second paint can cover the descenders and the space beside them.
             for (distance in 1 until w) {
@@ -182,15 +179,23 @@ class WorkspaceAccessibilityTest {
             }
             return requireNotNull(background)
         }
+        // Native glyph antialiasing depends on the foreground and backing pixels.
+        // Repaint the independently measured literal onto its sampled backdrop.
+        val nativeReference = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val backdropPixels = IntArray(w * h) { index ->
+            val x = index % w
+            val y = index / w
+            if (expected.getPixel(x, y) == 0) actual.getPixel(x, y) else localBackground(x, y)
+        }
+        nativeReference.setPixels(backdropPixels, 0, w, 0, 0, w, h)
+        reference.multiParagraph.paint(androidx.compose.ui.graphics.Canvas(nativeReference.asImageBitmap()), foreground)
         for (y in 0 until h) for (x in 0 until w) {
             if (android.graphics.Color.alpha(expected.getPixel(x, y)) >= 192) {
                 ink++
                 val observed = actual.getPixel(x, y)
                 assertTrue("$label missing ink at ($x,$y)", observed != background)
-                val backdrop = localBackground(x, y)
-                val coverage = android.graphics.Color.alpha(expected.getPixel(x, y))
-                val alpha = (android.graphics.Color.alpha(paint) * coverage + 127) / 255
-                val predicted = ColorUtils.compositeColors(ColorUtils.setAlphaComponent(paint, alpha), backdrop)
+                val backdrop = backdropPixels[y * w + x]
+                val predicted = nativeReference.getPixel(x, y)
                 // Allow small integer rounding differences in native antialiasing.
                 for (shift in listOf(0, 8, 16, 24)) {
                     val difference = abs(((observed ushr shift) and 255) - ((predicted ushr shift) and 255))
