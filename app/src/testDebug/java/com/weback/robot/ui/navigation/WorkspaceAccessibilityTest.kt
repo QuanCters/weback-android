@@ -291,4 +291,23 @@ class WorkspaceAccessibilityTest {
             }
         }
     }
+
+    @Test fun whiteDescendersOnBlackMustSurviveANearWhiteOverlay() {
+        ActivityScenario.launch(ComponentActivity::class.java).use { activity ->
+            activity.onActivity { host -> host.setContent {
+                Column(Modifier.background(Color.Black)) {
+                    Text("gyp", Modifier.testTag("intact_white"), color = Color.White, fontSize = 22.sp)
+                    Text("gyp", Modifier.testTag("erased_white").drawWithContent {
+                        drawContent()
+                        drawRect(Color(0xfffefefe), Offset(0f, size.height * 0.65f),
+                            Size(size.width, size.height * 0.35f))
+                    }, color = Color.White, fontSize = 22.sp)
+                }
+            } }
+            assertVisibleText(ui.onNodeWithTag("intact_white"), "gyp")
+            assertThrows(AssertionError::class.java) {
+                assertVisibleText(ui.onNodeWithTag("erased_white"), "gyp")
+            }
+        }
+    }
 }

@@ -3,6 +3,9 @@ package com.weback.robot.ui.navigation
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -29,6 +32,7 @@ import com.weback.robot.protocol.local.LocalTelemetryEvent
 import com.weback.robot.protocol.local.LocalTelemetrySourceKind
 import com.weback.robot.protocol.local.LocalTelemetryStreamSource
 import com.weback.robot.protocol.local.codec.HoslamTestFixtures
+import com.weback.robot.ui.map.assertWindowTextContrast
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.awaitCancellation
@@ -39,10 +43,28 @@ import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(AndroidJUnit4::class)
 class ActiveObservationNavigationTest {
     @get:Rule val ui = createEmptyComposeRule()
+
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w360dp-h780dp-port-notnight-mdpi")
+    fun activeInspectorStopMeetsDayContrast() = checkStopContrast()
+
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w360dp-h780dp-port-night-mdpi")
+    fun activeInspectorStopMeetsNightContrast() = checkStopContrast()
+
+    private fun checkStopContrast() = withActiveObservation { fixture ->
+        openDiagnostics(fixture)
+        ui.onNodeWithTag("btn_live_stop").assertIsDisplayed().assertIsEnabled()
+        val label = ui.onNode(hasText("Stop Live") and hasAnyAncestor(hasTestTag("btn_live_stop")),
+            useUnmergedTree = true)
+        assertWindowTextContrast(ui, label, "Stop Live")
+    }
 
     @Test fun diagnosticsKeepsOneTapStopReachableDuringActiveObservation() = withActiveObservation { fixture ->
         ui.onNodeWithTag("btn_local_unsupported_clean").performScrollTo()
