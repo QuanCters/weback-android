@@ -12,10 +12,18 @@ import com.weback.robot.MainActivity
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import android.os.Looper
+import java.time.Duration
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(AndroidJUnit4::class)
 class SimulatorMapEditorUiTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    // The transport-owned reply is posted on Android's main looper, outside the Compose clock.
+    private fun deliverScheduledReport() {
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(250))
+    }
 
     private fun tapCell(x: Int, y: Int) {
         compose.onNodeWithTag("fixture_region_grid").performScrollTo().performTouchInput {
@@ -37,6 +45,7 @@ class SimulatorMapEditorUiTest {
         tapCell(2, 2)
         compose.onNodeWithText("Confirm region").assertIsDisplayed().assertIsEnabled().performClick()
         compose.onNodeWithText("Simulator writes: 1").assertExists()
+        deliverScheduledReport()
         compose.waitUntil(5000) {
             compose.onAllNodesWithText("Fixture report: (2.0, 5.0) cm").fetchSemanticsNodes().size == 1
         }
@@ -59,6 +68,7 @@ class SimulatorMapEditorUiTest {
         compose.onNodeWithText("Simulator writes: 0").assertExists()
         compose.onNodeWithText("Confirm region").assertIsEnabled().performClick()
         compose.onNodeWithText("Simulator writes: 1").assertExists()
+        deliverScheduledReport()
         compose.waitUntil(5000) {
             compose.onAllNodesWithText("Fixture report: (1.0, 5.0) to (4.0, 2.0) cm").fetchSemanticsNodes().size == 1
         }
@@ -86,6 +96,7 @@ class SimulatorMapEditorUiTest {
         compose.onNodeWithText("Close").performClick()
         compose.onNodeWithText("Simulator regions").performScrollTo().performClick()
         compose.onNodeWithText("Simulator writes: 1").assertExists()
+        deliverScheduledReport()
         compose.waitUntil(5000) {
             compose.onAllNodesWithText("Fixture report: (2.0, 5.0) cm").fetchSemanticsNodes().size == 1
         }
