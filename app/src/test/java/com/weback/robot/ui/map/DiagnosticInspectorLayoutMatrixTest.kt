@@ -82,11 +82,16 @@ class DiagnosticInspectorLayoutMatrixTest(private val fontScale: Float) {
             }
         }
         fun inspect() {
-            for (tag in listOf("diagnostic_source_badge", "diagnostic_state_label", "diagnostic_terminal_reason")) {
+            for ((tag, expected) in mapOf(
+                "diagnostic_source_badge" to "LOCAL READ-ONLY",
+                "diagnostic_state_label" to "DISCONNECTED",
+                "diagnostic_terminal_reason" to "CONFIG_CHANGE_RECONNECT_REQUIRED"
+            )) {
                 val field = ui.onNodeWithTag(tag).assertIsDisplayed().assert(!hasAnyAncestor(hasScrollAction()))
                 val layouts = mutableListOf<TextLayoutResult>()
                 field.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
                 val text = layouts.single()
+                assertEquals(tag, expected, text.layoutInput.text.text)
                 val node = field.fetchSemanticsNode()
                 val origin = node.positionInRoot
                 val visible = node.boundsInRoot

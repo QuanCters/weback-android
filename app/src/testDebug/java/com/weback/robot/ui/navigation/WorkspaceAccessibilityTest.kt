@@ -195,6 +195,7 @@ class WorkspaceAccessibilityTest {
                 val observed = actual.getPixel(x, y)
                 assertTrue("$label missing ink at ($x,$y)", observed != background)
                 val backdrop = backdropPixels[y * w + x]
+                assertTrue("$label indistinguishable from local background at ($x,$y)", observed != backdrop)
                 val predicted = nativeReference.getPixel(x, y)
                 // Allow small integer rounding differences in native antialiasing.
                 for (shift in listOf(0, 8, 16, 24)) {

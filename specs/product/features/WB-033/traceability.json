@@ -34,7 +34,9 @@
         "review_hold": "76f0078 passed its focused suites. Exact review reproduced low Activity contrast, stale-export feedback displacing history, and erased foreground pixels passing the verifier.",
         "review_red": "f5cfb43 Debug reproduced all four review regressions. 7f62ba3 retained six false negatives on native antialiasing and a clipped long rotation case.",
         "rotation": "2ae29f7 passed 33 Debug inspector tests including long reasons at 1.0, 1.5 and 2.0 after rotation. Actions and terminal facts stay pinned. Feedback is reachable in history.",
-        "ink": "Owner approved painting independently laid-out reference glyphs with native foreground compositing over sampled local backgrounds. Compare channels at every high-opacity reference pixel. Preserve wrap, truncation, viewport, clipping, undersized-box and two-color erasure controls."
+        "ink": "Owner approved painting independently laid-out reference glyphs with native foreground compositing over sampled local backgrounds. Compare channels at every high-opacity reference pixel. Preserve wrap, truncation, viewport, clipping, undersized-box and two-color erasure controls.",
+        "inverted_ink_red": "At a2c4fb8, whiteDescendersOnBlackMustSurviveANearWhiteOverlay accepted erased descenders. Require high-opacity ink to differ from its local backdrop in addition to matching the native reference.",
+        "stop_contrast_red": "At a2c4fb8, activeInspectorStopMeetsDayContrast measured 1.324:1. The transparent Stop row exposed the activity window. Paint the inspector route with the theme surface and verify the active action in both day and night modes."
       }
     }
   ]
