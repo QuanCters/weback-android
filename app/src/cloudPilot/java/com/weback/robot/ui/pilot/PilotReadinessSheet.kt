@@ -309,7 +309,7 @@ fun PilotReadinessSheet(
                     .testTag("pilot_unresolved_live_notice")
             ) {
                 Text(
-                    text = "Live session cleanup is in progress or incomplete. Mock switching and new activation are blocked until resolved.",
+                    text = stringResource(R.string.pilot_review_cleanup_pending),
                     color = MaterialTheme.colorScheme.onErrorContainer,
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(10.dp)
@@ -362,18 +362,17 @@ fun PilotReadinessSheet(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "Live Pilot Authorization Review (Externally Provisioned Record)",
+                        text = stringResource(R.string.pilot_review_title),
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Scope fields are read-only from the provisioned approval file (app-private storage). " +
-                            "Strictly bounded to externally approved operations (0 WebSockets, <= 15m).",
+                        text = stringResource(R.string.pilot_review_scope),
                         style = MaterialTheme.typography.bodySmall
                     )
                     when (val loadRes = state.provisionedAuthLoadResult) {
                         null, is ProvisionedAuthorizationLoadResult.Missing -> {
                             val msg = (loadRes as? ProvisionedAuthorizationLoadResult.Missing)?.safeMessage
-                                ?: "No externally provisioned authorization record found."
+                                ?: stringResource(R.string.pilot_review_missing)
                             Text(
                                 text = msg,
                                 color = MaterialTheme.colorScheme.error,
@@ -383,7 +382,7 @@ fun PilotReadinessSheet(
                         }
                         is ProvisionedAuthorizationLoadResult.Invalid -> {
                             Text(
-                                text = "Provisioned Record Invalid: ${loadRes.safeMessage}",
+                                text = stringResource(R.string.pilot_review_invalid, loadRes.safeMessage),
                                 color = MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.bodySmall,
                                 modifier = Modifier.testTag("live_auth_provisioned_status")
@@ -397,32 +396,70 @@ fun PilotReadinessSheet(
                                     .testTag("live_auth_provisioned_preview"),
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
-                                Text("Authorization ID: ${p.authorizationId}", fontWeight = FontWeight.Medium)
-                                Text("Approvers: PO=${p.approvedByProductOwner}, Lead=${p.approvedByLeadMaintainer}", style = MaterialTheme.typography.bodySmall)
-                                Text("External Ref: ${p.externalRecordRef} (${p.approvalDate})", style = MaterialTheme.typography.bodySmall)
-                                Text("Candidate Commit: ${p.candidateCommitSha.take(12)}", style = MaterialTheme.typography.bodySmall)
-                                Text("Approved APK SHA-256: ${p.verifiedPilotApkSha256.take(12)}...", style = MaterialTheme.typography.bodySmall)
-                                Text("Installed APK Verification: ${p.installedApkVerification.detail}", style = MaterialTheme.typography.bodySmall)
-                                Text("App Identity: ${p.applicationId} v${p.versionName} (${p.versionCode})", style = MaterialTheme.typography.bodySmall)
-                                Text("Account Scope: ${p.accountAliasRedacted} (${p.regionCallingCode})", style = MaterialTheme.typography.bodySmall)
-                                Text("Target Scope: ${p.targetRedactedTag} (${p.targetSubTypeFamily})", style = MaterialTheme.typography.bodySmall)
-                                Text("Auth Origin: ${p.approvedAuthOrigin}${p.approvedAuthPath}", style = MaterialTheme.typography.bodySmall)
                                 Text(
-                                    "Pinned API/WSS: ${p.pinnedApiOrigin ?: "UNPINNED"} / ${p.pinnedWssOrigin ?: "UNPINNED"} " +
-                                        "(provRef=${p.endpointProvenanceRef ?: "NONE"})",
+                                    stringResource(R.string.pilot_auth_id, p.authorizationId),
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Text(
+                                    stringResource(R.string.pilot_review_approvers, p.approvedByProductOwner, p.approvedByLeadMaintainer),
                                     style = MaterialTheme.typography.bodySmall
                                 )
                                 Text(
-                                    "Permitted Ops: ${p.permittedOperations.joinToString(", ")}",
+                                    stringResource(R.string.pilot_review_external_ref, p.externalRecordRef, p.approvalDate),
                                     style = MaterialTheme.typography.bodySmall
                                 )
                                 Text(
-                                    "Budgets: 1 LOGIN, ${p.maxInventoryRequests} INVENTORY, 0 WS, 0 CMD, <= ${p.httpCallTimeoutMs / 1000}s HTTP, " +
-                                        "${p.maxObservationWindowMs / 60_000L}m window",
+                                    stringResource(R.string.pilot_review_candidate_commit, p.candidateCommitSha.take(12)),
                                     style = MaterialTheme.typography.bodySmall
                                 )
                                 Text(
-                                    "Provisioned Digest Hint: ${p.recordSha256Prefix}...${p.recordSha256Suffix}",
+                                    stringResource(R.string.pilot_review_apk_digest, p.verifiedPilotApkSha256.take(12)),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                Text(
+                                    stringResource(R.string.pilot_review_apk_verification, p.installedApkVerification.detail),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                Text(
+                                    stringResource(R.string.pilot_review_app_identity, p.applicationId, p.versionName, p.versionCode),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                Text(
+                                    stringResource(R.string.pilot_review_account_scope, p.accountAliasRedacted, p.regionCallingCode),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                Text(
+                                    stringResource(R.string.pilot_review_target_scope, p.targetRedactedTag, p.targetSubTypeFamily),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                Text(
+                                    stringResource(R.string.pilot_review_auth_origin, p.approvedAuthOrigin, p.approvedAuthPath),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                Text(
+                                    stringResource(
+                                        R.string.pilot_review_pins,
+                                        p.pinnedApiOrigin ?: "UNPINNED",
+                                        p.pinnedWssOrigin ?: "UNPINNED",
+                                        p.endpointProvenanceRef ?: "NONE"
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                Text(
+                                    stringResource(R.string.pilot_review_operations, p.permittedOperations.joinToString(", ")),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                Text(
+                                    stringResource(
+                                        R.string.pilot_review_budgets,
+                                        p.maxInventoryRequests,
+                                        p.httpCallTimeoutMs / 1000,
+                                        p.maxObservationWindowMs / 60_000L
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                Text(
+                                    stringResource(R.string.pilot_review_digest_hint, p.recordSha256Prefix, p.recordSha256Suffix),
                                     style = MaterialTheme.typography.bodySmall
                                 )
                             }
@@ -431,7 +468,7 @@ fun PilotReadinessSheet(
                     OutlinedTextField(
                         value = expectedRecordSha256Input,
                         onValueChange = { expectedRecordSha256Input = it },
-                        label = { Text("Confirm External Approval Record SHA-256 (64 hex)") },
+                        label = { Text(stringResource(R.string.pilot_review_digest_label)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("live_auth_input_record_sha256")
                     )
@@ -451,14 +488,14 @@ fun PilotReadinessSheet(
                             onClick = { onActivateLivePilot(expectedRecordSha256Input) },
                             modifier = Modifier.weight(1f).testTag("btn_validate_live_auth")
                         ) {
-                            Text("Verify & Activate")
+                            Text(stringResource(R.string.pilot_review_activate))
                         }
                         if (onRefreshProvisionedAuth != null) {
                             OutlinedButton(
                                 onClick = onRefreshProvisionedAuth,
                                 modifier = Modifier.testTag("btn_refresh_provisioned_auth")
                             ) {
-                                Text("Reload")
+                                Text(stringResource(R.string.pilot_review_reload))
                             }
                         }
                         OutlinedButton(
@@ -468,7 +505,7 @@ fun PilotReadinessSheet(
                             },
                             modifier = Modifier.weight(1f).testTag("btn_cancel_live_auth")
                         ) {
-                            Text("Cancel Review")
+                            Text(stringResource(R.string.pilot_review_cancel))
                         }
                     }
                 }
@@ -550,12 +587,11 @@ fun PilotReadinessSheet(
                 ) {
                     if (state.isLiveWorkflowActive) {
                         Text(
-                            text = "Real-Server Authentication (Ephemeral, Never Persisted)",
+                            text = stringResource(R.string.pilot_review_live_credentials),
                             fontWeight = FontWeight.Medium
                         )
                         Text(
-                            text = "Real Grit Cloud auth for the externally authorized isolated test account only. " +
-                                "1 login attempt max, 0 automatic retries, 0 WebSockets, 0 physical robot commands.",
+                            text = stringResource(R.string.pilot_review_credential_limits),
                             style = MaterialTheme.typography.bodySmall
                         )
                     } else {
@@ -575,7 +611,7 @@ fun PilotReadinessSheet(
                         label = {
                             Text(
                                 if (state.isLiveWorkflowActive) {
-                                    "Authorized Region Calling Code (+1 / +86)"
+                                    stringResource(R.string.pilot_review_region)
                                 } else {
                                     stringResource(R.string.pilot_mock_region)
                                 }
@@ -592,7 +628,7 @@ fun PilotReadinessSheet(
                         label = {
                             Text(
                                 if (state.isLiveWorkflowActive) {
-                                    "Authorized Isolated Test Account"
+                                    stringResource(R.string.pilot_review_account)
                                 } else {
                                     stringResource(R.string.pilot_mock_account)
                                 }
@@ -614,7 +650,7 @@ fun PilotReadinessSheet(
                         label = {
                             Text(
                                 if (state.isLiveWorkflowActive) {
-                                    "Real-Server Account Password"
+                                    stringResource(R.string.pilot_review_password)
                                 } else {
                                     stringResource(R.string.pilot_mock_password)
                                 }
@@ -650,7 +686,7 @@ fun PilotReadinessSheet(
                         ) {
                             Text(
                                 if (state.isLiveWorkflowActive) {
-                                    "Authenticate Live Account (1 Attempt)"
+                                    stringResource(R.string.pilot_review_sign_in)
                                 } else {
                                     stringResource(R.string.pilot_mock_sign_in)
                                 }
@@ -689,7 +725,10 @@ fun PilotReadinessSheet(
                     modifier = Modifier.padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("Safe Authentication Result (Pre-Approved Origins)", fontWeight = FontWeight.Medium)
+                    Text(
+                        stringResource(R.string.pilot_review_auth_result),
+                        fontWeight = FontWeight.Medium
+                    )
                     Text(authReadyMode.sanitizedAuthSummary, style = MaterialTheme.typography.bodySmall)
                     if (authReadyMode.inventoryPermitted && onFetchTargetInventory != null) {
                         Button(
@@ -698,11 +737,11 @@ fun PilotReadinessSheet(
                                 .fillMaxWidth()
                                 .testTag("btn_pilot_fetch_target_inventory")
                         ) {
-                            Text("Fetch Target Inventory (Single Read-Only Request)")
+                            Text(stringResource(R.string.pilot_review_fetch_inventory))
                         }
                     } else if (!authReadyMode.inventoryPermitted) {
                         Text(
-                            text = "Inventory query disabled under LOGIN-only authorization.",
+                            text = stringResource(R.string.pilot_review_inventory_disabled),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -725,7 +764,10 @@ fun PilotReadinessSheet(
                     modifier = Modifier.padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text("Authorized Target Robot (Read-Only Inventory, Zero WS)", fontWeight = FontWeight.Medium)
+                    Text(
+                        stringResource(R.string.pilot_review_inventory_title),
+                        fontWeight = FontWeight.Medium
+                    )
                     Text("${targetSummary.nickname} [${targetSummary.thingNameRedacted}]", fontWeight = FontWeight.SemiBold)
                     Text(
                         stringResource(
@@ -735,21 +777,21 @@ fun PilotReadinessSheet(
                         ),
                         style = MaterialTheme.typography.bodySmall
                     )
-                    Text("Historical cloud inventory snapshot · Device update time unknown")
-                    Text(state.inventoryReadAgeMs?.let { "Read age at last display update: ${it / 1_000} s" }
-                        ?: "Read age unavailable")
+                    Text(stringResource(R.string.pilot_review_historical))
+                    Text(state.inventoryReadAgeMs?.let { stringResource(R.string.pilot_review_read_age, it / 1_000) }
+                        ?: stringResource(R.string.pilot_review_age_unavailable))
                     if (state.inventoryReadAgeMs != null && state.inventoryReadAgeMs > PILOT_READING_STALE_AFTER_MS) {
-                        Text("Stale inventory reading")
+                        Text(stringResource(R.string.pilot_review_stale))
                     }
-                    val battery = targetSummary.batteryPercentage?.let { "$it%" } ?: "Unavailable"
-                    val mode = targetSummary.mode?.name ?: "Unavailable"
-                    val error = targetSummary.errorCode?.toString() ?: "Unavailable"
+                    val battery = targetSummary.batteryPercentage?.let { "$it%" } ?: stringResource(R.string.pilot_review_unavailable)
+                    val mode = targetSummary.mode?.name ?: stringResource(R.string.pilot_review_unavailable)
+                    val error = targetSummary.errorCode?.toString() ?: stringResource(R.string.pilot_review_unavailable)
                     Text(
-                        "Snapshot: Battery=$battery | Mode=$mode | Error=$error",
+                        stringResource(R.string.pilot_review_snapshot, battery, mode, error),
                         style = MaterialTheme.typography.bodySmall
                     )
                     Text(
-                        "Cleaning duration, area and progress are unavailable from this inventory snapshot.",
+                        stringResource(R.string.pilot_review_cleaning_unavailable),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }

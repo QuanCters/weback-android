@@ -779,7 +779,7 @@ internal class PilotCapabilityBridgeImpl(
         var showLiveAuthReview by remember { mutableStateOf(false) }
         var provisionedAuthResult by remember { mutableStateOf<ProvisionedAuthorizationLoadResult?>(null) }
         var liveAuthValidationError by remember { mutableStateOf<String?>(null) }
-        var liveLifecycleNotice by remember { mutableStateOf<String?>(null) }
+        var liveLifecycleNoticeId by remember { mutableStateOf<Int?>(null) }
 
         LaunchedEffect(hasUnresolvedLiveSession) {
             if (hasUnresolvedLiveSession) {
@@ -821,8 +821,10 @@ internal class PilotCapabilityBridgeImpl(
         val cleanupFailureNotice = if (isLivePilotSupported &&
             (container.pilotAuthorizationGate.hasIncompleteCleanup() || liveLastDisconnect?.storageCleared == false)
         ) {
-            "Live pilot storage cleanup incomplete (${liveLastDisconnect?.incompleteStorageReason ?: "STORAGE_CLEAR_PENDING"}). " +
-                "Mock switching and live reactivation remain blocked until resolved."
+            stringResource(
+                R.string.pilot_review_cleanup_incomplete,
+                liveLastDisconnect?.incompleteStorageReason ?: "STORAGE_CLEAR_PENDING"
+            )
         } else {
             null
         }
@@ -832,19 +834,18 @@ internal class PilotCapabilityBridgeImpl(
                 showLiveAuthReview -> {
                     showLiveAuthReview = false
                     liveAuthValidationError = null
-                    liveLifecycleNotice = null
+                    liveLifecycleNoticeId = null
                     if (!hasUnresolvedLiveSession && lastObservedOrigins == null && lastAbort == null) {
                         activeWorkflow = PilotUiWorkflow.MOCK
                     }
                 }
                 isLivePilotSupported && activeWorkflow == PilotUiWorkflow.LIVE && hasUnresolvedLiveSession -> {
-                    liveLifecycleNotice =
-                        "Active or unresolved live pilot session cannot be hidden with Back; use Emergency Disconnect & Wipe or Close."
+                    liveLifecycleNoticeId = R.string.pilot_review_unresolved_back
                 }
                 else -> {
                     showLiveAuthReview = false
                     liveAuthValidationError = null
-                    liveLifecycleNotice = null
+                    liveLifecycleNoticeId = null
                     showPilotSheet = false
                 }
             }
@@ -929,20 +930,20 @@ internal class PilotCapabilityBridgeImpl(
                                 liveAuthValidationError = liveAuthValidationError,
                                 isLiveOperationInFlight = isLivePilotSupported && liveOperationInFlight,
                                 hasUnresolvedLiveSession = hasUnresolvedLiveSession,
-                                liveLifecycleNotice = liveLifecycleNotice,
+                                liveLifecycleNotice = liveLifecycleNoticeId?.let { stringResource(it) },
                                 targetInventorySummary = targetSummary,
                                 observationNowMs = if (pilotMode is PilotModeState.Observing) activeController.observationNowMs() else null,
                                 inventoryReadAgeMs = inventoryAge
                             ),
                             passwordBuffer = passwordBuffer,
                             onSubmitCredentials = { creds ->
-                                liveLifecycleNotice = null
+                                liveLifecycleNoticeId = null
                                 coroutineScope.launch {
                                     activeController.submitCredentials(creds)
                                 }
                             },
                             onCancelCredentialEntry = {
-                                liveLifecycleNotice = null
+                                liveLifecycleNoticeId = null
                                 activeController.revokeAndBeginCleanupAsync(PilotAbortReason.UserEmergencyDisconnect)
                             },
                             onRefreshInventory = {
@@ -954,7 +955,7 @@ internal class PilotCapabilityBridgeImpl(
                                 activeController.selectAndObserveDevice(thingName)
                             },
                             onEmergencyDisconnect = {
-                                liveLifecycleNotice = null
+                                liveLifecycleNoticeId = null
                                 if (activeController === livePilotController &&
                                     (container.pilotAuthorizationGate.hasIncompleteCleanup() ||
                                         liveLastDisconnect?.storageCleared == false)
@@ -974,38 +975,35 @@ internal class PilotCapabilityBridgeImpl(
                                     if (container.pilotAuthorizationGate.hasIncompleteCleanup() ||
                                         liveLastDisconnect?.storageCleared == false
                                     ) {
-                                        liveLifecycleNotice =
-                                            "Live storage cleanup failed; resolve cleanup before dismissing."
+                                        liveLifecycleNoticeId = R.string.pilot_review_cleanup_failed
                                         return@PilotReadinessSheet
                                     }
                                 }
                                 showLiveAuthReview = false
                                 liveAuthValidationError = null
-                                liveLifecycleNotice = null
+                                liveLifecycleNoticeId = null
                                 showPilotSheet = false
                             },
                             onStartMockPilot = {
                                 if (hasUnresolvedLiveSession) {
-                                    liveLifecycleNotice =
-                                        "Cannot switch to offline mock pilot while live session or cleanup is unresolved."
+                                    liveLifecycleNoticeId = R.string.pilot_review_unresolved_mock
                                     return@PilotReadinessSheet
                                 }
                                 activeWorkflow = PilotUiWorkflow.MOCK
                                 showLiveAuthReview = false
                                 liveAuthValidationError = null
-                                liveLifecycleNotice = null
+                                liveLifecycleNoticeId = null
                                 container.startOfflineMockPilot()
                             },
                             onStartShortMockPilot = {
                                 if (hasUnresolvedLiveSession) {
-                                    liveLifecycleNotice =
-                                        "Cannot switch to offline mock pilot while live session or cleanup is unresolved."
+                                    liveLifecycleNoticeId = R.string.pilot_review_unresolved_mock
                                     return@PilotReadinessSheet
                                 }
                                 activeWorkflow = PilotUiWorkflow.MOCK
                                 showLiveAuthReview = false
                                 liveAuthValidationError = null
-                                liveLifecycleNotice = null
+                                liveLifecycleNoticeId = null
                                 container.startOfflineMockPilot(observationWindowMs = 60_000L)
                             },
                             onOpenLiveAuthReview = if (isLivePilotSupported) {
