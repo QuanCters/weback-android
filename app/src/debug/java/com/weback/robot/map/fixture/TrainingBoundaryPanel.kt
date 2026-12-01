@@ -69,11 +69,12 @@ private fun BoundaryDialog(transport: SimulatorRobotTransport, editor: TrainingB
     val admission by transport.commandSession.state.collectAsStateWithLifecycle()
     var mounted by remember { mutableStateOf(true) }
     DisposableEffect(Unit) { onDispose { mounted = false } }
-    val review = editor.review
-    val draft = editor.draft
-    val confirmed = editor.confirmed
-    val shownRevision = editor.revision
-    val ready = editor.result != BoundaryResult.Pending && editor.result != BoundaryResult.Uncertain
+    val state by editor.state.collectAsStateWithLifecycle()
+    val review = state.review
+    val draft = state.draft
+    val confirmed = state.confirmed
+    val shownRevision = state.revision
+    val ready = state.result != BoundaryResult.Pending && state.result != BoundaryResult.Uncertain
     fun edit(change: BoundaryChange, slot: Int, geometry: TrainingBoundary) {
         if (!mounted || !ready) return
         editor.edit(BoundaryDraft(change, slot, geometry, map.scope, shownRevision))
@@ -81,7 +82,7 @@ private fun BoundaryDialog(transport: SimulatorRobotTransport, editor: TrainingB
     fun dismiss() {
         if (!mounted) return
         mounted = false
-        editor.cancelReview(editor.review)
+        editor.cancelReview(editor.state.value.review)
         close()
     }
     AlertDialog(onDismissRequest = ::dismiss, title = { Text(stringResource(R.string.training_boundaries)) },
@@ -119,7 +120,7 @@ private fun BoundaryDialog(transport: SimulatorRobotTransport, editor: TrainingB
                             Row {
                                 for ((label, step) in listOf("X−" to (-1 to 0), "X+" to (1 to 0), "Y−" to (0 to -1), "Y+" to (0 to 1))) {
                                     TextButton(onClick = {
-                                        if (editor.draft === draft) {
+                                        if (editor.state.value.draft === draft) {
                                             val next = BoundaryCell((point.x + step.first).coerceIn(0, map.scope.width - 1),
                                                 (point.y + step.second).coerceIn(0, map.scope.height - 1))
                                             edit(draft.change, draft.slot, if (first) draft.geometry.copy(first = next) else draft.geometry.copy(last = next))
@@ -140,8 +141,8 @@ private fun BoundaryDialog(transport: SimulatorRobotTransport, editor: TrainingB
                         }
                     }
                 }
-                Text(stringResource(R.string.training_boundary_writes, editor.writes))
-                Text(stringResource(R.string.training_boundary_outcome, editor.result.name))
+                Text(stringResource(R.string.training_boundary_writes, state.writes))
+                Text(stringResource(R.string.training_boundary_outcome, state.result.name))
             }
         }, confirmButton = {
             if (review != null) key(review) {
@@ -151,7 +152,7 @@ private fun BoundaryDialog(transport: SimulatorRobotTransport, editor: TrainingB
                     onClick = {
                         editor.confirm(shown) {
                             val current = transport.robotState.value
-                            mounted && editor.review === review && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+                            mounted && editor.state.value.review === review && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
                                 current.hasCurrentStatus && ControlAvailability.from(current, transport.commandSession.state.value.command).canClean
                         }
                     }) { Text(stringResource(R.string.training_boundary_confirm, shown.change.name.lowercase(), map.target)) }

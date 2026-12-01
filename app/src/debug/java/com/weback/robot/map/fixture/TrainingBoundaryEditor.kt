@@ -1,13 +1,11 @@
 package com.weback.robot.map.fixture
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.referentialEqualityPolicy
 import com.weback.robot.protocol.SimulatorCommandSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
@@ -51,6 +49,15 @@ internal data class BoundaryRequest(val id: Long, val draft: BoundaryDraft, val 
     val firstCm: CentimetrePoint, val lastCm: CentimetrePoint)
 internal enum class BoundaryResult { Editing, Pending, Confirmed, Rejected, Uncertain }
 
+internal data class BoundaryEditorState(
+    val confirmed: Map<Int, TrainingBoundary>,
+    val revision: Long = 0,
+    val draft: BoundaryDraft? = null,
+    val review: BoundaryReview? = null,
+    val result: BoundaryResult = BoundaryResult.Editing,
+    val writes: Int = 0
+)
+
 /** Four fixture slots on the calibrated 8 x 8 training raster. No device transport. */
 internal class TrainingBoundaryEditor(
     private val map: RegionMap,
@@ -61,19 +68,13 @@ internal class TrainingBoundaryEditor(
 ) {
     private val supported = map.scope.model == "training" && map.scope.firmware == "v1" &&
         map.scope.mapId == "A" && map.scope.width == 8 && map.scope.height == 8 && map.calibration != null
-    var confirmed by mutableStateOf(if (supported) mapOf(1 to TrainingBoundary(BoundaryShape.Wall,
-        BoundaryCell(0, 0), BoundaryCell(2, 0))) else emptyMap())
-        private set
-    var revision by mutableStateOf(0L)
-        private set
-    var draft by mutableStateOf<BoundaryDraft?>(null, referentialEqualityPolicy())
-        private set
-    var review by mutableStateOf<BoundaryReview?>(null)
-        private set
-    var result by mutableStateOf(BoundaryResult.Editing)
-        private set
-    var writes by mutableStateOf(0)
-        private set
+    private val current = MutableStateFlow(BoundaryEditorState(
+        confirmed = if (supported) mapOf(1 to TrainingBoundary(BoundaryShape.Wall,
+            BoundaryCell(0, 0), BoundaryCell(2, 0))) else emptyMap()
+    ))
+    val state = current.asStateFlow()
+    val confirmed get() = current.value.confirmed
+    val result get() = current.value.result
     private var pending: BoundaryRequest? = null
     private var timer: Job? = null
     private var closed = false
@@ -81,28 +82,27 @@ internal class TrainingBoundaryEditor(
     private val lifetimeRegistration = scope.coroutineContext[Job]?.invokeOnCompletion { close() }
 
     @Synchronized fun edit(value: BoundaryDraft) {
-        if (!closed && scope.isActive && pending == null && value.revision == revision &&
+        if (!closed && scope.isActive && pending == null && value.revision == current.value.revision &&
             value.map == map.scope && currentMap() == map) {
-            draft = value
-            review = BoundaryReview(value)
-            result = BoundaryResult.Editing
+            current.value = current.value.copy(draft = value, review = BoundaryReview(value), result = BoundaryResult.Editing)
         }
     }
 
     @Synchronized fun reviewDraft(shown: BoundaryDraft) {
-        if (!closed && scope.isActive && pending == null && draft === shown && review == null) {
-            review = BoundaryReview(shown)
+        if (!closed && scope.isActive && pending == null && current.value.draft === shown && current.value.review == null) {
+            current.value = current.value.copy(review = BoundaryReview(shown))
         }
     }
 
     @Synchronized fun cancelReview(shown: BoundaryReview?) {
-        if (review === shown) review = null
+        if (current.value.review === shown) current.value = current.value.copy(review = null)
     }
 
     fun valid(value: BoundaryDraft): Boolean {
+        val snapshot = current.value
         if (!supported || value.units != "cell" || currentMap() != map || value.map != map.scope ||
-            value.revision != revision || value.slot !in 1..4) return false
-        val prior = confirmed[value.slot]
+            value.revision != snapshot.revision || value.slot !in 1..4) return false
+        val prior = snapshot.confirmed[value.slot]
         if (value.change == BoundaryChange.Remove) return value.geometry == prior
         if ((value.change == BoundaryChange.Add) != (prior == null)) return false
         val geometry = value.geometry
@@ -110,30 +110,28 @@ internal class TrainingBoundaryEditor(
         val last = geometry.last
         if (first == last || !map.scope.contains(first.raster()) || !map.scope.contains(last.raster())) return false
         if (geometry.shape == BoundaryShape.Zone && (first.x >= last.x || first.y >= last.y)) return false
-        return confirmed.none { (id, boundary) -> id != value.slot && geometry.intersects(boundary) }
+        return snapshot.confirmed.none { (id, boundary) -> id != value.slot && geometry.intersects(boundary) }
     }
 
     @Synchronized fun confirm(shown: BoundaryDraft, eligible: () -> Boolean) {
-        fun current() = eligible() && !closed && scope.isActive && review?.draft === shown &&
+        fun canSubmit() = eligible() && !closed && scope.isActive && current.value.review?.draft === shown &&
             pending == null && valid(shown)
-        if (!current()) return
+        if (!canSubmit()) return
         val transform = map.calibration ?: return
         val first = transform.project(shown.map, shown.geometry.first.raster()) ?: return
         val last = transform.project(shown.map, shown.geometry.last.raster()) ?: return
         val id = admission.reserve(this) ?: return
-        if (!current()) {
+        if (!canSubmit()) {
             admission.releaseReservation(this)
             return
         }
         val request = BoundaryRequest(id, shown, map.target, first, last)
         pending = request
-        review = null
-        writes++
-        result = BoundaryResult.Pending
+        current.value = current.value.copy(review = null, writes = current.value.writes + 1, result = BoundaryResult.Pending)
         timer = scope.launch {
             delay(5000)
             synchronized(this@TrainingBoundaryEditor) {
-                if (pending === request) result = BoundaryResult.Uncertain
+                if (pending === request) current.value = current.value.copy(result = BoundaryResult.Uncertain)
             }
         }
         write(request)
@@ -141,17 +139,17 @@ internal class TrainingBoundaryEditor(
 
     @Synchronized fun report(request: BoundaryRequest, reportedRevision: Long, reported: Map<Int, TrainingBoundary>?) {
         if (closed || !scope.isActive || pending != request || currentMap() != map ||
-            reportedRevision != revision + 1) return
+            reportedRevision != current.value.revision + 1) return
         if (reported != null) {
             val change = request.draft
             val expected = if (change.change == BoundaryChange.Remove) confirmed - change.slot
                 else confirmed + (change.slot to change.geometry)
             if (reported != expected) return
-            confirmed = reported.toMap()
-            revision = reportedRevision
-            draft = null
+            current.value = current.value.copy(confirmed = reported.toMap(), revision = reportedRevision,
+                draft = null, result = BoundaryResult.Confirmed)
+        } else {
+            current.value = current.value.copy(result = BoundaryResult.Rejected)
         }
-        result = if (reported == null) BoundaryResult.Rejected else BoundaryResult.Confirmed
         finish()
     }
 
@@ -159,8 +157,7 @@ internal class TrainingBoundaryEditor(
         if (closed) return
         closed = true
         lifetimeRegistration?.dispose()
-        review = null
-        if (pending != null) result = BoundaryResult.Uncertain
+        current.value = current.value.copy(review = null, result = if (pending != null) BoundaryResult.Uncertain else result)
         finish()
     }
 
