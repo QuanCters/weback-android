@@ -10,7 +10,7 @@ internal object VariantAppContainerFactory {
         context = context,
         robotTransportProvider = {
             SimulatorRobotTransport(
-                settingsProfile = SimulatorSettingsProfile(supportsWater = true, tankPresent = true),
+                settingsProfile = SimulatorSettingsProfile(supportsWater = true, tankPresent = true, initialSoundEnabled = false),
                 locateWriter = SimulatorLocateWriter { _, reply -> reply(true) }
             )
         }
