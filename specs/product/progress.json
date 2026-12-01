@@ -2202,13 +2202,74 @@
     },
     {
       "id": "WB-015",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "dd258a8f356886825619b178d8b1445d61af46fc",
-      "tests": [],
+      "tests": [
+        {
+          "requirement": "WB-015-REQ-01",
+          "validation_id": "WB-015-VAL-01",
+          "case": "UnavailableLocateTest.receiveOnlyLocateStaysUnavailableBeforeAndDuringObservation",
+          "oracle": "Receive-only Locate stays disabled before and during observation. Zero transport commands.",
+          "variants": [
+            "local"
+          ],
+          "result": "PASS",
+          "scope": "Offline software",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
+        },
+        {
+          "requirement": "WB-015-REQ-02",
+          "validation_id": "WB-015-VAL-02",
+          "case": "SimulatorLocateAdmissionTest.duplicateTapAndTimeoutKeepOneRequestAndNeverResend",
+          "oracle": "Repeated intent and timeout produce one request and one write. The timed-out outcome is uncertain.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Offline software",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
+        },
+        {
+          "requirement": "WB-015-REQ-03",
+          "validation_id": "WB-015-VAL-03",
+          "case": "TrainingPoseNavigationTest.locateAcceptancePreservesMissingPose",
+          "oracle": "Locate response leaves the independent pose sample count and displayed pose unchanged.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Offline software",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
+        },
+        {
+          "requirement": "WB-015-REQ-03",
+          "validation_id": "WB-015-VAL-03",
+          "case": "TrainingPoseNavigationTest.locateAcceptancePreservesTheIndependentPose",
+          "oracle": "Locate response leaves the independent pose sample count and displayed pose unchanged.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Offline software",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
+        },
+        {
+          "requirement": "WB-015-REQ-03",
+          "validation_id": "WB-015-VAL-03",
+          "case": "TrainingPoseNavigationTest.locateRejectionPreservesTheIndependentPose",
+          "oracle": "Locate response leaves the independent pose sample count and displayed pose unchanged.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Offline software",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
+        }
+      ],
       "blockers": [],
-      "next_action": "Locally integrate reviewed simulator Locate. Verify absent and seeded pose on the reachable map.",
+      "next_action": "Physical Locate needs model-specific command and outcome evidence, trusted binding and separate authority.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2686,8 +2747,8 @@
     },
     {
       "id": "WB-020",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "dd258a8f356886825619b178d8b1445d61af46fc",
       "tests": [
@@ -2708,12 +2769,48 @@
           ],
           "result": "PASS",
           "scope": "Offline software"
+        },
+        {
+          "requirement": "WB-020-REQ-02",
+          "validation_id": "WB-020-VAL-02",
+          "case": "SyntheticTrajectoryTest.fixturePairsKeepTheirOrderAndInvertTheVerticalAxis",
+          "oracle": "Literal signed fixture points preserve order and invert the vertical axis on projection.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Offline software",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
+        },
+        {
+          "requirement": "WB-020-REQ-03",
+          "validation_id": "WB-020-VAL-03",
+          "case": "SyntheticTrajectoryTest.burstKeepsThreeNewestPointsAndLateCallbacksCannotRepopulateAnotherMap",
+          "oracle": "Bounded history retains the three newest points and rejects an obsolete generation.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Offline software",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
+        },
+        {
+          "requirement": "WB-020-REQ-03",
+          "validation_id": "WB-020-VAL-03",
+          "case": "TrainingObservationMapTest.explicitTrajectoryDrawsAcrossTheFixtureRasterAndMapReplacementClearsIt",
+          "oracle": "Map replacement restores full raster colors at three former path points. The preserved-blue negative control fails.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Offline software",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
         }
       ],
       "blockers": [
         "U04-TRAJECTORY"
       ],
-      "next_action": "Render the validated training trajectory on a reachable simulator map. U04 remains open.",
+      "next_action": "Device trajectory decoding awaits U04 model-specific evidence. Preserve opaque Local handling.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -2840,8 +2937,8 @@
     },
     {
       "id": "WB-021",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "dd258a8f356886825619b178d8b1445d61af46fc",
       "tests": [
@@ -2855,10 +2952,34 @@
           ],
           "result": "PASS",
           "scope": "Offline software"
+        },
+        {
+          "requirement": "WB-021-REQ-02",
+          "validation_id": "WB-021-VAL-02",
+          "case": "SyntheticPoseTest.projectsOffsetsAndClockwiseHeadingsFromAnIndependentPose",
+          "oracle": "Known offsets, cardinal headings and wrap are projected from an explicit independent fixture pose.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Offline software",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
+        },
+        {
+          "requirement": "WB-021-REQ-03",
+          "validation_id": "WB-021-VAL-03",
+          "case": "SyntheticPoseTest.visibleMarkerDescribesUncertaintyAndWithdrawsAtEachBoundary",
+          "oracle": "Fixture provenance and uncertainty stay visible until invalidation by age, source or geometry.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Offline software",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
         }
       ],
       "blockers": [],
-      "next_action": "Render the time-scoped training pose on a reachable simulator map. Physical pose provenance and transform remain open.",
+      "next_action": "Real pose requires independent model-specific provenance, coordinates and calibration.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -3497,10 +3618,34 @@
           ],
           "result": "PASS",
           "scope": "Read-only UI subset"
+        },
+        {
+          "requirement": "WB-030-REQ-03",
+          "validation_id": "WB-030-VAL-03",
+          "case": "TrainingSoundReadbackTest.unsupportedAndUnconfirmedSoundNeverWriteOrChangeTheLastReport",
+          "oracle": "Unsupported and out-of-range values write nothing. Premature or conflicting reports cannot apply a draft.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Offline software",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
+        },
+        {
+          "requirement": "WB-030-REQ-03",
+          "validation_id": "WB-030-VAL-03",
+          "case": "TrainingSoundDraftNavigationTest.leavingWithADraftPreservesReportedOffAndSendsNothing",
+          "oracle": "Dismissing a draft records zero writes and preserves Off. A fresh explicitly applied change writes once.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Offline software",
+          "manifest": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-bde1fbf.json"
         }
       ],
       "blockers": [],
-      "next_action": "Verify app language isolation and synthetic settings confirmation.",
+      "next_action": "Verify an app-only en-to-vi change with zero command writes. Real device settings require model-scoped evidence and authorization.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
