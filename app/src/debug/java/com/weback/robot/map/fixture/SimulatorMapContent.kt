@@ -99,6 +99,12 @@ internal fun SimulatorMapContent(transport: SimulatorRobotTransport) {
             RegionDialog(transport, session, map) { open = false }
         }
     }
+    TrainingBoundaryPanel(transport, remember(transport) {
+        val fixture = synchronized(sessions) {
+            sessions.getOrPut(transport) { TrainingRegionSession(transport.commandSession, transport.simulatorLifetime) }
+        }
+        return@remember { fixture.map }
+    })
 }
 
 @Composable
