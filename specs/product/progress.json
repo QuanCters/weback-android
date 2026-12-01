@@ -2545,8 +2545,8 @@
     },
     {
       "id": "WB-019",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "b030703bf2d482304fe15235a9fb6c6762df6962",
       "tests": [
@@ -2556,12 +2556,48 @@
           "oracle": "Actual display bitmap reads back six literal unsigned ARGB pixels in 3x2 top-left rows. Compressed-looking bytes remain raw on LAN.",
           "variant": "local",
           "result": "PASS"
+        },
+        {
+          "requirement": "WB-019-REQ-02",
+          "validation_id": "WB-019-VAL-02",
+          "case": "com.weback.robot.map.fixture.SyntheticCalibrationTest.onlyAnIndependentLandmarkWithinToleranceQualifiesTheFit",
+          "oracle": "Independent held-out landmark and tolerance govern calibration.",
+          "scope": "Offline synthetic fixture",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
+        },
+        {
+          "requirement": "WB-019-REQ-03",
+          "validation_id": "WB-019-VAL-03",
+          "case": "com.weback.robot.map.fixture.SyntheticCalibrationTest.onlyIndependentlyLabelledUnsignedByteValuesAreClassified",
+          "oracle": "Unsigned byte labels require independent occupancy mapping.",
+          "scope": "Offline synthetic fixture",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
+        },
+        {
+          "requirement": "WB-019-REQ-04",
+          "validation_id": "WB-019-VAL-04",
+          "case": "com.weback.robot.map.fixture.UncalibratedEditorNavigationTest.uncalibratedSelectionRejectsOldConfirmAndNewGeometryUntilACalibratedMapIsReselected",
+          "oracle": "Map replacement invalidates outstanding confirm and uncalibrated previews.",
+          "scope": "Offline synthetic fixture",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
         }
       ],
       "blockers": [
         "U03-U06-CALIBRATION"
       ],
-      "next_action": "Prove zero writes from uncalibrated zone entry in the reachable simulator editor. U03/U06 remain open.",
+      "next_action": "Physical map landmarks and labelled occupancy require model evidence. Separate physical and release gates apply.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -3065,13 +3101,62 @@
     },
     {
       "id": "WB-025",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "a13ba94a4f4a072733e3a1863e77dd2211f9549a",
-      "tests": [],
+      "tests": [
+        {
+          "requirement": "WB-025-REQ-01",
+          "validation_id": "WB-025-VAL-01",
+          "case": "com.weback.robot.map.fixture.SyntheticRegionEditorTest.previewUndoCancelAndInvalidGeometryNeverSend",
+          "oracle": "Inverted, degenerate and out-of-bounds geometry cannot write.",
+          "scope": "Offline synthetic fixture",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
+        },
+        {
+          "requirement": "WB-025-REQ-01",
+          "validation_id": "WB-025-VAL-01",
+          "case": "com.weback.robot.map.fixture.SyntheticRegionEditorTest.staleTransformsAndRetiredPreviewsCannotSend",
+          "oracle": "Generation changes invalidate calibration and queued geometry.",
+          "scope": "Offline synthetic fixture",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
+        },
+        {
+          "requirement": "WB-025-REQ-02",
+          "validation_id": "WB-025-VAL-02",
+          "case": "com.weback.robot.map.fixture.SimulatorMapEditorUiTest.dashboardPreviewsTheTargetAndOnlyConfirmationRecordsTheSpot",
+          "oracle": "Preview is local. One explicit confirmation records the target and point.",
+          "scope": "Offline synthetic fixture",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
+        },
+        {
+          "requirement": "WB-025-REQ-03",
+          "validation_id": "WB-025-VAL-03",
+          "case": "com.weback.robot.map.fixture.SyntheticRegionEditorTest.asymmetricSpotRequiresOneConfirmAndOnlyItsOwnReadbackCanSettle",
+          "oracle": "Literal asymmetric projection rejects swapped coordinates. Timeout retains one write. Only the matching readback confirms.",
+          "scope": "Offline synthetic fixture",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
+        }
+      ],
       "blockers": [],
-      "next_action": "Repair stale Confirm after equal-rectangle Undo. Verify zero writes and free admission, then a fresh single write.",
+      "next_action": "Physical geometry, coordinates and readback require a model contract. Separate physical and release gates apply.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -3266,8 +3351,8 @@
     },
     {
       "id": "WB-029",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "5dc89a5b4cb4fb9481851297886db5cb2ca859b1",
       "tests": [
@@ -3294,10 +3379,22 @@
           ],
           "result": "PASS",
           "scope": "Offline fixture or read-only presentation"
+        },
+        {
+          "requirement": "WB-029-REQ-02",
+          "validation_id": "WB-029-VAL-02",
+          "case": "com.weback.robot.maintenance.TrainingFilterResetActivityTest.cancellingKeeps64PercentAndOnlyExplicitConfirmationCanProduceVerifiedReset",
+          "oracle": "Cancel retains 64 percent. Matching fresh report confirms reset after explicit confirmation.",
+          "scope": "Offline synthetic fixture",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
         }
       ],
       "blockers": [],
-      "next_action": "Verify fixture Reset confirmation, timeout and correlated readback.",
+      "next_action": "Physical counter units and reset require model evidence. Separate physical and release gates apply.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -3397,13 +3494,62 @@
     },
     {
       "id": "WB-031",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "44042a85f22bd4354a49ba880bc860ce05dce084",
-      "tests": [],
+      "tests": [
+        {
+          "requirement": "WB-031-REQ-01",
+          "validation_id": "WB-031-VAL-01",
+          "case": "com.weback.robot.provisioning.TrainingProvisioningTest.unknownAndUnsupportedNeverRequestPermissionAndDenialNeverStartsATransfer",
+          "oracle": "Unknown and denied cases start no transfers.",
+          "scope": "Offline synthetic fixture",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
+        },
+        {
+          "requirement": "WB-031-REQ-02",
+          "validation_id": "WB-031-VAL-02",
+          "case": "com.weback.robot.provisioning.TrainingProvisioningActivityTest.failureShowsFixedErrorAndPasswordIsAbsentFromStorageAndDiagnostics",
+          "oracle": "Synthetic credentials are absent from diagnostic and storage observations after failure.",
+          "scope": "Offline synthetic fixture",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
+        },
+        {
+          "requirement": "WB-031-REQ-03",
+          "validation_id": "WB-031-VAL-03",
+          "case": "com.weback.robot.provisioning.FixtureProvisioningFramesTest.asciiUsesOnlyTheFourPayloadBytesInEachSixByteFrame",
+          "oracle": "Framing uses literal byte budgets with independent ASCII and Unicode controls.",
+          "scope": "Offline synthetic fixture",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
+        },
+        {
+          "requirement": "WB-031-REQ-04",
+          "validation_id": "WB-031-VAL-04",
+          "case": "com.weback.robot.provisioning.TrainingProvisioningTest.cancellationAndTimeoutRestoreOnlyTheOriginatingTransferOnce",
+          "oracle": "Cancellation and timeout restore the original fixture network exactly once.",
+          "scope": "Offline synthetic fixture",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
+        }
+      ],
       "blockers": [],
-      "next_action": "Repair checked-exception rollback, synchronous cancellation and credential evidence before exact review.",
+      "next_action": "Actual provisioning needs verified transport, authentication, permissions and separate rollback authorization. Separate physical and release gates apply.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -4715,6 +4861,78 @@
       ],
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-935a782-review.md",
       "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-b446742.json"
+    },
+    {
+      "id": "WB019-RETIRED-MAP-ACTIONS",
+      "feature": "WB-019",
+      "requirement": "WB-019-VAL-04",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "root_cause": "Queued map switch and cell handlers used the replacement view.",
+      "regression": [
+        "com.weback.robot.map.fixture.UncalibratedEditorNavigationTest.aCellActionFromBDoesNotSelectACellInTheNewCalibration",
+        "com.weback.robot.map.fixture.UncalibratedEditorNavigationTest.repeatedMapSelectionCannotSwitchBackOrClearANewerFirstCorner"
+      ],
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-stale-db2814d-red-failed-xml",
+      "candidate": "b030703bf2d482304fe15235a9fb6c6762df6962",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-stale-b030703-Debug.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-b030703-supplement.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
+    },
+    {
+      "id": "WB025-EQUAL-UNDO",
+      "feature": "WB-025",
+      "requirement": "WB-025-VAL-03",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "root_cause": "Undo could restore equal coordinates and admit an old confirmation.",
+      "regression": [
+        "com.weback.robot.map.fixture.SimulatorMapEditorUiTest.queuedConfirmAfterUndoingAnIdenticalRectangleCannotReserveOrWrite"
+      ],
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-queued-undo-babe6ee-red-failed-xml",
+      "candidate": "a13ba94a4f4a072733e3a1863e77dd2211f9549a",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-queued-undo-a13ba94-Debug.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-a13ba94-review.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
+    },
+    {
+      "id": "WB029-RESET-RETIREMENT",
+      "feature": "WB-029",
+      "requirement": "WB-029-VAL-02",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "root_cause": "Dialog dismissal lacked ownership, late receipt preceded delayed timeout handling, and closure left a stale confirmation.",
+      "regression": [
+        "com.weback.robot.maintenance.TrainingFilterResetActivityTest.delayedCancelOrConfirmFromThePreviousDialogLeavesTheNewReviewOpen",
+        "com.weback.robot.maintenance.TrainingFilterResetActivityTest.transportClosureWithdrawsTheConfirmationFromTheResumedPanel",
+        "com.weback.robot.maintenance.TrainingFilterResetTest.aMatchingReplyAfterTheDeadlineIsUncertainEvenBeforeTheTimerRuns"
+      ],
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb029-retirement-33027d2-red-failed-xml",
+      "candidate": "5dc89a5b4cb4fb9481851297886db5cb2ca859b1",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb029-retirement-5dc89a5-Debug.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb029-5dc89a5-review.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
+    },
+    {
+      "id": "WB031-TRANSFER-ROLLBACK",
+      "feature": "WB-031",
+      "requirement": "WB-031-VAL-04",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "root_cause": "An inline reply could mask transfer setup failure, and dismissal could precede rollback.",
+      "regression": [
+        "com.weback.robot.provisioning.TrainingProvisioningActivityTest.cancelRestoresTheClientBeforeDismissalCanDeliverALateSuccess",
+        "com.weback.robot.provisioning.TrainingProvisioningTest.inlineConfirmationCannotSettleATransferWhoseBeginFails"
+      ],
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb031-callbacks-6314238-red-failed-xml",
+      "candidate": "44042a85f22bd4354a49ba880bc860ce05dce084",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb031-callbacks-44042a8-Debug.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb031-44042a8-review.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-f070ef2.json"
     }
   ],
   "approval_register": "approval-register.md",
