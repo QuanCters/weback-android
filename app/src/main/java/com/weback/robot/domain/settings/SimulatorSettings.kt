@@ -10,7 +10,8 @@ import com.weback.robot.domain.model.RobotState
 enum class SimulatorSetting(val title: String) {
     SUCTION("Suction power"),
     WATER("Water flow"),
-    MODE("Cleaning mode")
+    MODE("Cleaning mode"),
+    SOUND("Sound")
 }
 
 data class SettingChoice(val key: Int, val label: String)
@@ -22,7 +23,8 @@ data class SimulatorSettingsProfile(
     val tankPresent: Boolean? = null,
     val supportsModes: Boolean = true,
     val spotLabel: String = "Spot",
-    val modeModel: SimulatorModeModel = SimulatorModeModel.STANDARD
+    val modeModel: SimulatorModeModel = SimulatorModeModel.STANDARD,
+    val initialSoundEnabled: Boolean? = null
 ) {
     private val modes = if (supportsModes) DeviceCapabilityRegistry.simulator.modeChoices(modeModel) else emptyList()
 
@@ -33,6 +35,9 @@ data class SimulatorSettingsProfile(
     }
 
     internal fun choices(setting: SimulatorSetting): List<SettingChoice> = when (setting) {
+        SimulatorSetting.SOUND -> if (initialSoundEnabled != null) {
+            listOf(SettingChoice(0, "Off"), SettingChoice(1, "On"))
+        } else emptyList()
         SimulatorSetting.SUCTION -> if (supportsSuction) {
             listOf(SettingChoice(4, "Quiet"), SettingChoice(19, "Strong"))
         } else emptyList()
