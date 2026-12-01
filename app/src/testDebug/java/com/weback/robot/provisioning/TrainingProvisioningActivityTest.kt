@@ -23,4 +23,16 @@ class TrainingProvisioningActivityTest {
         ui.onNodeWithText("Client network: network-A").assertIsDisplayed()
         ui.onNodeWithText("Confirm training setup").assertDoesNotExist()
     }
+
+    @Test fun confirmationIdentifiesTheModelAndSelectedTransport() {
+        ui.onNodeWithText("Simulator provisioning").performScrollTo().performClick()
+        for (transport in listOf("BLE", "SoftAP")) {
+            ui.onNodeWithText("Use training $transport").performClick()
+            ui.onNodeWithText("Allow training permission").performClick()
+            ui.onNodeWithText("Training robot · $transport").assertIsDisplayed()
+            ui.onNodeWithText("Confirm training setup").assertIsNotEnabled()
+            ui.onNodeWithText("Close").performClick()
+            ui.onNodeWithText("Simulator provisioning").performScrollTo().performClick()
+        }
+    }
 }

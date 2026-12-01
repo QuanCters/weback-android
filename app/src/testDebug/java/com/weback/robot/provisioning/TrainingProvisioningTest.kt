@@ -108,4 +108,30 @@ class TrainingProvisioningTest {
         assertEquals(2, client.sends)
         assertEquals(1, client.restores)
     }
+
+    @Test fun checkedFailureAfterChangingNetworkRollsBackAndRedactsItsMessage() = runTest {
+        val client = object : TrainingClient {
+            override val secure = true
+            override var network = "network-A"
+            var restores = 0
+            override fun begin(profile: TrainingProfile, frames: List<ByteArray>, confirmed: () -> Unit) {
+                network = "network-B"
+                throw Exception("fixture-pass-31", Exception("fixture-pass-31"))
+            }
+            override fun restore(previous: String) {
+                restores++
+                network = previous
+            }
+        }
+        val wizard = TrainingProvisioning(this, client) {}
+        wizard.select(TrainingProfile.Ble)
+        wizard.permission(true)
+        val secret = "fixture-pass-31".toCharArray()
+        wizard.confirm(secret)
+        assertEquals(TrainingPhase.Failed, wizard.state.value.phase)
+        assertEquals("network-A", wizard.state.value.network)
+        assertEquals(1, client.restores)
+        assertFalse(wizard.state.value.toString().contains("fixture-pass-31"))
+        assertTrue(secret.all { it == '\u0000' })
+    }
 }
