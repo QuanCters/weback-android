@@ -4883,7 +4883,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "fbbd56576f89a3ec3c6555fe86890e688e4ff07f",
+      "candidate_sha": "fa67a76887e80e2021c20592a2a184dc9dbba11b",
       "tests": [
         {
           "requirement": "WB-033-REQ-01",
@@ -5108,6 +5108,32 @@
           "evidence": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fbbd565-pilot-nav-green.json"
           ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "com.weback.robot.ui.navigation.LocalizedTrainingNavigationTest.cancellingTranslatedFilterConfirmationPreservesTheFixtureCounter",
+          "oracle": "Vietnamese reset confirmation cancels with the reported filter at 64 percent and zero reset requests.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa67a76-training-nav-green.json"
+          ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "com.weback.robot.ui.navigation.LocalizedTrainingNavigationTest.trainingSetupDisclosesSimulationAndNamesEachRequestedPermission",
+          "oracle": "Vietnamese setup preserves the simulated network identifier, distinct BLE and Wi-Fi training prompts, denial, masked input flow and disabled confirmation with empty input.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa67a76-training-nav-green.json"
+          ]
         }
       ],
       "blockers": [],
@@ -5321,10 +5347,24 @@
           },
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fbbd565-pilot-nav-review.md",
           "joined_validation": "PENDING"
+        },
+        "training_navigation_locale": {
+          "candidate": "fa67a76887e80e2021c20592a2a184dc9dbba11b",
+          "landing": "cc84c338038fd8283162a69b6da12d67f5577c3b",
+          "focused": {
+            "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa67a76-training-nav-green.json"
+          },
+          "red": {
+            "candidate": "ca0587acc7bc2239354ca2e26ec67beb8d300084",
+            "failed": 2,
+            "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-ca0587a-training-nav-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedTrainingNavigationTest.xml"
+          },
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa67a76-training-review.md",
+          "joined_validation": "PENDING"
         }
       },
-      "integration_sha": "21df7e936c7c350230dea37b42381288dac9b8f7",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fbbd565-pilot-nav-review.md",
+      "integration_sha": "cc84c338038fd8283162a69b6da12d67f5577c3b",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa67a76-training-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json"
     },
     {
@@ -7019,6 +7059,29 @@
         "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-a2203f3-pilot-nav-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotNavigationTest.xml"
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fbbd565-pilot-nav-review.md",
+      "joined_validation": "PENDING"
+    },
+    {
+      "id": "WB033-TRAINING-NAVIGATION-LOCALE",
+      "feature": "WB-033",
+      "requirement": "WB-033-REQ-04",
+      "root_cause": "The Debug provisioning and filter-reset entries and dialog labels bypassed the scoped app language resources.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "regression": [
+        "com.weback.robot.ui.navigation.LocalizedTrainingNavigationTest.cancellingTranslatedFilterConfirmationPreservesTheFixtureCounter",
+        "com.weback.robot.ui.navigation.LocalizedTrainingNavigationTest.trainingSetupDisclosesSimulationAndNamesEachRequestedPermission"
+      ],
+      "candidate": "fa67a76887e80e2021c20592a2a184dc9dbba11b",
+      "landing": "cc84c338038fd8283162a69b6da12d67f5577c3b",
+      "focused": {
+        "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa67a76-training-nav-green.json"
+      },
+      "red": {
+        "candidate": "ca0587acc7bc2239354ca2e26ec67beb8d300084",
+        "failed": 2,
+        "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-ca0587a-training-nav-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedTrainingNavigationTest.xml"
+      },
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa67a76-training-review.md",
       "joined_validation": "PENDING"
     }
   ],
