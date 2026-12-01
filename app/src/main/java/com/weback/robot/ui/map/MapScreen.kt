@@ -155,7 +155,7 @@ fun MapScreen(
                     if (onOpenDiagnostics != null) {
                         OutlinedButton(onClick = onOpenDiagnostics,
                             modifier = Modifier.testTag("btn_open_diagnostic_inspector")) {
-                            Text("Diagnostics", modifier = actionLabelSize)
+                            Text(stringResource(R.string.diagnostic_title), modifier = actionLabelSize)
                         }
                     }
                     OutlinedButton(
