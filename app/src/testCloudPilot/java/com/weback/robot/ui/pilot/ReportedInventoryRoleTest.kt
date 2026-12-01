@@ -110,4 +110,21 @@ class ReportedInventoryRoleTest {
             assertEquals(InventoryFetchResult.Failure(ConnectivityError.MalformedPayload), result)
         }
     }
+
+    @Test fun invalidFaultCodeDoesNotBecomeAReportedNumber() {
+        val result = fetch("""{"thing_name":"a","thing_status":{"error_info":"7 8"}}""")
+        assertEquals(InventoryFetchResult.Failure(ConnectivityError.MalformedPayload), result)
+    }
+
+    @Test fun escapedRoleSpellingKeepsTheOriginalBooleanDecoderContract() {
+        val result = fetch("""{"thing_name":"a","is_admin":"tr\u0075e"}""")
+        assertEquals(InventoryFetchResult.Failure(ConnectivityError.MalformedPayload), result)
+    }
+
+    @Test fun reportedScalarsKeepTheirValuesBesideAnIgnoredExtension() {
+        val result = fetch("""{"thing_name":"a","extension":{"is_admin":false},"is_admin":"TRUE","thing_status":{"error_info":7}}""")
+        val item = (result as InventoryFetchResult.Success).items.single()
+        assertEquals(true, item.isAdmin)
+        assertEquals(7, item.observation?.errorCode)
+    }
 }
