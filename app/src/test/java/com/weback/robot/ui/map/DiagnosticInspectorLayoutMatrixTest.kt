@@ -87,9 +87,23 @@ class DiagnosticInspectorLayoutMatrixTest(private val fontScale: Float) {
                 val layouts = mutableListOf<TextLayoutResult>()
                 field.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
                 val text = layouts.single()
-                assertTrue("clipped $tag: layout=${text.size}, paragraph=${text.multiParagraph.width} x " +
-                    "${text.multiParagraph.height}, bounds=${field.fetchSemanticsNode().boundsInRoot}, " +
-                    "lines=${text.lineCount}, last=${text.getLineEnd(text.lineCount - 1)}", !text.hasVisualOverflow)
+                val node = field.fetchSemanticsNode()
+                val origin = node.positionInRoot
+                val visible = node.boundsInRoot
+                fun contains(left: Float, top: Float, right: Float, bottom: Float) =
+                    origin.x + left >= visible.left - 0.5f && origin.y + top >= visible.top - 0.5f &&
+                        origin.x + right <= visible.right + 0.5f && origin.y + bottom <= visible.bottom + 0.5f
+                assertTrue("$tag paragraph exceeds its text box", text.multiParagraph.height <= text.size.height + 0.5f)
+                for (line in 0 until text.lineCount) {
+                    assertTrue("$tag ellipsized on line $line", !text.isLineEllipsized(line))
+                    assertTrue("$tag line $line outside $visible", contains(text.getLineLeft(line),
+                        text.getLineTop(line), text.getLineRight(line), text.getLineBottom(line)))
+                }
+                for (offset in text.layoutInput.text.indices) {
+                    val glyph = text.getBoundingBox(offset)
+                    assertTrue("$tag character $offset outside $visible",
+                        contains(glyph.left, glyph.top, glyph.right, glyph.bottom))
+                }
                 assertEquals(text.layoutInput.text.length, text.getLineEnd(text.lineCount - 1))
             }
             ui.onNodeWithTag("diagnostic_history_list").assertIsDisplayed().performScrollToNode(hasText(history.last()))
