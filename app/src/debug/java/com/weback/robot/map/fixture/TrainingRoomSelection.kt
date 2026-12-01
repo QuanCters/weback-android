@@ -1,12 +1,16 @@
 package com.weback.robot.map.fixture
 
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -176,11 +180,23 @@ private fun TrainingRoomsDialog(
                 Text(stringResource(R.string.training_room_target, map.map.target, map.map.scope.generation))
                 if (map.ids == null || !map.accepts(map.ids)) Text(stringResource(R.string.training_room_unavailable))
                 else Row(Modifier.fillMaxWidth().testTag("training_room_regions").pointerInput(map, direction) {
-                    detectDragGestures { change, _ ->
-                        change.consume()
-                        val onLeft = change.position.x < size.width / 2f
+                    fun selectAt(position: Offset) {
+                        if (position.x < 0f || position.x >= size.width ||
+                            position.y < 0f || position.y >= size.height) return
+                        val onLeft = position.x < size.width / 2f
                         val atStart = onLeft == (direction == LayoutDirection.Ltr)
                         select(if (atStart) map.ids.first() else map.ids.last(), toggle = false)
+                    }
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        val start = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
+                            ?: return@awaitEachGesture
+                        selectAt(down.position)
+                        selectAt(start.position)
+                        drag(start.id) { change ->
+                            selectAt(change.position)
+                            change.consume()
+                        }
                     }
                 }) {
                     for (id in map.ids) OutlinedButton(onClick = { select(id, toggle = true) }, modifier = Modifier.weight(1f)) {
