@@ -16,8 +16,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.weback.robot.R
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 /** A read-only in-process source. No robot transport is exposed to its input controls. */
 @Composable
@@ -44,9 +46,11 @@ internal fun TrainingObservationMap(lifetime: Job) = key(lifetime) {
             val route by trajectory.points.collectAsState()
             var sample by remember { mutableStateOf<SyntheticPoseSample?>(null) }
             LaunchedEffect(sample) {
-                sample?.receivedMs?.let { receipt ->
+                val observed = sample ?: return@LaunchedEffect
+                val receipt = observed.receivedMs ?: return@LaunchedEffect
+                withContext(Dispatchers.Main.immediate) {
                     delay((receipt + 1_001L - SystemClock.elapsedRealtime()).coerceAtLeast(0L))
-                    sample = null
+                    if (sample === observed) sample = null
                 }
             }
             Column {
