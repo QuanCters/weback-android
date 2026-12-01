@@ -4883,7 +4883,7 @@
       "implementation": "IMPLEMENTING",
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "cf27269bda33ad18e9962fa767ca557466081363",
+      "candidate_sha": "fbbd56576f89a3ec3c6555fe86890e688e4ff07f",
       "tests": [
         {
           "requirement": "WB-033-REQ-01",
@@ -5082,10 +5082,36 @@
           "evidence": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-localization-green.json"
           ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "com.weback.robot.ui.navigation.LocalizedPilotNavigationTest.dashboardEntryChangesLanguageAndOpensTheOfflineSheet",
+          "oracle": "The dashboard switches from English to Vietnamese, opens the read-only mock sheet, and excludes live review in Debug.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fbbd565-pilot-nav-green.json"
+          ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "com.weback.robot.ui.navigation.LocalizedPilotNavigationTest.sheetKeepsTheOfflineSourceAndLocalizesItsNavigationActions",
+          "oracle": "The Vietnamese source badge and disclosure remain visible. Both mock-start actions and Close are localized and closing returns to the translated dashboard.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fbbd565-pilot-nav-green.json"
+          ]
         }
       ],
       "blockers": [],
-      "next_action": "Complete separate pilot and training navigation labels and remaining signed workspace audit before WB-035 requalification.",
+      "next_action": "Complete remaining workspace localization and validate the joined four-variant candidate.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -5280,10 +5306,25 @@
           "control": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-c3db9cc-locale-control-failed-xml/TEST-com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.xml",
           "control_sha": "c3db9ccd5f2c0b4dc6cb9841dd5ecb2550a70c9f",
           "joined_validation": "PENDING"
+        },
+        "pilot_navigation_locale": {
+          "candidate": "fbbd56576f89a3ec3c6555fe86890e688e4ff07f",
+          "landing": "21df7e936c7c350230dea37b42381288dac9b8f7",
+          "focused": {
+            "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fbbd565-pilot-nav-green.json",
+            "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fbbd565-pilot-nav-Pilot.json"
+          },
+          "red": {
+            "candidate": "a2203f330c98526dbf9cdab16ba3e2d7e8fded36",
+            "failed": 2,
+            "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-a2203f3-pilot-nav-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotNavigationTest.xml"
+          },
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fbbd565-pilot-nav-review.md",
+          "joined_validation": "PENDING"
         }
       },
-      "integration_sha": "4f78cb18afe2be6bc773d494e4656347f1729807",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-exact-review.md",
+      "integration_sha": "21df7e936c7c350230dea37b42381288dac9b8f7",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fbbd565-pilot-nav-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json"
     },
     {
@@ -6954,6 +6995,30 @@
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-exact-review.md",
       "control": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-c3db9cc-locale-control-failed-xml/TEST-com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.xml",
       "control_sha": "c3db9ccd5f2c0b4dc6cb9841dd5ecb2550a70c9f",
+      "joined_validation": "PENDING"
+    },
+    {
+      "id": "WB033-PILOT-NAVIGATION-LOCALE",
+      "feature": "WB-033",
+      "requirement": "WB-033-REQ-04",
+      "root_cause": "The mock Pilot entry, source badge and navigation actions used English literals outside the scoped app language resources.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "regression": [
+        "com.weback.robot.ui.navigation.LocalizedPilotNavigationTest.dashboardEntryChangesLanguageAndOpensTheOfflineSheet",
+        "com.weback.robot.ui.navigation.LocalizedPilotNavigationTest.sheetKeepsTheOfflineSourceAndLocalizesItsNavigationActions"
+      ],
+      "candidate": "fbbd56576f89a3ec3c6555fe86890e688e4ff07f",
+      "landing": "21df7e936c7c350230dea37b42381288dac9b8f7",
+      "focused": {
+        "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fbbd565-pilot-nav-green.json",
+        "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fbbd565-pilot-nav-Pilot.json"
+      },
+      "red": {
+        "candidate": "a2203f330c98526dbf9cdab16ba3e2d7e8fded36",
+        "failed": 2,
+        "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-a2203f3-pilot-nav-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotNavigationTest.xml"
+      },
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fbbd565-pilot-nav-review.md",
       "joined_validation": "PENDING"
     }
   ],
