@@ -116,4 +116,23 @@ class SimulatorMapEditorUiTest {
         compose.onNodeWithText("Confirm region").assertIsNotEnabled()
         compose.onNodeWithText("Simulator writes: 0").assertExists()
     }
+
+    @Test fun undoingAPartialOrCompleteReplacementRestoresThePreviousRectangleWithoutSending() {
+        compose.onNodeWithText("Simulator regions").performScrollTo().performClick()
+        compose.onNodeWithText("Rectangle").performClick()
+        tapCell(1, 2)
+        tapCell(4, 5)
+        for (complete in listOf(false, true)) {
+            tapCell(2, 3)
+            compose.onNodeWithText("Confirm region").assertIsNotEnabled()
+            if (complete) {
+                tapCell(6, 7)
+                compose.onNodeWithText("Rectangle: (2, 3) to (6, 7) px").assertExists()
+            }
+            compose.onNodeWithText("Undo").performScrollTo().performClick()
+            compose.onNodeWithText("Rectangle: (1, 2) to (4, 5) px").assertExists()
+            compose.onNodeWithText("Confirm region").assertIsEnabled()
+            compose.onNodeWithText("Simulator writes: 0").assertExists()
+        }
+    }
 }

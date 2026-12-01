@@ -124,4 +124,22 @@ class SyntheticRegionEditorTest {
         assertFalse(admission.state.value.reserved)
         assertEquals(listOf(sent), writes)
     }
+
+    @Test fun retiringAfterDispatchKeepsAnUncertainOutcomeAcrossRepeatedCloseAndLateReadback() = runTest {
+        for (timeOutFirst in listOf(false, true)) {
+            val session = SimulatorCommandSession(RobotState())
+            val submitted = mutableListOf<RegionRequest>()
+            val editor = SyntheticRegionEditor(initial, session, backgroundScope, submitted::add)
+            editor.preview(spot)
+            val request = requireNotNull(editor.confirm())
+            if (timeOutFirst) testScheduler.advanceTimeBy(5_001)
+            editor.close()
+            assertEquals(RegionOutcome.Uncertain, editor.state.value.outcome)
+            editor.close()
+            assertFalse(editor.report(request))
+            assertEquals(RegionOutcome.Uncertain, editor.state.value.outcome)
+            assertFalse(session.state.value.reserved)
+            assertEquals(listOf(request), submitted)
+        }
+    }
 }
