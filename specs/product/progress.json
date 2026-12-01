@@ -1600,10 +1600,10 @@
     },
     {
       "id": "WB-011",
-      "implementation": "IMPLEMENTING",
-      "assurance": "NOT_RUN",
+      "implementation": "BASIC_TEST_PASS",
+      "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "faf45f493cdacf117693c79716a22bc03bd8d164",
+      "candidate_sha": "3c0fdf742df215cd5b0afcb655d99737ad44840c",
       "tests": [
         {
           "requirement": "WB-011-REQ-01",
@@ -1618,11 +1618,11 @@
         }
       ],
       "blockers": [],
-      "next_action": "VAL-02 read-only viewer verified. Retain the separate unit/source and cleaning-session requirements.",
+      "next_action": "VAL-01/03 validated on the selected synthetic device, VAL-02 on 64 uncalibrated map frames. Real device units, source, run identity and activation require separate evidence.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-faf45f4-review.md",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-3c0fdf7-review.md",
       "validation": {
         "targetedDebug": {
           "tests": 7,
@@ -1645,9 +1645,20 @@
           "red_visible": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-visible-e77a393-red-failed-xml",
           "green_visible": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-visible-faf45f4.json",
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0e4df82.json"
+        },
+        "integrated_95e2376": {
+          "candidate": "3c0fdf742df215cd5b0afcb655d99737ad44840c",
+          "landing": "d0097d3",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Pilot.json"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-3c0fdf7-review.md",
+          "review_sha256": "a8ea26eaac3814bc95d5a94af131b399038d49d78d584144b9374d68bb948c4c",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-95e2376.json"
         }
       },
-      "integration_sha": "0e4df822285b737e084c5c10f724e51ac9e039f4"
+      "integration_sha": "95e2376ce8c3ab9856b63892f6b270daa3883fa0"
     },
     {
       "id": "WB-012",
@@ -3383,10 +3394,10 @@
       "implementation": "RECONCILING",
       "assurance": "NOT_RUN",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "8431a8111447ea48771d59d83592662d96a5dc97",
+      "candidate_sha": "5886a284db264848c29ae3832110f0c51c736a9e",
       "tests": [],
       "blockers": [],
-      "next_action": "Complete the cross-surface navigation, responsive layout and accessibility matrix.",
+      "next_action": "History Back and overlay precedence integrated. Finish the six-surface state/navigation and responsive accessibility matrix.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -3439,10 +3450,23 @@
           ],
           "landing": "a2b3b95",
           "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-3fb5d17.json"
+        },
+        "integrated_95e2376": {
+          "candidate": "5886a284db264848c29ae3832110f0c51c736a9e",
+          "landing": "95e2376",
+          "reports": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-5886a28-Debug.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-5886a28-Local.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-5886a28-Pilot.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-5886a28-Release.json"
+          ],
+          "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-5886a28-review-retry.md",
+          "review_sha256": "a347a9c7379b0bb81651fad83dbb2b341986d12146c28995ced44d8877a65a8c",
+          "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-95e2376.json"
         }
       },
-      "integration_sha": "3fb5d17bf031f717b09b14a75e84f6136dd889f2",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-8431a81-review.md",
+      "integration_sha": "95e2376ce8c3ab9856b63892f6b270daa3883fa0",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-5886a28-review-retry.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-239b426.json"
     },
     {
@@ -4354,6 +4378,110 @@
       ],
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb007-d3d345f-review.md",
       "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0087866.json"
+    },
+    {
+      "id": "WB011-SELECTED-PROJECTION",
+      "feature": "WB-011",
+      "requirement": "WB-011-VAL-01",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "root_cause": "The selected fixture snapshot did not expose the confirmed cleaning totals.",
+      "regression": "com.weback.robot.ui.pilot.FixtureCleaningMetricsScreenTest.confirmedCleaningTotalsAppearOnlyOnTheObservedMockDevice",
+      "test_commit": "f80a4ec1a34e66061c8e6b57c40cc785547cd590",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-activity-f80a4ec-red-failed-xml",
+      "candidate": "3c0fdf742df215cd5b0afcb655d99737ad44840c",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Pilot.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-3c0fdf7-review.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-95e2376.json"
+    },
+    {
+      "id": "WB011-AREA-ROUNDING",
+      "feature": "WB-011",
+      "requirement": "WB-011-VAL-01",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "root_cause": "The finite check ran after conversion rounded an out-of-range decimal down.",
+      "regression": "com.weback.robot.protocol.ws.FixtureCleaningReportTest.decimalAboveTheLargestFiniteAreaIsUnavailableEvenWhenRoundedDown",
+      "test_commit": "bc1105bb5d1d444febdfdd87f599e0d03743594e",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-review-bc1105b-red-failed-xml",
+      "candidate": "3c0fdf742df215cd5b0afcb655d99737ad44840c",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Pilot.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-3c0fdf7-review.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-95e2376.json"
+    },
+    {
+      "id": "WB011-RETAINED-RUN",
+      "feature": "WB-011",
+      "requirement": "WB-011-VAL-03",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "root_cause": "Selection discarded the latest confirmed run and reconnect re-emitted an older sample.",
+      "regression": "com.weback.robot.protocol.ws.FixtureCleaningReportTest.reconnectAfterReselectingPackagedDeviceRetainsLatestRunUntilEpochRetires",
+      "test_commit": "bc1105bb5d1d444febdfdd87f599e0d03743594e",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-review-bc1105b-red-failed-xml",
+      "candidate": "3c0fdf742df215cd5b0afcb655d99737ad44840c",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Pilot.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-3c0fdf7-review.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-95e2376.json"
+    },
+    {
+      "id": "WB011-EMPTY-PROVENANCE",
+      "feature": "WB-011",
+      "requirement": "WB-011-VAL-01",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "root_cause": "A run start or an all-unknown report displayed reported provenance.",
+      "regression": "com.weback.robot.ui.pilot.FixtureCleaningFreshnessTest.runStartAndUntrustedFieldsDoNotClaimAReportedSource",
+      "test_commit": "bc1105bb5d1d444febdfdd87f599e0d03743594e",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-review-bc1105b-red-failed-xml",
+      "candidate": "3c0fdf742df215cd5b0afcb655d99737ad44840c",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Pilot.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-3c0fdf7-review.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-95e2376.json"
+    },
+    {
+      "id": "WB011-RECEIPT-AGE",
+      "feature": "WB-011",
+      "requirement": "WB-011-VAL-03",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "root_cause": "Accepted cleaning readings did not retain or display a monotonic receipt time.",
+      "regression": "com.weback.robot.ui.pilot.FixtureCleaningFreshnessTest.retainedMetricsShowOriginalReceiptAgeAcrossReconnectAtStaleBoundary",
+      "test_commit": "bc1105bb5d1d444febdfdd87f599e0d03743594e",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-review-bc1105b-red-failed-xml",
+      "candidate": "3c0fdf742df215cd5b0afcb655d99737ad44840c",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-cleaning-3c0fdf7-Pilot.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb011-3c0fdf7-review.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-95e2376.json"
+    },
+    {
+      "id": "WB033-HISTORY-BACK",
+      "feature": "WB-033",
+      "requirement": "WB-033-VAL-02",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "root_cause": "History lacked foreground-scoped system Back handling.",
+      "regression": "com.weback.robot.ui.history.HistoryBackNavigationTest.backFromRunReturnsToListThenDeviceHistory",
+      "test_commit": "33f75376cc0e15a6c6616b105506bb73b44aa920",
+      "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-33f7537-red-failed-xml",
+      "candidate": "5886a284db264848c29ae3832110f0c51c736a9e",
+      "green": [
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-5886a28-Debug.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-5886a28-Local.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-5886a28-Pilot.json",
+        "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-5886a28-Release.json"
+      ],
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-history-5886a28-review-retry.md",
+      "integrated": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-95e2376.json"
     }
   ],
   "approval_register": "approval-register.md",
@@ -4374,6 +4502,6 @@
     "product_and_LOC": "5d7800a96378afffb7e7cb160f1707ba7baf3bdf"
   },
   "execution_checkpoint": "sessions/01a228c9-8bc0-7150-906f-61fd180a9e14/execution.json",
-  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-0087866.json",
+  "integrated_unit_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-95e2376.json",
   "release_host_isolation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/release-host-isolation.json"
 }
