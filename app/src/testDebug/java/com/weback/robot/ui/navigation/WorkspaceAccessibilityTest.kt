@@ -201,6 +201,10 @@ class WorkspaceAccessibilityTest {
             if (text !in label) super.drawText(text, x, y, paint)
         }
 
+        override fun drawText(text: CharSequence, start: Int, end: Int, x: Float, y: Float, paint: Paint) {
+            if (text.subSequence(start, end) !in label) super.drawText(text, start, end, x, y, paint)
+        }
+
         override fun drawTextRun(text: CharSequence, start: Int, end: Int, contextStart: Int,
                                  contextEnd: Int, x: Float, y: Float, isRtl: Boolean, paint: Paint) {
             if (text.subSequence(start, end) !in label) {
