@@ -14,6 +14,7 @@ import com.weback.robot.domain.model.RobotCommand
 import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.protocol.RobotTransport
+import com.weback.robot.protocol.SimulatorCommandSession
 import com.weback.robot.protocol.SimulatorRobotTransport
 import com.weback.robot.protocol.dashboardCommandSession
 import kotlinx.coroutines.CancellationException
@@ -54,7 +55,9 @@ data class RobotUiState(
     val commandState: CommandExecutionState = CommandExecutionState.Idle,
     val busyConflictNotice: String? = null,
     val controls: ControlAvailability = ControlAvailability.from(RobotState(), CommandExecutionState.Idle),
-    val hasCurrentStatus: Boolean = true
+    val hasCurrentStatus: Boolean = true,
+    val conflictingCommand: RobotCommand? = null,
+    val rejectionState: RobotState? = null
 )
 
 /**
@@ -81,14 +84,13 @@ class DashboardViewModel(
         get() = robotTransport as? SimulatorRobotTransport
 
     private val worker = Any()
-    private val _uiState = MutableStateFlow(session.state.value.let { buildUiState(it.robot, it.command, it.notice, it.reserved) })
+    private val _uiState = MutableStateFlow(buildUiState(session.state.value))
     val uiState: StateFlow<RobotUiState> = _uiState.asStateFlow()
 
     // Intent callers and cancellation cleanup can read their projection synchronously.
     @Synchronized
     private fun refresh() {
-        val latest = session.state.value
-        _uiState.value = buildUiState(latest.robot, latest.command, latest.notice, latest.reserved)
+        _uiState.value = buildUiState(session.state.value)
     }
 
     init {
@@ -173,12 +175,9 @@ class DashboardViewModel(
         refresh()
     }
 
-    private fun buildUiState(
-        robotState: RobotState,
-        commandState: CommandExecutionState,
-        busyConflictNotice: String?,
-        reserved: Boolean
-    ): RobotUiState {
+    private fun buildUiState(snapshot: SimulatorCommandSession.Snapshot): RobotUiState {
+        val robotState = snapshot.robot
+        val commandState = snapshot.command
         val summary = if (robotState.isFault) {
             "Simulator Fault (Error ${robotState.errorCode}) — Offline"
         } else {
@@ -197,8 +196,10 @@ class DashboardViewModel(
             isFault = robotState.isFault,
             statusSummary = summary,
             commandState = commandState,
-            busyConflictNotice = busyConflictNotice,
-            controls = if (reserved) ControlAvailability.ALL_DISABLED else ControlAvailability.from(robotState, commandState)
+            busyConflictNotice = snapshot.notice,
+            conflictingCommand = snapshot.conflictingCommand,
+            rejectionState = snapshot.rejectionState,
+            controls = if (snapshot.reserved) ControlAvailability.ALL_DISABLED else ControlAvailability.from(robotState, commandState)
         )
     }
 

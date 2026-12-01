@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="command_guard_fault">Đang có lỗi (chế độ=%1$s, mã lỗi=%2$d). Đã chặn %3$s.</string>
+    <string name="command_guard_battery">Pin %1$d%% thấp hơn mức %2$d%% cần cho %3$s.</string>
+    <string name="command_guard_status_missing">Chưa có trạng thái hiện tại của trình mô phỏng.</string>
+    <string name="command_guard_dock_unsupported">Trình mô phỏng này không hỗ trợ quay về đế sạc.</string>
+    <string name="command_guard_invalid">Lệnh %1$s không hợp lệ ở chế độ %2$s.</string>
+    <string name="command_guard_conflict">%1$s: %2$s vẫn đang chờ. Đã chặn %3$s.</string>
+</resources>

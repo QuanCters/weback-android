@@ -15,9 +15,17 @@ internal class SimulatorCommandSession(initial: RobotState) {
     data class Snapshot(
         val robot: RobotState,
         val command: CommandExecutionState = CommandExecutionState.Idle,
-        val notice: String? = null,
+        val conflictingCommand: RobotCommand? = null,
+        val rejectionState: RobotState? = null,
         val reserved: Boolean = false
-    )
+    ) {
+        val notice: String?
+            get() {
+                val active = command as? CommandExecutionState.InFlight ?: return null
+                val blocked = conflictingCommand ?: return null
+                return "${CommandRejectionReason.COMMAND_IN_FLIGHT.name}: ${active.command.name} is still pending; ${blocked.name} blocked."
+            }
+    }
 
     private val current = MutableStateFlow(Snapshot(initial))
     val state = current.asStateFlow()
@@ -55,8 +63,7 @@ internal class SimulatorCommandSession(initial: RobotState) {
             is CommandExecutionState.UnknownOutcome -> if (!active.statusReconciled) return null
             is CommandExecutionState.InFlight -> {
                 if (active.command != command) {
-                    current.value = snapshot.copy(notice =
-                        "${CommandRejectionReason.COMMAND_IN_FLIGHT.name}: ${active.command.name} is still pending; ${command.name} blocked.")
+                    current.value = snapshot.copy(conflictingCommand = command)
                 }
                 return null
             }
@@ -66,9 +73,11 @@ internal class SimulatorCommandSession(initial: RobotState) {
         val id = nextId++
         return when (val decision = RobotStateMachine.evaluateTransition(snapshot.robot, command)) {
             is TransitionDecision.Rejected -> {
-                current.value = Snapshot(snapshot.robot, CommandExecutionState.Rejected(
-                    command, id, decision.reason, decision.message, now
-                ))
+                current.value = Snapshot(
+                    snapshot.robot,
+                    CommandExecutionState.Rejected(command, id, decision.reason, decision.message, now),
+                    rejectionState = snapshot.robot
+                )
                 null
             }
             is TransitionDecision.Accepted -> {
@@ -89,7 +98,7 @@ internal class SimulatorCommandSession(initial: RobotState) {
             active is CommandExecutionState.UnknownOutcome && !active.statusReconciled) return null
         val id = nextId++
         owner = worker
-        current.value = snapshot.copy(reserved = true, notice = null)
+        current.value = snapshot.copy(reserved = true, conflictingCommand = null)
         return id
     }
 
@@ -116,7 +125,11 @@ internal class SimulatorCommandSession(initial: RobotState) {
         val transition = RobotStateMachine.evaluateTransition(snapshot.robot, command)
         if (transition is TransitionDecision.Rejected) {
             owner = null
-            current.value = Snapshot(snapshot.robot, CommandExecutionState.Rejected(command, id, transition.reason, transition.message, now))
+            current.value = Snapshot(
+                snapshot.robot,
+                CommandExecutionState.Rejected(command, id, transition.reason, transition.message, now),
+                rejectionState = snapshot.robot
+            )
             return false
         }
         return true
@@ -126,8 +139,10 @@ internal class SimulatorCommandSession(initial: RobotState) {
     fun dismiss() {
         val snapshot = current.value
         current.value = when (snapshot.command) {
-            is CommandExecutionState.Rejected, is CommandExecutionState.Acknowledged -> snapshot.copy(command = CommandExecutionState.Idle, notice = null)
-            else -> snapshot.copy(notice = null)
+            is CommandExecutionState.Rejected, is CommandExecutionState.Acknowledged -> snapshot.copy(
+                command = CommandExecutionState.Idle, conflictingCommand = null, rejectionState = null
+            )
+            else -> snapshot.copy(conflictingCommand = null)
         }
     }
 
