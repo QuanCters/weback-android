@@ -11,8 +11,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -25,6 +25,7 @@ import com.weback.robot.R
 import com.weback.robot.domain.model.ControlAvailability
 import com.weback.robot.protocol.SimulatorCommandSession
 import com.weback.robot.protocol.SimulatorRobotTransport
+import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -166,7 +167,7 @@ private fun TrainingRoomsDialog(
     val state by editor.state.collectAsStateWithLifecycle()
     val draft = state.preview
     val direction = LocalLayoutDirection.current
-    val roomBounds = remember(map, direction) { mutableMapOf<String, Rect>() }
+    val roomCoordinates = remember(map, direction) { mutableMapOf<String, LayoutCoordinates>() }
     fun select(id: String, toggle: Boolean) {
         if (!active()) return
         val selected = editor.preview?.rooms.orEmpty()
@@ -184,13 +185,21 @@ private fun TrainingRoomsDialog(
                 if (map.ids == null || !map.accepts(map.ids)) Text(stringResource(R.string.training_room_unavailable))
                 else Row(Modifier.fillMaxWidth().testTag("training_room_regions").pointerInput(map, direction) {
                     fun selectAt(position: Offset) {
-                        val room = roomBounds.entries.firstOrNull { position in it.value } ?: return
+                        val room = roomCoordinates.entries.firstOrNull { (_, button) ->
+                            if (!button.isAttached) return@firstOrNull false
+                            val row = button.parentLayoutCoordinates ?: return@firstOrNull false
+                            row.localToWindow(position) in button.boundsInWindow()
+                        } ?: return
                         select(room.key, toggle = false)
                     }
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
-                        val start = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
-                            ?: return@awaitEachGesture
+                        var verticalSwipe = false
+                        val start = awaitTouchSlopOrCancellation(down.id) { change, _ ->
+                            val displacement = change.position - down.position
+                            if (abs(displacement.y) >= abs(displacement.x)) verticalSwipe = true
+                            if (!verticalSwipe) change.consume()
+                        } ?: return@awaitEachGesture
                         selectAt(down.position)
                         selectAt(start.position)
                         drag(start.id) { change ->
@@ -202,7 +211,7 @@ private fun TrainingRoomsDialog(
                     for (id in map.ids) {
                         OutlinedButton(
                             onClick = { select(id, toggle = true) },
-                            modifier = Modifier.weight(1f).onGloballyPositioned { roomBounds[id] = it.boundsInParent() }
+                            modifier = Modifier.weight(1f).onGloballyPositioned { roomCoordinates[id] = it }
                         ) { Text(labels.getValue(id)) }
                     }
                 }
