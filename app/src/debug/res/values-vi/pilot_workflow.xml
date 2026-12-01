@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pilot_account_actions_unavailable">Chế độ thí điểm này không hỗ trợ đăng ký hoặc khôi phục tài khoản.</string>
+    <string name="pilot_mock_credentials">Nhập thông tin đăng nhập mô phỏng (dữ liệu giả lập ngoại tuyến, không dùng mạng)</string>
+    <string name="pilot_mock_isolation">Chỉ dùng dữ liệu mô phỏng trong tiến trình ứng dụng. Không gửi yêu cầu mạng ra bên ngoài.</string>
+    <string name="pilot_mock_region">Mã vùng (+1 / +86)</string>
+    <string name="pilot_mock_account">Tài khoản giả lập</string>
+    <string name="pilot_mock_password">Mật khẩu giả lập</string>
+    <string name="pilot_mock_sign_in">Đăng nhập bằng dữ liệu giả lập</string>
+    <string name="pilot_cancel">Hủy</string>
+    <string name="pilot_inventory_title">Danh mục thiết bị chỉ đọc</string>
+    <string name="pilot_refresh">Làm mới</string>
+    <string name="pilot_observe">Quan sát</string>
+    <string name="pilot_inventory_idle">Đang chờ (chưa có danh mục thí điểm đang hoạt động)</string>
+    <string name="pilot_inventory_loading">Đang tải danh mục...</string>
+    <string name="pilot_inventory_empty">Không tìm thấy thiết bị</string>
+    <string name="pilot_selected_status">Kết nối và trạng thái rô-bốt đã chọn</string>
+    <string name="pilot_no_observation">Chưa theo dõi dữ liệu đo từ xa ở chế độ chỉ đọc</string>
+    <string name="pilot_synthetic_cloud">Dữ liệu đám mây giả lập</string>
+    <string name="pilot_geometry_unverified">Chưa xác minh hình học thực tế</string>
+    <string name="pilot_cleaning_source">Nguồn dữ liệu vệ sinh: training-cleaning-v1 (dữ liệu mô phỏng ngoại tuyến)</string>
+    <string name="pilot_emergency_disconnect">Ngắt kết nối khẩn cấp và xóa dữ liệu</string>
+    <string name="pilot_verify_manually">Đã dừng đăng nhập. Hãy xác minh thủ công với nhà cung cấp tài khoản.</string>
+    <string name="pilot_external_approval">Cần hai người phê duyệt bên ngoài. Các điều khiển trong ứng dụng không thể cấp quyền thí điểm.</string>
+    <string name="pilot_endpoint_review">Xem xét độ tin cậy của điểm cuối</string>
+    <string name="pilot_unconfigured_endpoint">CHƯA GHIM (bắt buộc cách ly)</string>
+    <string name="pilot_ownership_notice">Chỉ có xác nhận của người dùng thì chưa xác minh được máy chủ thuộc về WeBack.</string>
+    <string name="pilot_auth_id">Mã ủy quyền: %1$s</string>
+    <string name="pilot_state">Trạng thái: %1$s</string>
+    <string name="pilot_remaining">Thời gian quan sát còn lại: %1$s</string>
+    <string name="pilot_auth_origin">Điểm cuối xác thực: %1$s</string>
+    <string name="pilot_pinned_api">API đã ghim: %1$s</string>
+    <string name="pilot_pinned_wss">WSS đã ghim: %1$s</string>
+    <string name="pilot_inventory_error">Lỗi danh mục: %1$s</string>
+    <string name="pilot_connection">Kết nối: %1$s</string>
+    <string name="pilot_robot">Rô-bốt: %1$s (%2$s)</string>
+    <string name="pilot_abort">Lần hủy gần nhất: %1$s</string>
+    <string name="pilot_disconnected">Đã ngắt kết nối (%1$s)</string>
+    <string name="pilot_connecting">Đang kết nối (epoch=%1$s, gen=%2$s)</string>
+    <string name="pilot_connected">Đã kết nối (epoch=%1$s, gen=%2$s)</string>
+    <string name="pilot_reconnecting">Đang kết nối lại (lần thử=%1$s, độ trễ=%2$s ms)</string>
+    <string name="pilot_closed">Đã đóng</string>
+    <string name="pilot_field_cleaning">dữ liệu vệ sinh</string>
+    <string name="pilot_field_battery">mức pin</string>
+    <string name="pilot_field_mode">chế độ</string>
+    <string name="pilot_field_error">lỗi</string>
+    <string name="pilot_age_unknown">Chưa rõ thời gian từ khi nhận %1$s</string>
+    <string name="pilot_age">Thời gian từ khi nhận %1$s: %2$d ms</string>
+    <string name="pilot_age_stale">Thời gian từ khi nhận %1$s: %2$d ms (đã cũ)</string>
+    <string name="pilot_reported_fields">Pin: %1$s | Chế độ: %2$s | Lỗi: %3$s</string>
+    <string name="pilot_cleaning_duration">Thời gian vệ sinh: %1$s</string>
+    <string name="pilot_cleaning_area">Diện tích đã vệ sinh: %1$s</string>
+    <string name="pilot_cleaning_progress">Tiến độ vệ sinh: %1$s</string>
+    <string name="pilot_disconnect_result">Đã thu hồi quyền mạng=%1$s, Đã xóa bộ nhớ=%2$s, Chưa hoàn tất=%3$s, Đã khôi phục trình mô phỏng=%4$s, Đã xác nhận thu hồi trên máy chủ=%5$s</string>
+    <string name="pilot_quarantine_summary">Điểm cuối bị cách ly: API=%1$s, WSS=%2$s, đã xác minh nguồn gốc=%3$s (%4$s)</string>
+</resources>

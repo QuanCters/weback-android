@@ -146,16 +146,20 @@ data class PilotSheetUiState(
 @Composable
 private fun UnavailableAccountActions() {
     Text(
-        text = "Account registration and account recovery are unavailable in this pilot.",
+        text = stringResource(R.string.pilot_account_actions_unavailable),
         style = MaterialTheme.typography.bodySmall
     )
 }
 
-private fun fieldAge(label: String, receipt: Long?, now: Long?): String {
-    if (receipt == null || now == null || receipt < 0 || now < receipt) return "$label receipt age unknown"
+@Composable
+private fun fieldAge(labelId: Int, receipt: Long?, now: Long?): String {
+    val label = stringResource(labelId)
+    if (receipt == null || now == null || receipt < 0 || now < receipt) {
+        return stringResource(R.string.pilot_age_unknown, label)
+    }
     val age = now - receipt
-    val stale = if (age > PILOT_READING_STALE_AFTER_MS) " (stale)" else ""
-    return "$label receipt age: $age ms$stale"
+    val format = if (age > PILOT_READING_STALE_AFTER_MS) R.string.pilot_age_stale else R.string.pilot_age
+    return stringResource(format, label, age)
 }
 
 @Composable
@@ -487,15 +491,15 @@ fun PilotReadinessSheet(
                         .semantics(mergeDescendants = true) {},
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text("Authorization ID: ${state.authorizationId}", fontWeight = FontWeight.Medium)
-                    Text("State: ${formatModeState(state.modeState)}")
+                    Text(stringResource(R.string.pilot_auth_id, state.authorizationId), fontWeight = FontWeight.Medium)
+                    Text(stringResource(R.string.pilot_state, formatModeState(state.modeState)))
                     Text(
-                        text = "External dual human approval required; UI controls cannot grant pilot authorization.",
+                        text = stringResource(R.string.pilot_external_approval),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
                 Text(
-                    text = "Observation Remaining: ${formatDurationMmSs(state.remainingObservationMs)}",
+                    text = stringResource(R.string.pilot_remaining, formatDurationMmSs(state.remainingObservationMs)),
                     modifier = Modifier.testTag("pilot_observation_timer"),
                     fontWeight = FontWeight.SemiBold
                 )
@@ -514,18 +518,20 @@ fun PilotReadinessSheet(
                 modifier = Modifier.padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text("Endpoint Trust Review", fontWeight = FontWeight.Medium)
-                Text("Auth: ${state.approvedAuthOrigin}")
-                Text("Pinned API: ${state.pinnedApiOrigin ?: "UNPINNED (Quarantine Enforced)"}")
-                Text("Pinned WSS: ${state.pinnedWssOrigin ?: "UNPINNED (Quarantine Enforced)"}")
+                Text(stringResource(R.string.pilot_endpoint_review), fontWeight = FontWeight.Medium)
+                Text(stringResource(R.string.pilot_auth_origin, state.approvedAuthOrigin))
+                Text(stringResource(R.string.pilot_pinned_api, state.pinnedApiOrigin ?: stringResource(R.string.pilot_unconfigured_endpoint)))
+                Text(stringResource(R.string.pilot_pinned_wss, state.pinnedWssOrigin ?: stringResource(R.string.pilot_unconfigured_endpoint)))
                 state.quarantinedSummary?.let { q ->
                     Text(
-                        text = "Quarantined API=${q.apiOrigin ?: "NONE"}, WSS=${q.wssOrigin ?: "NONE"}, " +
-                            "provenanceVerified=${q.provenanceVerified} (${q.quarantineReason})",
+                        text = stringResource(
+                            R.string.pilot_quarantine_summary, q.apiOrigin ?: "NONE", q.wssOrigin ?: "NONE",
+                            q.provenanceVerified, q.quarantineReason
+                        ),
                         style = MaterialTheme.typography.bodySmall
                     )
                     Text(
-                        text = "Human confirmation alone does NOT verify WeBack host ownership.",
+                        text = stringResource(R.string.pilot_ownership_notice),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -554,11 +560,11 @@ fun PilotReadinessSheet(
                         )
                     } else {
                         Text(
-                            text = "Synthetic Credential Entry (Offline Mock Fixture, No Network)",
+                            text = stringResource(R.string.pilot_mock_credentials),
                             fontWeight = FontWeight.Medium
                         )
                         Text(
-                            text = "In-process synthetic fixture only. Zero external network requests.",
+                            text = stringResource(R.string.pilot_mock_isolation),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -571,7 +577,7 @@ fun PilotReadinessSheet(
                                 if (state.isLiveWorkflowActive) {
                                     "Authorized Region Calling Code (+1 / +86)"
                                 } else {
-                                    "Region Code (+1 / +86)"
+                                    stringResource(R.string.pilot_mock_region)
                                 }
                             )
                         },
@@ -588,7 +594,7 @@ fun PilotReadinessSheet(
                                 if (state.isLiveWorkflowActive) {
                                     "Authorized Isolated Test Account"
                                 } else {
-                                    "Synthetic Mock Account"
+                                    stringResource(R.string.pilot_mock_account)
                                 }
                             )
                         },
@@ -610,7 +616,7 @@ fun PilotReadinessSheet(
                                 if (state.isLiveWorkflowActive) {
                                     "Real-Server Account Password"
                                 } else {
-                                    "Synthetic Password"
+                                    stringResource(R.string.pilot_mock_password)
                                 }
                             )
                         },
@@ -646,7 +652,7 @@ fun PilotReadinessSheet(
                                 if (state.isLiveWorkflowActive) {
                                     "Authenticate Live Account (1 Attempt)"
                                 } else {
-                                    "Submit Synthetic Sign-In"
+                                    stringResource(R.string.pilot_mock_sign_in)
                                 }
                             )
                         }
@@ -662,7 +668,7 @@ fun PilotReadinessSheet(
                                 .weight(1f)
                                 .testTag("btn_pilot_cancel_login")
                         ) {
-                            Text("Cancel")
+                            Text(stringResource(R.string.pilot_cancel))
                         }
                     }
                 }
@@ -768,19 +774,19 @@ fun PilotReadinessSheet(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Read-Only Device Inventory", fontWeight = FontWeight.Medium)
+                    Text(stringResource(R.string.pilot_inventory_title), fontWeight = FontWeight.Medium)
                     TextButton(
                         onClick = onRefreshInventory,
                         modifier = Modifier.testTag("btn_pilot_refresh_inventory")
                     ) {
-                        Text("Refresh")
+                        Text(stringResource(R.string.pilot_refresh))
                     }
                 }
                 when (val inv = state.inventoryState) {
-                    InventoryState.Idle -> Text("Idle (No active pilot inventory)")
-                    InventoryState.Loading -> Text("Loading inventory...")
-                    InventoryState.Empty -> Text("No devices returned")
-                    is InventoryState.Error -> Text("Inventory error: ${inv.error.safeCategory}")
+                    InventoryState.Idle -> Text(stringResource(R.string.pilot_inventory_idle))
+                    InventoryState.Loading -> Text(stringResource(R.string.pilot_inventory_loading))
+                    InventoryState.Empty -> Text(stringResource(R.string.pilot_inventory_empty))
+                    is InventoryState.Error -> Text(stringResource(R.string.pilot_inventory_error, inv.error.safeCategory))
                     is InventoryState.Loaded -> {
                         val snapshotTag = (state.modeState as? PilotModeState.Observing)
                             ?.selectedSnapshot?.thingNameRedacted
@@ -812,7 +818,7 @@ fun PilotReadinessSheet(
                                         onClick = { onSelectDevice(item.thingName) },
                                         modifier = Modifier.testTag("btn_observe_${item.thingName}")
                                     ) {
-                                        Text("Observe")
+                                        Text(stringResource(R.string.pilot_observe))
                                     }
                                 }
                             }
@@ -836,32 +842,36 @@ fun PilotReadinessSheet(
                 modifier = Modifier.padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text("Connection & Selected Robot Status", fontWeight = FontWeight.Medium)
-                Text("Connection: ${formatConnectionState(state.connectionState)}")
+                Text(stringResource(R.string.pilot_selected_status), fontWeight = FontWeight.Medium)
+                Text(stringResource(R.string.pilot_connection, formatConnectionState(state.connectionState)))
                 val snapshot = selectedTelemetry
                 if (snapshot != null) {
-                    Text("Robot: ${snapshot.nickname} (${snapshot.thingNameRedacted})")
-                    val battery = snapshot.batteryPercentage?.let { "$it%" } ?: "Unknown"
-                    Text("Battery: $battery | Mode: ${snapshot.mode?.name ?: "Unknown"} | Error: ${snapshot.errorCode ?: "Unknown"}")
+                    Text(stringResource(R.string.pilot_robot, snapshot.nickname, snapshot.thingNameRedacted))
+                    val unknown = stringResource(R.string.pilot_details_unknown)
+                    val battery = snapshot.batteryPercentage?.let { "$it%" } ?: unknown
+                    Text(stringResource(
+                        R.string.pilot_reported_fields, battery, snapshot.mode?.name ?: unknown,
+                        snapshot.errorCode?.toString() ?: unknown
+                    ))
                     if (snapshot.source == PilotTelemetrySource.OFFLINE_FIXTURE) {
                         snapshot.cleaning?.let { metrics ->
                             snapshot.cleaningReceiptMs?.let { receipt ->
-                                Text("Cleaning source: training-cleaning-v1 (offline fixture)")
-                                Text(fieldAge("Cleaning", receipt, state.observationNowMs))
+                                Text(stringResource(R.string.pilot_cleaning_source))
+                                Text(fieldAge(R.string.pilot_field_cleaning, receipt, state.observationNowMs))
                             }
-                            Text("Cleaning duration: " + (metrics.durationSeconds?.let { "$it s" } ?: "Unknown"))
-                            Text("Cleaned area: " + (metrics.squareMetres?.let { "$it m²" } ?: "Unknown"))
-                            Text("Cleaning progress: " + (metrics.progressPercent?.let { "$it%" } ?: "Unknown"))
+                            Text(stringResource(R.string.pilot_cleaning_duration, metrics.durationSeconds?.let { "$it s" } ?: unknown))
+                            Text(stringResource(R.string.pilot_cleaning_area, metrics.squareMetres?.let { "$it m²" } ?: unknown))
+                            Text(stringResource(R.string.pilot_cleaning_progress, metrics.progressPercent?.let { "$it%" } ?: unknown))
                         }
                     }
                     sourceLabel?.let { label ->
                         Text(label)
-                        if (snapshot.batteryPercentage != null) Text(fieldAge("Battery", snapshot.batteryReceiptMs, state.observationNowMs))
-                        if (snapshot.mode != null) Text(fieldAge("Mode", snapshot.modeReceiptMs, state.observationNowMs))
-                        if (snapshot.errorCode != null) Text(fieldAge("Error", snapshot.errorReceiptMs, state.observationNowMs))
+                        if (snapshot.batteryPercentage != null) Text(fieldAge(R.string.pilot_field_battery, snapshot.batteryReceiptMs, state.observationNowMs))
+                        if (snapshot.mode != null) Text(fieldAge(R.string.pilot_field_mode, snapshot.modeReceiptMs, state.observationNowMs))
+                        if (snapshot.errorCode != null) Text(fieldAge(R.string.pilot_field_error, snapshot.errorReceiptMs, state.observationNowMs))
                     }
                 } else {
-                    Text("No active read-only telemetry observation")
+                    Text(stringResource(R.string.pilot_no_observation))
                 }
             }
         }
@@ -884,8 +894,8 @@ fun PilotReadinessSheet(
             }
             state.mockLaserGrid?.let { grid ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Synthetic cloud fixture", style = MaterialTheme.typography.titleMedium)
-                    Text("Physical geometry unverified", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.pilot_synthetic_cloud), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.pilot_geometry_unverified), style = MaterialTheme.typography.bodySmall)
                     SyntheticLaserPreview(grid)
                 }
             }
@@ -903,10 +913,10 @@ fun PilotReadinessSheet(
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     state.lastAbortReason?.let {
-                        Text("Last Abort: ${it.safeCode}", fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.pilot_abort, it.safeCode), fontWeight = FontWeight.Bold)
                         if (it == PilotAbortReason.ChallengeRequired) {
                             Text(
-                                text = "Sign-in stopped. Complete verification manually with the account provider.",
+                                text = stringResource(R.string.pilot_verify_manually),
                                 style = MaterialTheme.typography.bodySmall
                             )
                             UnavailableAccountActions()
@@ -914,9 +924,11 @@ fun PilotReadinessSheet(
                     }
                     state.lastDisconnectResult?.let { res ->
                         Text(
-                            "Network Revoked=${res.networkRevokedImmediately}, Storage Cleared=${res.storageCleared}, " +
-                                "Incomplete=${res.incompleteStorageReason ?: "NONE"}, Simulator Restored=${res.restoredOfflineSimulator}, " +
-                                "ServerRevocationClaimed=${res.serverSideTokenRevocationClaimed}",
+                            stringResource(
+                                R.string.pilot_disconnect_result, res.networkRevokedImmediately, res.storageCleared,
+                                res.incompleteStorageReason ?: "NONE", res.restoredOfflineSimulator,
+                                res.serverSideTokenRevocationClaimed
+                            ),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -939,7 +951,7 @@ fun PilotReadinessSheet(
                 .fillMaxWidth()
                 .testTag("btn_pilot_emergency_disconnect")
         ) {
-            Text("Emergency Disconnect & Wipe")
+            Text(stringResource(R.string.pilot_emergency_disconnect))
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -1039,12 +1051,13 @@ private fun DeviceInformation(
     }
 }
 
+@Composable
 private fun formatConnectionState(state: ConnectionState): String = when (state) {
-    is ConnectionState.Disconnected -> "Disconnected (${state.reason?.safeCategory ?: "NONE"})"
-    is ConnectionState.Connecting -> "Connecting (epoch=${state.epoch}, gen=${state.generation})"
-    is ConnectionState.Connected -> "Connected (epoch=${state.epoch}, gen=${state.generation})"
-    is ConnectionState.Reconnecting -> "Reconnecting (attempt=${state.attempt}, delayMs=${state.retryDelayMs})"
-    ConnectionState.Closed -> "Closed"
+    is ConnectionState.Disconnected -> stringResource(R.string.pilot_disconnected, state.reason?.safeCategory ?: "NONE")
+    is ConnectionState.Connecting -> stringResource(R.string.pilot_connecting, state.epoch, state.generation)
+    is ConnectionState.Connected -> stringResource(R.string.pilot_connected, state.epoch, state.generation)
+    is ConnectionState.Reconnecting -> stringResource(R.string.pilot_reconnecting, state.attempt, state.retryDelayMs)
+    ConnectionState.Closed -> stringResource(R.string.pilot_closed)
 }
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
