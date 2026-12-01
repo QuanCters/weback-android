@@ -5682,8 +5682,10 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": null,
       "tests": [],
-      "blockers": [],
-      "next_action": "Resolve the WB-033 locale finding and qualify the actual successor under the required checks.",
+      "blockers": [
+        "WB035-PROTECTED-UNIT-DEADLINE"
+      ],
+      "next_action": "Complete WB-033, run the signed protected checks on the actual successor using this runner and record each timeout as an assurance blocker.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -5720,6 +5722,17 @@
             "pilot-android-unit-tests",
             "local-android-unit-tests"
           ]
+        },
+        "runner_disposition": {
+          "authority": "QuanCters, 2026-12-01",
+          "decision": "Use this runner and record any timeouts as assurance blockers",
+          "baseline": "sessions/01a22abb-3560-7e62-8681-b56df366be64/protected-candidate-runs/protected-69be8e3/report.json",
+          "checks": [
+            "android-unit-tests",
+            "pilot-android-unit-tests",
+            "local-android-unit-tests"
+          ],
+          "retained_deadline_seconds": 180
         }
       }
     }
@@ -7535,7 +7548,8 @@
     "U04-TRAJECTORY": "Opaque eight-byte slots have no confirmed coordinate encoding or order. Require time-aligned observations from distinct runs.",
     "REPLAY-PAUSE-TEST-TIMING": "Owner-approved single-scenario clock injection at ddb2f50 passed all four focused host variants. The 80 ms source steps and all original UI assertions remain. See WB003-REPLAY-PAUSE-TEST-TIMING.",
     "SNAPSHOT-STORAGE-AND-MAP-IDS": "No opt-in household-map storage policy or device map revision/mutation contract. Memory-only viewing remains the approved subset.",
-    "WB007-PROTECTED-FIX405": "RESOLVED on candidate 89e936e. The delayed fixture read the port while shutdown held the server monitor. Owner-approved port capture. Both Debug and Pilot passed fix405."
+    "WB007-PROTECTED-FIX405": "RESOLVED on candidate 89e936e. The delayed fixture read the port while shutdown held the server monitor. Owner-approved port capture. Both Debug and Pilot passed fix405.",
+    "WB035-PROTECTED-UNIT-DEADLINE": "QuanCters selected this offline runner. Protected Debug, Pilot and Local timed out on 69be8e3. Protected Debug timed out again on 8f29fe4. Each timed-out check blocks candidate assurance. Qualification requires a passing protected check on the actual candidate."
   },
   "status_dimensions": "Approved specifications are identified by approved_package and approval_register; tests and assurance describe this batch, and baseline_assessment records historical reuse separately. Extended obligations use deferred-assurance.md.",
   "landings": {
