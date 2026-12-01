@@ -5264,10 +5264,54 @@
           "evidence": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f34eec4-local-guidance-focused.json"
           ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "LocalizedCommandFeedbackTest",
+          "oracle": "Local guard feedback retains rejection-time telemetry across locale/reading changes; transport detail remains verbatim; conflict dismissal retains pending lock.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Focused candidate only; joined successor validation pending",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-d942755-feedback-focused.json"
+          ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "PilotReviewGuidanceTest",
+          "oracle": "Unprovisioned Pilot review reloads/cancels without activation; signed English authority and cleanup text remains resource-backed.",
+          "variants": [
+            "pilot",
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Focused candidate only; joined successor validation pending",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-9dcaa68-pilot-review-focused.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-9dcaa68-pilot-review-debug.json"
+          ]
+        },
+        {
+          "requirement": "WB-033-REQ-04",
+          "validation_id": "WB-033-VAL-04",
+          "case": "LocalizedPilotActionLayoutTest",
+          "oracle": "All 18 mock Pilot action configurations preserve full labels, minimum touch targets and nonoverlap.",
+          "variants": [
+            "debug"
+          ],
+          "result": "PASS",
+          "scope": "Focused candidate only; joined successor validation pending",
+          "evidence": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-661a6a6-pilot-layout.json"
+          ]
         }
       ],
       "blockers": [],
-      "next_action": "Complete remaining workspace localization and validate the joined four-variant candidate.",
+      "next_action": "Finish eight remaining inline map presentation strings with identical signed English text, then qualify the joined successor; independent remaining-scope audit in progress.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -5630,9 +5674,46 @@
           },
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f34eec4-guidance-review.md",
           "joined_validation": "PENDING"
+        },
+        "recovered_d942755": {
+          "candidate": "d9427550eecb45a0435f67e3714f58f46225f0cb",
+          "landing": "fe5104a4de05ab80639b58555d3879d140433900",
+          "tree": "c4c90b8ea88e692a0749e3323413fe10cc822018",
+          "reviewer": "01a23282-ff29-7f13-93ca-81889f13372f",
+          "review": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/wb033-d942755-independent-review.txt",
+          "manifests": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-d942755-feedback-focused.json"
+          ],
+          "inherited_owner": "01a22abb-3560-7e62-8681-b56df366be64",
+          "joined_validation": "PENDING"
+        },
+        "recovered_9dcaa68": {
+          "candidate": "9dcaa68a5624f3fbfed0331ed5770f40419c8a85",
+          "landing": "acf3d5474150d5217a5fa331eaa7751bb089a31f",
+          "tree": "251e693557ab9b122669d8f7079604b9573f7e41",
+          "reviewer": "01a23282-ff29-7f13-93ca-81889f13372f",
+          "review": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/wb033-9dcaa68-independent-review.txt",
+          "manifests": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-9dcaa68-pilot-review-focused.json",
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-9dcaa68-pilot-review-debug.json"
+          ],
+          "inherited_owner": "01a22abb-3560-7e62-8681-b56df366be64",
+          "joined_validation": "PENDING"
+        },
+        "recovered_661a6a6": {
+          "candidate": "661a6a691a8c0d211f694598e0ad31efd9425bab",
+          "landing": "df8fc0908756f67f6e64f99367e83de7d189eade",
+          "tree": "a2e598bfa072807ce3db37508bd9f82cb66767d1",
+          "reviewer": "01a23282-ff29-7f13-93ca-81889f13372f",
+          "review": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/wb033-661a6a6-independent-review.txt",
+          "manifests": [
+            "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-661a6a6-pilot-layout.json"
+          ],
+          "inherited_owner": "01a22abb-3560-7e62-8681-b56df366be64",
+          "joined_validation": "PENDING"
         }
       },
-      "integration_sha": "e47429482244525be5d547e9ac6ced348d21aeca",
+      "integration_sha": "df8fc0908756f67f6e64f99367e83de7d189eade",
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f34eec4-guidance-review.md",
       "integrated_verification": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
     },
