@@ -36,7 +36,7 @@ class TrainingRoomSelectionTest {
         tap("Cancel selection")
         ui.onNodeWithText("Training requests: 0").assertExists()
         tap("Room B")
-        tap("Confirm Room B on Training map A")
+        ui.onNodeWithText("Confirm Room B on Training map A").assertIsDisplayed().assertIsEnabled().performClick()
         ui.onNodeWithText("Training requests: 1").assertExists()
     }
 }
