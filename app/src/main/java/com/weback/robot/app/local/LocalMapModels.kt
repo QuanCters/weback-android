@@ -120,6 +120,11 @@ data class LocalDiagnosticEvent(
 
 enum class SessionClockDomain { LIVE_MONOTONIC, SYNTHETIC_PLAYBACK }
 
+enum class LocalMapProvenance {
+    STREAM_SOURCE,
+    IMPORTED_OFFLINE_SNAPSHOT
+}
+
 /**
  * Immutable local map viewer & repository snapshot.
  */
@@ -145,7 +150,9 @@ data class LocalMapRepositoryState(
         LocalTelemetrySourceKind.SYNTHETIC_REPLAY -> SessionClockDomain.SYNTHETIC_PLAYBACK
         LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY -> SessionClockDomain.LIVE_MONOTONIC
     },
-    val sessionClockElapsedMs: Long = 0L
+    val sessionClockElapsedMs: Long = 0L,
+    val mapProvenance: LocalMapProvenance = LocalMapProvenance.STREAM_SOURCE,
+    val importedSnapshotId: String? = null
 ) {
     val lastFrameWidth: Int?
         get() = currentSnapshot?.width

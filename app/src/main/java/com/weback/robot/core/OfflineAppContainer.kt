@@ -4,6 +4,8 @@ import android.content.Context
 import com.weback.robot.app.local.LocalDiagnosticLogger
 import com.weback.robot.app.local.LocalDiagnosticSink
 import com.weback.robot.app.local.LocalMapRepository
+import com.weback.robot.app.local.storage.AndroidLocalSnapshotStore
+import com.weback.robot.app.local.storage.LocalSnapshotStore
 import com.weback.robot.protocol.RobotTransport
 import com.weback.robot.protocol.SimulatorRobotTransport
 import com.weback.robot.protocol.local.LocalTelemetryStreamSource
@@ -25,7 +27,8 @@ class OfflineAppContainer(
     private val localDiagnosticLoggerOverride: LocalDiagnosticSink? = null,
     private val robotTransportProvider: (() -> RobotTransport)? = null,
     private val localStreamSourceProvider: (() -> LocalTelemetryStreamSource)? = null,
-    private val dependencyResolutionObserver: ((AppContainerDependency) -> Unit)? = null
+    private val dependencyResolutionObserver: ((AppContainerDependency) -> Unit)? = null,
+    private val localSnapshotStoreOverride: LocalSnapshotStore? = null
 ) : AppContainer {
 
     override val pilotCapabilityBridge: PilotCapabilityBridge? = null
@@ -63,7 +66,8 @@ class OfflineAppContainer(
             streamSource = localTelemetrySource,
             dispatcherProvider = dispatcherProvider,
             clock = clock,
-            diagnosticLogger = localDiagnosticLoggerOverride ?: LocalDiagnosticLogger()
+            diagnosticLogger = localDiagnosticLoggerOverride ?: LocalDiagnosticLogger(),
+            snapshotStore = localSnapshotStoreOverride ?: context?.let { AndroidLocalSnapshotStore(it) }
         )
     }
 
