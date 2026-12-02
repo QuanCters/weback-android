@@ -23,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -160,32 +161,60 @@ fun MapScreen(
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val landscape = maxWidth >= 600.dp && maxWidth > maxHeight
                 val compactPortrait = maxWidth < 600.dp && maxWidth <= maxHeight
+                val fontScale = LocalDensity.current.fontScale
+                val landscapeCompact = landscape && fontScale >= 1.3f
                 val actionLabelSize = if (compactPortrait) Modifier.width(IntrinsicSize.Max) else Modifier
+                val actionPadding = if (landscapeCompact) PaddingValues(horizontal = 8.dp, vertical = 2.dp) else ButtonDefaults.ContentPadding
                 val title: @Composable () -> Unit = {
                     Text(
                         text = stringResource(id = R.string.local_map_viewer_title),
-                        style = MaterialTheme.typography.titleLarge
+                        style = if (landscapeCompact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleLarge,
+                        fontSize = if (landscapeCompact) 11.sp else TextUnit.Unspecified,
+                        lineHeight = if (landscapeCompact) 12.5.sp else TextUnit.Unspecified
                     )
+                }
+                val actionStyle = if (landscapeCompact) {
+                    MaterialTheme.typography.labelMedium.copy(fontSize = 10.5.sp, lineHeight = 12.sp)
+                } else {
+                    MaterialTheme.typography.labelLarge
                 }
                 val actions: @Composable () -> Unit = {
                     if (onOpenDiagnostics != null) {
-                        OutlinedButton(onClick = onOpenDiagnostics,
-                            modifier = Modifier.testTag("btn_open_diagnostic_inspector")) {
-                            Text(stringResource(R.string.diagnostic_title), modifier = actionLabelSize)
+                        OutlinedButton(
+                            onClick = onOpenDiagnostics,
+                            contentPadding = actionPadding,
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("btn_open_diagnostic_inspector")
+                        ) {
+                            Text(
+                                text = stringResource(R.string.diagnostic_title),
+                                style = actionStyle,
+                                modifier = actionLabelSize
+                            )
                         }
                     }
                     OutlinedButton(
                         onClick = onNavigateBack,
+                        contentPadding = actionPadding,
                         modifier = Modifier
                             .padding(end = 8.dp)
+                            .heightIn(min = 48.dp)
                             .testTag("btn_back_to_simulator")
                             .semantics { traversalIndex = -4f }
                     ) {
-                        Text(text = stringResource(id = R.string.action_back_to_simulator), modifier = actionLabelSize)
+                        Text(
+                            text = stringResource(id = R.string.action_back_to_simulator),
+                            style = actionStyle,
+                            modifier = actionLabelSize
+                        )
                     }
                 }
-                if (compactPortrait) {
-                    CompactPortraitMapBar(title, actions)
+                if (compactPortrait || landscapeCompact) {
+                    CompactPortraitMapBar(
+                        title = title,
+                        actions = actions,
+                        minBarHeight = if (landscape) 56.dp else 64.dp,
+                        forceSharedRow = landscapeCompact
+                    )
                 } else {
                     val barSize = if (landscape) Modifier.height(56.dp) else Modifier
                     TopAppBar(
@@ -320,7 +349,12 @@ fun MapScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CompactPortraitMapBar(title: @Composable () -> Unit, actions: @Composable () -> Unit) {
+private fun CompactPortraitMapBar(
+    title: @Composable () -> Unit,
+    actions: @Composable () -> Unit,
+    minBarHeight: Dp = 64.dp,
+    forceSharedRow: Boolean = false
+) {
     Surface(
         modifier = Modifier.semantics { isTraversalGroup = false },
         color = MaterialTheme.colorScheme.primaryContainer,
@@ -332,13 +366,18 @@ private fun CompactPortraitMapBar(title: @Composable () -> Unit, actions: @Compo
         ) { children, constraints ->
             val loose = constraints.copy(minWidth = 0, minHeight = 0)
             val width = constraints.maxWidth
-            val minHeight = 64.dp.roundToPx()
+            val minHeight = minBarHeight.roundToPx()
             val inset = 16.dp.roundToPx()
+            val gap = 8.dp.roundToPx()
             val buttons = children.drop(1).map { it.measure(loose) }
             val buttonsWidth = buttons.sumOf { it.width }
-            val titleSpace = width - buttonsWidth - inset
+            val titleSpace = (width - buttonsWidth - inset - gap).coerceAtLeast(0)
             val titleChild = children.first()
-            val sharedRow = titleSpace > 0 && titleChild.maxIntrinsicHeight(titleSpace) <= minHeight
+            val sharedRow = if (forceSharedRow) {
+                titleSpace > 0 && buttonsWidth <= width
+            } else {
+                titleSpace > 0 && titleChild.maxIntrinsicHeight(titleSpace) <= minHeight
+            }
             val titleWidth = if (sharedRow) titleSpace else (width - inset * 2).coerceAtLeast(0)
             val heading = titleChild.measure(loose.copy(maxWidth = titleWidth))
             val stackButtons = buttonsWidth > width
@@ -461,12 +500,17 @@ private fun SourceStateDock(
             Text(sourceLabel, modifier.testTag("local_map_source_badge").semantics { traversalIndex = -1f },
                 style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, fontFamily = dockMetadataFont)
         }
+        val compactStackedLeftDock = wideDock && bilingual && showStop && dockWidth <= 640.dp && fontScale >= 2f
         val state: @Composable (Modifier) -> Unit = { modifier ->
             Text(stateLabel, modifier.testTag("local_map_state_label").semantics {
                 traversalIndex = -3f
                 liveRegion = LiveRegionMode.Polite
             },
-                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, fontFamily = dockMetadataFont)
+                style = MaterialTheme.typography.titleSmall,
+                fontSize = if (compactStackedLeftDock) 11.sp else TextUnit.Unspecified,
+                lineHeight = if (compactStackedLeftDock) 12.sp else TextUnit.Unspecified,
+                fontWeight = FontWeight.SemiBold,
+                fontFamily = dockMetadataFont)
         }
         val age: @Composable (Modifier) -> Unit = { modifier ->
             if (ageMs != null) {
@@ -535,14 +579,25 @@ private fun SourceStateDock(
             if (wideDock) {
                 val hdrFraction = if (bilingual) viMapPaneFraction else enMapPaneFraction
                 Row(Modifier.fillMaxWidth()) {
-                    Row(
-                        Modifier.fillMaxWidth(hdrFraction).reportHeaderBottom(mapHeaderBottom)
-                            .heightIn(min = minimumHeight).padding(horizontal = if (bilingual) 4.dp else 2.dp),
-                        horizontalArrangement = Arrangement.spacedBy(if (bilingual) 4.dp else 2.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        state(Modifier.weight(1f))
-                        if (showStop) stop(Modifier)
+                    if (compactStackedLeftDock) {
+                        Column(
+                            Modifier.fillMaxWidth(hdrFraction).reportHeaderBottom(mapHeaderBottom)
+                                .heightIn(min = minimumHeight).padding(horizontal = 4.dp),
+                            verticalArrangement = Arrangement.spacedBy(0.dp)
+                        ) {
+                            state(Modifier.fillMaxWidth())
+                            stop(Modifier)
+                        }
+                    } else {
+                        Row(
+                            Modifier.fillMaxWidth(hdrFraction).reportHeaderBottom(mapHeaderBottom)
+                                .heightIn(min = minimumHeight).padding(horizontal = if (bilingual) 4.dp else 2.dp),
+                            horizontalArrangement = Arrangement.spacedBy(if (bilingual) 4.dp else 2.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            state(Modifier.weight(1f))
+                            if (showStop) stop(Modifier)
+                        }
                     }
                     Column(Modifier.weight(1f).reportHeaderBottom(controlHeaderBottom)
                         .padding(horizontal = if (bilingual) 4.dp else 2.dp)) {
