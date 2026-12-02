@@ -1,5 +1,13 @@
 package com.weback.robot.app.local
 
+import com.weback.robot.app.local.storage.LocalSnapshotDeleteResult
+import com.weback.robot.app.local.storage.LocalSnapshotListResult
+import com.weback.robot.app.local.storage.LocalSnapshotLoadResult
+import com.weback.robot.app.local.storage.LocalSnapshotSaveResult
+import com.weback.robot.app.local.storage.LocalSnapshotStore
+import com.weback.robot.app.local.storage.SafLocalOnlyUnavailable
+import com.weback.robot.app.local.storage.WbmapProvenance
+import com.weback.robot.app.local.storage.WbmapSnapshot
 import com.weback.robot.core.DefaultDispatcherProvider
 import com.weback.robot.core.DispatcherProvider
 import com.weback.robot.core.MonotonicClock
@@ -7,6 +15,7 @@ import com.weback.robot.core.SystemMonotonicClock
 import com.weback.robot.domain.map.HoslamFrame
 import com.weback.robot.domain.map.HoslamFrameKind
 import com.weback.robot.domain.map.LocalCodecError
+import com.weback.robot.domain.map.RasterSnapshot
 import com.weback.robot.domain.map.RawHoslamFrame
 import com.weback.robot.protocol.local.LocalStreamFailureCode
 import com.weback.robot.protocol.local.LocalTelemetryEvent
@@ -43,7 +52,8 @@ class LocalMapRepository(
     private val clock: MonotonicClock = SystemMonotonicClock,
     private val diagnosticLogger: LocalDiagnosticSink = LocalDiagnosticLogger(),
     private val framerFactory: () -> HoslamStreamFramer = { HoslamStreamFramer() },
-    private val decoderFactory: () -> HoslamFrameDecoder = { HoslamFrameDecoder() }
+    private val decoderFactory: () -> HoslamFrameDecoder = { HoslamFrameDecoder() },
+    private val snapshotStore: LocalSnapshotStore? = null
 ) : AutoCloseable {
 
     private val stateLock = Any()
@@ -114,7 +124,7 @@ class LocalMapRepository(
 
     fun startLiveSession(targetHost: String? = null) {
         synchronized(stateLock) {
-            if (closed) return
+            if (closed || _state.value.mapProvenance == LocalMapProvenance.IMPORTED_OFFLINE_SNAPSHOT) return
             if (targetHost != null) {
                 liveCapability?.setTargetHost(targetHost)
             }
@@ -139,7 +149,9 @@ class LocalMapRepository(
                 sourceKind = activeSource.sourceKind,
                 connectionState = LocalMapConnectionState.IDLE,
                 sessionGeneration = activeGenerationId,
-                supportsLiveLan = supportsLiveLanFlag
+                supportsLiveLan = supportsLiveLanFlag,
+                mapProvenance = LocalMapProvenance.STREAM_SOURCE,
+                importedSnapshotId = null
             )
         }
     }
@@ -147,7 +159,11 @@ class LocalMapRepository(
     fun selectSyntheticReplay() {
         synchronized(stateLock) {
             if (closed || liveCapability == null) return
-            if (activeSource.sourceKind == LocalTelemetrySourceKind.SYNTHETIC_REPLAY) return
+            if (activeSource.sourceKind == LocalTelemetrySourceKind.SYNTHETIC_REPLAY &&
+                _state.value.mapProvenance != LocalMapProvenance.IMPORTED_OFFLINE_SNAPSHOT
+            ) {
+                return
+            }
             if (_state.value.connectionState != LocalMapConnectionState.IDLE) {
                 transitionToIdleLocked(LocalMapTerminalReason.USER_STOPPED)
             }
@@ -156,14 +172,16 @@ class LocalMapRepository(
                 sourceKind = LocalTelemetrySourceKind.SYNTHETIC_REPLAY,
                 connectionState = LocalMapConnectionState.IDLE,
                 sessionGeneration = activeGenerationId,
-                supportsLiveLan = supportsLiveLanFlag
+                supportsLiveLan = supportsLiveLanFlag,
+                mapProvenance = LocalMapProvenance.STREAM_SOURCE,
+                importedSnapshotId = null
             )
         }
     }
 
     fun startSession() {
         synchronized(stateLock) {
-            if (closed) return
+            if (closed || _state.value.mapProvenance == LocalMapProvenance.IMPORTED_OFFLINE_SNAPSHOT) return
             startSessionWithActiveSourceLocked()
         }
     }
@@ -227,7 +245,7 @@ class LocalMapRepository(
 
     fun playOrResumeReplay() {
         synchronized(stateLock) {
-            if (closed) return
+            if (closed || _state.value.mapProvenance == LocalMapProvenance.IMPORTED_OFFLINE_SNAPSHOT) return
             if (activeSource.sourceKind != LocalTelemetrySourceKind.SYNTHETIC_REPLAY) {
                 if (liveCapability == null) return
                 if (_state.value.connectionState != LocalMapConnectionState.IDLE) {
@@ -300,7 +318,7 @@ class LocalMapRepository(
 
     fun restartReplay() {
         synchronized(stateLock) {
-            if (closed) return
+            if (closed || _state.value.mapProvenance == LocalMapProvenance.IMPORTED_OFFLINE_SNAPSHOT) return
             if (activeSource.sourceKind != LocalTelemetrySourceKind.SYNTHETIC_REPLAY) {
                 if (liveCapability == null) return
                 if (_state.value.connectionState != LocalMapConnectionState.IDLE) {
@@ -322,7 +340,7 @@ class LocalMapRepository(
 
     fun onScreenExit() {
         synchronized(stateLock) {
-            if (closed) return
+            if (closed || _state.value.mapProvenance == LocalMapProvenance.IMPORTED_OFFLINE_SNAPSHOT) return
             if (activeSource.sourceKind == LocalTelemetrySourceKind.SYNTHETIC_REPLAY) {
                 pauseReplayLocked()
                 return
@@ -335,7 +353,7 @@ class LocalMapRepository(
 
     fun onLifecycleBackground() {
         synchronized(stateLock) {
-            if (closed) return
+            if (closed || _state.value.mapProvenance == LocalMapProvenance.IMPORTED_OFFLINE_SNAPSHOT) return
             val current = _state.value
             if (current.connectionState == LocalMapConnectionState.IDLE) return
             if (activeSource.sourceKind == LocalTelemetrySourceKind.SYNTHETIC_REPLAY) {
@@ -348,7 +366,7 @@ class LocalMapRepository(
 
     fun onConfigurationChanged() {
         synchronized(stateLock) {
-            if (closed) return
+            if (closed || _state.value.mapProvenance == LocalMapProvenance.IMPORTED_OFFLINE_SNAPSHOT) return
             val current = _state.value
             if (current.connectionState == LocalMapConnectionState.IDLE) return
             if (activeSource.sourceKind == LocalTelemetrySourceKind.SYNTHETIC_REPLAY) {
@@ -357,6 +375,134 @@ class LocalMapRepository(
             disconnectAndClearSnapshotLocked(LocalMapTerminalReason.CONFIG_CHANGE_RECONNECT_REQUIRED)
         }
     }
+
+    fun saveCurrentSnapshot(
+        snapshotId: String,
+        userConsentedSave: Boolean,
+        capturedEpochMs: Long = clock.elapsedMs()
+    ): LocalSnapshotSaveResult {
+        if (!userConsentedSave) {
+            return LocalSnapshotSaveResult.ConsentRequired
+        }
+        val store = snapshotStore ?: return LocalSnapshotSaveResult.IoFailure("SNAPSHOT_STORE_UNAVAILABLE")
+        val document = synchronized(stateLock) {
+            if (closed) return LocalSnapshotSaveResult.IoFailure("REPOSITORY_CLOSED")
+            val current = _state.value
+            val snapshot = current.currentSnapshot ?: return LocalSnapshotSaveResult.NoActiveSnapshot
+            val provenance = when {
+                current.mapProvenance == LocalMapProvenance.IMPORTED_OFFLINE_SNAPSHOT ->
+                    WbmapProvenance.IMPORTED_OFFLINE_SNAPSHOT
+                current.sourceKind == LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY ->
+                    WbmapProvenance.LIVE_LAN_READ_ONLY
+                else -> WbmapProvenance.SYNTHETIC_REPLAY
+            }
+            WbmapSnapshot(
+                width = snapshot.width,
+                height = snapshot.height,
+                pixels = snapshot.copyPixels(),
+                provenance = provenance,
+                capturedEpochMs = capturedEpochMs
+            )
+        }
+        return store.save(snapshotId = snapshotId, snapshot = document, userConsentedSave = true)
+    }
+
+    fun listSavedSnapshots(): LocalSnapshotListResult =
+        snapshotStore?.list() ?: LocalSnapshotListResult.IoFailure("SNAPSHOT_STORE_UNAVAILABLE")
+
+    fun loadImportedSnapshot(snapshotId: String): LocalSnapshotLoadResult {
+        val store = snapshotStore ?: return LocalSnapshotLoadResult.IoFailure("SNAPSHOT_STORE_UNAVAILABLE")
+        val loaded = store.load(snapshotId)
+        val doc = when (loaded) {
+            is LocalSnapshotLoadResult.Loaded -> loaded.snapshot
+            else -> return loaded
+        }
+        val pixelCount = doc.width.toLong() * doc.height.toLong()
+        if (doc.width > RasterSnapshot.MAX_DIMENSION ||
+            doc.height > RasterSnapshot.MAX_DIMENSION ||
+            pixelCount > RasterSnapshot.MAX_PIXEL_COUNT.toLong()
+        ) {
+            return LocalSnapshotLoadResult.ViewerRasterLimitExceeded(
+                width = doc.width,
+                height = doc.height,
+                maxDimension = RasterSnapshot.MAX_DIMENSION,
+                maxPixelCount = RasterSnapshot.MAX_PIXEL_COUNT
+            )
+        }
+        synchronized(stateLock) {
+            if (closed) return LocalSnapshotLoadResult.IoFailure("REPOSITORY_CLOSED")
+            val wasActive = _state.value.connectionState.isActiveSessionState()
+            activeGenerationId++
+            val nextFrameGen = ++frameGenerationCounter
+            val raster = RasterSnapshot(
+                width = doc.width,
+                height = doc.height,
+                pixels = doc.copyPixels(),
+                opaqueMetadata = ByteArray(RasterSnapshot.OPAQUE_METADATA_BYTES),
+                frameGeneration = nextFrameGen
+            )
+            cancelAllJobsLocked()
+            if (wasActive) {
+                closeActiveLiveSourceLocked()
+            }
+            clearDeadlineAnchorsLocked()
+            activeFramer = framerFactory()
+            lastMapSessionTimeMs = null
+            _state.value = LocalMapRepositoryState(
+                sourceKind = activeSource.sourceKind,
+                connectionState = LocalMapConnectionState.IDLE,
+                terminalReason = LocalMapTerminalReason.NONE,
+                replayState = SyntheticReplayPlaybackState.IDLE,
+                currentSnapshot = raster,
+                frameGeneration = nextFrameGen,
+                sessionGeneration = activeGenerationId,
+                mapCount = 1L,
+                auxCount = 0L,
+                trajectoryCount = 0L,
+                lastValidMapElapsedMs = null,
+                mapAgeMs = 0L,
+                mapViewAccepted = true,
+                supportsLiveLan = supportsLiveLanFlag,
+                mapProvenance = LocalMapProvenance.IMPORTED_OFFLINE_SNAPSHOT,
+                importedSnapshotId = snapshotId
+            )
+        }
+        return loaded
+    }
+
+    fun deleteSavedSnapshot(snapshotId: String): LocalSnapshotDeleteResult =
+        snapshotStore?.delete(snapshotId) ?: LocalSnapshotDeleteResult.DeleteFailed(
+            fileDeleted = false,
+            keyCleanupSucceeded = false
+        )
+
+    fun clearImportedSnapshot() {
+        synchronized(stateLock) {
+            if (closed || _state.value.mapProvenance != LocalMapProvenance.IMPORTED_OFFLINE_SNAPSHOT) return
+            activeGenerationId++
+            _state.value = LocalMapRepositoryState(
+                sourceKind = activeSource.sourceKind,
+                connectionState = LocalMapConnectionState.IDLE,
+                terminalReason = LocalMapTerminalReason.NONE,
+                replayState = SyntheticReplayPlaybackState.IDLE,
+                currentSnapshot = null,
+                frameGeneration = 0L,
+                sessionGeneration = activeGenerationId,
+                mapCount = 0L,
+                auxCount = 0L,
+                trajectoryCount = 0L,
+                lastValidMapElapsedMs = null,
+                mapAgeMs = 0L,
+                mapViewAccepted = false,
+                supportsLiveLan = supportsLiveLanFlag,
+                mapProvenance = LocalMapProvenance.STREAM_SOURCE,
+                importedSnapshotId = null
+            )
+        }
+    }
+
+    fun safExportStatus(): SafLocalOnlyUnavailable =
+        snapshotStore?.safAvailability() ?: SafLocalOnlyUnavailable()
 
     fun refreshClock() {
         synchronized(stateLock) {

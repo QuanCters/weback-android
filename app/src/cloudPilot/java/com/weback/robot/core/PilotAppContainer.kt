@@ -21,6 +21,7 @@ import com.weback.robot.R
 import com.weback.robot.app.local.LocalDiagnosticLogger
 import com.weback.robot.app.local.LocalDiagnosticSink
 import com.weback.robot.app.local.LocalMapRepository
+import com.weback.robot.app.local.storage.AndroidLocalSnapshotStore
 import com.weback.robot.app.pilot.PilotSessionController
 import com.weback.robot.app.session.DeviceInventoryRepository
 import com.weback.robot.app.session.SessionStartupInspection
@@ -282,7 +283,8 @@ class DefaultPilotContainer(
             streamSource = localTelemetrySource,
             dispatcherProvider = dispatcherProvider,
             clock = clock,
-            diagnosticLogger = localDiagnosticLoggerOverride ?: LocalDiagnosticLogger()
+            diagnosticLogger = localDiagnosticLoggerOverride ?: LocalDiagnosticLogger(),
+            snapshotStore = context?.let { AndroidLocalSnapshotStore(it) }
         )
     }
 

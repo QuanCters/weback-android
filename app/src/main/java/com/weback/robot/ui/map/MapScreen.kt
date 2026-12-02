@@ -119,7 +119,14 @@ fun MapScreen(
         onStartLiveSession = viewModel::onStartLiveSession,
         onReconnectLiveSession = viewModel::onReconnectLiveSession,
         onOpenDiagnostics = onOpenDiagnostics,
-        onStopLiveSession = viewModel::onStopSession
+        onStopLiveSession = viewModel::onStopSession,
+        onSaveSnapshotIdChanged = viewModel::onSaveSnapshotIdChanged,
+        onToggleSaveConsent = viewModel::onToggleSaveConsent,
+        onSaveCurrentSnapshot = viewModel::onSaveCurrentSnapshot,
+        onLoadSavedSnapshot = { viewModel.onLoadSavedSnapshot() },
+        onDeleteSavedSnapshot = { viewModel.onDeleteSavedSnapshot() },
+        onRefreshSavedSnapshots = viewModel::onRefreshSavedSnapshots,
+        onClearImportedSnapshot = viewModel::onClearImportedSnapshot
     )
 }
 
@@ -137,7 +144,14 @@ fun MapScreen(
     onStartLiveSession: () -> Unit = {},
     onReconnectLiveSession: () -> Unit = {},
     onStopLiveSession: () -> Unit = {},
-    onOpenDiagnostics: (() -> Unit)? = null
+    onOpenDiagnostics: (() -> Unit)? = null,
+    onSaveSnapshotIdChanged: (String) -> Unit = {},
+    onToggleSaveConsent: (Boolean) -> Unit = {},
+    onSaveCurrentSnapshot: () -> Unit = {},
+    onLoadSavedSnapshot: () -> Unit = {},
+    onDeleteSavedSnapshot: () -> Unit = {},
+    onRefreshSavedSnapshots: () -> Unit = {},
+    onClearImportedSnapshot: () -> Unit = {}
 ) {
     Scaffold(
         topBar = {
@@ -247,6 +261,16 @@ fun MapScreen(
                 }
                 SyntheticReplayControlsCard(uiState, onPlayOrResume, onPauseReplay, onRestartReplay)
                 StatusTruthfulnessCard(uiState)
+                SavedSnapshotsCard(
+                    uiState = uiState,
+                    onSaveSnapshotIdChanged = onSaveSnapshotIdChanged,
+                    onToggleSaveConsent = onToggleSaveConsent,
+                    onSaveCurrentSnapshot = onSaveCurrentSnapshot,
+                    onLoadSavedSnapshot = onLoadSavedSnapshot,
+                    onDeleteSavedSnapshot = onDeleteSavedSnapshot,
+                    onRefreshSavedSnapshots = onRefreshSavedSnapshots,
+                    onClearImportedSnapshot = onClearImportedSnapshot
+                )
                 UnsupportedCapabilitiesCard()
                 if (uiState.sourceKind == com.weback.robot.protocol.local.LocalTelemetrySourceKind.SYNTHETIC_REPLAY) {
                     TrainingMapList()
@@ -793,6 +817,112 @@ private fun UnsupportedCapabilitiesCard() {
                 MapControl(stringResource(R.string.local_unsupported_btn_dock), "btn_local_unsupported_dock", enabled = false) {},
                 MapControl(stringResource(R.string.local_unsupported_btn_locate), "btn_local_unsupported_locate", enabled = false) {}
             ))
+        }
+    }
+}
+
+@Composable
+private fun SavedSnapshotsCard(
+    uiState: LocalMapUiState,
+    onSaveSnapshotIdChanged: (String) -> Unit,
+    onToggleSaveConsent: (Boolean) -> Unit,
+    onSaveCurrentSnapshot: () -> Unit,
+    onLoadSavedSnapshot: () -> Unit,
+    onDeleteSavedSnapshot: () -> Unit,
+    onRefreshSavedSnapshots: () -> Unit,
+    onClearImportedSnapshot: () -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("local_saved_snapshots_card")
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "App-Private Offline Snapshots (Opt-In Only)",
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
+                text = "Default viewing stays strictly in memory. Saving uses app-private AES-256-GCM encryption only after explicit confirmation.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            if (uiState.safUnavailableNotice.isNotEmpty()) {
+                Text(
+                    text = uiState.safUnavailableNotice,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.testTag("local_saf_unavailable_notice")
+                )
+            }
+            OutlinedTextField(
+                value = uiState.saveSnapshotIdInput,
+                onValueChange = onSaveSnapshotIdChanged,
+                label = { Text("Snapshot ID (A-Z, a-z, 0-9, _, -)") },
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("input_saved_snapshot_id")
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .testTag("checkbox_save_snapshot_consent")
+                    .toggleable(
+                        value = uiState.saveConsentChecked,
+                        role = Role.Checkbox,
+                        onValueChange = onToggleSaveConsent
+                    )
+            ) {
+                Checkbox(
+                    checked = uiState.saveConsentChecked,
+                    onCheckedChange = null,
+                    modifier = Modifier.padding(12.dp)
+                )
+                Text(
+                    text = "Confirm saving current raster encrypted in app-private storage (never auto-saved)",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            FitRow(listOf(
+                MapControl("Save Snapshot", "btn_save_snapshot", uiState.canSaveCurrentSnapshot, filled = true, onClick = onSaveCurrentSnapshot),
+                MapControl("Load Saved", "btn_load_saved_snapshot", uiState.canLoadOrDeleteSaved, onClick = onLoadSavedSnapshot),
+                MapControl("Delete Saved", "btn_delete_saved_snapshot", uiState.canLoadOrDeleteSaved, onClick = onDeleteSavedSnapshot),
+                MapControl("Refresh List", "btn_refresh_saved_snapshots", enabled = true, onClick = onRefreshSavedSnapshots)
+            ))
+            if (uiState.canClearImportedSnapshot) {
+                FitRow(listOf(
+                    MapControl("Clear Imported View", "btn_clear_imported_snapshot", enabled = true, onClick = onClearImportedSnapshot)
+                ))
+            }
+            if (uiState.storageStatusMessage.isNotEmpty()) {
+                Text(
+                    text = uiState.storageStatusMessage,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.testTag("local_saved_snapshot_status")
+                )
+            }
+            if (uiState.savedSnapshots.isNotEmpty()) {
+                val summary = uiState.savedSnapshots.joinToString { "${it.snapshotId} (${it.width}x${it.height})" }
+                Text(
+                    text = "Saved entries: $summary",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.testTag("local_saved_snapshots_list")
+                )
+            }
+            if (uiState.corruptSavedIds.isNotEmpty()) {
+                Text(
+                    text = "Unreadable entries: ${uiState.corruptSavedIds.joinToString()}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag("local_corrupt_snapshots_list")
+                )
+            }
         }
     }
 }
