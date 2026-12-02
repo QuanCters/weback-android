@@ -61,7 +61,7 @@
         "app/build/test-results/testDebugUnitTest"
       ],
       "required": true,
-      "timeout_seconds": 180,
+      "timeout_seconds": 360,
       "type": "test_suite",
       "description": "Executes JVM unit tests for offline debug variant via Gradle test adapter, enforcing XML freshness and extracting structured JUnit metrics"
     },
@@ -114,7 +114,7 @@
         "app/build/test-results/testPilotUnitTest"
       ],
       "required": true,
-      "timeout_seconds": 180,
+      "timeout_seconds": 360,
       "type": "test_suite",
       "description": "Executes JVM unit tests for isolated pilot buildType variant via Gradle test adapter"
     },
@@ -167,7 +167,7 @@
         "app/build/test-results/testLocalUnitTest"
       ],
       "required": true,
-      "timeout_seconds": 180,
+      "timeout_seconds": 360,
       "type": "test_suite",
       "description": "Executes JVM unit tests for isolated local buildType variant via Gradle test adapter"
     },

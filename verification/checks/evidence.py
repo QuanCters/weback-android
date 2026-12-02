@@ -110,15 +110,27 @@ def recompute_overall_verdict(results: list[CheckResult], required_ids: Optional
     Recomputes run verdict from individual check results.
     If required_ids is specified, only required checks influence PASS/FAIL verdict.
     """
-    verdict = "PASS"
+    # Order-independent ERROR precedence; never PASS when cleanup_failed or required checks omitted
+    has_required_error = False
+    has_fail = False
+    seen_ids: set[str] = set()
     for r in results:
+        seen_ids.add(r.id)
+        if r.cleanup_failed:
+            has_fail = True
         is_required = True if required_ids is None else (r.id in required_ids)
         if is_required:
             if r.status == "ERROR":
-                return "ERROR"
+                has_required_error = True
             elif r.status in ("FAIL", "TIMEOUT") or r.exit_code != 0 or r.cleanup_failed:
-                verdict = "FAIL"
-    return verdict
+                has_fail = True
+    if required_ids is not None and (required_ids - seen_ids):
+        has_fail = True
+    if has_required_error:
+        return "ERROR"
+    if has_fail:
+        return "FAIL"
+    return "PASS"
 
 def generate_evidence_report(
     results: list[CheckResult],
