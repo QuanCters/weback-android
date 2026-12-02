@@ -9,7 +9,7 @@ Read requirements, validation and the product constitution; inspect the current 
 
 ## Implementation sequence
 1. Inventory model-specific map management; design memory-only list first.
-2. Define opt-in privacy decision before implementing storage; reuse Storage Access Framework only for explicit permitted export.
+2. Define opt-in privacy decision before implementing storage ([storage amendment](storage-amendment-proposed.md)): explicit user-consented AES-256-GCM app-private persistence (`WBMAP v1`), keeping SAF export/import unavailable (`SafLocalOnlyUnavailable`) unless external provider local-only guarantees can be established.
 3. Separate optional device mutations and require WB-012 contract if supported.
 
 ## Integration contract
