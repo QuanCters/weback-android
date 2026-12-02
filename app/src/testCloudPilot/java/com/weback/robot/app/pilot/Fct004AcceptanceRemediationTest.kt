@@ -11,6 +11,7 @@ import com.weback.robot.domain.model.AuthResult
 import com.weback.robot.domain.model.ConnectionState
 import com.weback.robot.domain.model.PersistedSessionRecord
 import com.weback.robot.domain.model.SessionState
+import com.weback.robot.domain.model.SessionCredentials
 import com.weback.robot.domain.pilot.ExpectedCandidateIdentity
 import com.weback.robot.domain.pilot.GateActivationResult
 import com.weback.robot.domain.pilot.PilotAbortReason
@@ -26,7 +27,9 @@ import com.weback.robot.domain.pilot.PilotOperation
 import com.weback.robot.domain.pilot.PilotRequestBudgets
 import com.weback.robot.domain.pilot.PilotTargetDevice
 import com.weback.robot.protocol.SimulatorRobotTransport
+import com.weback.robot.protocol.auth.AuthGateway
 import com.weback.robot.protocol.auth.RegionEndpointRouter
+import com.weback.robot.protocol.inventory.OfflineFixtureInventoryGateway
 import com.weback.robot.protocol.inventory.OkHttpDeviceInventoryGateway
 import com.weback.robot.protocol.pilot.PilotCapabilityRestrictedAuthGateway
 import com.weback.robot.protocol.pilot.PilotCapabilityRestrictedInventoryGateway
@@ -46,6 +49,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -378,6 +383,69 @@ class Fct004AcceptanceRemediationTest {
         }
     }
 
+    @Test fun stalePilotCompletionPreservesANewerEpochWithIdenticalCredentials() = runTest {
+        val endpoint = "http://127.0.0.1:12345"
+        val gate = PilotAuthorizationGate(allowedAuthOrigins = setOf(endpoint))
+        val authClock = AuthMonotonicClock { 5_000L }
+        val dispatchers = TestDispatcherProvider(StandardTestDispatcher(testScheduler))
+        val trust = AuthorizedPilotEndpointTrustPolicy(
+            PilotEndpointConfig(endpoint),
+            allowedAuthOrigins = setOf(endpoint),
+            allowLoopbackForHermeticTests = true
+        )
+        val result = SessionCredentials("identical-fixture", "https://api.invalid", "wss://stream.invalid",
+            "fixture", 3600, 5_000L)
+        var stored: PersistedSessionRecord? = null
+        val disk = object : TokenStore {
+            override suspend fun load() = stored?.let { TokenLoadResult.Loaded(it) } ?: TokenLoadResult.Empty
+            override suspend fun save(record: PersistedSessionRecord): TokenSaveResult {
+                stored = record
+                return TokenSaveResult.Success
+            }
+            override suspend fun clear(): TokenClearResult {
+                stored = null
+                return TokenClearResult.Success
+            }
+        }
+        val gateway = object : AuthGateway {
+            override suspend fun signIn(credentials: AuthCredentials) = AuthResult.Success(result.copy())
+        }
+        val coordinator = SessionCoordinator(gateway, disk,
+            BootSessionTimeProvider { BootTimeSnapshot("fixture", 5_000L, 10_000L) })
+        val inventory = DeviceInventoryRepository(coordinator, OfflineFixtureInventoryGateway())
+        val controller = PilotSessionController(
+            gate, runtimeIdentity, trust, coordinator, inventory, null,
+            OkHttpWebSocketTransport(trust, authClock, dispatchers),
+            SimulatorRobotTransport(dispatcherProvider = dispatchers),
+            authClock, dispatchers, scope = backgroundScope
+        )
+
+        fun credentials() = AuthCredentials("+1", "pilot@example.invalid", charArrayOf('x'))
+        try {
+            assertTrue(controller.activatePilot(buildContext("STALE-SAME-REPLY", endpoint, 12345)) is GateActivationResult.Activated)
+            var observedInFlight = false
+            var newerEpoch: Long? = null
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                controller.isOperationInFlight.collect { active ->
+                    if (active) observedInFlight = true
+                    if (!active && observedInFlight && newerEpoch == null) {
+                        gate.revoke(PilotAbortReason.UserEmergencyDisconnect)
+                        assertTrue(coordinator.switchAccount(credentials()) is AuthResult.Success)
+                        newerEpoch = coordinator.currentEpoch()
+                    }
+                }
+            }
+            assertTrue(controller.submitCredentials(credentials()) is AuthResult.Failure)
+            val active = coordinator.sessionState.value as? SessionState.Authenticated
+            assertTrue(observedInFlight)
+            assertTrue("Replacement completed at the original callback", newerEpoch != null)
+            assertEquals(newerEpoch, active?.epoch)
+            assertEquals(result.jwtToken, stored?.jwtToken)
+        } finally {
+            controller.close()
+        }
+    }
+
     @Test
     fun fix405_staleCleanupAndUnresolvedOldCleanupNeverCorruptOrSignOutNewerPilotRun() = runBlocking {
         val server = MockWebServer()
@@ -450,6 +518,7 @@ class Fct004AcceptanceRemediationTest {
             assertTrue(controller.activatePilot(buildContext("FCT004-FIX405-R3", originHttp, server.port)) is GateActivationResult.Activated)
             val run3Arrived = java.util.concurrent.CountDownLatch(1)
             val reqCounter = java.util.concurrent.atomic.AtomicInteger(0)
+            val responsePort = server.port
             server.dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
                 override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest): MockResponse {
                     return if (reqCounter.incrementAndGet() == 1) {
@@ -457,11 +526,11 @@ class Fct004AcceptanceRemediationTest {
                         Thread.sleep(400)
                         MockResponse()
                             .setResponseCode(200)
-                            .setBody("""{"code":1,"data":{"api_url":"$originHttp/api","wss_url":"ws://127.0.0.1:${server.port}/ws","region_name":"us","jwt_token":"jwt-stale-run3","expired_time":3600}}""")
+                            .setBody("""{"code":1,"data":{"api_url":"$originHttp/api","wss_url":"ws://127.0.0.1:$responsePort/ws","region_name":"us","jwt_token":"jwt-stale-run3","expired_time":3600}}""")
                     } else {
                         MockResponse()
                             .setResponseCode(200)
-                            .setBody("""{"code":1,"data":{"api_url":"$originHttp/api","wss_url":"ws://127.0.0.1:${server.port}/ws","region_name":"us","jwt_token":"jwt-fresh-run4","expired_time":3600}}""")
+                            .setBody("""{"code":1,"data":{"api_url":"$originHttp/api","wss_url":"ws://127.0.0.1:$responsePort/ws","region_name":"us","jwt_token":"jwt-fresh-run4","expired_time":3600}}""")
                     }
                 }
             }

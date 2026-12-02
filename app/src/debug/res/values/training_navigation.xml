@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="training_nav_setup_entry">Simulator provisioning</string>
+    <string name="training_nav_setup_title">Training robot setup</string>
+    <string name="training_nav_setup_disclosure">In-process simulator only</string>
+    <string name="training_nav_setup_network">Client network: %1$s</string>
+    <string name="training_nav_setup_phase">Client phase: %1$s</string>
+    <string name="training_nav_setup_idle">Idle</string>
+    <string name="training_nav_setup_transferring">Transferring</string>
+    <string name="training_nav_setup_configured">Configured</string>
+    <string name="training_nav_setup_permission">Training permission: %1$s</string>
+    <string name="training_nav_setup_nearby_device">nearby device</string>
+    <string name="training_nav_setup_nearby_wifi">nearby Wi-Fi</string>
+    <string name="training_nav_setup_allow">Allow training permission</string>
+    <string name="training_nav_setup_deny">Deny</string>
+    <string name="training_nav_setup_robot">Training robot · %1$s</string>
+    <string name="training_nav_setup_password">Synthetic password</string>
+    <string name="training_nav_setup_confirm">Confirm training setup</string>
+    <string name="training_nav_setup_wait">Waiting for the training robot</string>
+    <string name="training_nav_setup_confirmed">Training setup confirmed</string>
+    <string name="training_nav_setup_denied">Training permission denied</string>
+    <string name="training_nav_setup_unknown">Unknown training model</string>
+    <string name="training_nav_setup_unsupported">Unsupported training transport</string>
+    <string name="training_nav_setup_insecure">Training link is insecure</string>
+    <string name="training_nav_setup_timeout">Training setup timed out</string>
+    <string name="training_nav_setup_failed">Training setup failed</string>
+    <string name="training_nav_setup_ble">Use training BLE</string>
+    <string name="training_nav_setup_softap">Use training SoftAP</string>
+    <string name="training_nav_setup_try_unknown">Try unknown model</string>
+    <string name="training_nav_setup_try_unsupported">Try unsupported transport</string>
+    <string name="training_nav_setup_cancel">Cancel training setup</string>
+    <string name="training_nav_setup_close">Close</string>
+    <string name="training_nav_filter_remaining">Training filter remaining: %1$d%%</string>
+    <string name="training_nav_filter_requests">Fixture reset requests: %1$d</string>
+    <string name="training_nav_filter_wait">Waiting for filter readback</string>
+    <string name="training_nav_filter_uncertain">Filter reset outcome uncertain</string>
+    <string name="training_nav_filter_confirmed">Filter reset confirmed by simulator readback</string>
+    <string name="training_nav_filter_reset">Reset training filter</string>
+    <string name="training_nav_filter_question">Reset the training filter counter?</string>
+    <string name="training_nav_filter_confirm">Confirm reset</string>
+    <string name="training_nav_filter_cancel">Cancel</string>
+</resources>

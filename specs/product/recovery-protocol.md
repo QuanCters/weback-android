@@ -1,0 +1,18 @@
+# Resume an interrupted product task
+
+The integration coordinator maintains the existing feature-index.json, approval-register.md, progress.json and deferred-assurance.md. The index includes the static catalog crosswalk. The progress tracker holds the blocker register and bugs array. Workstream scratch state lives under sessions/<actual session ID>/ in the primary checkout. Keep sensitive fixtures and machine logs out of published commits.
+
+## Claim and checkpoint
+
+1. Check remote main and the feature PR head, its required checks, approval record and exact landing revisions. Record the reviewed package separately from its landing commits. Verify that the intended scope is effective. A spec signature does not authorize merge.
+2. Inspect git worktree list, each relevant worktree's status and branch, and any MERGE_HEAD, rebase or cherry-pick state. Preserve unrelated work and original device worktrees. Use a separate named branch and worktree for each writer. Record owner, branch, base, head, path allocation, task, approval revision and next operation before editing. If another owner holds a shared file, use an independent path or wait for explicit handoff.
+3. Each worker updates only its session checkpoint. One integrator writes progress.json and publishes evidence. For mutable JSON use a sibling temporary file, validate the full contents, flush and fsync the temporary file, then replace the target atomically and fsync the parent directory. Hold a common advisory lock for the read/modify/write sequence across cooperating writers. Re-read the current revision under lock and abort on an unexpected change. Never reinitialize from the seed during recovery.
+4. Keep a dated journal of pre-task and post-task states with commit, dirty paths, tests, exit status, known defects and pending commands. Record RED separately from compile failure and GREEN separately from review. Pin each completed slice to the exact commit and report. A crash before a checkpoint leaves the previous checkpoint authoritative until Git and fresh evidence reconcile it.
+5. On resume inspect the journal's pending operation. Query the PR or process before repeating pushes, builds or tests. Recover completed work by checking the commit tree and fresh reports. Quarantine incomplete or stale output. Reassign abandoned ownership only after verifying the previous writer has stopped. Serialize shared map files, the single heavy Gradle slot and hardware access.
+6. Derive specification status from the signed register. Read implementation, tests, integration, physical compatibility, assurance, activation and release dimensions separately in progress.json. For WB-035 also apply the terminal-state rule for the whole inventory. Commit coherent changes, then checkpoint the resulting SHA. Publish concise sanitized evidence; preserve all previous evidence.
+
+## Current execution authorization
+
+Resolve `execution_checkpoint` in the integration tracker relative to the primary checkout. Read the current checkpoint under its sibling execution lock. Its `state` and `active_owner` govern scheduling. Earlier journal entries and handoffs are audit history. Carry the current state through checkpointing, context compaction, handoff creation and routine reporting.
+
+Use RUNNING while approved ready work remains. Only an explicit current instruction from the owner establishes USER_PAUSED. Use BLOCKED when no authorized work can advance and record the blocker and resumption condition. Use COMPLETED only after verifying the approved scope against the tracker, implementation, tests and applicable gates. Record each transition with its authority or supporting evidence in the journal. On recovery reconcile pending operations before taking over a worktree.

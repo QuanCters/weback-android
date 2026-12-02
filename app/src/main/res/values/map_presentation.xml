@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_live_heading">Local LAN Read-Only HOSLAM Stream (Fixed Port %1$s)</string>
+    <string name="map_live_security_warning">Warning: HOSLAM TCP port %1$s is unauthenticated and unencrypted on your local LAN. This client is strictly receive-only (0 outbound command bytes). Confirming the IP address allows map observation only. The robot\'s identity is unverified. Physical commands are blocked.</string>
+    <string name="map_live_isolation_disclosure">Trust Notice: Android INTERNET permission and canonical RFC1918 IPv4 checks (.1-.254, zero DNS) are application-level controls, not kernel network isolation.</string>
+    <string name="map_live_endpoint_label">Canonical RFC1918 IPv4 (Port %1$s)</string>
+    <string name="map_live_consent_label">Confirm manual RFC1918 read-only observation on port %1$s</string>
+    <string name="map_empty_description">No valid map raster received</string>
+    <string name="map_raster_description">Local HOSLAM map raster %1$s by %2$s, generation %3$s</string>
+    <string name="map_viewport_format" formatted="false">Zoom: %.1fx | Pan: (%.0f, %.0f)</string>
+    <string name="map_live_security_warning_en_disclosure" translatable="false">Warning: HOSLAM TCP port %1$s is unauthenticated and unencrypted on your local LAN. This client is strictly receive-only (0 outbound command bytes). Confirming the IP address allows map observation only. The robot\'s identity is unverified. Physical commands are blocked.</string>
+    <string name="map_live_isolation_disclosure_en_disclosure" translatable="false">Trust Notice: Android INTERNET permission and canonical RFC1918 IPv4 checks (.1-.254, zero DNS) are application-level controls, not kernel network isolation.</string>
+    <string name="local_live_dock_warning_en_disclosure" translatable="false">⚠ unauthenticated • unencrypted • receive-only</string>
+    <string name="local_live_dock_isolation_en_disclosure" translatable="false">App-level controls only</string>
+    <string name="local_live_dock_warning_vi_summary">⚠ không xác thực • không mã hóa • chỉ nhận dữ liệu</string>
+    <string name="local_live_dock_isolation_vi_summary">Chỉ có biện pháp kiểm soát ở cấp ứng dụng</string>
+</resources>

@@ -1,0 +1,12 @@
+<resources>
+    <string name="training_maps_browse">Browse training maps</string>
+    <string name="training_maps_title">Training maps</string>
+    <string name="training_maps_unavailable">Map list unavailable</string>
+    <string name="training_maps_empty">No training maps</string>
+    <string name="training_maps_row">%1$s · revision %2$d</string>
+    <string name="training_maps_remove">Remove from training list</string>
+    <string name="training_maps_confirm">Remove %1$s, revision %2$d, from this in-memory list?</string>
+    <string name="training_maps_remove_action">Remove</string>
+    <string name="training_maps_cancel">Cancel</string>
+    <string name="training_maps_close">Close</string>
+</resources>

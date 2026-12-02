@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_live_heading">Luồng HOSLAM chỉ đọc trên mạng LAN cục bộ (Cổng cố định %1$s)</string>
+    <string name="map_live_security_warning">Cảnh báo: Kết nối TCP HOSLAM qua cổng %1$s trên mạng LAN cục bộ của bạn không có xác thực và không được mã hóa. Ứng dụng khách này tuyệt đối chỉ nhận dữ liệu (0 byte lệnh gửi đi). Việc xác nhận địa chỉ IP chỉ cho phép quan sát bản đồ. Danh tính của rô-bốt chưa được xác minh. Các lệnh điều khiển rô-bốt thật (vật lý) bị chặn.</string>
+    <string name="map_live_isolation_disclosure">Lưu ý về giới hạn tin cậy: Quyền INTERNET của Android và việc kiểm tra địa chỉ IPv4 dạng số chuẩn thuộc RFC1918 (.1-.254, không dùng DNS) là các biện pháp kiểm soát ở cấp ứng dụng, không phải cơ chế cách ly mạng ở cấp nhân hệ điều hành.</string>
+    <string name="map_live_endpoint_label">Địa chỉ IPv4 dạng số chuẩn RFC1918 (Cổng %1$s)</string>
+    <string name="map_live_consent_label">Xác nhận quan sát chỉ đọc bằng địa chỉ RFC1918 nhập thủ công trên cổng %1$s</string>
+    <string name="map_empty_description">Chưa nhận được bản đồ raster hợp lệ</string>
+    <string name="map_raster_description">Bản đồ raster HOSLAM cục bộ %1$s × %2$s, thế hệ %3$s</string>
+    <string name="map_viewport_format" formatted="false">Thu phóng: %.1fx | Dịch khung nhìn: (%.0f, %.0f)</string>
+    <string name="local_live_dock_warning_vi_summary">⚠ không xác thực • không mã hóa • chỉ nhận dữ liệu</string>
+    <string name="local_live_dock_isolation_vi_summary">Chỉ có biện pháp kiểm soát ở cấp ứng dụng</string>
+</resources>

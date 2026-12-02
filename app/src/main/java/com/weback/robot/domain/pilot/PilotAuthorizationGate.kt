@@ -82,6 +82,9 @@ class PilotAuthorizationGate(
     private var activeContext: PilotAuthorizationContext? = null
     private var lastAbortReason: PilotAbortReason? = null
     private var pilotGeneration: Long = 0L
+    private var lastRevokedGeneration: Long? = null
+    internal data class CleanupClaim(val generation: Long, val token: Long)
+    private var reservedExpiry: CleanupClaim? = null
     private var ticketSeq: Long = 0L
     private var lastKnownElapsedMs: Long = 0L
     private val consumedAuthorizationIds: MutableSet<String> = mutableSetOf()
@@ -109,6 +112,13 @@ class PilotAuthorizationGate(
         get() = synchronized(lock) { activeContext }
 
     fun currentGeneration(): Long = synchronized(lock) { pilotGeneration }
+
+    /** Linearizes result publication with revocation and activation without issuing an admission. */
+    internal fun withCurrentAuthorization(generation: Long, publish: (PilotAuthorizationContext) -> Unit) {
+        synchronized(lock) {
+            if (generation == pilotGeneration) activeContext?.let(publish)
+        }
+    }
 
     fun hasInFlightOrIncompleteCleanup(): Boolean = synchronized(lock) {
         cleanupInFlight || incompleteCleanupPending
@@ -216,7 +226,7 @@ class PilotAuthorizationGate(
         operation: PilotOperation,
         nowElapsedMs: Long? = null
     ): GateCheckResult {
-        var expiredGenToNotify: Long? = null
+        var notifyExpiry: (() -> Unit)? = null
         val result = synchronized(lock) {
             val ctx = activeContext
                 ?: return@synchronized GateCheckResult.Denied(
@@ -226,8 +236,7 @@ class PilotAuthorizationGate(
 
             val effectiveNow = effectiveElapsedMsLocked(nowElapsedMs)
             if (effectiveNow < ctx.authorizedAtElapsedMs || effectiveNow >= ctx.observationDeadlineElapsedMs) {
-                expiredGenToNotify = pilotGeneration
-                revokeLocked(PilotAbortReason.ObservationWindowExpired)
+                notifyExpiry = expireLocked()
                 return@synchronized GateCheckResult.Denied(
                     PilotAbortReason.ObservationWindowExpired,
                     "Pilot observation window expired"
@@ -246,7 +255,7 @@ class PilotAuthorizationGate(
                 remainingWindowMs = ctx.observationDeadlineElapsedMs - effectiveNow
             )
         }
-        expiredGenToNotify?.let { onWindowExpiredListener?.invoke(it) }
+        notifyExpiry?.invoke()
         return result
     }
 
@@ -258,7 +267,7 @@ class PilotAuthorizationGate(
         expectedGeneration: Long? = null,
         endpointValidator: ((PilotAuthorizationContext, String) -> Boolean)? = null
     ): AdmissionResult {
-        var expiredGenToNotify: Long? = null
+        var notifyExpiry: (() -> Unit)? = null
         val result = synchronized(lock) {
             val ctx = activeContext
                 ?: return@synchronized AdmissionResult.Denied(
@@ -279,8 +288,7 @@ class PilotAuthorizationGate(
             }
             val effectiveNow = effectiveElapsedMsLocked(nowElapsedMs)
             if (effectiveNow < ctx.authorizedAtElapsedMs || effectiveNow >= ctx.observationDeadlineElapsedMs) {
-                expiredGenToNotify = pilotGeneration
-                revokeLocked(PilotAbortReason.ObservationWindowExpired)
+                notifyExpiry = expireLocked()
                 return@synchronized AdmissionResult.Denied(
                     PilotAbortReason.ObservationWindowExpired,
                     "Pilot observation window expired"
@@ -387,7 +395,7 @@ class PilotAuthorizationGate(
                 )
             )
         }
-        expiredGenToNotify?.let { onWindowExpiredListener?.invoke(it) }
+        notifyExpiry?.invoke()
         return result
     }
 
@@ -447,7 +455,7 @@ class PilotAuthorizationGate(
         regionCallingCode: String?,
         consume: Boolean
     ): GateCheckResult {
-        var expiredGenToNotify: Long? = null
+        var notifyExpiry: (() -> Unit)? = null
         val result = synchronized(lock) {
             val ctx = activeContext
                 ?: return@synchronized GateCheckResult.Denied(
@@ -512,8 +520,7 @@ class PilotAuthorizationGate(
 
             val effectiveNow = effectiveElapsedMsLocked(nowElapsedMs)
             if (effectiveNow < ctx.authorizedAtElapsedMs || effectiveNow >= ctx.observationDeadlineElapsedMs) {
-                expiredGenToNotify = pilotGeneration
-                revokeLocked(PilotAbortReason.ObservationWindowExpired)
+                notifyExpiry = expireLocked()
                 return@synchronized GateCheckResult.Denied(
                     PilotAbortReason.ObservationWindowExpired,
                     "Pilot observation window expired"
@@ -552,7 +559,7 @@ class PilotAuthorizationGate(
             val remaining = (ctx.observationDeadlineElapsedMs - effectiveNow).coerceAtLeast(0L)
             GateCheckResult.Allowed(ctx, remaining)
         }
-        expiredGenToNotify?.let { onWindowExpiredListener?.invoke(it) }
+        notifyExpiry?.invoke()
         return result
     }
 
@@ -590,28 +597,48 @@ class PilotAuthorizationGate(
         }
     }
 
-    fun beginCleanup(reason: PilotAbortReason = PilotAbortReason.UserEmergencyDisconnect): Long {
-        synchronized(lock) {
-            revokeLocked(reason)
-            val token = ++cleanupTokenSeq
-            inFlightCleanupTokens.add(token)
-            cleanupInFlight = true
-            return token
+    fun beginCleanup(reason: PilotAbortReason = PilotAbortReason.UserEmergencyDisconnect): Long =
+        synchronized(lock) { beginCleanupLocked(reason) }
+
+    // Capture the listener and reserve its teardown barrier before another authorization can start.
+    // Invoke the listener outside this lock because the controller holds a separate state lock.
+    private fun expireLocked(): (() -> Unit)? {
+        val listener = onWindowExpiredListener
+        val generation = pilotGeneration
+        if (listener == null) {
+            revokeLocked(PilotAbortReason.ObservationWindowExpired)
+            return null
         }
+        reservedExpiry = CleanupClaim(generation, beginCleanupLocked(PilotAbortReason.ObservationWindowExpired))
+        return { listener(generation) }
     }
 
-    /**
-     * Acquires a cleanup barrier token when expiration already revoked the active context inside
-     * [PilotAuthorizationGate], ensuring new activations stay blocked until storage cleanup finishes.
-     */
-    fun beginCleanupForRevokedGeneration(reason: PilotAbortReason = PilotAbortReason.ObservationWindowExpired): Long {
-        synchronized(lock) {
-            revokeLocked(reason)
-            val token = ++cleanupTokenSeq
-            inFlightCleanupTokens.add(token)
-            cleanupInFlight = true
-            return token
+    internal fun claimCleanup(
+        reason: PilotAbortReason,
+        expectedGeneration: Long?,
+        alreadyCleanThrough: Long? = null
+    ): CleanupClaim? = synchronized(lock) {
+        val active = activeContext != null
+        val owner = if (active) pilotGeneration else lastRevokedGeneration ?: pilotGeneration
+        if (expectedGeneration != null && expectedGeneration != owner && expectedGeneration != pilotGeneration) {
+            return@synchronized null
         }
+        reservedExpiry?.let {
+            reservedExpiry = null
+            return@synchronized it
+        }
+        if (!active && !cleanupInFlight && !incompleteCleanupPending &&
+            alreadyCleanThrough != null && owner <= alreadyCleanThrough
+        ) return@synchronized null
+        CleanupClaim(owner, beginCleanupLocked(reason))
+    }
+
+    private fun beginCleanupLocked(reason: PilotAbortReason): Long {
+        revokeLocked(reason)
+        val token = ++cleanupTokenSeq
+        inFlightCleanupTokens.add(token)
+        cleanupInFlight = true
+        return token
     }
 
     fun completeCleanup(cleanupToken: Long, storageCleared: Boolean?) {
@@ -628,6 +655,7 @@ class PilotAuthorizationGate(
 
     private fun revokeLocked(reason: PilotAbortReason) {
         if (activeContext != null) {
+            lastRevokedGeneration = pilotGeneration
             activeContext = null
             pilotGeneration++
         }

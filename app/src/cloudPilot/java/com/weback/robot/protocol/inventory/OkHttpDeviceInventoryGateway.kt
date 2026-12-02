@@ -9,10 +9,12 @@ import com.weback.robot.domain.auth.TokenExpiryPolicy
 import com.weback.robot.domain.device.DeviceCapabilityClassifier
 import com.weback.robot.domain.model.ConnectivityError
 import com.weback.robot.domain.model.DeviceInventoryItem
+import com.weback.robot.domain.model.InventoryObservation
 import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.domain.model.SessionCredentials
 import com.weback.robot.domain.pilot.PilotAdmissionTicket
+import com.weback.robot.protocol.pilot.StrictJsonKeyUniquenessValidator
 import com.weback.robot.protocol.pilot.PilotAdmissionContextElement
 import com.weback.robot.security.DiagnosticEvent
 import com.weback.robot.security.DiagnosticLogger
@@ -22,17 +24,29 @@ import com.weback.robot.security.NoOpDiagnosticLogger
 import com.weback.robot.security.OkHttpSecurityGuard
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.coroutineContext
+import com.weback.robot.security.useSessionResponse
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 import java.net.SocketTimeoutException
+import java.nio.charset.CharacterCodingException
 
 class OkHttpDeviceInventoryGateway(
     private val trustPolicy: EndpointTrustPolicy,
@@ -62,12 +76,26 @@ class OkHttpDeviceInventoryGateway(
             @SerialName("thing_list") val thingList: List<ThingDto>? = null
         )
 
+        // Only an omitted key uses the default. Every present value goes through
+        // the same streaming Boolean decoder as the original inventory contract.
+        @Serializable(with = ReportedAdmin.Serializer::class)
+        data class ReportedAdmin(val value: Boolean?) {
+            object Serializer : KSerializer<ReportedAdmin> {
+                override val descriptor = Boolean.serializer().descriptor
+                override fun deserialize(decoder: Decoder) = ReportedAdmin(decoder.decodeBoolean())
+                override fun serialize(encoder: Encoder, value: ReportedAdmin) =
+                    encoder.encodeBoolean(requireNotNull(value.value))
+            }
+        }
+
+        @OptIn(ExperimentalSerializationApi::class)
         @Serializable
         data class ThingDto(
             @SerialName("thing_name") val thingName: String? = null,
             @SerialName("sub_type") val subType: String? = null,
             @SerialName("thing_nickname") val thingNickname: String? = null,
-            @SerialName("is_admin") val isAdmin: Boolean = false,
+            @EncodeDefault(EncodeDefault.Mode.NEVER)
+            @SerialName("is_admin") val isAdmin: ReportedAdmin = ReportedAdmin(null),
             @SerialName("brand_icon") val brandIcon: String? = null,
             @SerialName("thing_status") val thingStatus: ThingStatusDto? = null
         )
@@ -76,7 +104,7 @@ class OkHttpDeviceInventoryGateway(
         data class ThingStatusDto(
             val connected: Boolean? = null,
             @SerialName("working_status") val workingStatus: String? = null,
-            @SerialName("battery_level") val batteryLevel: Int? = null,
+            @SerialName("battery_level") val batteryLevel: JsonElement? = null,
             @SerialName("error_info") val errorInfo: Int? = null
         )
     }
@@ -120,7 +148,7 @@ class OkHttpDeviceInventoryGateway(
                 }
                 val request = requestBuilder.build()
 
-                effectiveClient.newCall(request).execute().use { response ->
+                effectiveClient.newCall(request).useSessionResponse { response ->
                     val latency = (authClock.elapsedRealtimeMs() - startedMs).coerceAtLeast(0L)
                     logger.log(
                         DiagnosticEvent(
@@ -146,7 +174,10 @@ class OkHttpDeviceInventoryGateway(
                             InventoryFetchResult.Failure(ConnectivityError.AuthorizationDenied)
                         response.code !in 200..299 ->
                             InventoryFetchResult.Failure(ConnectivityError.HandshakeRejected(response.code))
-                        else -> parseBody(readBoundedBody(response))
+                        else -> {
+                            val body = readBoundedBody(response)
+                            parseBody(body, authClock.elapsedRealtimeMs())
+                        }
                     }
                 }
             } catch (ce: kotlinx.coroutines.CancellationException) {
@@ -167,11 +198,17 @@ class OkHttpDeviceInventoryGateway(
         if (bytes.size > MAX_RESPONSE_BYTES) {
             throw IllegalArgumentException("Inventory response exceeds bounded limit")
         }
-        return bytes.toString(Charsets.UTF_8)
+        return try {
+            bytes.decodeToString(throwOnInvalidSequence = true)
+        } catch (e: CharacterCodingException) {
+            throw SerializationException("Malformed inventory UTF-8", e)
+        }
     }
 
-    private fun parseBody(rawBody: String): InventoryFetchResult {
-        if (rawBody.isBlank()) return InventoryFetchResult.Failure(ConnectivityError.MalformedPayload)
+    private fun parseBody(rawBody: String, receivedAtElapsedMs: Long): InventoryFetchResult {
+        if (!StrictJsonKeyUniquenessValidator.hasUniqueObjectKeys(rawBody, countEmptyContainers = true)) {
+            return InventoryFetchResult.Failure(ConnectivityError.MalformedPayload)
+        }
         val parsed = try {
             json.decodeFromString<InventoryResponseEnvelope>(rawBody)
         } catch (_: Throwable) {
@@ -189,11 +226,19 @@ class OkHttpDeviceInventoryGateway(
             val subType = dto.subType.orEmpty()
             val nickname = dto.thingNickname?.takeIf { it.isNotBlank() } ?: thingName
             val capability = DeviceCapabilityClassifier.classify(subType)
+            val battery = decodeBattery(dto.thingStatus?.batteryLevel)
+            val observation = dto.thingStatus?.let { status ->
+                InventoryObservation(
+                    batteryPercentage = battery?.takeIf { it in 0..100 },
+                    mode = observedMode(status.workingStatus),
+                    errorCode = status.errorInfo
+                )
+            }
             val initialState = dto.thingStatus?.let { status ->
                 RobotState(
                     name = nickname,
-                    batteryPercentage = (status.batteryLevel ?: 100).coerceIn(0, 100),
-                    mode = mapWorkingStatus(status.workingStatus),
+                    batteryPercentage = (battery ?: 100).coerceIn(0, 100),
+                    mode = observation?.mode ?: RobotMode.IDLE,
                     isDustbinClean = true,
                     errorCode = status.errorInfo ?: 0
                 )
@@ -203,20 +248,43 @@ class OkHttpDeviceInventoryGateway(
                     thingName = thingName,
                     subType = subType,
                     nickname = nickname,
-                    isAdmin = dto.isAdmin,
+                    isAdmin = dto.isAdmin.value,
                     brandIcon = dto.brandIcon,
                     capability = capability,
-                    initialState = initialState
+                    initialState = initialState,
+                    observation = observation
                 )
             )
         }
-        return InventoryFetchResult.Success(items)
+        return InventoryFetchResult.Success(items, receivedAtElapsedMs)
     }
 
     companion object {
         private const val MAX_RESPONSE_BYTES = 2_097_152
 
-        internal fun mapWorkingStatus(rawStatus: String?): RobotMode = when (rawStatus?.trim()?.lowercase()) {
+        private fun decodeBattery(element: JsonElement?): Int? {
+            if (element == null || element == JsonNull) return null
+            val token = element as? JsonPrimitive ?: throw SerializationException("Malformed inventory battery field")
+            if (token.isString) return null
+            val number = token.content
+            if (number.first() !in '0'..'9' && !number.startsWith('-')) {
+                throw SerializationException("Malformed inventory battery number")
+            }
+            number.toIntOrNull()?.let { return it }
+            // A validated zero significand stays zero even when the exponent cannot fit in BigDecimal.
+            val significand = number.asSequence().takeWhile { it != 'e' && it != 'E' }
+            if (significand.none { it in '1'..'9' }) return 0
+            return try {
+                java.math.BigDecimal(number).intValueExact()
+            } catch (_: ArithmeticException) {
+                null
+            } catch (_: NumberFormatException) {
+                // The exponent of a syntactically valid number may exceed BigDecimal's scale range.
+                null
+            }
+        }
+
+        internal fun observedMode(rawStatus: String?): RobotMode? = when (rawStatus?.trim()?.lowercase()) {
             "autoclean", "clean", "cleaning", "spotclean", "edgeclean", "mopping" -> RobotMode.CLEAN
             "pause", "paused" -> RobotMode.PAUSED
             "back", "docking", "returning", "returning_dock" -> RobotMode.RETURNING_DOCK
@@ -224,7 +292,7 @@ class OkHttpDeviceInventoryGateway(
             "dock", "standby_dock" -> RobotMode.DOCK
             "sleep", "dormant" -> RobotMode.DORMANT
             "fault", "error" -> RobotMode.FAULT
-            else -> RobotMode.IDLE
+            else -> null
         }
     }
 }

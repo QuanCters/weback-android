@@ -1,0 +1,184 @@
+{
+  "scope": "Transport needed for the product feature on the target device, or for the app-only operation. Simulator results and pilot fixtures are separate evidence.",
+  "physical_wan_assurance": "WAN_INDEPENDENCE_UNVERIFIED",
+  "device_isolation_test": "NOT_RUN",
+  "evidence_index": "../../feature-index.json",
+  "evidence_reference": "For each ID, baseline_assessment.source_and_test_refs lists the canonical source and test evidence. The corresponding row in ../../progress.json records subsequent implementation evidence.",
+  "features": [
+    {
+      "id": "WB-001",
+      "transport": "LOCAL_APP_ONLY",
+      "basis": "Capability classification runs inside the application."
+    },
+    {
+      "id": "WB-002",
+      "transport": "LOCAL_READ_ONLY",
+      "basis": "Raster frames were received over LAN while WAN was available."
+    },
+    {
+      "id": "WB-003",
+      "transport": "LOCAL_APP_ONLY",
+      "basis": "Replay reads packaged synthetic data."
+    },
+    {
+      "id": "WB-004",
+      "transport": "LOCAL_APP_ONLY",
+      "basis": "The inspector projects local state and performs an explicit clipboard copy."
+    },
+    {
+      "id": "WB-005",
+      "transport": "LOCAL_APP_ONLY",
+      "basis": "The viewer lays out already-received state and handles viewport gestures locally."
+    },
+    {
+      "id": "WB-006",
+      "transport": "UNKNOWN",
+      "basis": "Manual target binding establishes a receive-only session. Device identity for commands is unresolved."
+    },
+    {
+      "id": "WB-007",
+      "transport": "CLOUD_REQUIRED",
+      "basis": "The approved account flow requires a cloud authentication origin."
+    },
+    {
+      "id": "WB-008",
+      "transport": "CLOUD_REQUIRED",
+      "basis": "Account inventory and management depend on the account service."
+    },
+    {
+      "id": "WB-009",
+      "transport": "CLOUD_REQUIRED",
+      "basis": "The pilot transport requires a trusted cloud WebSocket origin."
+    },
+    {
+      "id": "WB-010",
+      "transport": "UNKNOWN",
+      "basis": "The simulator supplies local readings and the pilot can display validated cloud reports. The target R8S telemetry route is unconfirmed."
+    },
+    {
+      "id": "WB-011",
+      "transport": "UNKNOWN",
+      "basis": "Device cleaning totals require validated units and session ownership. Map pixels supply neither."
+    },
+    {
+      "id": "WB-012",
+      "transport": "UNKNOWN",
+      "basis": "The dispatch lifecycle is verified on the simulator. Physical command admission and transport are unconfirmed."
+    },
+    {
+      "id": "WB-013",
+      "transport": "UNKNOWN",
+      "basis": "Start, pause, resume and Stop have simulator coverage. The target robot command and safe stop route are unconfirmed."
+    },
+    {
+      "id": "WB-014",
+      "transport": "UNKNOWN",
+      "basis": "Docking has a simulator implementation. The target robot command and arrival signal are unconfirmed."
+    },
+    {
+      "id": "WB-015",
+      "transport": "UNKNOWN",
+      "basis": "The receive-only viewer disables Locate. The target action and its transport are unresolved."
+    },
+    {
+      "id": "WB-016",
+      "transport": "UNKNOWN",
+      "basis": "The target model lacks confirmed suction values, transport and readback."
+    },
+    {
+      "id": "WB-017",
+      "transport": "UNKNOWN",
+      "basis": "Water levels and mop state lack target-specific parameter and readback evidence."
+    },
+    {
+      "id": "WB-018",
+      "transport": "UNKNOWN",
+      "basis": "Simulator modes have no verified mapping to target-device command values."
+    },
+    {
+      "id": "WB-019",
+      "transport": "UNKNOWN",
+      "basis": "Local raster coordinates are available. Target occupancy, physical scale and orientation are unresolved."
+    },
+    {
+      "id": "WB-020",
+      "transport": "UNKNOWN",
+      "basis": "The receiver counts opaque trajectory records. Their order, encoding and transform remain unresolved."
+    },
+    {
+      "id": "WB-021",
+      "transport": "UNKNOWN",
+      "basis": "The receiver retains bounded opaque auxiliary data. Target pose and heading are unresolved."
+    },
+    {
+      "id": "WB-022",
+      "transport": "CLOUD_REQUIRED",
+      "basis": "The mock viewer displays a packaged fixture. Live cloud ingestion requires a verified cloud source."
+    },
+    {
+      "id": "WB-023",
+      "transport": "UNKNOWN",
+      "basis": "In-memory raster retention is local. Target map revision, durable management and its route are unresolved."
+    },
+    {
+      "id": "WB-024",
+      "transport": "UNKNOWN",
+      "basis": "Target room identifiers, room revisions and room-clean routing are unresolved."
+    },
+    {
+      "id": "WB-025",
+      "transport": "UNKNOWN",
+      "basis": "Viewport editing is local. Target zone calibration and command routing are unresolved."
+    },
+    {
+      "id": "WB-026",
+      "transport": "UNKNOWN",
+      "basis": "Target wall geometry, persistence and confirmed readback are unresolved."
+    },
+    {
+      "id": "WB-027",
+      "transport": "UNKNOWN",
+      "basis": "Simulator schedules have fixture coverage. Target scheduling transport and device execution are unconfirmed."
+    },
+    {
+      "id": "WB-028",
+      "transport": "UNKNOWN",
+      "basis": "Simulator history is device-scoped. Target cleaning history and units lack a confirmed source."
+    },
+    {
+      "id": "WB-029",
+      "transport": "UNKNOWN",
+      "basis": "Fixture consumables support local presentation. Target units and reset semantics lack evidence."
+    },
+    {
+      "id": "WB-030",
+      "transport": "UNKNOWN",
+      "basis": "The app can display available inventory fields. Target settings and their readback routes remain unconfirmed."
+    },
+    {
+      "id": "WB-031",
+      "transport": "UNKNOWN",
+      "basis": "Static BLE and SoftAP evidence does not establish a target-authorized provisioning path."
+    },
+    {
+      "id": "WB-032",
+      "transport": "UNKNOWN",
+      "basis": "Ordinary LAN reception and synthetic offline tests cover separate conditions. Target WAN isolation requires a separate device observation."
+    },
+    {
+      "id": "WB-033",
+      "transport": "LOCAL_APP_ONLY",
+      "basis": "Dashboard navigation and unavailable-state presentation execute inside the app."
+    },
+    {
+      "id": "WB-034",
+      "transport": "UNKNOWN",
+      "basis": "Firmware compatibility is a research assessment. Target board and firmware support are unconfirmed."
+    },
+    {
+      "id": "WB-035",
+      "transport": "LOCAL_APP_ONLY",
+      "basis": "Candidate compilation and offline assurance are development operations on the host."
+    }
+  ]
+}

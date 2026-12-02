@@ -6,8 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.weback.robot.core.DispatcherProvider
 import com.weback.robot.core.MonotonicClock
 import com.weback.robot.core.SystemMonotonicClock
-import com.weback.robot.domain.control.RobotStateMachine
-import com.weback.robot.domain.control.TransitionDecision
 import com.weback.robot.domain.model.CommandExecutionState
 import com.weback.robot.domain.model.CommandRejectionReason
 import com.weback.robot.domain.model.CommandResult
@@ -16,6 +14,9 @@ import com.weback.robot.domain.model.RobotCommand
 import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.protocol.RobotTransport
+import com.weback.robot.protocol.SimulatorCommandSession
+import com.weback.robot.protocol.SimulatorRobotTransport
+import com.weback.robot.protocol.dashboardCommandSession
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.TimeoutCancellationException
@@ -53,12 +54,14 @@ data class RobotUiState(
     val statusSummary: String = "Simulator Active (Offline)",
     val commandState: CommandExecutionState = CommandExecutionState.Idle,
     val busyConflictNotice: String? = null,
-    val controls: ControlAvailability = ControlAvailability.from(RobotState(), CommandExecutionState.Idle)
+    val controls: ControlAvailability = ControlAvailability.from(RobotState(), CommandExecutionState.Idle),
+    val hasCurrentStatus: Boolean = true,
+    val conflictingCommand: RobotCommand? = null,
+    val rejectionState: RobotState? = null
 )
 
 /**
- * Single-writer MVI ViewModel synchronizing telemetry emissions, atomic Pending command admission,
- * bounded timeouts, cancellation cleanup, and identity-correlated settlement.
+ * Projects the shared simulator session and runs admitted sends in the submitting dashboard scope.
  */
 class DashboardViewModel(
     private val robotTransport: RobotTransport,
@@ -74,44 +77,28 @@ class DashboardViewModel(
     }
 
     private val scope = coroutineScope ?: viewModelScope
-    private val stateLock = Any()
+    private val session = robotTransport.dashboardCommandSession().also {
+        it.observe { robotTransport.robotState.value }
+    }
+    internal val simulatorSettingsSource: SimulatorRobotTransport?
+        get() = robotTransport as? SimulatorRobotTransport
 
-    private var nextCommandId: Long = 1L
-    private var telemetryVersion: Long = 0L
-    private var committedRobotState: RobotState = robotTransport.robotState.value
-    private var activePendingSnapshot: PendingSnapshot? = null
-
-    private data class PendingSnapshot(
-        val commandId: Long,
-        val submittedState: RobotState,
-        val submittedTelemetryVersion: Long
-    )
-
-    private val _uiState = MutableStateFlow(
-        buildUiState(
-            robotState = committedRobotState,
-            commandState = CommandExecutionState.Idle,
-            busyConflictNotice = null
-        )
-    )
+    private val worker = Any()
+    private val _uiState = MutableStateFlow(buildUiState(session.state.value))
     val uiState: StateFlow<RobotUiState> = _uiState.asStateFlow()
+
+    // Intent callers and cancellation cleanup can read their projection synchronously.
+    @Synchronized
+    private fun refresh() {
+        _uiState.value = buildUiState(session.state.value)
+    }
 
     init {
         scope.launch(dispatchers.main) {
-            robotTransport.robotState.collect { newState ->
-                synchronized(stateLock) {
-                    if (newState != committedRobotState) {
-                        telemetryVersion += 1L
-                    }
-                    committedRobotState = newState
-                    val current = _uiState.value
-                    _uiState.value = buildUiState(
-                        robotState = newState,
-                        commandState = current.commandState,
-                        busyConflictNotice = current.busyConflictNotice
-                    )
-                }
-            }
+            session.state.collect { refresh() }
+        }
+        scope.launch(dispatchers.main) {
+            robotTransport.robotState.collect { session.observe { robotTransport.robotState.value } }
         }
     }
 
@@ -122,246 +109,75 @@ class DashboardViewModel(
             DashboardIntent.Resume -> RobotCommand.RESUME
             DashboardIntent.Dock -> RobotCommand.DOCK
             DashboardIntent.DismissCommandFeedback -> {
-                handleDismissFeedback()
+                session.dismiss()
+                refresh()
                 return
             }
         }
 
-        val pendingCommandId: Long? = synchronized(stateLock) {
-            if (!scope.isActive) {
-                return@synchronized null
-            }
-            val latestTransport = robotTransport.robotState.value
-            if (latestTransport != committedRobotState) {
-                telemetryVersion += 1L
-                committedRobotState = latestTransport
-            }
-            val current = _uiState.value
-            val currentCmd = current.commandState
-            if (currentCmd is CommandExecutionState.Pending) {
-                if (currentCmd.command != command) {
-                    _uiState.value = buildUiState(
-                        robotState = committedRobotState,
-                        commandState = currentCmd,
-                        busyConflictNotice = "${CommandRejectionReason.COMMAND_IN_FLIGHT.name}: ${currentCmd.command.name} is still pending; ${command.name} blocked."
-                    )
-                }
-                return@synchronized null
-            }
-
-            val cmdId = nextCommandId++
-            val nowMs = clock.elapsedMs()
-            when (val decision = RobotStateMachine.evaluateTransition(committedRobotState, command)) {
-                is TransitionDecision.Rejected -> {
-                    _uiState.value = buildUiState(
-                        robotState = committedRobotState,
-                        commandState = CommandExecutionState.Rejected(
-                            command = command,
-                            commandId = cmdId,
-                            reason = decision.reason,
-                            message = decision.message,
-                            settledAtMs = nowMs
-                        ),
-                        busyConflictNotice = null
-                    )
-                    null
-                }
-                is TransitionDecision.Accepted -> {
-                    activePendingSnapshot = PendingSnapshot(
-                        commandId = cmdId,
-                        submittedState = committedRobotState,
-                        submittedTelemetryVersion = telemetryVersion
-                    )
-                    _uiState.value = buildUiState(
-                        robotState = committedRobotState,
-                        commandState = CommandExecutionState.Pending(
-                            command = command,
-                            commandId = cmdId,
-                            submittedAtMs = nowMs
-                        ),
-                        busyConflictNotice = null
-                    )
-                    cmdId
-                }
-            }
-        }
-
-        if (pendingCommandId != null) {
-            dispatchPendingCommand(command, pendingCommandId)
-        }
-    }
-
-    private fun handleDismissFeedback() {
-        synchronized(stateLock) {
-            val current = _uiState.value
-            when (current.commandState) {
-                is CommandExecutionState.Pending -> {
-                    // Dismissing feedback while Pending clears only transient conflict notice without releasing lock.
-                    _uiState.value = buildUiState(
-                        robotState = committedRobotState,
-                        commandState = current.commandState,
-                        busyConflictNotice = null
-                    )
-                }
-                is CommandExecutionState.Acknowledged,
-                is CommandExecutionState.Rejected -> {
-                    _uiState.value = buildUiState(
-                        robotState = committedRobotState,
-                        commandState = CommandExecutionState.Idle,
-                        busyConflictNotice = null
-                    )
-                }
-                CommandExecutionState.Idle -> {
-                    if (current.busyConflictNotice != null) {
-                        _uiState.value = buildUiState(
-                            robotState = committedRobotState,
-                            commandState = CommandExecutionState.Idle,
-                            busyConflictNotice = null
-                        )
-                    }
-                }
-            }
-        }
+        if (!scope.isActive) return
+        val id = session.admit(worker, command, clock.elapsedMs()) { robotTransport.robotState.value }
+        refresh()
+        if (id != null) dispatchPendingCommand(command, id)
     }
 
     private fun dispatchPendingCommand(command: RobotCommand, commandId: Long) {
+        val commandSession = session
+        val submittingOwner = worker
         val job = scope.launch(dispatchers.main) {
+            if (!commandSession.prepareDispatch(submittingOwner, command, commandId, clock.elapsedMs()) { robotTransport.robotState.value }) {
+                refresh()
+                return@launch
+            }
             try {
                 val result = withTimeout(commandTimeoutMs) {
-                    robotTransport.sendCommand(command)
+                    if (robotTransport is SimulatorRobotTransport) {
+                        robotTransport.submitOwnedIfOpen(command, submittingOwner, commandId) ?: CommandResult.Rejected(
+                            CommandRejectionReason.INVALID_TRANSITION, "Current simulator status is unavailable."
+                        )
+                    } else {
+                        robotTransport.sendCommand(command, commandId) { commandSession.accept(submittingOwner, commandId) }
+                    }
                 }
                 settleCommandResult(command, commandId, result)
             } catch (timeout: TimeoutCancellationException) {
                 if (!coroutineContext.isActive) {
-                    cleanupCancelledPending(commandId)
+                    settle(command, commandId, null)
                     throw timeout
                 }
-                settleRejection(
-                    command = command,
-                    commandId = commandId,
-                    reason = CommandRejectionReason.TIMEOUT,
-                    message = timeout.message?.takeIf { it.isNotBlank() }
+                settle(command, commandId, CommandResult.Rejected(
+                    CommandRejectionReason.TIMEOUT,
+                    timeout.message?.takeIf { it.isNotBlank() }
                         ?: "Command ${command.name} timed out after ${commandTimeoutMs}ms."
-                )
+                ))
             } catch (ce: CancellationException) {
-                cleanupCancelledPending(commandId)
+                settle(command, commandId, null)
                 throw ce
             } catch (throwable: Throwable) {
-                settleRejection(
-                    command = command,
-                    commandId = commandId,
-                    reason = CommandRejectionReason.TRANSPORT_ERROR,
-                    message = throwable.message?.takeIf { it.isNotBlank() }
+                settle(command, commandId, CommandResult.Rejected(
+                    CommandRejectionReason.TRANSPORT_ERROR,
+                    throwable.message?.takeIf { it.isNotBlank() }
                         ?: "Unexpected transport failure: ${throwable::class.simpleName}"
-                )
+                ))
             }
         }
         job.invokeOnCompletion { cause ->
-            if (cause is CancellationException) {
-                cleanupCancelledPending(commandId)
-            }
+            if (cause is CancellationException) settle(command, commandId, null)
         }
     }
 
-    internal fun settleCommandResult(
-        command: RobotCommand,
-        commandId: Long,
-        result: CommandResult
-    ) {
-        synchronized(stateLock) {
-            val currentCmd = _uiState.value.commandState
-            if (currentCmd !is CommandExecutionState.Pending || currentCmd.commandId != commandId) {
-                return
-            }
-            val snapshot = activePendingSnapshot
-            activePendingSnapshot = null
-
-            when (result) {
-                is CommandResult.Acknowledged -> {
-                    val latestTransport = robotTransport.robotState.value
-                    val telemetryMovedForward = snapshot != null &&
-                        (telemetryVersion > snapshot.submittedTelemetryVersion || latestTransport != snapshot.submittedState)
-                    committedRobotState = if (telemetryMovedForward) {
-                        latestTransport
-                    } else {
-                        result.resultingState
-                    }
-                    _uiState.value = buildUiState(
-                        robotState = committedRobotState,
-                        commandState = CommandExecutionState.Acknowledged(
-                            command = command,
-                            commandId = commandId,
-                            settledAtMs = clock.elapsedMs()
-                        ),
-                        busyConflictNotice = null
-                    )
-                }
-                is CommandResult.Rejected -> {
-                    committedRobotState = robotTransport.robotState.value
-                    _uiState.value = buildUiState(
-                        robotState = committedRobotState,
-                        commandState = CommandExecutionState.Rejected(
-                            command = command,
-                            commandId = commandId,
-                            reason = result.reason,
-                            message = result.message,
-                            settledAtMs = clock.elapsedMs()
-                        ),
-                        busyConflictNotice = null
-                    )
-                }
-            }
-        }
+    internal fun settleCommandResult(command: RobotCommand, commandId: Long, result: CommandResult) {
+        settle(command, commandId, result)
     }
 
-    private fun settleRejection(
-        command: RobotCommand,
-        commandId: Long,
-        reason: CommandRejectionReason,
-        message: String
-    ) {
-        synchronized(stateLock) {
-            val currentCmd = _uiState.value.commandState
-            if (currentCmd !is CommandExecutionState.Pending || currentCmd.commandId != commandId) {
-                return
-            }
-            activePendingSnapshot = null
-            committedRobotState = robotTransport.robotState.value
-            _uiState.value = buildUiState(
-                robotState = committedRobotState,
-                commandState = CommandExecutionState.Rejected(
-                    command = command,
-                    commandId = commandId,
-                    reason = reason,
-                    message = message,
-                    settledAtMs = clock.elapsedMs()
-                ),
-                busyConflictNotice = null
-            )
-        }
+    private fun settle(command: RobotCommand, commandId: Long, result: CommandResult?) {
+        session.settle(worker, command, commandId, result, clock.elapsedMs()) { robotTransport.robotState.value }
+        refresh()
     }
 
-    private fun cleanupCancelledPending(commandId: Long) {
-        synchronized(stateLock) {
-            val currentCmd = _uiState.value.commandState
-            if (currentCmd !is CommandExecutionState.Pending || currentCmd.commandId != commandId) {
-                return
-            }
-            activePendingSnapshot = null
-            committedRobotState = robotTransport.robotState.value
-            _uiState.value = buildUiState(
-                robotState = committedRobotState,
-                commandState = CommandExecutionState.Idle,
-                busyConflictNotice = null
-            )
-        }
-    }
-
-    private fun buildUiState(
-        robotState: RobotState,
-        commandState: CommandExecutionState,
-        busyConflictNotice: String?
-    ): RobotUiState {
+    private fun buildUiState(snapshot: SimulatorCommandSession.Snapshot): RobotUiState {
+        val robotState = snapshot.robot
+        val commandState = snapshot.command
         val summary = if (robotState.isFault) {
             "Simulator Fault (Error ${robotState.errorCode}) — Offline"
         } else {
@@ -376,11 +192,14 @@ class DashboardViewModel(
             isSimulator = true,
             appVersion = appVersion,
             errorCode = robotState.errorCode,
+            hasCurrentStatus = robotState.hasCurrentStatus,
             isFault = robotState.isFault,
             statusSummary = summary,
             commandState = commandState,
-            busyConflictNotice = busyConflictNotice,
-            controls = ControlAvailability.from(robotState, commandState)
+            busyConflictNotice = snapshot.notice,
+            conflictingCommand = snapshot.conflictingCommand,
+            rejectionState = snapshot.rejectionState,
+            controls = if (snapshot.reserved) ControlAvailability.ALL_DISABLED else ControlAvailability.from(robotState, commandState)
         )
     }
 

@@ -19,6 +19,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.weback.robot.BuildConfig
 import com.weback.robot.MainActivity
+import com.weback.robot.R
 import com.weback.robot.WeBackApplication
 import com.weback.robot.core.DefaultPilotContainer
 import com.weback.robot.core.PilotContainerTestHooks
@@ -180,8 +181,8 @@ class PilotDeviceAcceptanceInstrumentationTest {
 
                 // Verify Mock mode displays clearly labeled synthetic credentials
                 waitAndClickTag(scenario, "btn_start_mock_pilot")
-                waitForTextContains(scenario, "Synthetic Credential Entry (Offline Mock Fixture, No Network)")
-                waitForTextContains(scenario, "Synthetic Password")
+                waitForTextContains(scenario, app.getString(R.string.pilot_mock_credentials))
+                waitForTextContains(scenario, app.getString(R.string.pilot_mock_password))
                 waitAndClickTag(scenario, "btn_pilot_emergency_disconnect")
 
                 // Open Live Authorization Review -> verify FLAG_SECURE set
@@ -196,8 +197,8 @@ class PilotDeviceAcceptanceInstrumentationTest {
                 setTextByTag(scenario, "live_auth_input_record_sha256", syntheticDigest)
                 waitAndClickTag(scenario, "btn_validate_live_auth")
                 waitForTag(scenario, "pilot_auth_summary")
-                waitForTextContains(scenario, "Real-Server Authentication (Ephemeral, Never Persisted)")
-                waitForTextContains(scenario, "Real-Server Account Password")
+                waitForTextContains(scenario, app.getString(R.string.pilot_review_live_credentials))
+                waitForTextContains(scenario, app.getString(R.string.pilot_review_password))
                 assertTrue(testContainer.pilotAuthorizationGate.isAuthorized)
                 assertTrue(
                     "FLAG_SECURE must remain set during live credential entry",
@@ -218,7 +219,7 @@ class PilotDeviceAcceptanceInstrumentationTest {
                 scenario.recreate()
                 scenario.moveToState(Lifecycle.State.RESUMED)
                 waitForTag(scenario, "pilot_auth_summary")
-                waitForTextContains(scenario, "Real-Server Authentication (Ephemeral, Never Persisted)")
+                waitForTextContains(scenario, app.getString(R.string.pilot_review_live_credentials))
                 assertTrue(testContainer.pilotAuthorizationGate.isAuthorized)
                 assertTrue(hasFlagSecure(scenario))
 

@@ -126,7 +126,7 @@ Classifications are authoritative in `REP001_REGRESSION_MATRIX.json`; the table 
 | `TEST-REP-035` | Paused label in `CONNECTING` / `WAITING_FOR_MAP` | `RED` |
 | `TEST-REP-036` | Repository rejects stream events while `PAUSED` | `RED` |
 | `TEST-REP-037` | No bare state label while paused | `RED` |
-| `TEST-REP-038` | Cap with no valid map → `FAILED` | `GREEN_GUARD` |
+| `TEST-REP-038` | No valid map at cap evaluation → earlier `FIRST_MAP_TIMEOUT`, replay `FAILED` | `GREEN_GUARD` |
 | `TEST-REP-039` | Stale recovery on a new map | `GREEN_GUARD` |
 | `TEST-REP-040` | Restart from `STALE` | `GREEN_GUARD` |
 | `TEST-REP-041` | `FIRST_MAP`/`IN_FRAME` tie keeps `FIRST_MAP_TIMEOUT` | `GREEN_GUARD` |
@@ -254,7 +254,7 @@ Single-fault mutants, isolated temporary workspace, zero mutations in `main`.
 | `M-REP-01` | Pause does not freeze playback clock | `TEST-REP-002`, `004`, `005` |
 | `M-REP-02` | Resume resets stale budget | `TEST-REP-003`, `007P` |
 | `M-REP-03` | Synthetic stale uses `>=` | `TEST-REP-007`, `027E` |
-| `M-REP-04` | Synthetic cap disabled | `TEST-REP-010`, `038` |
+| `M-REP-04` | Synthetic cap disabled | `TEST-REP-010`, `047` |
 | `M-REP-05` | Resume resets cap | `TEST-REP-047`, `046` |
 | `M-REP-06` | Partial-frame anchor cleared on resume | `TEST-REP-011`, `014P` |
 | `M-REP-07` | First-map anchor cleared on resume | `TEST-REP-048`, `012` |

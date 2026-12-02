@@ -1,0 +1,14 @@
+<resources>
+    <string name="training_rooms">Các phòng mô phỏng</string>
+    <string name="training_room_a">Phòng A</string>
+    <string name="training_room_b">Phòng B</string>
+    <string name="training_room_target">Mục tiêu mô phỏng: %1$s · phiên bản %2$d</string>
+    <string name="training_room_confirm">Xác nhận %1$s trên %2$s</string>
+    <string name="training_room_writes">Số yêu cầu mô phỏng: %1$d</string>
+    <string name="training_room_cancel">Hủy lựa chọn</string>
+    <string name="training_room_close">Đóng danh sách phòng mô phỏng</string>
+    <string name="training_room_unavailable">Không thể chọn phòng trên bản đồ huấn luyện này</string>
+    <string name="training_room_pending">Đang chờ kết quả đọc lại từ trình mô phỏng</string>
+    <string name="training_room_uncertain">Chưa rõ kết quả mô phỏng</string>
+    <string name="training_room_confirmed">Đã xác nhận lựa chọn phòng trong trình mô phỏng</string>
+</resources>

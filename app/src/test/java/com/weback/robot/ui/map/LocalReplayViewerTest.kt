@@ -13,6 +13,9 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.weback.robot.app.local.LocalMapConnectionState
 import com.weback.robot.app.local.LocalMapRepository
+import com.weback.robot.app.local.LocalMapRepositoryState
+import com.weback.robot.app.local.LocalMapTerminalReason
+import com.weback.robot.app.local.SyntheticReplayPlaybackState
 import com.weback.robot.core.MonotonicClock
 import com.weback.robot.domain.map.HoslamFrameKind
 import com.weback.robot.domain.map.RasterSnapshot
@@ -29,6 +32,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -62,13 +66,28 @@ class LocalReplayViewerTest {
     @Test
     fun syntheticAssetReplaySupportsPlayPauseRestartAndVisualPanZoomReset() {
         val context = ApplicationProvider.getApplicationContext<Context>()
+        val scheduler = TestCoroutineScheduler()
+        val dispatcher = StandardTestDispatcher(scheduler)
+        val dispatchers = TestDispatcherProvider(dispatcher)
+        val stepDelayMs = 80L
         val source = SyntheticReplayTelemetrySource.fromAssetManager(
             assetManager = context.assets,
             chunkSizeBytes = 44,
-            stepDelayMs = 80L
+            stepDelayMs = stepDelayMs,
+            ioDispatcher = dispatcher
         )
-        val repository = LocalMapRepository(streamSource = source)
-        val viewModel = MapViewModel(repository = repository)
+        val repository = LocalMapRepository(source, dispatchers, MonotonicClock { scheduler.currentTime })
+        val scope = CoroutineScope(SupervisorJob() + dispatcher)
+        val viewModel = MapViewModel(repository, dispatchers, scope)
+        fun assertFixtureEof(state: LocalMapRepositoryState) {
+            assertEquals(LocalMapTerminalReason.REMOTE_EOF, state.terminalReason)
+            assertEquals(SyntheticReplayPlaybackState.COMPLETED, state.replayState)
+            val lastRaster = requireNotNull(state.currentSnapshot)
+            assertEquals(1, lastRaster.width)
+            assertEquals(1, lastRaster.height)
+            assertArrayEquals(byteArrayOf(0xff.toByte()), lastRaster.copyPixels())
+        }
+
         try {
             composeRule.setContent {
                 WeBackTheme(dynamicColor = false) {
@@ -78,23 +97,40 @@ class LocalReplayViewerTest {
                     )
                 }
             }
+            scheduler.runCurrent()
             composeRule.waitForIdle()
             composeRule.onNodeWithTag("local_map_source_badge").assertTextContains("SYNTHETIC REPLAY", substring = true)
 
             // Play packaged valid_mixed.bin -> pause mid-replay -> resume -> finish 4 maps
             composeRule.onNodeWithTag("btn_replay_play").performScrollTo().performClick()
-            composeRule.waitUntil(timeoutMillis = 3_000L) {
-                repository.state.value.mapCount >= 1L
-            }
+            scheduler.runCurrent()
+            assertEquals(1L, repository.state.value.mapCount)
+            val firstSession = repository.state.value.sessionGeneration
+            val firstRaster = requireNotNull(repository.state.value.currentSnapshot)
+            val firstPixels = byteArrayOf(0x00, 0x7f, 0x80.toByte(), 0xff.toByte())
+            assertEquals(2, firstRaster.width)
+            assertEquals(2, firstRaster.height)
+            assertArrayEquals(firstPixels, firstRaster.copyPixels())
             composeRule.onNodeWithTag("btn_replay_pause").performScrollTo().performClick()
+            // Five chunk intervals exceed the duration of the entire unpaused fixture.
+            scheduler.advanceTimeBy(5 * stepDelayMs)
+            scheduler.runCurrent()
+            assertEquals(1L, repository.state.value.mapCount)
+            val paused = repository.state.value
+            assertEquals(firstSession, paused.sessionGeneration)
+            assertEquals(firstRaster, paused.currentSnapshot)
+            assertArrayEquals(firstPixels, requireNotNull(paused.currentSnapshot).copyPixels())
             composeRule.waitForIdle()
             composeRule.onNodeWithTag("local_map_state_label").assertTextContains("PAUSED (SYNTHETIC REPLAY)")
 
             composeRule.onNodeWithTag("btn_replay_play").performScrollTo().performClick()
-            composeRule.waitUntil(timeoutMillis = 3_000L) {
-                repository.state.value.connectionState == LocalMapConnectionState.DISCONNECTED &&
-                    repository.state.value.mapCount == 4L
-            }
+            scheduler.advanceUntilIdle()
+            assertEquals(LocalMapConnectionState.DISCONNECTED, repository.state.value.connectionState)
+            assertEquals(4L, repository.state.value.mapCount)
+            val resumed = repository.state.value
+            assertEquals("Resume must finish the original session", firstSession, resumed.sessionGeneration)
+            assertEquals(firstRaster.frameGeneration + 3, resumed.frameGeneration)
+            assertFixtureEof(resumed)
             composeRule.waitForIdle()
 
             composeRule.onNodeWithTag("local_map_counters_label")
@@ -117,15 +153,18 @@ class LocalReplayViewerTest {
 
             // Restart replays cleanly from 0 through 4 maps again
             composeRule.onNodeWithTag("btn_replay_restart").performScrollTo().performClick()
-            composeRule.waitUntil(timeoutMillis = 3_000L) {
-                repository.state.value.connectionState == LocalMapConnectionState.DISCONNECTED &&
-                    repository.state.value.mapCount == 4L &&
-                    repository.state.value.frameGeneration >= 8L
-            }
+            scheduler.advanceUntilIdle()
+            assertEquals(LocalMapConnectionState.DISCONNECTED, repository.state.value.connectionState)
+            assertTrue(repository.state.value.frameGeneration >= 8L)
             composeRule.waitForIdle()
             assertEquals(4L, repository.state.value.mapCount)
+            val restarted = repository.state.value
+            assertTrue("Restart must open a new session", restarted.sessionGeneration > firstSession)
+            assertEquals(resumed.frameGeneration + 4, restarted.frameGeneration)
+            assertFixtureEof(restarted)
         } finally {
             repository.close()
+            scope.cancel()
         }
     }
 

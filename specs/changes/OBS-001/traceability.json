@@ -12,8 +12,12 @@
       "implementation_task": "Task OBS001-T2",
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-601",
-      "status": "PLANNED",
-      "adoption_proposal": "Assert exact 12-field fallback on D-02 approval."
+      "status": "VERIFIED",
+      "adoption_proposal": "Assert exact 12-field fallback on D-02 approval.",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticSummaryContractTest.projectionContainsExactlyTheTwelveSignedFields"
+      ]
     },
     {
       "ac_id": "AC-601.2",
@@ -21,7 +25,11 @@
       "implementation_task": "Task OBS001-T4",
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-602",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticInspectorReadOnlyScanTest.rejectsSessionAndSinkMutations"
+      ]
     },
     {
       "ac_id": "AC-601.3",
@@ -29,7 +37,11 @@
       "implementation_task": "Task OBS001-T2",
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-603",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticSummaryContractTest.immutableProjectionUsesOneObservationAndItsSessionClock"
+      ]
     },
     {
       "ac_id": "AC-602.1",
@@ -37,7 +49,11 @@
       "implementation_task": "Task OBS001-T2",
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-604",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticInspectorNoInventedMetricsTest.cannotInventReceivedBytesOrAbsoluteTime"
+      ]
     },
     {
       "ac_id": "AC-602.2",
@@ -45,8 +61,9 @@
       "implementation_task": "Task OBS001-T2",
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-605",
-      "status": "PLANNED",
-      "adoption_proposal": "Conditional on separate dual approval of the T4 EOF amendment. Outside the proposed 12-field scope."
+      "status": "CONDITIONAL",
+      "adoption_proposal": "Conditional on separate dual approval of the T4 EOF amendment. Outside the proposed 12-field scope.",
+      "disposition": "Outside the signed twelve-field fallback. A separate T4 decision is required."
     },
     {
       "ac_id": "AC-602.3",
@@ -54,7 +71,11 @@
       "implementation_task": "Task OBS001-T2",
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-606",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticInspectorNoInventedMetricsTest.cannotInventReceivedBytesOrAbsoluteTime"
+      ]
     },
     {
       "ac_id": "AC-603.1",
@@ -62,7 +83,11 @@
       "implementation_task": "Task OBS001-T3",
       "verification_check_id": "local-android-unit-tests",
       "validation_test_id": "TEST-OBS-607",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticSummaryPrivacyReflectionTest.eachStoredFieldIsAFinalScalarOrAnApprovedEnum"
+      ]
     },
     {
       "ac_id": "AC-603.2",
@@ -70,7 +95,17 @@
       "implementation_task": "Task OBS001-T3",
       "verification_check_id": "local-android-unit-tests",
       "validation_test_id": "TEST-OBS-608",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticInspectorSensitiveDataExclusionTest.everyStateAndTerminalRejectsSessionInputProbesInUiAndExport"
+      ],
+      "supplemental_evidence": {
+        "sha": "59a64884db51fe9bc854c37ad0358d3be65b1c59",
+        "variant": "local",
+        "junit_identity": "com.weback.robot.app.local.diagnostics.DiagnosticInspectorSensitiveDataExclusionTest.everyStateAndTerminalRejectsSessionInputProbesInUiAndExport",
+        "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-59a6488-Local-focused-xml"
+      }
     },
     {
       "ac_id": "AC-603.3",
@@ -78,7 +113,12 @@
       "implementation_task": "Task OBS001-T3",
       "verification_check_id": "local-android-unit-tests",
       "validation_test_id": "TEST-OBS-609",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticInspectorNoRasterAccessTest.onlyTheApprovedDimensionGettersWereAddedToRepositoryState",
+        "com.weback.robot.app.local.diagnostics.DiagnosticInspectorNoRasterAccessTest.screenProjectionAndExportCannotAccessPixels"
+      ]
     },
     {
       "ac_id": "AC-603.4",
@@ -86,7 +126,12 @@
       "implementation_task": "Task OBS001-T3",
       "verification_check_id": "local-android-unit-tests",
       "validation_test_id": "TEST-OBS-610",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticInspectorNoIdentifiersTest.independentRepositoriesStartAtGenerationZero",
+        "com.weback.robot.app.local.diagnostics.DiagnosticInspectorNoIdentifiersTest.rejectsCorrelatingIdentifiers"
+      ]
     },
     {
       "ac_id": "AC-603.5",
@@ -94,7 +139,16 @@
       "implementation_task": "Task OBS001-T3",
       "verification_check_id": "local-android-unit-tests",
       "validation_test_id": "TEST-OBS-611",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.LocalDiagnosticLoggerTest.diagnosticEventStructurallyExcludesStringsThrowablesAndByteArrays",
+        "com.weback.robot.app.local.LocalDiagnosticLoggerTest.loggerEnforcesBoundedRingBufferAndMaxLineLength",
+        "com.weback.robot.security.LocalPrivacyRedactionTest.diagnosticEventStructurallyRejectsStringsThrowablesAndByteArraysByReflection",
+        "com.weback.robot.security.LocalPrivacyRedactionTest.diagnosticLoggerEnforcesStrict200EntryCapAnd512CharLimitWithZeroDiskMapPersistence",
+        "com.weback.robot.security.LocalPrivacyRedactionTest.sanitizerAndDiagnosticLoggerExcludeRawIpsPortsSsidsJwtsAndRawExceptionMessages",
+        "com.weback.robot.security.OBS001BaselineImmutabilityTest.privacyAndRegressionOraclesStayFrozen"
+      ]
     },
     {
       "ac_id": "AC-604.1",
@@ -102,7 +156,11 @@
       "implementation_task": "Task OBS001-T1",
       "verification_check_id": "local-android-unit-tests",
       "validation_test_id": "TEST-OBS-612",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.security.OBS001BaselineImmutabilityTest.localTransportAndTrustPolicyStayFrozen"
+      ]
     },
     {
       "ac_id": "AC-604.2",
@@ -110,7 +168,11 @@
       "implementation_task": "Task OBS001-T1",
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-613",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.security.OBS001BaselineImmutabilityTest.codecDomainAndReplaySourceStayFrozen"
+      ]
     },
     {
       "ac_id": "AC-604.3",
@@ -118,7 +180,108 @@
       "implementation_task": "Task OBS001-T7",
       "verification_check_id": "local-android-unit-tests",
       "validation_test_id": "TEST-OBS-614",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.LocalBackpressureBoundsTest.boundedRingBufferAndGenerationBitmapCachingAcrossRepeatedReconnectCycles",
+        "com.weback.robot.app.local.LocalBackpressureBoundsTest.streamsBurstIncludingMaxCap1024x1024FramesWithSlowCollectorZeroMainThreadIoAndBoundedState",
+        "com.weback.robot.app.local.LocalLifecycleTeardownTest.activityNavigationSystemBackRotationAndBackgroundRequireExplicitConsentAndZeroAutoConnect",
+        "com.weback.robot.app.local.LocalLifecycleTeardownTest.blockedLoopbackReadTearsDownWithin1000msAcrossStopTargetExitBackgroundRotationAndPreventsStaleCodecTags",
+        "com.weback.robot.app.local.LocalLifecycleTeardownTest.connectingTeardownWithin1000msConsentResetsOnIdleOrDisconnectedTransitionsAndReplayPlayDisabledWhilePlaying",
+        "com.weback.robot.app.local.LocalLifecycleTeardownTest.supersededGenerationCallbacksAreDroppedWithoutMutatingNewerSession",
+        "com.weback.robot.app.local.LocalMapRepositoryTest.auxAndTrajectoryNeverResetMapFreshnessOrRecoverFromStale_killsM11b",
+        "com.weback.robot.app.local.LocalMapRepositoryTest.malformedStreamFailsWithoutPartialMapCorruptionAndEnforcesInFrameDeadline",
+        "com.weback.robot.app.local.LocalMapRepositoryTest.repositoryInvokesInjectedCodecFactoriesPerSessionWithoutTransportFallbackDependencies",
+        "com.weback.robot.app.local.LocalMapRepositoryTest.syntheticReplaySurvivesConfigChangeAndStopsLiveSourceCleanlyOnConfigChange",
+        "com.weback.robot.app.local.LocalMapRepositoryTest.syntheticValidMixedReplayDeliversFourMapsOneAuxOneTrajAndCleanEof",
+        "com.weback.robot.app.local.LocalMapRepositoryTest.zeroMapCleanEofRejectsMapViewAcceptanceEvenWithAuxAndTrajectoryFrames",
+        "com.weback.robot.app.local.LocalTimeoutAndEofTest.coalescedAuxAndTrajectoryCompletionResetsInFrameDeadlineForTrailingPartialBytes",
+        "com.weback.robot.app.local.LocalTimeoutAndEofTest.connectTimeout5sAndUntrustedPeerAndFirstMap30sTimeoutEnforcedWithNonResetByAuxOrTraj",
+        "com.weback.robot.app.local.LocalTimeoutAndEofTest.enforcesAbsoluteDeadlinesAtStreamEventBoundariesBeforeWatchdogCoroutinesResume",
+        "com.weback.robot.app.local.LocalTimeoutAndEofTest.enforcesAllEightInFrameDeadlineAndPartialBoundaryCasesAnd180sSessionCapVsErrorRace",
+        "com.weback.robot.app.local.LocalTimeoutAndEofTest.staleTransitionsRecoverOnValidMapAndPreserveStaleAcrossAuxTrajErrorAndEofIncludingClockJump",
+        "com.weback.robot.protocol.local.ReceiveOnlyTcpBoundaryTest.cancellationAndCloseUnblockBlockedReadPromptlyWithZeroOutboundBytes",
+        "com.weback.robot.protocol.local.ReceiveOnlyTcpBoundaryTest.closeRacingWithBlockedUnconnectedFactoryClosesLateSocketAndVariantStreamSourcePreservesNewerGeneration",
+        "com.weback.robot.protocol.local.ReceiveOnlyTcpBoundaryTest.connectingBlockedSocketClosesWithin1000msOnCancellationAndFailingConnectClosesSocket",
+        "com.weback.robot.protocol.local.ReceiveOnlyTcpBoundaryTest.generationSafeCloseDoesNotCloseNewerSessionSocketAndMismatchedPeerIsRejected",
+        "com.weback.robot.protocol.local.ReceiveOnlyTcpBoundaryTest.loopbackServerReceivesZeroApplicationBytesAcrossValidStreamEofAndCodecErrors",
+        "com.weback.robot.protocol.local.ReceiveOnlyTcpBoundaryTest.structuralApiHasZeroOutboundWriteMethodsAndZeroSimulatorOrCloudFallbackWithPositiveControl",
+        "com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest.testArbitraryOpaqueBitPatternsIncludingIeee754NaNAndInfinityDecodeWithoutInterpretationOrCrash",
+        "com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest.testDefensiveEmpty16ByteAndValidNonEmptyTrajectoryFramesEmitExactOpaqueSlotCount",
+        "com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest.testInvalidAuxLengthsFailWithUnsupportedLayout",
+        "com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest.testMisalignedTrajectoryLengthsFailWithUnsupportedLayout",
+        "com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest.testNoFloatCoordinateParsingOrUnverifiedPoseHeadingBatteryCalibrationModelsExist",
+        "com.weback.robot.protocol.local.codec.HoslamAuxAndTrajectoryTest.testValid20ByteAuxFramesSucceedWithOpaqueByteCount4",
+        "com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.testCallerChunkArrayMutationAfterFeedDoesNotAffectFraming",
+        "com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.testCoalescedValidMixedSingleChunkMatchesIndependentManifestExpectations",
+        "com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.testDeterministicSeededRandomChunkPartitionsProduceIdenticalFrames",
+        "com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.testEmptyChunksAndSliceOffsetsDoNotCorruptStream",
+        "com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.testEverySplitPositionAcrossValidMixedAndSmallLiteralFrames",
+        "com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.testFixedChunkSizes1Byte7Bytes12BytesProduceIdenticalValidMixedFrames",
+        "com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.testImportedSyntheticFixturesMatchAuthoritativeHashesAndSizes",
+        "com.weback.robot.protocol.local.codec.HoslamFramerChunkingTest.testInvalidFeedSliceBoundsFailWithIllegalArgumentException",
+        "com.weback.robot.protocol.local.codec.HoslamFramerEofTest.testCleanBoundaryEndOfStreamIsIdempotent",
+        "com.weback.robot.protocol.local.codec.HoslamFramerEofTest.testEmptyStreamFollowedByFinishIsCleanEndOfStream",
+        "com.weback.robot.protocol.local.codec.HoslamFramerEofTest.testTerminalFailureIsolationAcrossAllErrorKindsAndCleanResetRecovery",
+        "com.weback.robot.protocol.local.codec.HoslamFramerEofTest.testTruncatedBinFixtureFailsWithTruncatedFrameAtOffset0And43BytesRead",
+        "com.weback.robot.protocol.local.codec.HoslamFramerEofTest.testTruncationAtEveryRelevantByteOffsetAcrossValidMixedStream",
+        "com.weback.robot.protocol.local.codec.HoslamFramerEofTest.testValidFrameFollowedByMalformedFramePreservesValidPrefixAndSuppressesTrailingFrames",
+        "com.weback.robot.protocol.local.codec.HoslamFramerEofTest.testValidFrameFollowedByTruncatedFrameEmitsPriorFrameThenFailsAtFinish",
+        "com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest.testAcceptsMaximumEnvelopeSize2MiBWithValidChecksum",
+        "com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest.testExactMagicMatchingRejectsSingleByteOrCaseModifications",
+        "com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest.testFramingAcceptsValidEnvelopeFixturesBadPaddingAndZeroWidthForL02BRejection",
+        "com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest.testHighBitUnsignedByteValuesInBodyAndLengthContributePositivelyToChecksum",
+        "com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest.testReadU32LeUsesUnsignedMaskingAcrossAllFourByteLanes",
+        "com.weback.robot.protocol.local.codec.HoslamFramerMagicChecksumTest.testSupportsAllThreeLiteralMagicHeadersWithExactChecksumAndOffsets",
+        "com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest.testDeclaredLengthsBelow16EmitInvalidLengthWhile16Succeeds",
+        "com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest.testDeterministicErrorPrecedenceWithMultipleSimultaneousDefects",
+        "com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest.testInvalidChecksumFromBodyMutationOrChecksumWordMutation",
+        "com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest.testSyntheticNegativeFixturesProduceExactErrorsAtOffset0",
+        "com.weback.robot.protocol.local.codec.HoslamFramerNegativeTest.testUnsignedHighBitAndAboveCapLengthsEmitStrictlyFrameTooLarge",
+        "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testAllFourValidPaddingLengthsDecodeCleanly",
+        "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testBadPaddingFixtureAndNonzeroPaddingAtEveryApplicablePositionEmitInvalidPadding",
+        "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testDimensionsExceeding1024FailWithInvalidDimensions",
+        "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testMapTotalLengthBelow40EmitsUnsupportedLayoutAcrossAllShortEnvelopeSizes",
+        "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testMaxValid1024x1024MapDimensionsPassLayoutValidation",
+        "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testMultiFaultLayoutPrecedenceAndExactFrameStartOffsetPropagation",
+        "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testShortAndLongRasterLayoutsWithValidEnvelopeEmitLayoutMismatch",
+        "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testUnsignedHighBitAndOverflowProneDimensionsEmitInvalidDimensionsWithExactLongValues",
+        "com.weback.robot.protocol.local.codec.HoslamMapLayoutValidationTest.testZeroWidthFixtureAndZeroHeightDimensionsEmitInvalidDimensions",
+        "com.weback.robot.protocol.local.codec.HoslamPropertyStressTest.testMaximumValid1024x1024RasterDecodesWithinBoundedMemoryWithoutOom",
+        "com.weback.robot.protocol.local.codec.HoslamPropertyStressTest.testRepeatedMaxSizeFramesRespectSingleActiveBufferLifecycle",
+        "com.weback.robot.protocol.local.codec.HoslamPropertyStressTest.testSeededMalformedMapAuxTrajLayoutsFailDeterministicallyAcross300Trials",
+        "com.weback.robot.protocol.local.codec.HoslamPropertyStressTest.testSeededMutatedAndAdversarialStreamsFailClosedWithBoundedInternalBuffers",
+        "com.weback.robot.protocol.local.codec.HoslamPropertyStressTest.testSeededValidMixedMapAuxTrajectoryStreamsDecodeDeterministicallyAcross150Sessions",
+        "com.weback.robot.protocol.local.codec.HoslamPropertyStressTest.testSeededValidStreamReassemblyMatchesSingleChunkBaselineAcross200Sessions",
+        "com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest.testAsymmetricRasterDecodesInExactRowMajorTopLeftOrderWithoutFlipOrNormalization",
+        "com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest.testCodecAndMapDomainSourcesContainZeroZlibOrCompressionReferences",
+        "com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest.testRasterSnapshotAndDecoderRejectInvalidConstructorArguments",
+        "com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest.testRasterSnapshotDefensiveInputAndOutputMutationIsolationAndBoundsSafePixelAt",
+        "com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest.testRasterSnapshotEqualityHashCodeAndRedactedToString",
+        "com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest.testValidMixedAllFourMapsMatchManifestGoldenPixelsAndSha256",
+        "com.weback.robot.protocol.local.codec.HoslamRawRasterDecoderTest.testValidZlibCompressedBytesInPayloadAreReturnedAsRawPixelsWithoutInflaterDecompression",
+        "com.weback.robot.protocol.local.codec.RawHoslamFrameContractTest.testConstructorDefensivelyCopiesInputArray",
+        "com.weback.robot.protocol.local.codec.RawHoslamFrameContractTest.testContentEqualityAndHashCode",
+        "com.weback.robot.protocol.local.codec.RawHoslamFrameContractTest.testHoslamFrameInitRejectsInvalidLengthsAndSlotCountOverflows",
+        "com.weback.robot.protocol.local.codec.RawHoslamFrameContractTest.testMutatingReturnedCopiesDoesNotAlterFrameState",
+        "com.weback.robot.protocol.local.codec.RawHoslamFrameContractTest.testOutOfBoundsByteAccessThrowsIndexOutOfBoundsException",
+        "com.weback.robot.protocol.local.codec.RawHoslamFrameContractTest.testToStringRedactsPayloadAndNeverLeaksBinaryContents",
+        "com.weback.robot.security.LocalLanTrustPolicyTest.acceptsCanonicalRfc1918LiteralIpv4WithLastOctet1To254OnPort9999",
+        "com.weback.robot.security.LocalLanTrustPolicyTest.rejectsHostnamesIpv6PublicLoopbackLinkLocalCgnatMulticastBroadcastLastOctetZeroOr255AlternateEncodingsWhitespaceUrlsAndWrongPorts",
+        "com.weback.robot.security.LocalLanTrustPolicyTest.verifyConnectedPeerRequiresExactIpv4BytesAndPort9999",
+        "com.weback.robot.ui.map.LocalMapTruthfulnessUiTest.confirmingSameLanEndpointEnablesObservationOnly",
+        "com.weback.robot.ui.map.LocalMapTruthfulnessUiTest.errorAfterValidMapDisplaysErrorStaleWithoutLiveClaim",
+        "com.weback.robot.ui.map.LocalMapTruthfulnessUiTest.fixedClockTruthfullyDisplaysLiveStaleErrorEofAndAccessibleSemantics",
+        "com.weback.robot.ui.map.LocalMapTruthfulnessUiTest.mapCanvasCachesSingleBitmapPerFrameGenerationAcrossZoomAndPan",
+        "com.weback.robot.ui.map.LocalMapTruthfulnessUiTest.syntheticReplaySourceAndFreshnessStayTruthfulAcrossPausedStaleEofErrorAndClockJump",
+        "com.weback.robot.ui.map.LocalMapTruthfulnessUiTest.unsupportedCapabilitiesDisabledAndVisiblyLabeledUnsupported",
+        "com.weback.robot.ui.map.LocalReplayViewerTest.grayscaleSnapshotMapsArgbUnsignedBytesCorrectly",
+        "com.weback.robot.ui.map.LocalReplayViewerTest.malformedFixturesShowErrorWithoutPartialRenderAndPreservePriorValidMapOnlyWhenPriorExisted",
+        "com.weback.robot.ui.map.LocalReplayViewerTest.syntheticAssetReplaySupportsPlayPauseRestartAndVisualPanZoomReset",
+        "com.weback.robot.ui.map.LocalReplayViewerTest.zeroMapCleanEofStreamFailsMapViewAcceptanceWithoutRenderingCanvas",
+        "com.weback.robot.ui.map.OfflineLocalMapActivityNavigationTest.ac501_3_offlineContainerExposesNonFallbackProviderSeamsWithoutCloudCapabilities",
+        "com.weback.robot.ui.map.OfflineLocalMapActivityNavigationTest.offlineReplaySurvivesRecreateAndExplicitNavigationHasZeroFallbackOnEmptyAndErrorStreams"
+      ]
     },
     {
       "ac_id": "AC-605.1",
@@ -126,7 +289,11 @@
       "implementation_task": "Task OBS001-T5",
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-615",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.ui.map.DiagnosticGenerationIsolationTest.generationIsCopiedFromTheSameObservationAsEveryCounter"
+      ]
     },
     {
       "ac_id": "AC-605.2",
@@ -134,7 +301,12 @@
       "implementation_task": "Task OBS001-T5",
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-616",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.ui.map.DiagnosticGenerationIsolationTest.previousGenerationCannotBeCopiedAndItsFailureIsOnlyHistorical",
+        "com.weback.robot.ui.map.DiagnosticGenerationIsolationTest.synchronousDeliveryFinishesUnderTheGenerationItClaims"
+      ]
     },
     {
       "ac_id": "AC-605.3",
@@ -142,7 +314,12 @@
       "implementation_task": "Task OBS001-T5",
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-617",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticMemoryBoundsTest.oldCallbackAfterRolloverCannotAppendHistoryOrChangeExport",
+        "com.weback.robot.ui.map.DiagnosticGenerationIsolationTest.previousGenerationCannotBeCopiedAndItsFailureIsOnlyHistorical"
+      ]
     },
     {
       "ac_id": "AC-606.1",
@@ -150,7 +327,13 @@
       "implementation_task": "Task OBS001-T6",
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-618",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticExportFormatTest.newestBoundedWholeHistoryLinesSurviveAndInvalidEntriesAreExcluded",
+        "com.weback.robot.app.local.diagnostics.DiagnosticMemoryBoundsTest.oldCallbackAfterRolloverCannotAppendHistoryOrChangeExport",
+        "com.weback.robot.app.local.diagnostics.DiagnosticMemoryBoundsTest.repeatedRefreshAndCopyLeaveOnlyTheBoundedSessionHistory"
+      ]
     },
     {
       "ac_id": "AC-606.2",
@@ -158,7 +341,11 @@
       "implementation_task": "Task OBS001-T6",
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-619",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticMemoryBoundsTest.repeatedRefreshAndCopyLeaveOnlyTheBoundedSessionHistory"
+      ]
     },
     {
       "ac_id": "AC-606.3",
@@ -166,7 +353,18 @@
       "implementation_task": "Task OBS001-T4",
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-620",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "2fd7c57d1619e84dcc59f1fe9c83650afbb46edb",
+      "junit_identities": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticNoPersistenceScanTest.inspectorCannotPersistOrScheduleWork"
+      ],
+      "supplemental_evidence": {
+        "sha": "2fd7c57d1619e84dcc59f1fe9c83650afbb46edb",
+        "variant": "debug",
+        "junit_identity": "com.weback.robot.app.local.diagnostics.DiagnosticNoPersistenceScanTest.inspectorCannotPersistOrScheduleWork",
+        "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-store-2fd7c57-Debug-xml",
+        "verifier_check": "6b5ee6c accepted an injected store serialization in the scan fixture. The same compiled JUnit test at 2fd7c57 rejected it."
+      }
     },
     {
       "ac_id": "AC-607.1",
@@ -174,7 +372,11 @@
       "implementation_task": "Task OBS001-T4",
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-621",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticExportContractTest.formatterTakesOnlyAProjectionAndHistoryAndReturnsText"
+      ]
     },
     {
       "ac_id": "AC-607.2",
@@ -182,7 +384,12 @@
       "implementation_task": "Task OBS001-T4",
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-622",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticExportContractTest.copyingCannotBeScheduledByCompositionOrLifecycle",
+        "com.weback.robot.ui.map.DiagnosticClipboardDeliveryTest.onlyTheTwoExplicitActionsWriteTheirExactPayloadToTheClipboard"
+      ]
     },
     {
       "ac_id": "AC-607.3",
@@ -190,7 +397,11 @@
       "implementation_task": "Task OBS001-T4",
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-623",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticNoNetworkInitiationTest.inspectorCannotInitiateNetworkTraffic"
+      ]
     },
     {
       "ac_id": "AC-607.4",
@@ -198,7 +409,11 @@
       "implementation_task": "Task OBS001-T4",
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-624",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticNoNetworkInitiationTest.inspectorHasNoAutomaticReportingPath"
+      ]
     },
     {
       "ac_id": "AC-608.1",
@@ -206,7 +421,11 @@
       "implementation_task": "Task OBS001-T1",
       "verification_check_id": "local-android-unit-tests",
       "validation_test_id": "TEST-OBS-625",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.security.OBS001BaselineImmutabilityTest.manifestsAndSecurityResourcesKeepTheirOriginalPermissionSurface"
+      ]
     },
     {
       "ac_id": "AC-608.2",
@@ -214,7 +433,13 @@
       "implementation_task": "Task OBS001-T7",
       "verification_check_id": "spec-hygiene",
       "validation_test_id": "TEST-OBS-626",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.security.OBS001AllowedPathsAuditTest.everyChangeIsAllocatedToTheInspectorSlice",
+        "com.weback.robot.security.OBS001BaselineImmutabilityTest.landingUsesTheDeliveredTipEvenWhenEarlierFeatureCommitsAreAncestors"
+      ],
+      "disposition": "The 28-path documentation candidate passed its full local path audit at 6b5ee6c. The reviewed merge parent supplies the post-landing boundary."
     },
     {
       "ac_id": "AC-608.3",
@@ -222,7 +447,15 @@
       "implementation_task": "Task OBS001-T6",
       "verification_check_id": "local-android-unit-tests",
       "validation_test_id": "TEST-OBS-627",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.core.LocalBuildSeparationTest.settingsAbsentOnNormalLocalLaunchAndRecreation",
+        "com.weback.robot.core.LocalBuildSeparationTest.testCloudPilotClassesAndCloudTestSuitesAbsentFromLocalClasspath",
+        "com.weback.robot.core.LocalBuildSeparationTest.testLocalVariantIdentityManifestPermissionsAndCompositionRoot",
+        "com.weback.robot.security.LocalSourceSecurityScanTest.negativeControlsCatchSocketInMainOutputStreamInLocalAndDnsLookup",
+        "com.weback.robot.security.LocalSourceSecurityScanTest.testMainAndLocalSourcesEnforceSecurityPrivacyAndCloudIsolation"
+      ]
     },
     {
       "ac_id": "AC-609.1",
@@ -230,7 +463,19 @@
       "implementation_task": "Task OBS001-T4",
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-628",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticExportFormatTest.completeDeterministicExportHasOnlyTheSignedMetrics",
+        "com.weback.robot.app.local.diagnostics.DiagnosticExportFormatTest.scalarFieldsAndHistoryEnvelopeFollowTheirRespectiveGrammars"
+      ],
+      "supplemental_evidence": {
+        "sha": "59a64884db51fe9bc854c37ad0358d3be65b1c59",
+        "variant": "local",
+        "junit_identity": "com.weback.robot.app.local.diagnostics.DiagnosticExportFormatTest.scalarFieldsAndHistoryEnvelopeFollowTheirRespectiveGrammars",
+        "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-59a6488-Local-focused-xml"
+      },
+      "disposition": "The PO and Lead scoped the scalar-line regex to twelve summary fields on 2026-11-30. The label, history and truncation records follow design §6."
     },
     {
       "ac_id": "AC-609.2",
@@ -238,7 +483,11 @@
       "implementation_task": "Task OBS001-T4",
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-629",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticExportFormatTest.newestBoundedWholeHistoryLinesSurviveAndInvalidEntriesAreExcluded"
+      ]
     },
     {
       "ac_id": "AC-609.3",
@@ -246,7 +495,12 @@
       "implementation_task": "Task OBS001-T5",
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-630",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticExportFormatTest.completeDeterministicExportHasOnlyTheSignedMetrics",
+        "com.weback.robot.app.local.diagnostics.DiagnosticInspectorNoIdentifiersTest.rejectsCorrelatingIdentifiers"
+      ]
     },
     {
       "ac_id": "AC-609.4",
@@ -254,7 +508,11 @@
       "implementation_task": "Task OBS001-T4",
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-631",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticExportFormatTest.optionalLabelCannotChangeLineStructureOrPublishAnAddress"
+      ]
     },
     {
       "ac_id": "AC-610.1",
@@ -262,7 +520,11 @@
       "implementation_task": "Task OBS001-T6",
       "verification_check_id": "pilot-android-unit-tests",
       "validation_test_id": "TEST-OBS-632",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.ui.map.DiagnosticInspectorScreenTest.pinnedActionsAndDisclosuresStayReachableInBothTerminalStates"
+      ]
     },
     {
       "ac_id": "AC-610.2",
@@ -270,7 +532,13 @@
       "implementation_task": "Task OBS001-T6",
       "verification_check_id": "pilot-android-unit-tests",
       "validation_test_id": "TEST-OBS-633",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.ui.map.DiagnosticInspectorNavigationTest.backgroundOnInspectorRevokesIdleConsentAndNavigationPreservesAnActiveSession",
+        "com.weback.robot.ui.map.DiagnosticInspectorNavigationTest.mapEntrySurvivesRecreationAndBackReturnsToTheSameSession",
+        "com.weback.robot.ui.map.DiagnosticInspectorScreenTest.pinnedActionsAndDisclosuresStayReachableInBothTerminalStates"
+      ]
     },
     {
       "ac_id": "AC-610.3",
@@ -278,7 +546,17 @@
       "implementation_task": "Task OBS001-T6",
       "verification_check_id": "pilot-android-unit-tests",
       "validation_test_id": "TEST-OBS-634",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.ui.map.DiagnosticInspectorScreenTest.pinnedActionsAndDisclosuresStayReachableInBothTerminalStates"
+      ],
+      "supplemental_evidence": {
+        "sha": "59a64884db51fe9bc854c37ad0358d3be65b1c59",
+        "variant": "local",
+        "junit_identity": "com.weback.robot.ui.map.DiagnosticInspectorScreenTest.pinnedActionsAndDisclosuresStayReachableInBothTerminalStates",
+        "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/obs-59a6488-Local-focused-xml"
+      }
     },
     {
       "ac_id": "AC-603.6",
@@ -286,7 +564,13 @@
       "implementation_task": "Task OBS001-T3",
       "verification_check_id": "android-unit-tests",
       "validation_test_id": "TEST-OBS-635",
-      "status": "PLANNED"
+      "status": "VERIFIED",
+      "tested_sha": "6b5ee6cd2ea2853c695c7e548a1c14a1a53d5568",
+      "junit_identities": [
+        "com.weback.robot.app.local.diagnostics.DiagnosticSummaryPrivacyReflectionTest.eachStoredFieldIsAFinalScalarOrAnApprovedEnum",
+        "com.weback.robot.security.OBS001BaselineImmutabilityTest.codecDomainAndReplaySourceStayFrozen",
+        "com.weback.robot.security.OBS001BaselineImmutabilityTest.inspectorDoesNotChangeRasterCache"
+      ]
     }
   ],
   "verification_bindings": {

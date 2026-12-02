@@ -4,12 +4,14 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.weback.robot.app.local.LocalMapConnectionState
 import com.weback.robot.app.local.LocalMapRepository
@@ -152,6 +154,47 @@ class LocalMapTruthfulnessUiTest {
         } finally {
             repository.close()
             vmScope.cancel()
+        }
+    }
+
+    @Test
+    fun confirmingSameLanEndpointEnablesObservationOnly() {
+        val scheduler = TestCoroutineScheduler()
+        val dispatcher = StandardTestDispatcher(scheduler)
+        val dispatchers = TestDispatcherProvider(dispatcher)
+        val source = ControlledStreamSource(LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY)
+        val repository = LocalMapRepository(source, dispatchers, ControllableClock())
+        val scope = CoroutineScope(SupervisorJob() + dispatcher)
+        val viewModel = MapViewModel(repository, dispatchers, scope)
+        try {
+            composeRule.setContent {
+                WeBackTheme(dynamicColor = false) {
+                    MapScreen(viewModel = viewModel, onNavigateBack = {})
+                }
+            }
+            val endpoint = composeRule.onNodeWithTag("input_live_target_ip")
+            val connect = composeRule.onNodeWithTag("btn_live_connect")
+            endpoint.performScrollTo().performTextReplacement("192.168.10.20")
+            scheduler.runCurrent()
+            connect.performScrollTo().assertIsNotEnabled()
+
+            composeRule.onNodeWithTag("checkbox_live_confirm").performScrollTo().performClick()
+            scheduler.runCurrent()
+            endpoint.assertTextContains("192.168.10.20")
+            connect.performScrollTo().assertIsEnabled()
+            composeRule.onNodeWithTag("local_live_security_warning").performScrollTo()
+                .assertIsDisplayed()
+                .assertTextContains("Confirming the IP address allows map observation only.", substring = true)
+                .assertTextContains("The robot's identity is unverified.", substring = true)
+                .assertTextContains("Physical commands are blocked.", substring = true)
+            for (action in listOf("clean", "pause", "resume", "dock", "locate")) {
+                composeRule.onNodeWithTag("btn_local_unsupported_$action").performScrollTo()
+                    .assertIsNotEnabled()
+                    .assertTextContains("UNSUPPORTED", substring = true)
+            }
+        } finally {
+            repository.close()
+            scope.cancel()
         }
     }
 

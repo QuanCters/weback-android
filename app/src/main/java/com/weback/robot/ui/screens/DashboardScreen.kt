@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -29,20 +30,29 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.weback.robot.ui.history.CleaningHistoryPanel
+import com.weback.robot.provisioning.TrainingProvisioningEntry
 import com.weback.robot.R
+import com.weback.robot.domain.control.RobotStateMachine
 import com.weback.robot.domain.model.CommandExecutionState
+import com.weback.robot.domain.model.CommandRejectionReason
+import com.weback.robot.domain.model.RobotCommand
+import com.weback.robot.domain.model.RobotState
+import com.weback.robot.domain.model.RobotMode
 import com.weback.robot.ui.DashboardIntent
 import com.weback.robot.ui.DashboardViewModel
 import com.weback.robot.ui.RobotUiState
@@ -52,7 +62,7 @@ fun DashboardScreen(
     viewModel: DashboardViewModel,
     modifier: Modifier = Modifier,
     onOpenPilotSheet: (() -> Unit)? = null,
-    pilotButtonLabel: String = "Pilot Readiness (Offline / Mock)",
+    pilotButtonLabel: String = stringResource(R.string.pilot_nav_entry_mock),
     onOpenLocalMap: (() -> Unit)? = null
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -73,24 +83,38 @@ fun DashboardScreen(
     onIntent: (DashboardIntent) -> Unit,
     modifier: Modifier = Modifier,
     onOpenPilotSheet: (() -> Unit)? = null,
-    pilotButtonLabel: String = "Pilot Readiness (Offline / Mock)",
+    pilotButtonLabel: String = stringResource(R.string.pilot_nav_entry_mock),
     unresolvedCleanupNotice: String? = null,
-    onOpenLocalMap: (() -> Unit)? = null
+    onOpenLocalMap: (() -> Unit)? = null,
+    schedulePanel: (@Composable () -> Unit)? = null,
+    selectedDeviceId: String? = null,
+    dashboardVisible: Boolean = true,
+    settings: @Composable () -> Unit = {}
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
+            val compactHeader = LocalDensity.current.fontScale >= 1.5f
+            Surface(
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Box(
+                    contentAlignment = Alignment.CenterStart,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .windowInsetsPadding(TopAppBarDefaults.windowInsets)
+                        .heightIn(min = 64.dp)
+                        .padding(horizontal = 16.dp, vertical = if (compactHeader) 4.dp else 8.dp)
+                        .testTag("dashboard_top_bar")
+                ) {
                     Text(
                         text = stringResource(id = R.string.app_name),
-                        style = MaterialTheme.typography.titleLarge
+                        style = if (compactHeader) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleLarge,
+                        lineHeight = if (compactHeader) 14.sp else TextUnit.Unspecified
                     )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            )
+                }
+            }
         },
         modifier = modifier.fillMaxSize()
     ) { innerPadding ->
@@ -130,6 +154,7 @@ fun DashboardScreen(
                 TelemetryCard(uiState = uiState)
                 ControlsCard(uiState = uiState, onIntent = onIntent)
                 CommandFeedbackCard(uiState = uiState, onIntent = onIntent)
+                settings()
                 if (onOpenPilotSheet != null) {
                     OutlinedButton(
                         onClick = onOpenPilotSheet,
@@ -150,6 +175,9 @@ fun DashboardScreen(
                         Text(text = stringResource(id = R.string.action_open_local_map))
                     }
                 }
+                TrainingProvisioningEntry()
+                schedulePanel?.invoke()
+                CleaningHistoryPanel(selectedDeviceId, handleBack = dashboardVisible)
                 Spacer(modifier = Modifier.height(8.dp))
             }
         }
@@ -240,36 +268,43 @@ fun TelemetryCard(uiState: RobotUiState) {
 
             TelemetryRow(
                 label = stringResource(id = R.string.telemetry_battery),
-                value = "${uiState.batteryPercentage}%",
+                value = if (uiState.hasCurrentStatus) "${uiState.batteryPercentage}%" else stringResource(R.string.status_unavailable),
                 valueTag = "robot_battery_text"
             )
 
             TelemetryRow(
                 label = stringResource(id = R.string.telemetry_status),
-                value = if (uiState.isDocked) {
-                    stringResource(id = R.string.status_docked)
-                } else {
-                    stringResource(id = R.string.status_undocked)
-                },
+                value = stringResource(when {
+                    !uiState.hasCurrentStatus -> R.string.status_unavailable
+                    uiState.mode == RobotMode.RETURNING_DOCK -> R.string.status_returning
+                    uiState.mode == RobotMode.CHARGING -> R.string.status_charging
+                    uiState.isDocked -> R.string.status_docked
+                    else -> R.string.status_undocked
+                }),
                 valueTag = "robot_dock_status_text"
             )
 
             TelemetryRow(
                 label = stringResource(id = R.string.telemetry_dustbin),
-                value = if (uiState.isDustbinClean) {
-                    stringResource(id = R.string.status_clean)
-                } else {
-                    stringResource(id = R.string.status_full)
-                }
+                value = stringResource(when {
+                    !uiState.hasCurrentStatus -> R.string.status_unavailable
+                    uiState.isDustbinClean -> R.string.status_clean
+                    else -> R.string.status_full
+                })
             )
 
             TelemetryRow(
                 label = stringResource(id = R.string.telemetry_mode),
-                value = uiState.mode.name,
+                value = if (uiState.hasCurrentStatus) uiState.mode.name else stringResource(R.string.status_unavailable),
                 valueTag = "robot_mode_text"
             )
 
-            if (uiState.isFault || uiState.errorCode != 0) {
+            Text(
+                text = stringResource(R.string.simulator_cleaning_metrics_unavailable),
+                style = MaterialTheme.typography.bodyMedium
+            )
+
+            if (uiState.hasCurrentStatus && (uiState.isFault || uiState.errorCode != 0)) {
                 TelemetryRow(
                     label = stringResource(id = R.string.telemetry_error),
                     value = stringResource(id = R.string.error_code_format, uiState.errorCode),
@@ -381,7 +416,38 @@ fun ControlsCard(
                     Text(text = stringResource(id = R.string.action_dock))
                 }
             }
+
+            OutlinedButton(
+                onClick = {},
+                enabled = false,
+                modifier = Modifier.testTag("btn_stop_cleaning")
+            ) {
+                Text(stringResource(R.string.action_stop_cleaning_unsupported))
+            }
         }
+    }
+}
+
+@Composable
+private fun rejectionDetail(rejected: CommandExecutionState.Rejected, atDecision: RobotState?): String {
+    // Only a local decision carries the telemetry that produced it.
+    if (atDecision == null) return rejected.message
+    val command = rejected.command.name
+    return when (rejected.reason) {
+        CommandRejectionReason.FAULT_ACTIVE -> stringResource(
+            R.string.command_guard_fault, atDecision.mode.name, atDecision.errorCode, command
+        )
+        CommandRejectionReason.LOW_BATTERY -> stringResource(
+            R.string.command_guard_battery, atDecision.batteryPercentage,
+            RobotStateMachine.MIN_CLEAN_BATTERY_PERCENT, command
+        )
+        CommandRejectionReason.INVALID_TRANSITION -> when {
+            !atDecision.hasCurrentStatus -> stringResource(R.string.command_guard_status_missing)
+            rejected.command == RobotCommand.DOCK && !atDecision.supportsDock ->
+                stringResource(R.string.command_guard_dock_unsupported)
+            else -> stringResource(R.string.command_guard_invalid, command, atDecision.mode.name)
+        }
+        else -> rejected.message
     }
 }
 
@@ -410,6 +476,12 @@ fun CommandFeedbackCard(
             cmdState.command.name,
             cmdState.commandId
         )
+        is CommandExecutionState.TransportAccepted -> stringResource(
+            R.string.command_status_transport_accepted, cmdState.command.name, cmdState.commandId
+        )
+        is CommandExecutionState.UnknownOutcome -> stringResource(
+            R.string.command_status_unknown, cmdState.command.name, cmdState.commandId
+        )
         is CommandExecutionState.Acknowledged -> stringResource(
             id = R.string.command_status_acknowledged,
             cmdState.command.name,
@@ -418,7 +490,7 @@ fun CommandFeedbackCard(
         is CommandExecutionState.Rejected -> stringResource(
             id = R.string.command_status_rejected,
             cmdState.reason.name,
-            cmdState.message
+            rejectionDetail(cmdState, uiState.rejectionState)
         )
     }
 
@@ -491,7 +563,12 @@ fun CommandFeedbackCard(
                         .testTag("busy_conflict_banner")
                 ) {
                     Text(
-                        text = notice,
+                        text = if (cmdState is CommandExecutionState.InFlight && uiState.conflictingCommand != null) {
+                            stringResource(
+                                R.string.command_guard_conflict, CommandRejectionReason.COMMAND_IN_FLIGHT.name,
+                                cmdState.command.name, uiState.conflictingCommand.name
+                            )
+                        } else notice,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onTertiaryContainer,
                         modifier = Modifier.padding(10.dp)

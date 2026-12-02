@@ -5,10 +5,16 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.weback.robot.app.local.LocalCodecErrorCode
 import com.weback.robot.app.local.LocalMapConnectionState
+import com.weback.robot.app.local.LocalMapProvenance
 import com.weback.robot.app.local.LocalMapRepository
 import com.weback.robot.app.local.LocalMapRepositoryState
 import com.weback.robot.app.local.LocalMapTerminalReason
 import com.weback.robot.app.local.SyntheticReplayPlaybackState
+import com.weback.robot.app.local.storage.LocalSnapshotDeleteResult
+import com.weback.robot.app.local.storage.LocalSnapshotListResult
+import com.weback.robot.app.local.storage.LocalSnapshotLoadResult
+import com.weback.robot.app.local.storage.LocalSnapshotSaveResult
+import com.weback.robot.app.local.storage.StoredSnapshotMetadata
 import com.weback.robot.core.DispatcherProvider
 import com.weback.robot.domain.map.RasterSnapshot
 import com.weback.robot.protocol.local.LocalTelemetrySourceKind
@@ -48,7 +54,19 @@ data class LocalMapUiState(
     val targetValidationError: String? = null,
     val canConnectLive: Boolean = false,
     val canStopLive: Boolean = false,
-    val canReconnectLive: Boolean = false
+    val canReconnectLive: Boolean = false,
+    val mapProvenance: LocalMapProvenance = LocalMapProvenance.STREAM_SOURCE,
+    val importedSnapshotId: String? = null,
+    val isImportedOfflineSnapshot: Boolean = false,
+    val saveSnapshotIdInput: String = "",
+    val saveConsentChecked: Boolean = false,
+    val savedSnapshots: List<StoredSnapshotMetadata> = emptyList(),
+    val corruptSavedIds: List<String> = emptyList(),
+    val storageStatusMessage: String = "",
+    val safUnavailableNotice: String = "",
+    val canSaveCurrentSnapshot: Boolean = false,
+    val canLoadOrDeleteSaved: Boolean = false,
+    val canClearImportedSnapshot: Boolean = false
 )
 
 /**
@@ -67,10 +85,26 @@ class MapViewModel(
         val targetValidationError: String? = null
     )
 
+    private data class StorageUiInputs(
+        val snapshotIdInput: String = "",
+        val saveConsentChecked: Boolean = false,
+        val savedSnapshots: List<StoredSnapshotMetadata> = emptyList(),
+        val corruptSavedIds: List<String> = emptyList(),
+        val statusMessage: String = ""
+    )
+
     private val scope: CoroutineScope = coroutineScope ?: viewModelScope
     private val liveInputs = MutableStateFlow(LiveUiInputs())
+    private val storageInputs = MutableStateFlow(StorageUiInputs())
+    private val safNotice: String = repository.safExportStatus().reason
     private val _uiState = MutableStateFlow(
-        buildUiState(repository.state.value, liveInputs.value, repository.currentTargetPort())
+        buildUiState(
+            repository.state.value,
+            liveInputs.value,
+            storageInputs.value,
+            safNotice,
+            repository.currentTargetPort()
+        )
     )
     val uiState: StateFlow<LocalMapUiState> = _uiState.asStateFlow()
 
@@ -81,7 +115,7 @@ class MapViewModel(
     init {
         val collectorContext = dispatchers?.main ?: kotlin.coroutines.EmptyCoroutineContext
         scope.launch(collectorContext) {
-            combine(repository.state, liveInputs) { repoState, inputs ->
+            combine(repository.state, liveInputs, storageInputs) { repoState, inputs, storeInputs ->
                 var effectiveInputs = inputs
                 val transitioned = repoState.connectionState != previousConnectionState ||
                     repoState.terminalReason != previousTerminalReason ||
@@ -99,7 +133,7 @@ class MapViewModel(
                 previousConnectionState = repoState.connectionState
                 previousTerminalReason = repoState.terminalReason
                 previousSessionGeneration = repoState.sessionGeneration
-                buildUiState(repoState, effectiveInputs, repository.currentTargetPort())
+                buildUiState(repoState, effectiveInputs, storeInputs, safNotice, repository.currentTargetPort())
             }.collect { mapped ->
                 _uiState.value = mapped
             }
@@ -180,36 +214,140 @@ class MapViewModel(
         onStartLiveSession()
     }
 
+    fun onSaveSnapshotIdChanged(input: String) {
+        storageInputs.value = storageInputs.value.copy(snapshotIdInput = input)
+    }
+
+    fun onToggleSaveConsent(confirmed: Boolean) {
+        storageInputs.value = storageInputs.value.copy(saveConsentChecked = confirmed)
+    }
+
+    fun onRefreshSavedSnapshots() {
+        when (val listed = repository.listSavedSnapshots()) {
+            is LocalSnapshotListResult.Loaded -> {
+                storageInputs.value = storageInputs.value.copy(
+                    savedSnapshots = listed.items,
+                    corruptSavedIds = listed.corruptIds
+                )
+            }
+            is LocalSnapshotListResult.IoFailure -> {
+                storageInputs.value = storageInputs.value.copy(
+                    statusMessage = "Failed to list saved snapshots: ${listed.causeCategory}"
+                )
+            }
+        }
+    }
+
+    fun onSaveCurrentSnapshot() {
+        val current = storageInputs.value
+        val result = repository.saveCurrentSnapshot(
+            snapshotId = current.snapshotIdInput.trim(),
+            userConsentedSave = current.saveConsentChecked
+        )
+        val message = when (result) {
+            is LocalSnapshotSaveResult.Saved -> "Saved encrypted snapshot '${result.snapshotId}' (${result.bytesWritten} B)."
+            LocalSnapshotSaveResult.ConsentRequired -> "Explicit opt-in consent is required before saving."
+            LocalSnapshotSaveResult.InvalidSnapshotId -> "Invalid snapshot ID (use 1-64 chars: A-Z, a-z, 0-9, _, -)."
+            LocalSnapshotSaveResult.NoActiveSnapshot -> "No active map raster to save."
+            is LocalSnapshotSaveResult.LimitExceeded ->
+                "Snapshot exceeds WBMAP v1 caps (${result.width}x${result.height}, ${result.encodedBytes} B > 2 MiB)."
+            LocalSnapshotSaveResult.KeyInvalidatedOrMissing -> "Keystore key invalidated or missing; save aborted."
+            is LocalSnapshotSaveResult.PartialWriteRollbackFailed ->
+                "Encrypted write and temporary cleanup failed: ${result.causeCategory}"
+            is LocalSnapshotSaveResult.IoFailure -> "Save failed: ${result.causeCategory}"
+        }
+        val listed = repository.listSavedSnapshots() as? LocalSnapshotListResult.Loaded
+        storageInputs.value = current.copy(
+            saveConsentChecked = false,
+            savedSnapshots = listed?.items ?: current.savedSnapshots,
+            corruptSavedIds = listed?.corruptIds ?: current.corruptSavedIds,
+            statusMessage = message
+        )
+    }
+
+    fun onLoadSavedSnapshot(snapshotId: String = storageInputs.value.snapshotIdInput.trim()) {
+        val result = repository.loadImportedSnapshot(snapshotId)
+        val message = when (result) {
+            is LocalSnapshotLoadResult.Loaded ->
+                "Loaded offline snapshot '$snapshotId' (${result.snapshot.width}x${result.snapshot.height}, read-only)."
+            LocalSnapshotLoadResult.NotFound -> "Saved snapshot '$snapshotId' not found."
+            LocalSnapshotLoadResult.InvalidSnapshotId -> "Invalid snapshot ID."
+            is LocalSnapshotLoadResult.LimitExceeded -> "Saved envelope exceeds 2 MiB cap (${result.fileBytes} B)."
+            LocalSnapshotLoadResult.KeyInvalidatedOrMissing -> "Keystore key invalidated or missing for '$snapshotId'."
+            is LocalSnapshotLoadResult.CorruptOrUnsupportedFormat -> "Corrupt or unsupported snapshot: ${result.reason}"
+            is LocalSnapshotLoadResult.ViewerRasterLimitExceeded ->
+                "Viewer raster limit exceeded (${result.width}x${result.height} > ${result.maxDimension}x${result.maxDimension})."
+            is LocalSnapshotLoadResult.IoFailure -> "Load failed: ${result.causeCategory}"
+        }
+        storageInputs.value = storageInputs.value.copy(
+            saveConsentChecked = false,
+            statusMessage = message
+        )
+    }
+
+    fun onDeleteSavedSnapshot(snapshotId: String = storageInputs.value.snapshotIdInput.trim()) {
+        val result = repository.deleteSavedSnapshot(snapshotId)
+        val message = when (result) {
+            is LocalSnapshotDeleteResult.Deleted -> "Deleted saved snapshot '${result.snapshotId}'."
+            LocalSnapshotDeleteResult.NotFound -> "Saved snapshot '$snapshotId' not found."
+            LocalSnapshotDeleteResult.InvalidSnapshotId -> "Invalid snapshot ID."
+            is LocalSnapshotDeleteResult.DeleteFailed ->
+                "Delete incomplete (fileDeleted=${result.fileDeleted}, keyCleanupSucceeded=${result.keyCleanupSucceeded})."
+        }
+        val listed = repository.listSavedSnapshots() as? LocalSnapshotListResult.Loaded
+        storageInputs.value = storageInputs.value.copy(
+            savedSnapshots = listed?.items ?: storageInputs.value.savedSnapshots,
+            corruptSavedIds = listed?.corruptIds ?: storageInputs.value.corruptSavedIds,
+            statusMessage = message
+        )
+    }
+
+    fun onClearImportedSnapshot() {
+        repository.clearImportedSnapshot()
+        storageInputs.value = storageInputs.value.copy(
+            saveConsentChecked = false,
+            statusMessage = ""
+        )
+    }
+
     companion object {
         private fun buildUiState(
             repoState: LocalMapRepositoryState,
             inputs: LiveUiInputs,
+            storageInputs: StorageUiInputs,
+            safNotice: String,
             targetPort: Int
         ): LocalMapUiState {
             val base = mapToUiState(repoState)
-            val isLiveSource = repoState.sourceKind == LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY
+            val isImported = repoState.mapProvenance == LocalMapProvenance.IMPORTED_OFFLINE_SNAPSHOT
+            val isLiveSource = !isImported && repoState.sourceKind == LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY
             val isActiveLive = isLiveSource && (
                 repoState.connectionState == LocalMapConnectionState.CONNECTING ||
                     repoState.connectionState == LocalMapConnectionState.WAITING_FOR_MAP ||
                     repoState.connectionState == LocalMapConnectionState.STREAMING ||
                     repoState.connectionState == LocalMapConnectionState.STALE
                 )
-            val hasValidConfirmedTarget = repoState.supportsLiveLan &&
+            val hasValidConfirmedTarget = !isImported &&
+                repoState.supportsLiveLan &&
                 inputs.targetHostInput.isNotEmpty() &&
                 inputs.targetValidationError == null &&
                 inputs.isTargetConfirmed
-            val isIdleOrReplayFinished = repoState.connectionState == LocalMapConnectionState.IDLE ||
-                (repoState.sourceKind == LocalTelemetrySourceKind.SYNTHETIC_REPLAY && !isActiveLive)
+            val isIdleOrReplayFinished = !isImported && (
+                repoState.connectionState == LocalMapConnectionState.IDLE ||
+                    (repoState.sourceKind == LocalTelemetrySourceKind.SYNTHETIC_REPLAY && !isActiveLive)
+                )
             val isLiveDisconnectedOrError = isLiveSource &&
                 (repoState.connectionState == LocalMapConnectionState.DISCONNECTED ||
                     repoState.connectionState == LocalMapConnectionState.ERROR)
-            val canStartReplayInLocalVariant = repoState.supportsLiveLan &&
+            val canStartReplayInLocalVariant = !isImported &&
+                repoState.supportsLiveLan &&
                 isLiveSource &&
                 !isActiveLive &&
                 repoState.connectionState != LocalMapConnectionState.CONNECTING
+            val trimmedId = storageInputs.snapshotIdInput.trim()
 
             return base.copy(
-                canPlayOrResume = base.canPlayOrResume || canStartReplayInLocalVariant,
+                canPlayOrResume = if (isImported) false else (base.canPlayOrResume || canStartReplayInLocalVariant),
                 supportsLiveLan = repoState.supportsLiveLan,
                 targetHostInput = inputs.targetHostInput,
                 targetPort = targetPort,
@@ -217,11 +355,23 @@ class MapViewModel(
                 targetValidationError = inputs.targetValidationError,
                 canConnectLive = hasValidConfirmedTarget && isIdleOrReplayFinished,
                 canReconnectLive = hasValidConfirmedTarget && isLiveDisconnectedOrError,
-                canStopLive = repoState.supportsLiveLan && isActiveLive
+                canStopLive = repoState.supportsLiveLan && isActiveLive,
+                saveSnapshotIdInput = storageInputs.snapshotIdInput,
+                saveConsentChecked = storageInputs.saveConsentChecked,
+                savedSnapshots = storageInputs.savedSnapshots,
+                corruptSavedIds = storageInputs.corruptSavedIds,
+                storageStatusMessage = storageInputs.statusMessage,
+                safUnavailableNotice = safNotice,
+                canSaveCurrentSnapshot = repoState.currentSnapshot != null &&
+                    storageInputs.saveConsentChecked &&
+                    trimmedId.isNotEmpty(),
+                canLoadOrDeleteSaved = trimmedId.isNotEmpty(),
+                canClearImportedSnapshot = isImported
             )
         }
 
         fun mapToUiState(repoState: LocalMapRepositoryState): LocalMapUiState {
+            val isImported = repoState.mapProvenance == LocalMapProvenance.IMPORTED_OFFLINE_SNAPSHOT
             val errorDetailCode = when {
                 repoState.codecErrorCode != LocalCodecErrorCode.NONE -> repoState.codecErrorCode.name
                 repoState.terminalReason != LocalMapTerminalReason.NONE -> repoState.terminalReason.name
@@ -229,43 +379,50 @@ class MapViewModel(
                 else -> "UNKNOWN_ERROR"
             }
 
-            val connectionStateLabel = when (repoState.connectionState) {
-                LocalMapConnectionState.IDLE -> "IDLE"
-                LocalMapConnectionState.CONNECTING -> "CONNECTING"
-                LocalMapConnectionState.WAITING_FOR_MAP -> "WAITING FOR FIRST MAP"
-                LocalMapConnectionState.STREAMING -> when {
-                    repoState.sourceKind == LocalTelemetrySourceKind.SYNTHETIC_REPLAY &&
-                        repoState.replayState == SyntheticReplayPlaybackState.PAUSED ->
-                        "PAUSED (SYNTHETIC REPLAY)"
-                    repoState.sourceKind == LocalTelemetrySourceKind.SYNTHETIC_REPLAY ->
-                        "PLAYING (SYNTHETIC REPLAY — NOT LIVE)"
-                    else -> "STREAMING (LIVE)"
-                }
-                LocalMapConnectionState.STALE -> "STALE"
-                LocalMapConnectionState.DISCONNECTED -> when {
-                    repoState.terminalReason == LocalMapTerminalReason.SESSION_LIMIT_REACHED &&
-                        repoState.currentSnapshot != null -> "DISCONNECTED / STALE (180s session limit)"
-                    repoState.currentSnapshot != null -> "DISCONNECTED / STALE"
-                    repoState.terminalReason == LocalMapTerminalReason.EOF_BEFORE_FIRST_MAP ->
-                        "DISCONNECTED — No valid map received"
-                    repoState.terminalReason == LocalMapTerminalReason.BACKGROUNDED ->
-                        "DISCONNECTED (Backgrounded — Manual Reconnect Required)"
-                    repoState.terminalReason == LocalMapTerminalReason.CONFIG_CHANGE_RECONNECT_REQUIRED ->
-                        "DISCONNECTED (Configuration Changed — Manual Reconnect Required)"
-                    repoState.terminalReason == LocalMapTerminalReason.SESSION_LIMIT_REACHED ->
-                        "DISCONNECTED (180s session limit)"
-                    else -> "DISCONNECTED"
-                }
-                LocalMapConnectionState.ERROR -> {
-                    if (repoState.currentSnapshot != null) {
-                        "ERROR / STALE ($errorDetailCode)"
-                    } else {
-                        "ERROR ($errorDetailCode)"
+            val pausedReplay = !isImported &&
+                repoState.sourceKind == LocalTelemetrySourceKind.SYNTHETIC_REPLAY &&
+                repoState.replayState == SyntheticReplayPlaybackState.PAUSED
+            val pausedLabel = "PAUSED (SYNTHETIC REPLAY)"
+            val connectionStateLabel = if (isImported) {
+                "IMPORTED OFFLINE SNAPSHOT (READ-ONLY)"
+            } else {
+                when (repoState.connectionState) {
+                    LocalMapConnectionState.IDLE -> "IDLE"
+                    LocalMapConnectionState.CONNECTING -> if (pausedReplay) pausedLabel else "CONNECTING"
+                    LocalMapConnectionState.WAITING_FOR_MAP -> if (pausedReplay) pausedLabel else "WAITING FOR FIRST MAP"
+                    LocalMapConnectionState.STREAMING -> when {
+                        pausedReplay -> pausedLabel
+                        repoState.sourceKind == LocalTelemetrySourceKind.SYNTHETIC_REPLAY ->
+                            "PLAYING (SYNTHETIC REPLAY — NOT LIVE)"
+                        else -> "STREAMING (LIVE)"
+                    }
+                    LocalMapConnectionState.STALE -> if (pausedReplay) pausedLabel else "STALE"
+                    LocalMapConnectionState.DISCONNECTED -> when {
+                        repoState.terminalReason == LocalMapTerminalReason.SESSION_LIMIT_REACHED &&
+                            repoState.currentSnapshot != null -> "DISCONNECTED / STALE (180s session limit)"
+                        repoState.currentSnapshot != null -> "DISCONNECTED / STALE"
+                        repoState.terminalReason == LocalMapTerminalReason.EOF_BEFORE_FIRST_MAP ->
+                            "DISCONNECTED — No valid map received"
+                        repoState.terminalReason == LocalMapTerminalReason.BACKGROUNDED ->
+                            "DISCONNECTED (Backgrounded — Manual Reconnect Required)"
+                        repoState.terminalReason == LocalMapTerminalReason.CONFIG_CHANGE_RECONNECT_REQUIRED ->
+                            "DISCONNECTED (Configuration Changed — Manual Reconnect Required)"
+                        repoState.terminalReason == LocalMapTerminalReason.SESSION_LIMIT_REACHED ->
+                            "DISCONNECTED (180s session limit)"
+                        else -> "DISCONNECTED"
+                    }
+                    LocalMapConnectionState.ERROR -> {
+                        if (repoState.currentSnapshot != null) {
+                            "ERROR / STALE ($errorDetailCode)"
+                        } else {
+                            "ERROR ($errorDetailCode)"
+                        }
                     }
                 }
             }
 
             val acceptanceStatusLabel = when {
+                isImported -> "Imported offline snapshot (read-only)"
                 repoState.mapViewAccepted -> "Accepted (${repoState.mapCount} map frames)"
                 repoState.connectionState == LocalMapConnectionState.ERROR ->
                     "Map View Failed ($errorDetailCode)"
@@ -286,10 +443,15 @@ class MapViewModel(
             } else {
                 "No map frame"
             }
+            val badgeLabel = if (isImported) {
+                "IMPORTED OFFLINE SNAPSHOT"
+            } else {
+                repoState.sourceKind.displayLabel
+            }
             val accessibilitySummary =
-                "${repoState.sourceKind.displayLabel}, $connectionStateLabel, $acceptanceStatusLabel, $rasterSummary, $ageLabel, $countersLabel"
+                "$badgeLabel, $connectionStateLabel, $acceptanceStatusLabel, $rasterSummary, $ageLabel, $countersLabel"
 
-            val isReplaySource = repoState.sourceKind == LocalTelemetrySourceKind.SYNTHETIC_REPLAY
+            val isReplaySource = !isImported && repoState.sourceKind == LocalTelemetrySourceKind.SYNTHETIC_REPLAY
             val isPaused = repoState.replayState == SyntheticReplayPlaybackState.PAUSED
             val isPlaying = repoState.replayState == SyntheticReplayPlaybackState.PLAYING &&
                 (repoState.connectionState == LocalMapConnectionState.CONNECTING ||
@@ -299,7 +461,7 @@ class MapViewModel(
 
             return LocalMapUiState(
                 sourceKind = repoState.sourceKind,
-                sourceBadgeLabel = repoState.sourceKind.displayLabel,
+                sourceBadgeLabel = badgeLabel,
                 connectionState = repoState.connectionState,
                 connectionStateLabel = connectionStateLabel,
                 replayState = repoState.replayState,
@@ -316,7 +478,11 @@ class MapViewModel(
                 canPlayOrResume = isReplaySource && (!isPlaying || isPaused),
                 canPauseReplay = isReplaySource && isPlaying && !isPaused,
                 canRestartReplay = isReplaySource && repoState.connectionState != LocalMapConnectionState.IDLE,
-                supportsLiveLan = repoState.supportsLiveLan
+                supportsLiveLan = repoState.supportsLiveLan,
+                mapProvenance = repoState.mapProvenance,
+                importedSnapshotId = repoState.importedSnapshotId,
+                isImportedOfflineSnapshot = isImported,
+                canClearImportedSnapshot = isImported
             )
         }
     }

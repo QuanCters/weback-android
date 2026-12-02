@@ -308,5 +308,48 @@ java.lang.NullPointerException: container was null
                     break
             self.assertTrue(summary_found, "SUMMARY_PREFIX line not found in CLI output")
 
+
+    def test_adapter_streams_partial_output_and_5mib_TEST_ADAPTER_010(self):
+        from verification.checks.runner import execute_check
+        from verification.checks.registry import CheckDefinition
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            res_dir = tdp / "results"
+            res_dir.mkdir()
+            hang_script = tdp / "mock_hang_gradle.py"
+            hang_script.write_text("import time\nprint('ADAPTER_STREAM_LINE_1', flush=True)\ntime.sleep(10)\n")
+            c = CheckDefinition(
+                id="adapter_stream_timeout",
+                argv=[sys.executable, "-m", "verification.checks.gradle_test_adapter", "--results-dir", str(res_dir), "--", sys.executable, str(hang_script)],
+                required=True,
+                timeout_seconds=1,
+            )
+            res = execute_check(c)
+            self.assertEqual(res.status, "TIMEOUT")
+            self.assertFalse(res.cleanup_failed)
+            self.assertIn(b"ADAPTER_STREAM_LINE_1", res.output)
+
+            xml_target = str(res_dir / "TEST-ok.xml")
+            xml_body = '<testsuite name="Ok" tests="1" failures="0" errors="0" skipped="0" time="0.01"><testcase name="t" classname="Ok" time="0.01"/></testsuite>'
+            big_with_xml = tdp / "mock_big_with_xml.py"
+            big_lines = [
+                "import pathlib, sys",
+                f"pathlib.Path({xml_target!r}).write_text({xml_body!r})",
+                "chunk = 'B' * 65536 + '\\n'",
+                "[sys.stdout.write(chunk) for _ in range(85)]",
+                "sys.stdout.flush()",
+            ]
+            big_with_xml.write_text("\n".join(big_lines) + "\n")
+            c_big = CheckDefinition(
+                id="adapter_stream_5mib",
+                argv=[sys.executable, "-m", "verification.checks.gradle_test_adapter", "--results-dir", str(res_dir), "--", sys.executable, str(big_with_xml)],
+                required=True,
+                timeout_seconds=10,
+            )
+            res_big = execute_check(c_big)
+            self.assertEqual(res_big.status, "PASS", res_big.output[-500:].decode("utf-8", errors="replace"))
+            self.assertGreaterEqual(len(res_big.output), 5 * 1024 * 1024)
+
+
 if __name__ == "__main__":
     unittest.main()

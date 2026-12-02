@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_suction">Lực hút</string>
+    <string name="settings_water">Lưu lượng nước</string>
+    <string name="settings_mode">Chế độ dọn dẹp</string>
+    <string name="settings_sound">Âm thanh</string>
+    <string name="settings_off">Tắt</string>
+    <string name="settings_on">Bật</string>
+    <string name="settings_quiet">Êm</string>
+    <string name="settings_strong">Mạnh</string>
+    <string name="settings_low">Thấp</string>
+    <string name="settings_high">Cao</string>
+    <string name="settings_automatic">Tự động</string>
+    <string name="settings_spot">Tại chỗ</string>
+    <string name="settings_reported">%1$s theo báo cáo: %2$s</string>
+    <string name="settings_unknown">Chưa rõ</string>
+    <string name="settings_selected">Đã chọn: %1$s</string>
+    <string name="settings_apply">Áp dụng: %1$s</string>
+    <string name="settings_feedback">%1$s: %2$s</string>
+    <string name="settings_pending">Đang chờ</string>
+    <string name="settings_applied">Đã áp dụng</string>
+    <string name="settings_rejected">Bị từ chối</string>
+    <string name="settings_uncertain">Chưa chắc chắn</string>
+    <string name="settings_locate">Định vị trình mô phỏng</string>
+    <string name="settings_locate_pending">Đang chờ định vị trình mô phỏng</string>
+    <string name="settings_locate_acknowledged">Trình mô phỏng đã xác nhận yêu cầu định vị</string>
+    <string name="settings_locate_rejected">Trình mô phỏng đã từ chối yêu cầu định vị</string>
+    <string name="settings_locate_unknown">Chưa rõ kết quả định vị trình mô phỏng</string>
+    <string name="settings_locate_cancelled">Đã hủy yêu cầu định vị trình mô phỏng</string>
+</resources>

@@ -10,6 +10,7 @@ import com.weback.robot.domain.model.AuthResult
 import com.weback.robot.domain.model.ConnectionState
 import com.weback.robot.domain.model.ConnectivityError
 import com.weback.robot.domain.model.DeviceInventoryItem
+import com.weback.robot.domain.pilot.PilotFieldObservation
 import com.weback.robot.domain.model.RobotState
 import com.weback.robot.domain.model.SessionCredentials
 import com.weback.robot.domain.pilot.AdmissionResult
@@ -45,6 +46,7 @@ import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.StateFlow
+import com.weback.robot.security.useSessionResponse
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -57,6 +59,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
+import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
 import java.util.Arrays
 import javax.net.ssl.SSLHandshakeException
@@ -79,6 +82,7 @@ class PilotAdmissionContextElement(
 interface PilotReadOnlyTelemetryTransport : AutoCloseable {
     val connectionState: StateFlow<ConnectionState>
     val robotState: StateFlow<RobotState>
+    val pilotObservation: StateFlow<PilotFieldObservation?>
 
     fun connect(session: SessionCredentials, epoch: Long)
     fun selectDevice(item: DeviceInventoryItem?, epoch: Long)
@@ -173,7 +177,7 @@ object PilotHttpOperationGuard {
     }
 
     private fun parseStrictObject(rawJson: String): JsonObject? {
-        if (!StrictJsonKeyUniquenessValidator.hasUniqueObjectKeys(rawJson)) return null
+        if (!StrictJsonKeyUniquenessValidator.hasUniqueObjectKeys(rawJson, countEmptyContainers = true)) return null
         return runCatching { json.parseToJsonElement(rawJson) }.getOrNull() as? JsonObject
     }
 }
@@ -183,14 +187,16 @@ object PilotHttpOperationGuard {
  * (preventing ambiguous parser-dependent "first-wins" vs "last-wins" account fields).
  */
 internal object StrictJsonKeyUniquenessValidator {
-    fun hasUniqueObjectKeys(input: String): Boolean {
-        val reader = Cursor(input)
+    private const val MAX_DEPTH = 32
+
+    fun hasUniqueObjectKeys(input: String, countEmptyContainers: Boolean = false): Boolean {
+        val reader = Cursor(input, countEmptyContainers)
         return reader.skipWs() &&
             parseValue(reader, depth = 0) &&
             reader.isAtEndAfterWs()
     }
 
-    private class Cursor(val s: String) {
+    private class Cursor(val s: String, val countEmptyContainers: Boolean) {
         var pos: Int = 0
 
         fun skipWs(): Boolean {
@@ -210,9 +216,12 @@ internal object StrictJsonKeyUniquenessValidator {
     }
 
     private fun parseValue(c: Cursor, depth: Int): Boolean {
-        if (depth > 32) return false
+        if (depth > MAX_DEPTH) return false
         c.skipWs()
-        return when (c.peek()) {
+        val token = c.peek()
+        // At the limit a scalar fits, but opening another HTTP container exceeds it even if empty.
+        if (c.countEmptyContainers && depth == MAX_DEPTH && (token == '{' || token == '[')) return false
+        return when (token) {
             '{' -> parseObject(c, depth + 1)
             '[' -> parseArray(c, depth + 1)
             '"' -> parseString(c) != null
@@ -286,8 +295,12 @@ internal object StrictJsonKeyUniquenessValidator {
                             var code = 0
                             repeat(4) {
                                 val hex = c.next() ?: return null
-                                val digit = Character.digit(hex, 16)
-                                if (digit < 0) return null
+                                val digit = when (hex) {
+                                    in '0'..'9' -> hex - '0'
+                                    in 'a'..'f' -> hex - 'a' + 10
+                                    in 'A'..'F' -> hex - 'A' + 10
+                                    else -> return null
+                                }
                                 code = (code shl 4) or digit
                             }
                             sb.append(code.toChar())
@@ -592,7 +605,7 @@ class PilotCapabilityRestrictedAuthGateway(
                 }
                 val request = requestBuilder.build()
 
-                perCallClient.newCall(request).execute().use { response ->
+                perCallClient.newCall(request).useSessionResponse { response ->
                     val latency = (authClock.elapsedRealtimeMs() - startedMs).coerceAtLeast(0L)
                     logger.log(
                         DiagnosticEvent(
@@ -620,8 +633,13 @@ class PilotCapabilityRestrictedAuthGateway(
                 throw ce
             } catch (_: SSLHandshakeException) {
                 PilotAuthProbeOutcome.Failed(AuthFailureReason.UntrustedEndpoint, "TLS handshake failed", isTlsFailure = true)
-            } catch (_: SocketTimeoutException) {
-                PilotAuthProbeOutcome.Failed(AuthFailureReason.Timeout, "Authentication request timed out")
+            } catch (e: InterruptedIOException) {
+                // OkHttp reports its whole-call deadline as InterruptedIOException("timeout").
+                if (e is SocketTimeoutException || e.message == "timeout") {
+                    PilotAuthProbeOutcome.Failed(AuthFailureReason.Timeout, "Authentication request timed out")
+                } else {
+                    PilotAuthProbeOutcome.Failed(AuthFailureReason.NetworkUnavailable, "Authentication network error")
+                }
             } catch (_: IOException) {
                 PilotAuthProbeOutcome.Failed(AuthFailureReason.NetworkUnavailable, "Authentication network error")
             } catch (_: Throwable) {
@@ -670,33 +688,32 @@ class PilotCapabilityRestrictedAuthGateway(
             return PilotAuthProbeOutcome.Failed(AuthFailureReason.MalformedResponse, "Invalid expired_time")
         }
 
-        // Check explicit trust policy first; if unapproved, evaluate via pilot quarantine policy
-        val directlyTrusted = trustPolicy.authorize(apiUrl) is EndpointTrustDecision.Trusted &&
+        // The pilot policy assigns different roles to its pinned HTTPS and WSS origins.
+        val pilotTrust = trustPolicy as? AuthorizedPilotEndpointTrustPolicy ?: pilotEndpointTrustPolicy
+        val directlyTrusted = trustPolicy !is AuthorizedPilotEndpointTrustPolicy &&
+            trustPolicy.authorize(apiUrl) is EndpointTrustDecision.Trusted &&
             trustPolicy.authorize(wssUrl) is EndpointTrustDecision.Trusted
-        if (!directlyTrusted) {
-            val pilotTrust = pilotEndpointTrustPolicy
-            if (pilotTrust != null) {
-                when (val dyn = pilotTrust.evaluateDynamicEndpoints(apiUrl, wssUrl)) {
-                    is DynamicOriginEvaluation.Rejected -> {
-                        return PilotAuthProbeOutcome.Failed(AuthFailureReason.UntrustedEndpoint, "Dynamic endpoint rejected (${dyn.safeCategory})")
-                    }
-                    is DynamicOriginEvaluation.Quarantined -> {
-                        val apiOriginStr = "${dyn.apiOrigin.scheme}://${dyn.apiOrigin.host}:${dyn.apiOrigin.port}"
-                        val wssOriginStr = "${dyn.wssOrigin.scheme}://${dyn.wssOrigin.host}:${dyn.wssOrigin.port}"
-                        return PilotAuthProbeOutcome.QuarantinedDynamicOrigins(
-                            ObservedOriginSummary(
-                                apiOrigin = apiOriginStr,
-                                wssOrigin = wssOriginStr,
-                                provenanceVerified = false,
-                                quarantineReason = dyn.reason
-                            )
-                        )
-                    }
-                    is DynamicOriginEvaluation.Approved -> Unit
+        if (!directlyTrusted && pilotTrust != null) {
+            when (val dyn = pilotTrust.evaluateDynamicEndpoints(apiUrl, wssUrl)) {
+                is DynamicOriginEvaluation.Rejected -> {
+                    return PilotAuthProbeOutcome.Failed(AuthFailureReason.UntrustedEndpoint, "Dynamic endpoint rejected (${dyn.safeCategory})")
                 }
-            } else {
-                return PilotAuthProbeOutcome.Failed(AuthFailureReason.UntrustedEndpoint, "Returned endpoint failed trust policy")
+                is DynamicOriginEvaluation.Quarantined -> {
+                    val apiOriginStr = "${dyn.apiOrigin.scheme}://${dyn.apiOrigin.host}:${dyn.apiOrigin.port}"
+                    val wssOriginStr = "${dyn.wssOrigin.scheme}://${dyn.wssOrigin.host}:${dyn.wssOrigin.port}"
+                    return PilotAuthProbeOutcome.QuarantinedDynamicOrigins(
+                        ObservedOriginSummary(
+                            apiOrigin = apiOriginStr,
+                            wssOrigin = wssOriginStr,
+                            provenanceVerified = false,
+                            quarantineReason = dyn.reason
+                        )
+                    )
+                }
+                is DynamicOriginEvaluation.Approved -> Unit
             }
+        } else if (!directlyTrusted) {
+            return PilotAuthProbeOutcome.Failed(AuthFailureReason.UntrustedEndpoint, "Returned endpoint failed trust policy")
         }
 
         val trimmedAccount = account.trim()
@@ -825,6 +842,7 @@ class PilotReadOnlyWebSocketTransport(
 ) : PilotReadOnlyTelemetryTransport, RealtimeSessionTransport {
 
     override val connectionState: StateFlow<ConnectionState> = delegate.connectionState
+    override val pilotObservation = delegate.pilotObservation
     override val robotState: StateFlow<RobotState> = delegate.robotState
 
     override fun connect(session: SessionCredentials, epoch: Long) {
@@ -871,6 +889,7 @@ class PilotReadOnlyFixtureTransport(
 ) : PilotReadOnlyTelemetryTransport, RealtimeSessionTransport {
 
     override val connectionState: StateFlow<ConnectionState> = delegate.connectionState
+    override val pilotObservation = delegate.pilotObservation
     override val robotState: StateFlow<RobotState> = delegate.robotState
 
     override fun connect(session: SessionCredentials, epoch: Long) {

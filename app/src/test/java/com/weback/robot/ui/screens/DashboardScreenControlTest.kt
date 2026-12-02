@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -11,6 +13,7 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
@@ -57,6 +60,30 @@ class DashboardScreenControlTest {
         val resumeEnabled: Boolean,
         val dockEnabled: Boolean
     )
+
+    @Test
+    fun cleaningTelemetryCardShowsBatteryAndNoNumericCleaningMetrics() {
+        composeTestRule.setContent {
+            TelemetryCard(
+                RobotUiState(mode = RobotMode.CLEAN, batteryPercentage = 73, isDocked = false)
+            )
+        }
+
+        val textProperty = SemanticsProperties.Text
+        val cardText = composeTestRule
+            .onAllNodes(SemanticsMatcher.keyIsDefined(textProperty), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .flatMap { node -> node.config[textProperty].map { it.text } }
+        val expected = listOf(
+            "Robot Telemetry",
+            "Battery", "73%",
+            "Status", "Undocked",
+            "Dustbin", "Clean",
+            "Mode", "CLEAN",
+            "Cleaning duration, area and progress are unavailable from the simulator."
+        )
+        assertEquals(expected.sorted(), cardText.sorted())
+    }
 
     @Test
     fun testButtonEnablementMatrixAndOfflineBadgeAcrossAllControlStates() {
@@ -143,6 +170,9 @@ class DashboardScreenControlTest {
             composeTestRule.onNodeWithTag("robot_mode_text")
                 .performScrollTo()
                 .assertTextContains(scenario.state.mode.name)
+
+            composeTestRule.onNodeWithText("Cleaning duration, area and progress are unavailable from the simulator.")
+                .performScrollTo().assertIsDisplayed()
 
             if (scenario.state.isFault || scenario.state.errorCode != 0) {
                 composeTestRule.onNodeWithTag("robot_error_text")

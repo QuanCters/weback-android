@@ -14,7 +14,16 @@
       "goal": "A truthful per-device inventory and capability registry shared by all product screens.",
       "evidence": "RE_BASELINE §3, §7; FCT-002, FCT-003; LOC-001 AC-510.1; U01/U11.",
       "path": "features/WB-001",
-      "requirement_count": 4
+      "requirement_count": 4,
+      "baseline_assessment": {
+        "classification": "LOCAL_APP_ONLY",
+        "scope": "Subtype family classification exists. Per-feature model, source and activation evidence still need an integrated registry.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/domain/device/DeviceCapabilityClassifier.kt",
+          "app/src/test/java/com/weback/robot/domain/DeviceCapabilityClassifierTest.kt"
+        ],
+        "catalog_workflows": []
+      }
     },
     {
       "id": "WB-002",
@@ -29,7 +38,17 @@
       "goal": "Preserve accepted live LAN reception; improve recoverability and visibility only where defects are reproduced.",
       "evidence": "LOC-001 AC-502/503/506/507/508; D1/R2/D2; U02/U11.",
       "path": "features/WB-002",
-      "requirement_count": 4
+      "requirement_count": 4,
+      "baseline_assessment": {
+        "classification": "LOCAL_READ_ONLY",
+        "scope": "Historical R2/D2 functional raster reception with manual consent. Reconnection remains manual. Intermittent disconnect and formal L05 proof remain open.",
+        "source_and_test_refs": [
+          "app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt",
+          "app/src/local/java/com/weback/robot/security/LocalLanTrustPolicy.kt",
+          "app/src/testLocal/java/com/weback/robot/app/local/LocalLifecycleTeardownTest.kt"
+        ],
+        "catalog_workflows": []
+      }
     },
     {
       "id": "WB-003",
@@ -46,7 +65,17 @@
       "path": "features/WB-003",
       "requirement_count": 4,
       "implementation_contract": "../../docs/engineering/REP-001",
-      "contract_id": "REP-001"
+      "contract_id": "REP-001",
+      "baseline_assessment": {
+        "classification": "LOCAL_APP_ONLY",
+        "scope": "Playing fixtures and pause controls exist. R3-FIND-02 reproduces clock-domain leakage and masked pause labels.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt",
+          "app/src/main/java/com/weback/robot/protocol/local/SyntheticReplayTelemetrySource.kt",
+          "app/src/test/java/com/weback/robot/ui/map/LocalMapTruthfulnessUiTest.kt"
+        ],
+        "catalog_workflows": []
+      }
     },
     {
       "id": "WB-004",
@@ -64,7 +93,17 @@
       "path": "features/WB-004",
       "requirement_count": 4,
       "implementation_contract": "../changes/OBS-001",
-      "contract_id": "OBS-001"
+      "contract_id": "OBS-001",
+      "baseline_assessment": {
+        "classification": "LOCAL_APP_ONLY",
+        "scope": "Bounded memory logger and typed events exist. Dedicated inspector, generation-safe export and explicit copy remain to implement.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/app/local/LocalDiagnosticLogger.kt",
+          "app/src/local/java/com/weback/robot/security/LocalDiagnosticSanitizer.kt",
+          "app/src/testLocal/java/com/weback/robot/security/LocalPrivacyRedactionTest.kt"
+        ],
+        "catalog_workflows": []
+      }
     },
     {
       "id": "WB-005",
@@ -83,7 +122,18 @@
       "path": "features/WB-005",
       "requirement_count": 4,
       "implementation_contract": "../../docs/engineering/UX-001",
-      "contract_id": "UX-001"
+      "contract_id": "UX-001",
+      "baseline_assessment": {
+        "classification": "LOCAL_APP_ONLY",
+        "scope": "Canvas and truthful viewer exist. Pinned Stop Live, accessible layout and gesture arbitration remain to validate.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/ui/map/MapCanvas.kt",
+          "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt",
+          "app/src/main/java/com/weback/robot/ui/map/MapViewModel.kt",
+          "app/src/test/java/com/weback/robot/ui/map/LocalReplayViewerTest.kt"
+        ],
+        "catalog_workflows": []
+      }
     },
     {
       "id": "WB-006",
@@ -98,7 +148,16 @@
       "goal": "Define a separate trusted identity binding for future physical commands.",
       "evidence": "U01/U11; AC-507.1/507.2; existing local unauthenticated TCP notice.",
       "path": "features/WB-006",
-      "requirement_count": 4
+      "requirement_count": 4,
+      "baseline_assessment": {
+        "classification": "UNKNOWN",
+        "scope": "Literal endpoint and consent bound read-only observation. Physical command identity and trust binding are unresolved.",
+        "source_and_test_refs": [
+          "app/src/local/java/com/weback/robot/security/LocalLanTrustPolicy.kt",
+          "app/src/main/java/com/weback/robot/domain/pilot/PilotAuthorizationGate.kt"
+        ],
+        "catalog_workflows": []
+      }
     },
     {
       "id": "WB-007",
@@ -113,7 +172,20 @@
       "goal": "Reuse existing pilot auth to support legitimate owner sign-in where backend permits.",
       "evidence": "FCT-003/004 auth requirements, UNK-AUTH-01..08; RE_BASELINE; current server availability unknown.",
       "path": "features/WB-007",
-      "requirement_count": 4
+      "requirement_count": 4,
+      "baseline_assessment": {
+        "classification": "CLOUD_REQUIRED",
+        "scope": "Pilot authorization and bounded sign-in exist. Product challenge/recovery and current live service acceptance require their own evidence.",
+        "source_and_test_refs": [
+          "app/src/cloudPilot/java/com/weback/robot/protocol/auth/OkHttpAuthGateway.kt",
+          "app/src/cloudPilot/java/com/weback/robot/security/KeystoreAeadTokenStore.kt",
+          "app/src/cloudPilot/java/com/weback/robot/app/session/SessionCoordinator.kt"
+        ],
+        "catalog_workflows": [
+          "WF-01",
+          "WF-02"
+        ]
+      }
     },
     {
       "id": "WB-008",
@@ -129,7 +201,19 @@
       "goal": "Show owned devices, selected device and model capabilities; manage only supported account operations.",
       "evidence": "FCT-003/004 inventory; RE_BASELINE §3, REG-01; UNK-INV-01.",
       "path": "features/WB-008",
-      "requirement_count": 4
+      "requirement_count": 4,
+      "baseline_assessment": {
+        "classification": "CLOUD_REQUIRED",
+        "scope": "Single scoped inventory operation in pilot. General selection and management contracts remain open.",
+        "source_and_test_refs": [
+          "app/src/cloudPilot/java/com/weback/robot/app/session/DeviceInventoryRepository.kt",
+          "app/src/cloudPilot/java/com/weback/robot/protocol/inventory/OkHttpDeviceInventoryGateway.kt",
+          "app/src/testCloudPilot/java/com/weback/robot/app/pilot/Fct004CInventoryValidationTest.kt"
+        ],
+        "catalog_workflows": [
+          "WF-12"
+        ]
+      }
     },
     {
       "id": "WB-009",
@@ -146,7 +230,19 @@
       "goal": "Provide approved cloud transport and reported-state mapping without conflating desired state with physical ACK.",
       "evidence": "FCT-002/003/004; RE_BASELINE REG-01 and model routing; server acceptance unresolved.",
       "path": "features/WB-009",
-      "requirement_count": 4
+      "requirement_count": 4,
+      "baseline_assessment": {
+        "classification": "CLOUD_REQUIRED",
+        "scope": "Transport code and isolated tests exist. FCT-004C live workflow permits zero WS connections. R8S shadow semantics remain conditional.",
+        "source_and_test_refs": [
+          "app/src/cloudPilot/java/com/weback/robot/protocol/ws/OkHttpWebSocketTransport.kt",
+          "app/src/cloudPilot/java/com/weback/robot/protocol/pilot/PilotReadOnlyTransportBoundary.kt",
+          "app/src/testCloudPilot/java/com/weback/robot/protocol/ws/WebSocketGenerationIsolationTest.kt"
+        ],
+        "catalog_workflows": [
+          "WF-03"
+        ]
+      }
     },
     {
       "id": "WB-010",
@@ -161,7 +257,19 @@
       "goal": "Show real battery, charge, operation, docking and fault status only from verified sources.",
       "evidence": "LF-011/U07; FCT-002 simulated RobotState; cloud pilot status semantics separate.",
       "path": "features/WB-010",
-      "requirement_count": 4
+      "requirement_count": 4,
+      "baseline_assessment": {
+        "classification": "SIMULATOR_ONLY",
+        "scope": "Simulator models battery/mode. No approved live R8S telemetry source. Freshness and source ownership are required.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/domain/model/RobotState.kt",
+          "app/src/main/java/com/weback/robot/protocol/SimulatorRobotTransport.kt",
+          "app/src/testCloudPilot/java/com/weback/robot/protocol/ws/TelemetryOwnershipTest.kt"
+        ],
+        "catalog_workflows": [
+          "WF-03"
+        ]
+      }
     },
     {
       "id": "WB-011",
@@ -176,7 +284,18 @@
       "goal": "Display actual cleaning metrics and distinguish elapsed app observation from device-reported metrics.",
       "evidence": "LF-011; original feature inventory to confirm; U07/U03.",
       "path": "features/WB-011",
-      "requirement_count": 3
+      "requirement_count": 3,
+      "baseline_assessment": {
+        "classification": "UNKNOWN",
+        "scope": "Area, duration and progress require session identity, units and validated readback. Raster dimensions do not supply area.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/domain/model/RobotState.kt",
+          "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt"
+        ],
+        "catalog_workflows": [
+          "WF-11"
+        ]
+      }
     },
     {
       "id": "WB-012",
@@ -193,7 +312,19 @@
       "goal": "Extend existing typed command architecture with explicit real/fixture boundaries and acknowledgement semantics.",
       "evidence": "FCT-002 REQ-CTRL-201..204; U08/U11; AC-510.1.",
       "path": "features/WB-012",
-      "requirement_count": 4
+      "requirement_count": 4,
+      "baseline_assessment": {
+        "classification": "SIMULATOR_ONLY",
+        "scope": "Existing simulated command lifecycle lacks verified physical admission, acknowledgement and outcome.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/domain/model/RobotCommand.kt",
+          "app/src/main/java/com/weback/robot/domain/control/RobotStateMachine.kt",
+          "app/src/main/java/com/weback/robot/domain/model/CommandExecutionState.kt"
+        ],
+        "catalog_workflows": [
+          "WF-03"
+        ]
+      }
     },
     {
       "id": "WB-013",
@@ -208,7 +339,19 @@
       "goal": "Support model-verified cleaning lifecycle with separately evidenced Stop semantics.",
       "evidence": "FCT-002 observed Clean/Pause/GoHome tokens for cloud; U08; LF-012.",
       "path": "features/WB-013",
-      "requirement_count": 4
+      "requirement_count": 4,
+      "baseline_assessment": {
+        "classification": "SIMULATOR_ONLY",
+        "scope": "Simulated clean, pause and resume exist. No physical stop contract. Local map Stop Live closes observation only.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/protocol/SimulatorRobotTransport.kt",
+          "app/src/main/java/com/weback/robot/domain/model/RobotCommand.kt",
+          "app/src/test/java/com/weback/robot/ui/screens/DashboardScreenControlTest.kt"
+        ],
+        "catalog_workflows": [
+          "WF-03"
+        ]
+      }
     },
     {
       "id": "WB-014",
@@ -223,7 +366,19 @@
       "goal": "Request supported docking and distinguish returning from confirmed dock/charge.",
       "evidence": "FCT-002 GoHome static evidence; U08; LF-012.",
       "path": "features/WB-014",
-      "requirement_count": 3
+      "requirement_count": 3,
+      "baseline_assessment": {
+        "classification": "SIMULATOR_ONLY",
+        "scope": "Dock command available to simulator. Physical return and arrival confirmation unresolved.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/domain/model/RobotCommand.kt",
+          "app/src/main/java/com/weback/robot/domain/control/RobotStateMachine.kt",
+          "app/src/test/java/com/weback/robot/domain/RobotStateMachineTest.kt"
+        ],
+        "catalog_workflows": [
+          "WF-03"
+        ]
+      }
     },
     {
       "id": "WB-015",
@@ -238,7 +393,16 @@
       "goal": "Allow an explicit supported locate action without interpreting it as map pose.",
       "evidence": "LF-012/U08; legacy feature catalog required.",
       "path": "features/WB-015",
-      "requirement_count": 3
+      "requirement_count": 3,
+      "baseline_assessment": {
+        "classification": "UNKNOWN",
+        "scope": "No evidenced R8S locate action or outcome. Local capability remains unavailable.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/domain/model/RobotCommand.kt",
+          "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt"
+        ],
+        "catalog_workflows": []
+      }
     },
     {
       "id": "WB-016",
@@ -253,7 +417,18 @@
       "goal": "Read and set supported suction levels with device-confirmed feedback.",
       "evidence": "Original mission wind_power; LF-011/013; U07/U08; exact model enum unknown.",
       "path": "features/WB-016",
-      "requirement_count": 3
+      "requirement_count": 3,
+      "baseline_assessment": {
+        "classification": "UNKNOWN",
+        "scope": "Legacy cloud power setting is model-dependent. No verified R8S parameter domain or readback.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/domain/model/RobotCommand.kt",
+          "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt"
+        ],
+        "catalog_workflows": [
+          "WF-04"
+        ]
+      }
     },
     {
       "id": "WB-017",
@@ -268,7 +443,18 @@
       "goal": "Control supported water flow while preventing inappropriate activation.",
       "evidence": "Original mission water_level 1/2/3 legacy proposal; U07/U08; LF-013.",
       "path": "features/WB-017",
-      "requirement_count": 3
+      "requirement_count": 3,
+      "baseline_assessment": {
+        "classification": "UNKNOWN",
+        "scope": "Water setting has no verified R8S parameter domain or confirmed mop state.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/domain/model/RobotCommand.kt",
+          "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt"
+        ],
+        "catalog_workflows": [
+          "WF-04"
+        ]
+      }
     },
     {
       "id": "WB-018",
@@ -283,7 +469,16 @@
       "goal": "Expose only supported automatic, spot, edge or other actual model modes.",
       "evidence": "Legacy feature inventory; U08/LF-013; exact Rapido R8S supported modes unknown.",
       "path": "features/WB-018",
-      "requirement_count": 3
+      "requirement_count": 3,
+      "baseline_assessment": {
+        "classification": "UNKNOWN",
+        "scope": "Simulator state enum does not establish selectable device modes or their wire identifiers.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/domain/model/RobotMode.kt",
+          "app/src/main/java/com/weback/robot/domain/model/RobotCommand.kt"
+        ],
+        "catalog_workflows": []
+      }
     },
     {
       "id": "WB-019",
@@ -298,7 +493,20 @@
       "goal": "Resolve scale, origin, orientation and grayscale semantics while retaining truthful raw raster.",
       "evidence": "LOC-001 U03/U06; AC-503.2; E-002; metadata bytes 12..27 opaque.",
       "path": "features/WB-019",
-      "requirement_count": 4
+      "requirement_count": 4,
+      "baseline_assessment": {
+        "classification": "UNKNOWN",
+        "scope": "Validated grayscale pixels in raster coordinates. U03/U06 physical scale, orientation and occupancy classes unresolved.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt",
+          "app/src/main/java/com/weback/robot/domain/map/RasterSnapshot.kt",
+          "app/src/test/java/com/weback/robot/protocol/local/codec/HoslamRawRasterDecoderTest.kt"
+        ],
+        "catalog_workflows": [
+          "WF-05",
+          "WF-06"
+        ]
+      }
     },
     {
       "id": "WB-020",
@@ -313,7 +521,18 @@
       "goal": "Display a validated route aligned with map coordinates.",
       "evidence": "LOC-001 U04; AC-504.1/504.2; hosltraj slot layout only.",
       "path": "features/WB-020",
-      "requirement_count": 3
+      "requirement_count": 3,
+      "baseline_assessment": {
+        "classification": "UNKNOWN",
+        "scope": "Opaque trajectory records counted. Ordering, encoding and transform need independent evidence.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/domain/map/HoslamFrame.kt",
+          "app/src/test/java/com/weback/robot/protocol/local/codec/HoslamAuxAndTrajectoryTest.kt"
+        ],
+        "catalog_workflows": [
+          "WF-05"
+        ]
+      }
     },
     {
       "id": "WB-021",
@@ -329,7 +548,18 @@
       "goal": "Render actual robot pose/heading only from independently supported semantics.",
       "evidence": "LOC-001 U03/U04/U05; hoslcac body is opaque four bytes.",
       "path": "features/WB-021",
-      "requirement_count": 3
+      "requirement_count": 3,
+      "baseline_assessment": {
+        "classification": "UNKNOWN",
+        "scope": "Opaque AUX and metadata retained under existing bounds. No verified pose or heading.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/domain/map/HoslamFrame.kt",
+          "app/src/main/java/com/weback/robot/ui/map/MapCanvas.kt"
+        ],
+        "catalog_workflows": [
+          "WF-05"
+        ]
+      }
     },
     {
       "id": "WB-022",
@@ -344,7 +574,18 @@
       "goal": "Support legacy cloud maps as a distinct source when approved and available.",
       "evidence": "RE_BASELINE REG-04 ZLIB cloud path; LOC-001 AC-503.2 forbids ZLIB on local HOSLAM; FCT-005 original roadmap.",
       "path": "features/WB-022",
-      "requirement_count": 3
+      "requirement_count": 3,
+      "baseline_assessment": {
+        "classification": "CLOUD_REQUIRED",
+        "scope": "Cloud ZLIB is a distinct static format. No selected-device bounded cloud-map pipeline evidenced at baseline.",
+        "source_and_test_refs": [
+          "app/src/cloudPilot/java/com/weback/robot/protocol/ws/OkHttpWebSocketTransport.kt",
+          "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt"
+        ],
+        "catalog_workflows": [
+          "WF-05"
+        ]
+      }
     },
     {
       "id": "WB-023",
@@ -360,7 +601,18 @@
       "goal": "Provide explicit local map browsing and supported robot map operations without default map persistence.",
       "evidence": "Original mission long-term map management; LOC-001 privacy; model-specific map IDs unknown.",
       "path": "features/WB-023",
-      "requirement_count": 3
+      "requirement_count": 3,
+      "baseline_assessment": {
+        "classification": "UNKNOWN",
+        "scope": "Ephemeral map retained in process. No approved snapshot storage policy or R8S map revision and management contract.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/domain/map/RasterSnapshot.kt",
+          "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt"
+        ],
+        "catalog_workflows": [
+          "WF-11"
+        ]
+      }
     },
     {
       "id": "WB-024",
@@ -376,7 +628,18 @@
       "goal": "Allow user selection of confirmed device rooms and supported room-clean request.",
       "evidence": "LF-013/U03/U06/U08; original mission room partitioning future scope.",
       "path": "features/WB-024",
-      "requirement_count": 3
+      "requirement_count": 3,
+      "baseline_assessment": {
+        "classification": "UNKNOWN",
+        "scope": "Room identities and segmentation unverified. Room selection, revision fencing and dispatch are gated.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt",
+          "app/src/main/java/com/weback/robot/protocol/local/codec/HoslamFrameDecoder.kt"
+        ],
+        "catalog_workflows": [
+          "WF-07"
+        ]
+      }
     },
     {
       "id": "WB-025",
@@ -392,7 +655,19 @@
       "goal": "Create valid user-selected regions/points and issue supported confirmed requests.",
       "evidence": "LF-013; U03/U08; original mission zone/spot future scope.",
       "path": "features/WB-025",
-      "requirement_count": 3
+      "requirement_count": 3,
+      "baseline_assessment": {
+        "classification": "UNKNOWN",
+        "scope": "Viewport input is local. Real zone geometry and command routing require U03/U08 closure.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/ui/map/MapCanvas.kt",
+          "app/src/main/java/com/weback/robot/domain/model/RobotCommand.kt"
+        ],
+        "catalog_workflows": [
+          "WF-06",
+          "WF-07"
+        ]
+      }
     },
     {
       "id": "WB-026",
@@ -408,7 +683,18 @@
       "goal": "Edit supported boundaries without misrepresenting them as enforced safety barriers.",
       "evidence": "LF-013/U03/U08; original mission virtual forbidden walls future scope.",
       "path": "features/WB-026",
-      "requirement_count": 3
+      "requirement_count": 3,
+      "baseline_assessment": {
+        "classification": "UNKNOWN",
+        "scope": "No calibrated barriers or verified device persistence/readback. Physical enforcement unresolved.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/ui/map/MapCanvas.kt",
+          "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt"
+        ],
+        "catalog_workflows": [
+          "WF-06"
+        ]
+      }
     },
     {
       "id": "WB-027",
@@ -423,7 +709,18 @@
       "goal": "Manage actual device/cloud schedules with explicit time semantics and confirmation.",
       "evidence": "RE_BASELINE REG-01 REST countdown desired wrapper; FCT-007 roadmap; LF-013.",
       "path": "features/WB-027",
-      "requirement_count": 4
+      "requirement_count": 4,
+      "baseline_assessment": {
+        "classification": "UNKNOWN",
+        "scope": "Legacy cloud timer and recurring schedules need distinct contracts. No evidence of local robot schedules.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/domain/model/RobotCommand.kt",
+          "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt"
+        ],
+        "catalog_workflows": [
+          "WF-10"
+        ]
+      }
     },
     {
       "id": "WB-028",
@@ -439,7 +736,18 @@
       "goal": "Show actual cleaning runs and metrics, with privacy-aware data retention.",
       "evidence": "FCT-007 original roadmap; legacy feature catalog; LF-013.",
       "path": "features/WB-028",
-      "requirement_count": 3
+      "requirement_count": 3,
+      "baseline_assessment": {
+        "classification": "UNKNOWN",
+        "scope": "Live raster/session diagnostics are not cleaning history. Durable, device-scoped history and units unresolved.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt",
+          "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt"
+        ],
+        "catalog_workflows": [
+          "WF-11"
+        ]
+      }
     },
     {
       "id": "WB-029",
@@ -454,7 +762,16 @@
       "goal": "Show supported consumable counters and user-confirmed maintenance actions.",
       "evidence": "Original feature inventory required; U07/U08; no verified consumable fields yet.",
       "path": "features/WB-029",
-      "requirement_count": 3
+      "requirement_count": 3,
+      "baseline_assessment": {
+        "classification": "UNKNOWN",
+        "scope": "Consumable units, remaining-life source and reset semantics unconfirmed.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt",
+          "app/src/main/java/com/weback/robot/domain/device/DeviceCapabilityClassifier.kt"
+        ],
+        "catalog_workflows": []
+      }
     },
     {
       "id": "WB-030",
@@ -470,7 +787,18 @@
       "goal": "Show model, firmware, capabilities and documented settings safely.",
       "evidence": "U01/U07/U08; original legacy model catalog and FCT-003 inventory.",
       "path": "features/WB-030",
-      "requirement_count": 3
+      "requirement_count": 3,
+      "baseline_assessment": {
+        "classification": "UNKNOWN",
+        "scope": "Subtype classification and limited inventory exist. Exact board, firmware and setting readback remain open.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/domain/device/DeviceCapabilityClassifier.kt",
+          "app/src/cloudPilot/java/com/weback/robot/app/session/DeviceInventoryRepository.kt"
+        ],
+        "catalog_workflows": [
+          "WF-13"
+        ]
+      }
     },
     {
       "id": "WB-031",
@@ -486,7 +814,19 @@
       "goal": "Provide secure supported onboarding for an owner-controlled robot, not speculative legacy provisioning.",
       "evidence": "RE_BASELINE REG-02/03; original FCT-008 roadmap; BLE 86-character legacy slicing not byte-safe.",
       "path": "features/WB-031",
-      "requirement_count": 4
+      "requirement_count": 4,
+      "baseline_assessment": {
+        "classification": "UNKNOWN",
+        "scope": "No approved active provisioning adapter. Static BLE/SoftAP observations require secure credential handling and model binding.",
+        "source_and_test_refs": [
+          "app/src/local/java/com/weback/robot/security/LocalLanTrustPolicy.kt",
+          "app/src/testLocal/java/com/weback/robot/core/LocalBuildSeparationTest.kt"
+        ],
+        "catalog_workflows": [
+          "WF-08",
+          "WF-09"
+        ]
+      }
     },
     {
       "id": "WB-032",
@@ -502,7 +842,16 @@
       "goal": "Make local-first behavior explicit and determine offline support feature by feature.",
       "evidence": "LOC-001 U10/LF-014/AC-510.3; L06 deferred; local MAP reception while WAN available only.",
       "path": "features/WB-032",
-      "requirement_count": 4
+      "requirement_count": 4,
+      "baseline_assessment": {
+        "classification": "UNKNOWN",
+        "scope": "LAN receive-only works on historical APK. HIL-06 WAN isolation and restoration are outstanding.",
+        "source_and_test_refs": [
+          "app/src/local/java/com/weback/robot/protocol/local/ReceiveOnlyTcpSource.kt",
+          "app/src/testCloudPilot/java/com/weback/robot/app/local/LocalAppContainerNonFallbackTest.kt"
+        ],
+        "catalog_workflows": []
+      }
     },
     {
       "id": "WB-033",
@@ -518,7 +867,19 @@
       "goal": "Integrate coherent product navigation with truthful feature states and minimal friction.",
       "evidence": "README, FCT-002 dashboard, LOC-001, UX/OBS proposals.",
       "path": "features/WB-033",
-      "requirement_count": 4
+      "requirement_count": 4,
+      "baseline_assessment": {
+        "classification": "LOCAL_APP_ONLY",
+        "scope": "Simulator, pilot and local map entry surfaces exist. Full product navigation depends on inventory, safety and map-first integration.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/MainActivity.kt",
+          "app/src/main/java/com/weback/robot/ui/screens/DashboardScreen.kt",
+          "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt"
+        ],
+        "catalog_workflows": [
+          "WF-01"
+        ]
+      }
     },
     {
       "id": "WB-034",
@@ -534,7 +895,18 @@
       "goal": "Document feasibility of future local agent or firmware compatibility without modifying robot.",
       "evidence": "U01/U09/LF-015; RE_BASELINE out-of-scope MCU/SLAM firmware.",
       "path": "features/WB-034",
-      "requirement_count": 3
+      "requirement_count": 3,
+      "baseline_assessment": {
+        "classification": "UNKNOWN",
+        "scope": "Firmware/alternative agent assessment only. No model-specific board/ABI or verified recovery evidence.",
+        "source_and_test_refs": [
+          "app/src/main/java/com/weback/robot/domain/device/DeviceCapabilityClassifier.kt",
+          "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt"
+        ],
+        "catalog_workflows": [
+          "WF-13"
+        ]
+      }
     },
     {
       "id": "WB-035",
@@ -549,7 +921,353 @@
       "goal": "Produce a usable candidate and later close deferred assurance before release.",
       "evidence": "Constitution C-006/C-012/C-013; AC-510.2/510.3; R2/R3/D2; existing policies.",
       "path": "features/WB-035",
-      "requirement_count": 4
+      "requirement_count": 4,
+      "baseline_assessment": {
+        "classification": "LOCAL_APP_ONLY",
+        "scope": "Historical variant regression exists. Exact product candidate, integrated suites and final assurance are outstanding.",
+        "source_and_test_refs": [
+          "app/src/testLocal/java/com/weback/robot/core/LocalBuildSeparationTest.kt",
+          "app/src/testLocal/java/com/weback/robot/app/local/LocalBackpressureBoundsTest.kt"
+        ],
+        "catalog_workflows": []
+      }
+    }
+  ],
+  "inventory_sources": {
+    "feature_inventory.json": "18c4d373d0354fc31cc481a82f2038abb5d0565152bebbbb48ddc28b36317a3a",
+    "04_FEATURE_CATALOG.md": "c5600a8446bb9148310b8242dfef1724dc466498a9190805e579c632095f3a70",
+    "protocols.json": "760d1bf1090ba9d7047986454c82040f4778c02edb9634008e8f6886499d7919",
+    "02_PROTOCOL_REGISTRY.md": "79987792458d9929c98412bdf2c48dc8803c90d11c1d35747a03829854d4a555",
+    "03_DATA_MODEL_CATALOG.md": "4899dc0a3f76daeee15873f71211881d9b82b964884197d3a03bd01e2398202d",
+    "05_STATE_MACHINES.md": "9606b13fc82f4dea00aeedd7e9c498697042278ed69e77ba4d75012520530fa0"
+  },
+  "inventory_scope": "Classifications describe the baseline software path or explicitly unknown R8S capability. A cloud prerequisite is not a service acceptance result. Out-of-product activities are not evidence that R8S firmware lacks a capability.",
+  "legacy_workflows": {
+    "WF-01": {
+      "related_features": [
+        "WB-007",
+        "WB-033"
+      ],
+      "disposition": "family-level static evidence; no grant of R8S activation"
+    },
+    "WF-02": {
+      "related_features": [
+        "WB-007"
+      ],
+      "disposition": "family-level static evidence; no grant of R8S activation"
+    },
+    "WF-03": {
+      "related_features": [
+        "WB-009",
+        "WB-010",
+        "WB-012",
+        "WB-013",
+        "WB-014"
+      ],
+      "disposition": "family-level static evidence; no grant of R8S activation"
+    },
+    "WF-04": {
+      "related_features": [
+        "WB-016",
+        "WB-017"
+      ],
+      "disposition": "family-level static evidence; no grant of R8S activation"
+    },
+    "WF-05": {
+      "related_features": [
+        "WB-019",
+        "WB-020",
+        "WB-021",
+        "WB-022"
+      ],
+      "disposition": "family-level static evidence; no grant of R8S activation"
+    },
+    "WF-06": {
+      "related_features": [
+        "WB-019",
+        "WB-025",
+        "WB-026"
+      ],
+      "disposition": "family-level static evidence; no grant of R8S activation"
+    },
+    "WF-07": {
+      "related_features": [
+        "WB-024",
+        "WB-025"
+      ],
+      "disposition": "family-level static evidence; no grant of R8S activation"
+    },
+    "WF-08": {
+      "related_features": [
+        "WB-031"
+      ],
+      "disposition": "family-level static evidence; no grant of R8S activation"
+    },
+    "WF-09": {
+      "related_features": [
+        "WB-031"
+      ],
+      "disposition": "family-level static evidence; no grant of R8S activation"
+    },
+    "WF-10": {
+      "related_features": [
+        "WB-027"
+      ],
+      "disposition": "family-level static evidence; no grant of R8S activation"
+    },
+    "WF-11": {
+      "related_features": [
+        "WB-011",
+        "WB-023",
+        "WB-028"
+      ],
+      "disposition": "family-level static evidence; no grant of R8S activation"
+    },
+    "WF-12": {
+      "related_features": [
+        "WB-008"
+      ],
+      "disposition": "family-level static evidence; no grant of R8S activation"
+    },
+    "WF-13": {
+      "related_features": [
+        "WB-030",
+        "WB-034"
+      ],
+      "disposition": "read-only research; OTA installation excluded"
+    },
+    "WF-14": {
+      "related_features": [],
+      "disposition": "excluded camera/audio"
+    }
+  },
+  "protocol_sources": {
+    "PROT-WS-01": "Static cloud gateway. Product WB-009, no live pilot writer.",
+    "PROT-SHADOW-01": "Static flat realtime vs REST desired wrapper. WB-009/012/027, no LAN mapping.",
+    "PROT-REST-01": "Scoped cloud auth/inventory; schedule/history contracts conditional.",
+    "PROT-LEGACY-01": "Legacy API observations only; no automatic fallback.",
+    "PROT-XMPP-01": "Other model families; no fallback from WS.",
+    "PROT-BLE-01": "Static provisioning evidence; WB-031 needs a secure model-specific contract.",
+    "PROT-SOFTAP-01": "Static provisioning evidence; WB-031 excludes unapproved credential transfer.",
+    "PROT-SMARTCONFIG-01": "Legacy alternate provisioning path; outside the BLE/SoftAP scope. R8S applicability unknown.",
+    "PROT-MAP-01": "Legacy cloud ZLIB; local HOSLAM is a separate verified read-only path."
+  },
+  "protocol_source_note": "The narrative registry additionally describes PROT-TUTK-01 (excluded camera/audio). Preserve the different machine and narrative registries.",
+  "legacy_activity_groups": {
+    "account_auth_and_sharing": {
+      "count": 17,
+      "disposition": "WB-007/008 cover login/recovery and bounded device management. Family/social, chat, account deletion and login history are separate vendor account surfaces outside the R8S batch.",
+      "activity_names": [
+        "com.yugong.Backome.activity.AccountDetailActivity",
+        "com.yugong.Backome.activity.DeleteAccountActivity",
+        "com.yugong.Backome.activity.ProtocolReadActivity",
+        "com.yugong.Backome.activity.contacts.ContactsAddActivity",
+        "com.yugong.Backome.activity.contacts.FamilyNoteActivity",
+        "com.yugong.Backome.activity.contacts.InfoDetailActivity",
+        "com.yugong.Backome.activity.contacts.NewFamilyActivity",
+        "com.yugong.Backome.activity.contacts.PhoneAddActivity",
+        "com.yugong.Backome.activity.contacts.SearchContactsActivity",
+        "com.yugong.Backome.activity.login.CanNotGetVerifyActivity",
+        "com.yugong.Backome.activity.login.ForgetPasswordActivity",
+        "com.yugong.Backome.activity.login.LoginActivity",
+        "com.yugong.Backome.activity.login.LoginRecordActivity",
+        "com.yugong.Backome.activity.login.SearchPlaceActivity",
+        "com.yugong.Backome.activity.login.SelectPlaceActivity",
+        "com.yugong.Backome.activity.simple.ShareDeviceActivity",
+        "com.yugong.Backome.xmpp.chat.ChatActivity"
+      ]
+    },
+    "device_provisioning_and_pairing": {
+      "count": 28,
+      "disposition": "WB-031 covers secure BLE and SoftAP only. Legacy barcode/QR, alternate SmartConfig and other-device flows require distinct evidence and product scope.",
+      "activity_names": [
+        "com.yugong.Backome.activity.WifiConfigActivity",
+        "com.yugong.Backome.activity.config.ConfigActivity",
+        "com.yugong.Backome.activity.config.ConfigFailActivity",
+        "com.yugong.Backome.activity.config.ConfigSuccessActivity",
+        "com.yugong.Backome.activity.deploy.ActivateRobotActivity",
+        "com.yugong.Backome.activity.deploy.BarcodeActivity",
+        "com.yugong.Backome.activity.deploy.BarcodeScan2Activity",
+        "com.yugong.Backome.activity.deploy.BarcodeScanActivity",
+        "com.yugong.Backome.activity.deploy.BarcodeSelectActivity",
+        "com.yugong.Backome.activity.deploy.BarcodeWriteActivity",
+        "com.yugong.Backome.activity.deploy.BootActivity",
+        "com.yugong.Backome.activity.deploy.DeployActivity",
+        "com.yugong.Backome.activity.deploy.DeployAdminActivity",
+        "com.yugong.Backome.activity.deploy.DeployInstructActivity",
+        "com.yugong.Backome.activity.deploy.DeployNewActivity",
+        "com.yugong.Backome.activity.deploy.DeployOverActivity",
+        "com.yugong.Backome.activity.deploy.DeploySelectWifiActivity",
+        "com.yugong.Backome.activity.deploy.DeploySimpleBeginActivity",
+        "com.yugong.Backome.activity.deploy.DeploySimpleConnActivity",
+        "com.yugong.Backome.activity.deploy.DeploySimpleEnd2Activity",
+        "com.yugong.Backome.activity.deploy.DeploySimpleEndActivity",
+        "com.yugong.Backome.activity.deploy.DeployWifiActivity",
+        "com.yugong.Backome.activity.deploy.DeployWriteWifiActivity",
+        "com.yugong.Backome.activity.deploy.HtmlDeployNewActivity",
+        "com.yugong.Backome.activity.newversion3.AddNewDevicesActivity",
+        "com.yugong.Backome.activity.newversion3.SmarkAndApDeployActivity",
+        "com.yugong.Backome.activity.robot.RobotAddDeviceActivity",
+        "com.yugong.Backome.jsinterface.DiscoveryDetailActivity"
+      ]
+    },
+    "legacy_and_unreferenced": {
+      "count": 5,
+      "disposition": "Legacy stubs; no target parity requirement.",
+      "activity_names": [
+        "com.yugong.Backome.activity.deploy.DeploySimpleEndOld2Activity",
+        "com.yugong.Backome.activity.deploy.DeploySimpleEndOldActivity",
+        "com.yugong.Backome.activity.deploy.OldUseActivity",
+        "com.yugong.Backome.activity.zcopy.RobotAddDevice3Activity",
+        "com.yugong.Backome.activity.zcopy.RobotDelFamilyActivity"
+      ]
+    },
+    "multimedia_and_video": {
+      "count": 8,
+      "disposition": "Camera/audio and proprietary multimedia excluded.",
+      "activity_names": [
+        "com.yugong.Backome.activity.VoiceActivity",
+        "com.yugong.Backome.activity.simple.chatVideo.ChatVideoX5Activity",
+        "com.yugong.Backome.activity.simple.chatVideo.ChatVideoX5C2Activity",
+        "com.yugong.Backome.activity.simple.chatVideo.live.LiveViewActy",
+        "com.yugong.Backome.rtc.ChatAudioActivity",
+        "com.yugong.Backome.rtc.ChatMapActivity",
+        "com.yugong.Backome.rtc.ChatVideoActivity",
+        "com.yugong.Backome.rtc.RobotVideoChatActivity"
+      ]
+    },
+    "peripheral_smart_devices": {
+      "count": 25,
+      "disposition": "Non-robot peripherals excluded.",
+      "activity_names": [
+        "com.yugong.Backome.activity.robot.DoorLockAddFamilyActivity",
+        "com.yugong.Backome.activity.robot.DoorLockHandActivity",
+        "com.yugong.Backome.activity.robot.DoorLockNikeActivity",
+        "com.yugong.Backome.activity.robot.DoorLockRelationActivity",
+        "com.yugong.Backome.activity.simple.EsSwitchActivity",
+        "com.yugong.Backome.activity.simple.FiveChannelLampActivity",
+        "com.yugong.Backome.activity.simple.LampRobotActivity",
+        "com.yugong.Backome.activity.simple.STBoxActivity",
+        "com.yugong.Backome.activity.simple.WallSwitchActivity",
+        "com.yugong.Backome.activity.simple.air.AirCleanerActivity",
+        "com.yugong.Backome.activity.simple.air.HumidifierActivity",
+        "com.yugong.Backome.activity.simple.gyro.TctAddActivity",
+        "com.yugong.Backome.activity.simple.gyro.TctCopyActivity",
+        "com.yugong.Backome.activity.simple.gyro.TctEditActivity",
+        "com.yugong.Backome.activity.simple.gyro.TctSettingActivity",
+        "com.yugong.Backome.activity.simple.gyro.TctSysSettingActivity",
+        "com.yugong.Backome.activity.simple.gyro.TctTimingActivity",
+        "com.yugong.Backome.activity.simple.gyro.TemperaCtrlModelActivity",
+        "com.yugong.Backome.activity.simple.gyro.TemperaRobotActivity",
+        "com.yugong.Backome.activity.simple.gyro.ThermostatActivity",
+        "com.yugong.Backome.activity.simple.hanger.ClothesHangerActivity",
+        "com.yugong.Backome.activity.socket.EmptyBespokeActivity",
+        "com.yugong.Backome.activity.socket.PowerStatisticActivity",
+        "com.yugong.Backome.activity.socket.SetPowerPriceActivity",
+        "com.yugong.Backome.activity.socket.SocketMainActivity"
+      ]
+    },
+    "robot_navigation_and_control": {
+      "count": 28,
+      "disposition": "WB-001/005/010–026/033 cover the dashboard, controls and maps. Other model-specific dashboards do not establish R8S support. Manual steering and partition mutations are separate proposed deltas.",
+      "activity_names": [
+        "com.yugong.Backome.activity.MainActivity",
+        "com.yugong.Backome.activity.SplashActivity",
+        "com.yugong.Backome.activity.WelcomeActivity",
+        "com.yugong.Backome.activity.bv.SelectCleanActivity",
+        "com.yugong.Backome.activity.simple.BvPartEditActivity",
+        "com.yugong.Backome.activity.simple.ECRobotActivity",
+        "com.yugong.Backome.activity.simple.FlowMapActivity",
+        "com.yugong.Backome.activity.simple.GyroH320Activity",
+        "com.yugong.Backome.activity.simple.GyroM178Activity",
+        "com.yugong.Backome.activity.simple.LaserBvActivity",
+        "com.yugong.Backome.activity.simple.LaserVisualActivity",
+        "com.yugong.Backome.activity.simple.ManualDirectionActivity",
+        "com.yugong.Backome.activity.simple.MapManagementActivity",
+        "com.yugong.Backome.activity.simple.MapSettingActivity",
+        "com.yugong.Backome.activity.simple.PBRobotActivity",
+        "com.yugong.Backome.activity.simple.PartEditActivity",
+        "com.yugong.Backome.activity.simple.RobotFunctionActivity",
+        "com.yugong.Backome.activity.simple.SRelationHandActivity",
+        "com.yugong.Backome.activity.simple.SRobotCtrlActivity",
+        "com.yugong.Backome.activity.simple.TabVisualActivity",
+        "com.yugong.Backome.activity.simple.gyro.TabQT360wActivity",
+        "com.yugong.Backome.activity.simple.ywvisual.BlVisualActivity",
+        "com.yugong.Backome.activity.simple.ywvisual.DirectionCtrlActivity",
+        "com.yugong.Backome.activity.simple.ywvisual.HistoricalMapActivity",
+        "com.yugong.Backome.activity.simple.ywvisual.K186VisualActivity",
+        "com.yugong.Backome.activity.simple.ywvisual.PsncVisualActivity",
+        "com.yugong.Backome.activity.simple.ywvisual.X6VisualActivity",
+        "com.yugong.Backome.activity.simple.ywvisual.YwVisualActivity"
+      ]
+    },
+    "settings_scheduling_and_history": {
+      "count": 33,
+      "disposition": "WB-008/023/027–030/034 cover device management, schedules, history and conditional settings. Area-unit UI is a separate proposed delta. Generic vendor notices, support, legal, web and feedback flows are outside batch scope.",
+      "activity_names": [
+        "com.yugong.Backome.activity.HtmlPageActivity",
+        "com.yugong.Backome.activity.NotificationActivity",
+        "com.yugong.Backome.activity.mine.AboutActivity",
+        "com.yugong.Backome.activity.mine.DeviceOfflineActivity",
+        "com.yugong.Backome.activity.mine.EditNameActivity",
+        "com.yugong.Backome.activity.mine.FindReasonActivity",
+        "com.yugong.Backome.activity.mine.IdeaSubmitActivity",
+        "com.yugong.Backome.activity.mine.NotifyActivity",
+        "com.yugong.Backome.activity.mine.ProtocolActivity",
+        "com.yugong.Backome.activity.mine.SettingActivity",
+        "com.yugong.Backome.activity.mine.ThreeActivity",
+        "com.yugong.Backome.activity.mine.WebViewActivity",
+        "com.yugong.Backome.activity.mine.XmlActivity",
+        "com.yugong.Backome.activity.record.MapDetailActivity",
+        "com.yugong.Backome.activity.record.RecordDetailActivity",
+        "com.yugong.Backome.activity.robot.DeviceBespokeActivity",
+        "com.yugong.Backome.activity.robot.DeviceBespokeAddActivity",
+        "com.yugong.Backome.activity.robot.DeviceBespokeColorActivity",
+        "com.yugong.Backome.activity.robot.RobotDetailActivity",
+        "com.yugong.Backome.activity.robot.RobotNoteActivity",
+        "com.yugong.Backome.activity.robot.RobotVersionActivity",
+        "com.yugong.Backome.activity.robot.RobotVersionStateActivity",
+        "com.yugong.Backome.activity.robot.SwitchBespokeAddActivity",
+        "com.yugong.Backome.activity.simple.AreaUnitActivity",
+        "com.yugong.Backome.activity.simple.DeviceInfoActivity",
+        "com.yugong.Backome.activity.simple.NetworkInfoActivity",
+        "com.yugong.Backome.activity.simple.ResetFilterActivity",
+        "com.yugong.Backome.activity.simple.SRobotDetailActivity",
+        "com.yugong.Backome.activity.simple.SRobotNoteActivity",
+        "com.yugong.Backome.activity.simple.SRobotVersionActivity",
+        "com.yugong.Backome.activity.simple.SRobotVersionStateActivity",
+        "com.yugong.Backome.activity.simple.ServiceHotlineActivity",
+        "com.yugong.Backome.activity.simple.management.MapManagementEditActivity"
+      ]
+    },
+    "third_party_sdk_wrappers": {
+      "count": 6,
+      "disposition": "SDK wrappers excluded.",
+      "activity_names": [
+        "com.google.android.gms.ads.AdActivity",
+        "com.google.android.gms.ads.NotificationHandlerActivity",
+        "com.google.android.gms.ads.OutOfContextTestingActivity",
+        "com.google.android.gms.common.api.GoogleApiActivity",
+        "com.journeyapps.barcodescanner.CaptureActivity",
+        "com.yanzhenjie.permission.PermissionActivity"
+      ]
+    }
+  },
+  "pending_scope_proposals": [
+    {
+      "id": "WB-036",
+      "path": "proposals/WB-036",
+      "status": "PROPOSED_OUTSIDE_APPROVED_BATCH"
+    },
+    {
+      "id": "WB-037",
+      "path": "proposals/WB-037",
+      "status": "PROPOSED_OUTSIDE_APPROVED_BATCH"
+    },
+    {
+      "id": "WB-038",
+      "path": "proposals/WB-038",
+      "status": "PROPOSED_OUTSIDE_APPROVED_BATCH"
     }
   ]
 }

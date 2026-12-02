@@ -282,6 +282,9 @@ def main():
         res = execute_check(check)
         print(f"{res.status} ({res.duration_seconds:.2f}s, code: {res.exit_code})")
         results.append(res)
+        if res.cleanup_failed:
+            print(f"Error: EXECUTOR_HALTED_CLEANUP_FAILED:{check.id}", file=sys.stderr)
+            break
 
     finished_at = datetime.datetime.now(datetime.timezone.utc).isoformat()
 
@@ -330,7 +333,12 @@ def main():
 
     # Determine exit code
     has_error = any(r.status == "ERROR" for r in results if r.id in required_ids)
-    has_fail = any(r.status in ("FAIL", "TIMEOUT") or r.exit_code != 0 for r in results if r.id in required_ids)
+    missing_required = bool(required_ids - {r.id for r in results})
+    has_fail = (
+        any(r.cleanup_failed for r in results)
+        or missing_required
+        or any(r.status in ("FAIL", "TIMEOUT") or r.exit_code != 0 for r in results if r.id in required_ids)
+    )
 
     if has_error:
         print("Verdict: ERROR", file=sys.stderr)

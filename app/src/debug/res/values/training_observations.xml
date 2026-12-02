@@ -1,0 +1,10 @@
+<resources>
+    <string name="training_observations">Simulator map observations</string>
+    <string name="close_training_observations">Close simulator map observations</string>
+    <string name="training_map_identity">Training map %1$s</string>
+    <string name="training_route_points">Current route: %1$d points</string>
+    <string name="training_pose_unavailable">Pose unavailable</string>
+    <string name="training_receive_trajectory">Receive training trajectory</string>
+    <string name="training_receive_pose">Receive training pose</string>
+    <string name="training_switch_observation_map">Switch training map</string>
+</resources>

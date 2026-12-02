@@ -13,6 +13,7 @@ import com.weback.robot.BuildConfig
 import com.weback.robot.MainActivity
 import com.weback.robot.R
 import com.weback.robot.WeBackApplication
+import com.weback.robot.protocol.SimulatorRobotTransport
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -26,6 +27,21 @@ class LocalBuildSeparationTest {
 
     @get:Rule
     val composeRule = createEmptyComposeRule()
+
+    @Test fun settingsAbsentOnNormalLocalLaunchAndRecreation() {
+        val app = ApplicationProvider.getApplicationContext<WeBackApplication>()
+        val sim = app.container.robotTransport as SimulatorRobotTransport
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            for (launch in 0..1) {
+                if (launch == 1) scenario.recreate()
+                composeRule.onNodeWithTag("simulator_badge").assertIsDisplayed()
+                for (tag in listOf("settings_SUCTION_4", "settings_SUCTION_apply", "settings_MODE_31", "settings_MODE_apply")) {
+                    composeRule.onNodeWithTag(tag).assertDoesNotExist()
+                }
+                assertNull(sim.settingFeedback.value.request)
+            }
+        }
+    }
 
     @Test
     fun testLocalVariantIdentityManifestPermissionsAndCompositionRoot() {

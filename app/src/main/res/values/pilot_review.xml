@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pilot_review_cleanup_pending">Live session cleanup is in progress or incomplete. Mock switching and new activation are blocked until resolved.</string>
+    <string name="pilot_review_title">Live Pilot Authorization Review (Externally Provisioned Record)</string>
+    <string name="pilot_review_missing">No externally provisioned authorization record found.</string>
+    <string name="pilot_review_invalid">Provisioned Record Invalid: %1$s</string>
+    <string name="pilot_review_approvers">Approvers: PO=%1$s, Lead=%2$s</string>
+    <string name="pilot_review_external_ref">External Ref: %1$s (%2$s)</string>
+    <string name="pilot_review_candidate_commit">Candidate Commit: %1$s</string>
+    <string name="pilot_review_apk_digest">Approved APK SHA-256: %1$s...</string>
+    <string name="pilot_review_apk_verification">Installed APK Verification: %1$s</string>
+    <string name="pilot_review_app_identity">App Identity: %1$s v%2$s (%3$s)</string>
+    <string name="pilot_review_account_scope">Account Scope: %1$s (%2$s)</string>
+    <string name="pilot_review_target_scope">Target Scope: %1$s (%2$s)</string>
+    <string name="pilot_review_auth_origin">Auth Origin: %1$s%2$s</string>
+    <string name="pilot_review_operations">Permitted Ops: %1$s</string>
+    <string name="pilot_review_digest_hint">Provisioned Digest Hint: %1$s...%2$s</string>
+    <string name="pilot_review_digest_label">Confirm External Approval Record SHA-256 (64 hex)</string>
+    <string name="pilot_review_activate">Verify &amp; Activate</string>
+    <string name="pilot_review_reload">Reload</string>
+    <string name="pilot_review_cancel">Cancel Review</string>
+    <string name="pilot_review_live_credentials">Real-Server Authentication (Ephemeral, Never Persisted)</string>
+    <string name="pilot_review_region">Authorized Region Calling Code (+1 / +86)</string>
+    <string name="pilot_review_account">Authorized Isolated Test Account</string>
+    <string name="pilot_review_password">Real-Server Account Password</string>
+    <string name="pilot_review_sign_in">Authenticate Live Account (1 Attempt)</string>
+    <string name="pilot_review_auth_result">Safe Authentication Result (Pre-Approved Origins)</string>
+    <string name="pilot_review_fetch_inventory">Fetch Target Inventory (Single Read-Only Request)</string>
+    <string name="pilot_review_inventory_disabled">Inventory query disabled under LOGIN-only authorization.</string>
+    <string name="pilot_review_inventory_title">Authorized Target Robot (Read-Only Inventory, Zero WS)</string>
+    <string name="pilot_review_historical">Historical cloud inventory snapshot · Device update time unknown</string>
+    <string name="pilot_review_read_age">Read age at last display update: %1$s s</string>
+    <string name="pilot_review_age_unavailable">Read age unavailable</string>
+    <string name="pilot_review_stale">Stale inventory reading</string>
+    <string name="pilot_review_snapshot">Snapshot: Battery=%1$s | Mode=%2$s | Error=%3$s</string>
+    <string name="pilot_review_cleaning_unavailable">Cleaning duration, area and progress are unavailable from this inventory snapshot.</string>
+    <string name="pilot_review_scope">Scope fields are read-only from the provisioned approval file (app-private storage). Strictly bounded to externally approved operations (0 WebSockets, &lt;= 15m).</string>
+    <string name="pilot_review_pins">Pinned API/WSS: %1$s / %2$s (provRef=%3$s)</string>
+    <string name="pilot_review_budgets">Budgets: 1 LOGIN, %1$s INVENTORY, 0 WS, 0 CMD, &lt;= %2$ss HTTP, %3$sm window</string>
+    <string name="pilot_review_credential_limits">Real Grit Cloud auth for the externally authorized isolated test account only. 1 login attempt max, 0 automatic retries, 0 WebSockets, 0 physical robot commands.</string>
+    <string name="pilot_review_unavailable">Unavailable</string>
+    <string name="pilot_review_cleanup_incomplete">Live pilot storage cleanup incomplete (%1$s). Mock switching and live reactivation remain blocked until resolved.</string>
+    <string name="pilot_review_unresolved_back">Active or unresolved live pilot session cannot be hidden with Back; use Emergency Disconnect &amp; Wipe or Close.</string>
+    <string name="pilot_review_cleanup_failed">Live storage cleanup failed; resolve cleanup before dismissing.</string>
+    <string name="pilot_review_unresolved_mock">Cannot switch to offline mock pilot while live session or cleanup is unresolved.</string>
+</resources>

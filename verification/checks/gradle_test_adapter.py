@@ -231,14 +231,26 @@ def execute_gradle_task(
             task_env["ANDROID_HOME"] = str(default_sdk)
 
     try:
-        proc = subprocess.run(
+        proc = subprocess.Popen(
             cmd,
+            stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             shell=False,
-            env=task_env
+            env=task_env,
         )
-        return proc.returncode, proc.stdout, start_time
+        chunks: list[bytes] = []
+        assert proc.stdout is not None
+        while True:
+            chunk = proc.stdout.read1(8192) if hasattr(proc.stdout, 'read1') else proc.stdout.read(8192)
+            if not chunk:
+                break
+            chunks.append(chunk)
+            sys.stdout.buffer.write(chunk)
+            sys.stdout.buffer.flush()
+        proc.stdout.close()
+        rc = proc.wait()
+        return rc, b''.join(chunks), start_time
     except FileNotFoundError as e:
         sys.stderr.write(f"[ADAPTER ERROR] Executable not found: {cmd[0]} ({e})\n")
         return 127, str(e).encode("utf-8"), start_time
@@ -263,9 +275,7 @@ def run_adapter(
     if not no_exec:
         if not cmd:
             cmd = ["./gradlew", "testDebugUnitTest", "--no-daemon", "--rerun-tasks"]
-        gradle_exit_code, output, exec_start_time = execute_gradle_task(cmd, results_dir)
-        sys.stdout.buffer.write(output)
-        sys.stdout.buffer.flush()
+        gradle_exit_code, _output, exec_start_time = execute_gradle_task(cmd, results_dir)
 
     try:
         summary = collect_and_parse_results(results_dir, min_mtime=exec_start_time)

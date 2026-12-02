@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pilot_review_cleanup_pending">Quá trình dọn dẹp phiên thí điểm thực đang diễn ra hoặc chưa hoàn tất. Việc chuyển sang chế độ mock (giả lập ngoại tuyến) và kích hoạt mới bị chặn cho đến khi xử lý xong.</string>
+    <string name="pilot_review_title">Xem xét quyền thí điểm thực (Bản ghi được cung cấp sẵn từ bên ngoài)</string>
+    <string name="pilot_review_missing">Không tìm thấy bản ghi cấp quyền được cung cấp từ bên ngoài.</string>
+    <string name="pilot_review_invalid">Bản ghi được cung cấp không hợp lệ: %1$s</string>
+    <string name="pilot_review_approvers">Người phê duyệt: PO=%1$s, Lead=%2$s</string>
+    <string name="pilot_review_external_ref">Tham chiếu bên ngoài: %1$s (%2$s)</string>
+    <string name="pilot_review_candidate_commit">Commit ứng viên: %1$s</string>
+    <string name="pilot_review_apk_digest">SHA-256 của APK đã phê duyệt: %1$s...</string>
+    <string name="pilot_review_apk_verification">Xác minh APK đã cài đặt: %1$s</string>
+    <string name="pilot_review_app_identity">Định danh ứng dụng: %1$s v%2$s (%3$s)</string>
+    <string name="pilot_review_account_scope">Phạm vi tài khoản: %1$s (%2$s)</string>
+    <string name="pilot_review_target_scope">Phạm vi đích: %1$s (%2$s)</string>
+    <string name="pilot_review_auth_origin">Điểm cuối xác thực (origin &amp; đường dẫn): %1$s%2$s</string>
+    <string name="pilot_review_operations">Thao tác được phép: %1$s</string>
+    <string name="pilot_review_digest_hint">Gợi ý mã băm đã cung cấp: %1$s...%2$s</string>
+    <string name="pilot_review_digest_label">Xác nhận SHA-256 của bản ghi phê duyệt từ bên ngoài (64 ký tự hex)</string>
+    <string name="pilot_review_activate">Xác minh và kích hoạt</string>
+    <string name="pilot_review_reload">Tải lại</string>
+    <string name="pilot_review_cancel">Hủy xem xét</string>
+    <string name="pilot_review_live_credentials">Xác thực với máy chủ thật (thông tin xác thực chỉ được giữ tạm thời trong RAM, không ghi vào vùng lưu trữ)</string>
+    <string name="pilot_review_region">Mã điện thoại quốc tế của khu vực được cấp quyền (+1 / +86)</string>
+    <string name="pilot_review_account">Tài khoản kiểm thử cô lập được cấp quyền</string>
+    <string name="pilot_review_password">Mật khẩu tài khoản máy chủ thật</string>
+    <string name="pilot_review_sign_in">Xác thực tài khoản trên máy chủ thật (1 lần thử)</string>
+    <string name="pilot_review_auth_result">Kết quả xác thực an toàn (các origin URL đã được phê duyệt trước)</string>
+    <string name="pilot_review_fetch_inventory">Lấy danh mục thiết bị đích (một yêu cầu chỉ đọc)</string>
+    <string name="pilot_review_inventory_disabled">Truy vấn danh mục thiết bị bị vô hiệu hóa khi quyền chỉ cho phép LOGIN.</string>
+    <string name="pilot_review_inventory_title">Rô-bốt đích được cấp quyền (danh mục thiết bị chỉ đọc, 0 WS)</string>
+    <string name="pilot_review_historical">Bản chụp dữ liệu danh mục thiết bị đám mây trước đó · Không rõ thời điểm thiết bị cập nhật</string>
+    <string name="pilot_review_read_age">Thời gian kể từ lần đọc, tính tại lần cập nhật hiển thị gần nhất: %1$s s</string>
+    <string name="pilot_review_age_unavailable">Không xác định được thời gian đã trôi qua kể từ lần đọc</string>
+    <string name="pilot_review_stale">Dữ liệu danh mục thiết bị đã cũ</string>
+    <string name="pilot_review_snapshot">Bản chụp dữ liệu: Pin=%1$s | Chế độ=%2$s | Lỗi=%3$s</string>
+    <string name="pilot_review_cleaning_unavailable">Thời lượng, diện tích và tiến độ dọn dẹp không khả dụng từ bản chụp danh mục thiết bị này.</string>
+    <string name="pilot_review_scope">Các trường phạm vi được lấy từ tệp phê duyệt đã cung cấp sẵn (vùng lưu trữ riêng của ứng dụng) và không thể chỉnh sửa. Chỉ được thực hiện các thao tác đã được phê duyệt từ bên ngoài (0 WebSockets, ≤ 15 phút).</string>
+    <string name="pilot_review_pins">Origin API/WSS đã ghim: %1$s / %2$s (provRef=%3$s)</string>
+    <string name="pilot_review_budgets">Hạn mức: 1 LOGIN, %1$s INVENTORY, 0 WS, 0 CMD, HTTP &lt;= %2$s giây, khung thời gian %3$s phút</string>
+    <string name="pilot_review_credential_limits">Chỉ xác thực với Grit Cloud thật cho tài khoản kiểm thử cô lập đã được cấp quyền từ bên ngoài. Tối đa 1 lần đăng nhập, 0 lần thử lại tự động, 0 WebSockets, 0 lệnh điều khiển rô-bốt thật (vật lý).</string>
+    <string name="pilot_review_unavailable">Không khả dụng</string>
+    <string name="pilot_review_cleanup_incomplete">Chưa hoàn tất dọn dẹp vùng lưu trữ của phiên thí điểm thực (%1$s). Việc chuyển sang chế độ mock (giả lập ngoại tuyến) và kích hoạt lại phiên thực vẫn bị chặn cho đến khi xử lý xong.</string>
+    <string name="pilot_review_unresolved_back">Không thể dùng nút Quay lại để ẩn phiên thí điểm thực đang hoạt động hoặc chưa xử lý xong; hãy dùng Ngắt kết nối khẩn cấp và xóa dữ liệu hoặc Đóng.</string>
+    <string name="pilot_review_cleanup_failed">Dọn dẹp vùng lưu trữ của phiên thực thất bại; hãy hoàn tất việc dọn dẹp trước khi đóng.</string>
+    <string name="pilot_review_unresolved_mock">Không thể chuyển sang chế độ thí điểm mock ngoại tuyến (dữ liệu giả lập) khi phiên thực hoặc việc dọn dẹp chưa được xử lý xong.</string>
+</resources>

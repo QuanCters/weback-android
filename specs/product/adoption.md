@@ -1,8 +1,6 @@
 # Adoption — One-time governance transition
 
-**Owner-approved, pending landing.** Use the [consolidated approval register](approval-register.md) to sign the exact adoption revision. The acceptance record below describes required fields. The register holds the only decision record.
-
-**Approved package, not yet effective.** Current baseline `AGENTS.md`, `specs/constitution.md` C-002/C-003/C-006/C-007/C-012/C-013 and `specs/roadmap.md` impose verification-first gates and human approvals. LOC-001 Task 8 requires Task 7 passed and separate written authorization. The new files do not override those rules just by existing.
+The signed product batch and scoped LOC amendments are effective on main at `5d7800a96378afffb7e7cb160f1707ba7baf3bdf`. The [consolidated approval register](approval-register.md) records both signatures, the approved revision, landing commits and retained boundaries. The transition procedure follows.
 
 ## Single adoption decision (PO + Lead)
 Approve the product constitution, mission, roadmap, tech stack and feature specifications in this pack as the batch scope for ordinary offline/simulator implementation. Record approval with date, exact package digest/commit, identities and limitations. This replaces repeated per-feature scope/design approval only within this bounded package once existing governance is formally amended; it does not approve unknown protocol contracts, actual hardware mutations, variant widening, merge/release or policy weakening.

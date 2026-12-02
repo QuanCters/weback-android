@@ -217,27 +217,60 @@ data class ObservedOriginSummary(
     val quarantineReason: String
 )
 
+data class CleaningMetrics(val durationSeconds: Long?, val squareMetres: Double?, val progressPercent: Int?)
+
+enum class PilotTelemetrySource { WEBSOCKET, OFFLINE_FIXTURE }
+
+data class ReceivedPilotField<T>(val value: T, val receivedAtElapsedMs: Long)
+
+/** Process-local readings for one selected device and session. */
+data class PilotFieldObservation(
+    internal val thingName: String,
+    val epoch: Long,
+    val source: PilotTelemetrySource,
+    val battery: ReceivedPilotField<Int>? = null,
+    val mode: ReceivedPilotField<RobotMode>? = null,
+    val error: ReceivedPilotField<Int>? = null,
+    val cleaning: CleaningMetrics? = null,
+    val cleaningReceiptMs: Long? = null
+) {
+    override fun toString(): String = "PilotFieldObservation(source=$source)"
+}
+
 data class ReadOnlyTelemetrySnapshot(
     val thingNameRedacted: String,
     val nickname: String,
     val normalizedSubType: String,
-    val isAdmin: Boolean,
+    val isAdmin: Boolean?,
     val compatibility: ControlCompatibility,
-    val batteryPercentage: Int,
-    val mode: RobotMode,
-    val errorCode: Int
+    val batteryPercentage: Int?,
+    val mode: RobotMode?,
+    val errorCode: Int?,
+    val source: PilotTelemetrySource? = null,
+    val batteryReceiptMs: Long? = null,
+    val modeReceiptMs: Long? = null,
+    val errorReceiptMs: Long? = null,
+    val cleaning: CleaningMetrics? = null,
+    val cleaningReceiptMs: Long? = null
 )
 
 data class TargetInventorySummary(
     val thingNameRedacted: String,
     val nickname: String,
     val normalizedSubType: String,
-    val isAdmin: Boolean,
+    val isAdmin: Boolean?,
     val compatibility: ControlCompatibility,
     val batteryPercentage: Int? = null,
     val mode: RobotMode? = null,
-    val errorCode: Int? = null
+    val errorCode: Int? = null,
+    // Process-local receipt shared by all fields in this single target inventory response.
+    val receivedAtElapsedMs: Long? = null
 ) {
+    fun readAgeMs(nowElapsedMs: Long): Long? {
+        val receipt = receivedAtElapsedMs ?: return null
+        return if (receipt >= 0 && nowElapsedMs >= receipt) nowElapsedMs - receipt else null
+    }
+
     override fun toString(): String =
         "TargetInventorySummary(thingNameRedacted='$thingNameRedacted', normalizedSubType='$normalizedSubType', " +
             "isAdmin=$isAdmin, compatibility=$compatibility)"

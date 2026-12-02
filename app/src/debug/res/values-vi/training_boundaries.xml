@@ -1,0 +1,32 @@
+<resources>
+    <string name="training_boundaries">Ranh giới mô phỏng</string>
+    <string name="training_boundary_scope">Chỉ dùng trong trình mô phỏng · không áp dụng cho rô-bốt thật</string>
+    <string name="training_boundary_count">Số ranh giới mô phỏng đã xác nhận: %1$d</string>
+    <string name="training_boundary_confirmed">Đã xác nhận %1$d · %2$s từ (%3$d,%4$d) đến (%5$d,%6$d)</string>
+    <string name="training_boundary_draft">Bản nháp %1$d · %2$s · phiên bản bản đồ %3$d</string>
+    <string name="training_boundary_draft_wall">Hình dạng bản nháp: Tường ảo</string>
+    <string name="training_boundary_draft_zone">Hình dạng bản nháp: Vùng cấm</string>
+    <string name="training_boundary_wall">Phác thảo tường ảo</string>
+    <string name="training_boundary_zone">Phác thảo vùng cấm</string>
+    <string name="training_boundary_edit">Chỉnh sửa ranh giới %1$d</string>
+    <string name="training_boundary_remove">Xem trước việc xóa ranh giới %1$d</string>
+    <string name="training_boundary_cancel">Hủy xác nhận</string>
+    <string name="training_boundary_review">Xem lại bản nháp</string>
+    <string name="training_boundary_first">Ô bắt đầu (%1$d,%2$d)</string>
+    <string name="training_boundary_last">Ô kết thúc (%1$d,%2$d)</string>
+    <string name="training_boundary_invalid">Bản nháp này không đáp ứng giới hạn của bản đồ huấn luyện.</string>
+    <string name="training_boundary_writes">Số yêu cầu về ranh giới mô phỏng: %1$d</string>
+    <string name="training_boundary_outcome">Kết quả đọc lại từ trình mô phỏng: %1$s</string>
+    <string name="training_boundary_confirm">Xác nhận %1$s trên %2$s</string>
+    <string name="training_boundary_close">Đóng trình chỉnh sửa ranh giới mô phỏng</string>
+    <string name="training_boundary_shape_wall">Tường ảo</string>
+    <string name="training_boundary_shape_zone">Vùng cấm</string>
+    <string name="training_boundary_editing">Đang chỉnh sửa</string>
+    <string name="training_boundary_pending">Đang chờ</string>
+    <string name="training_boundary_confirmed_state">Đã xác nhận</string>
+    <string name="training_boundary_rejected">Bị từ chối</string>
+    <string name="training_boundary_uncertain">Chưa rõ kết quả</string>
+    <string name="training_boundary_add">thêm</string>
+    <string name="training_boundary_update">cập nhật</string>
+    <string name="training_boundary_remove_action">xóa</string>
+</resources>

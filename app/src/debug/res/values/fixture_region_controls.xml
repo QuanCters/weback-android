@@ -1,0 +1,29 @@
+<resources>
+    <string name="fixture_region_target">Target: %1$s</string>
+    <string name="fixture_region_no_calibration">Calibration unavailable</string>
+    <string name="fixture_region_use_calibrated">Use calibrated training map</string>
+    <string name="fixture_region_use_uncalibrated">Use uncalibrated training map</string>
+    <string name="fixture_region_spot">Spot</string>
+    <string name="fixture_region_rectangle">Rectangle</string>
+    <string name="fixture_region_select_spot">Select a spot</string>
+    <string name="fixture_region_select_first">Select the first corner</string>
+    <string name="fixture_region_select_opposite">Select the opposite corner</string>
+    <string name="fixture_region_spot_preview">Spot: %1$s px</string>
+    <string name="fixture_region_rectangle_preview">Rectangle: %1$s to %2$s px</string>
+    <string name="fixture_region_invalid">Invalid region</string>
+    <string name="fixture_region_writes">Simulator writes: %1$d</string>
+    <string name="fixture_region_pending">Waiting for fixture report</string>
+    <string name="fixture_region_uncertain">Outcome uncertain</string>
+    <string name="fixture_region_report">Fixture report: %1$s cm</string>
+    <string name="fixture_region_point_separator">" to "</string>
+    <string name="fixture_region_undo">Undo</string>
+    <string name="fixture_region_cancel">Cancel draft</string>
+    <string name="fixture_region_confirm">Confirm region</string>
+    <string name="fixture_region_close">Close</string>
+    <string name="fixture_region_grid">Training grid, 8 by 8, cursor %1$s</string>
+    <string name="fixture_region_left">Move left</string>
+    <string name="fixture_region_right">Move right</string>
+    <string name="fixture_region_up">Move up</string>
+    <string name="fixture_region_down">Move down</string>
+    <string name="fixture_region_select">Select cell</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_suction">Suction power</string>
+    <string name="settings_water">Water flow</string>
+    <string name="settings_mode">Cleaning mode</string>
+    <string name="settings_sound">Sound</string>
+    <string name="settings_off">Off</string>
+    <string name="settings_on">On</string>
+    <string name="settings_quiet">Quiet</string>
+    <string name="settings_strong">Strong</string>
+    <string name="settings_low">Low</string>
+    <string name="settings_high">High</string>
+    <string name="settings_automatic">Automatic</string>
+    <string name="settings_spot">Spot</string>
+    <string name="settings_reported">%1$s reported: %2$s</string>
+    <string name="settings_unknown">Unknown</string>
+    <string name="settings_selected">Selected: %1$s</string>
+    <string name="settings_apply">Apply %1$s</string>
+    <string name="settings_feedback">%1$s: %2$s</string>
+    <string name="settings_pending">Pending</string>
+    <string name="settings_applied">Applied</string>
+    <string name="settings_rejected">Rejected</string>
+    <string name="settings_uncertain">Uncertain</string>
+    <string name="settings_locate">Locate simulator</string>
+    <string name="settings_locate_pending">Simulator locate pending</string>
+    <string name="settings_locate_acknowledged">Simulator locate acknowledged</string>
+    <string name="settings_locate_rejected">Simulator locate rejected</string>
+    <string name="settings_locate_unknown">Simulator locate outcome unknown</string>
+    <string name="settings_locate_cancelled">Simulator locate cancelled</string>
+</resources>

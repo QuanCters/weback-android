@@ -464,3 +464,5 @@ Hard stop: no production implementation may begin until steps 1–4 are satisfie
 - Screen-exit retention is specified as in-process only; durable persistence is out of scope.
 - The `CONNECTING` label for synthetic replay is retained for minimal scope; it does not imply a
   socket or a connect deadline.
+
+On 2026-11-30 QuanCters approved a bounded handoff for the packaged synthetic replay source. Use a rendezvous flow. Its collector may hold one current-generation data or terminal event through pause, delivering it once under the repository lock after resume. Connected remains immediate. Stop, restart and close invalidate the handoff. Live and non-cooperative sources retain the signed rejection and fencing rules. Separate producer and consumer schedulers must demonstrate zero paused maps, a single fixture read and exact EOF or typed failure on resume.

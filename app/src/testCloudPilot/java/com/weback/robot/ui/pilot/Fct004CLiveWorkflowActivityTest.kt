@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -174,7 +175,7 @@ class Fct004CLiveWorkflowActivityTest {
         val server = MockWebServer()
         server.start(InetAddress.getByName("127.0.0.1"), 0)
         val app = ApplicationProvider.getApplicationContext<Application>() as WeBackApplication
-        val nowMs = 50_000L
+        val nowMs = java.util.concurrent.atomic.AtomicLong(50_000L)
         val originHttp = "http://127.0.0.1:${server.port}"
         val loopbackPolicy = TestLoopbackTrustPolicy(
             setOf(
@@ -202,9 +203,10 @@ class Fct004CLiveWorkflowActivityTest {
         app.replaceContainerForTesting(
             DefaultPilotContainer(
                 context = app,
-                authClock = AuthMonotonicClock { nowMs },
+                authClock = AuthMonotonicClock { nowMs.get() },
                 tokenStoreOverride = tokenStore,
                 pilotTestHooks = PilotContainerTestHooks(
+                    enableUiCountdownTicker = true,
                     routerOverride = RegionEndpointRouter(
                         cnOverrideUrl = "$originHttp/prod/oauth",
                         globalOverrideUrl = "$originHttp/prod/oauth"
@@ -350,6 +352,7 @@ class Fct004CLiveWorkflowActivityTest {
                 composeRule.onNodeWithText("jwt-live-ok", substring = true).assertDoesNotExist()
                 assertEquals(2, server.requestCount)
 
+                nowMs.set(53_000L)
                 // 8. Single read-only inventory request
                 server.enqueue(
                     MockResponse().setResponseCode(200).setBody(
@@ -374,6 +377,29 @@ class Fct004CLiveWorkflowActivityTest {
                 composeRule.onNodeWithText("laser_target_01", substring = true).assertDoesNotExist()
                 assertTrue(composeRule.onAllNodesWithTag("btn_observe_laser_target_01").fetchSemanticsNodes().isEmpty())
 
+                val card = composeRule.onNodeWithTag("target_inventory_summary")
+                card.assertTextContains("Historical cloud inventory snapshot", substring = true)
+                card.assertTextContains("Device update time unknown", substring = true)
+                card.assertTextContains("Read age at last display update: 0 s", substring = true)
+                nowMs.set(60_999L)
+                composeRule.waitUntil(5_000L) {
+                    composeRule.onAllNodesWithText("Read age at last display update: 7 s", substring = true)
+                        .fetchSemanticsNodes().isNotEmpty()
+                }
+                nowMs.set(52_999L)
+                composeRule.waitUntil(5_000L) {
+                    composeRule.onAllNodesWithText("Read age unavailable", substring = true)
+                        .fetchSemanticsNodes().isNotEmpty()
+                }
+                assertEquals(3, server.requestCount)
+
+                composeRule.onNodeWithText("Device information").performScrollTo().performClick()
+                composeRule.onNodeWithText("Source: read-only cloud inventory").assertIsDisplayed()
+                composeRule.onNodeWithText("Filter: Unavailable").performScrollTo().assertIsDisplayed()
+                composeRule.onNodeWithText("Done").performClick()
+                composeRule.waitForIdle()
+                assertEquals("Reading consumables must not send a request", 3, server.requestCount)
+
                 // 10 & 11. Emergency Disconnect & Wipe -> returns to OFFLINE_DEFAULT & preserves simulator
                 composeRule.onNodeWithTag("btn_pilot_emergency_disconnect").performScrollTo().performClick()
                 composeRule.waitUntil(5_000L) {
@@ -382,6 +408,24 @@ class Fct004CLiveWorkflowActivityTest {
                 }
                 composeRule.waitForIdle()
                 composeRule.onNodeWithTag("pilot_auth_summary").performScrollTo().assertTextContains("OFFLINE_DEFAULT", substring = true)
+                // The retained card must keep aging even after the session countdown stops.
+                card.performScrollTo().assertIsDisplayed()
+                nowMs.set(83_001L)
+                composeRule.waitUntil(5_000L) {
+                    composeRule.onAllNodesWithText("Stale inventory reading").fetchSemanticsNodes().isNotEmpty()
+                }
+                card.assertTextContains("Stale inventory reading")
+                card.assertTextContains("Read age at last display update: 30 s")
+                card.assertTextContains("Snapshot: Battery=95% | Mode=DOCK | Error=0")
+                nowMs.set(84_001L)
+                composeRule.waitUntil(5_000L) {
+                    composeRule.onAllNodesWithText("Read age at last display update: 31 s")
+                        .fetchSemanticsNodes().isNotEmpty()
+                }
+                card.assertTextContains("Read age at last display update: 31 s")
+                card.assertTextContains("Stale inventory reading")
+                card.assertTextContains("Snapshot: Battery=95% | Mode=DOCK | Error=0")
+                assertEquals("Retained display must not refresh over the network", 3, server.requestCount)
                 composeRule.onNodeWithTag("btn_pilot_close_sheet").performClick()
                 composeRule.waitForIdle()
                 composeRule.onNodeWithTag("simulator_badge").assertIsDisplayed()

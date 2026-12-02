@@ -118,6 +118,13 @@ data class LocalDiagnosticEvent(
     val elapsedSessionMs: Long = 0L
 )
 
+enum class SessionClockDomain { LIVE_MONOTONIC, SYNTHETIC_PLAYBACK }
+
+enum class LocalMapProvenance {
+    STREAM_SOURCE,
+    IMPORTED_OFFLINE_SNAPSHOT
+}
+
 /**
  * Immutable local map viewer & repository snapshot.
  */
@@ -138,8 +145,21 @@ data class LocalMapRepositoryState(
     val mapAgeMs: Long = 0L,
     val mapViewAccepted: Boolean = false,
     val supportsLiveLan: Boolean = false,
-    val streamErrorCode: LocalStreamFailureCode? = null
+    val streamErrorCode: LocalStreamFailureCode? = null,
+    val clockDomain: SessionClockDomain = when (sourceKind) {
+        LocalTelemetrySourceKind.SYNTHETIC_REPLAY -> SessionClockDomain.SYNTHETIC_PLAYBACK
+        LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY -> SessionClockDomain.LIVE_MONOTONIC
+    },
+    val sessionClockElapsedMs: Long = 0L,
+    val mapProvenance: LocalMapProvenance = LocalMapProvenance.STREAM_SOURCE,
+    val importedSnapshotId: String? = null
 ) {
+    val lastFrameWidth: Int?
+        get() = currentSnapshot?.width
+
+    val lastFrameHeight: Int?
+        get() = currentSnapshot?.height
+
     val isLive: Boolean
         get() = sourceKind == LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY &&
             connectionState == LocalMapConnectionState.STREAMING &&
