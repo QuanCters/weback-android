@@ -350,7 +350,7 @@ class LocalSnapshotStoreAndRepositoryTest {
             uiAfterB.currentSnapshot!!.frameGeneration > genBefore
         )
         assertArrayEquals(pixelsB, uiAfterB.currentSnapshot!!.copyPixels())
-        composeRule.onNodeWithTag("map_canvas").assertIsDisplayed()
+        composeRule.onNodeWithTag("map_canvas").performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithTag("btn_clear_imported_snapshot").performScrollTo().performClick()
         scheduler.runCurrent()
