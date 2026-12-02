@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">Lịch sử dọn dẹp</string>
+    <string name="history_no_device">Chọn thiết bị để xem lịch sử.</string>
+    <string name="history_unavailable">Không thể xem lịch sử dọn dẹp của thiết bị này.</string>
+    <string name="history_open_sample">Xem lịch sử mẫu</string>
+    <string name="history_source">Nguồn: dữ liệu mẫu trong bộ nhớ · Rô-bốt mẫu</string>
+    <string name="history_empty">Trang này chưa có lượt dọn dẹp nào.</string>
+    <string name="history_load_more">Tải thêm lượt dọn dẹp</string>
+    <string name="history_request_removal">Xóa lượt dọn dẹp mẫu</string>
+    <string name="history_removal_failed">Xóa không thành công. Lượt dọn dẹp vẫn được hiển thị.</string>
+    <string name="history_back_to_runs">Quay lại danh sách lượt dọn dẹp</string>
+    <string name="history_remove">Xóa</string>
+    <string name="history_cancel">Hủy</string>
+    <string name="history_close_sample">Đóng lịch sử mẫu</string>
+    <string name="history_no_start">Không có thời điểm bắt đầu</string>
+    <string name="history_run_row">Lượt %1$s · %2$s</string>
+    <string name="history_confirm_removal">Xóa lượt dọn dẹp mẫu %1$s?</string>
+    <string name="history_missing">Không có dữ liệu</string>
+    <string name="history_seconds">%1$d s</string>
+    <string name="history_square_metres">%1$s m²</string>
+    <string name="history_completed">Đã hoàn tất</string>
+    <string name="history_interrupted">Bị gián đoạn</string>
+    <string name="history_unknown">Chưa rõ</string>
+    <string name="history_run">Lượt %1$s</string>
+    <string name="history_start">Bắt đầu (UTC): %1$s</string>
+    <string name="history_end">Kết thúc (UTC): %1$s</string>
+    <string name="history_duration">Thời lượng: %1$s</string>
+    <string name="history_area">Diện tích: %1$s</string>
+    <string name="history_outcome">Kết quả: %1$s</string>
+</resources>
