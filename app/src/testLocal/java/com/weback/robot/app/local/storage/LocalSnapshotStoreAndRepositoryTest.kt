@@ -256,6 +256,11 @@ class LocalSnapshotStoreAndRepositoryTest {
         val saveRes = repo1.saveCurrentSnapshot("floor_a", userConsentedSave = true)
         assertTrue(saveRes is LocalSnapshotSaveResult.Saved)
 
+        // Also save a larger 8x8 snapshot to verify back-to-back import without clearing advances frameGeneration
+        val pixelsB = ByteArray(64) { ((it * 3) + 1).toByte() }
+        val docB = WbmapSnapshot(8, 8, pixelsB, WbmapProvenance.LIVE_LAN_READ_ONLY, 12_999L)
+        assertTrue(store1.save("floor_b", docB, userConsentedSave = true) is LocalSnapshotSaveResult.Saved)
+
         // Also store a 1536x1536 WBMAP document (>1024 viewer raster limit, <=2048 codec limit)
         val bigDoc = WbmapSnapshot(1536, 1536, ByteArray(1536 * 1536) { 7 }, WbmapProvenance.LIVE_LAN_READ_ONLY, 999L)
         assertTrue(store1.save("large_1536", bigDoc, userConsentedSave = true) is LocalSnapshotSaveResult.Saved)
@@ -330,6 +335,23 @@ class LocalSnapshotStoreAndRepositoryTest {
         composeRule.onNodeWithTag("local_saved_snapshots_card").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("local_saf_unavailable_notice").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("btn_save_snapshot").assertIsNotEnabled()
+
+        // Direct sequential load of larger snapshot ("floor_b", 8x8) after "floor_a" (4x4) without clearing
+        val genBefore = ui.currentSnapshot!!.frameGeneration
+        vm.onLoadSavedSnapshot("floor_b")
+        scheduler.runCurrent()
+        composeRule.waitForIdle()
+        val uiAfterB = vm.uiState.value
+        assertEquals("floor_b", uiAfterB.importedSnapshotId)
+        assertEquals(8, uiAfterB.currentSnapshot!!.width)
+        assertEquals(8, uiAfterB.currentSnapshot!!.height)
+        assertTrue(
+            "Sequential imported snapshot load must advance frameGeneration ($genBefore -> ${uiAfterB.currentSnapshot!!.frameGeneration})",
+            uiAfterB.currentSnapshot!!.frameGeneration > genBefore
+        )
+        assertArrayEquals(pixelsB, uiAfterB.currentSnapshot!!.copyPixels())
+        composeRule.onNodeWithTag("map_canvas").assertIsDisplayed()
+
         composeRule.onNodeWithTag("btn_clear_imported_snapshot").performScrollTo().performClick()
         scheduler.runCurrent()
         composeRule.waitForIdle()

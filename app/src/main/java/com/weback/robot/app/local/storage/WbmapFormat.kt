@@ -48,9 +48,11 @@ class WbmapSnapshot(
     val pixelCount: Int
         get() = pixelData.size
 
-    val decodedSha256Bytes: ByteArray by lazy {
+    private val decodedSha256Bytes: ByteArray by lazy {
         MessageDigest.getInstance("SHA-256").digest(pixelData)
     }
+
+    fun copyDecodedSha256Bytes(): ByteArray = decodedSha256Bytes.copyOf()
 
     val decodedSha256Hex: String by lazy {
         decodedSha256Bytes.joinToString("") { "%02x".format(it) }
@@ -210,7 +212,7 @@ object WbmapCodec {
         buffer.putInt(snapshot.height)
         buffer.putLong(snapshot.capturedEpochMs)
         buffer.putInt(payload.size)
-        buffer.put(snapshot.decodedSha256Bytes)
+        buffer.put(snapshot.copyDecodedSha256Bytes())
         buffer.put(payload)
 
         return WbmapEncodeResult.Encoded(

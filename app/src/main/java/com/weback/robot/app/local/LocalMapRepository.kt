@@ -429,17 +429,18 @@ class LocalMapRepository(
                 maxPixelCount = RasterSnapshot.MAX_PIXEL_COUNT
             )
         }
-        val raster = RasterSnapshot(
-            width = doc.width,
-            height = doc.height,
-            pixels = doc.copyPixels(),
-            opaqueMetadata = ByteArray(RasterSnapshot.OPAQUE_METADATA_BYTES),
-            frameGeneration = 0L
-        )
         synchronized(stateLock) {
             if (closed) return LocalSnapshotLoadResult.IoFailure("REPOSITORY_CLOSED")
             val wasActive = _state.value.connectionState.isActiveSessionState()
             activeGenerationId++
+            val nextFrameGen = ++frameGenerationCounter
+            val raster = RasterSnapshot(
+                width = doc.width,
+                height = doc.height,
+                pixels = doc.copyPixels(),
+                opaqueMetadata = ByteArray(RasterSnapshot.OPAQUE_METADATA_BYTES),
+                frameGeneration = nextFrameGen
+            )
             cancelAllJobsLocked()
             if (wasActive) {
                 closeActiveLiveSourceLocked()
@@ -453,7 +454,7 @@ class LocalMapRepository(
                 terminalReason = LocalMapTerminalReason.NONE,
                 replayState = SyntheticReplayPlaybackState.IDLE,
                 currentSnapshot = raster,
-                frameGeneration = 0L,
+                frameGeneration = nextFrameGen,
                 sessionGeneration = activeGenerationId,
                 mapCount = 1L,
                 auxCount = 0L,
