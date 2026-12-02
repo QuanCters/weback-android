@@ -631,7 +631,7 @@
         "compact_review_red": {
           "sha": "7d65b86b754510278a3194013b618355e685c450",
           "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-review-7d65b86-failed-xml",
-          "actual": "640\u00d7320 raster 144 px; Back 4 lines at 320 dp / double text; consent checkbox has state but no name. Both real Diagnostics activity navigation tests passed."
+          "actual": "640×320 raster 144 px; Back 4 lines at 320 dp / double text; consent checkbox has state but no name. Both real Diagnostics activity navigation tests passed."
         },
         "compact_actions": {
           "sha": "739fdf70a01b5597215524e5947906fdf2e29fc1",
@@ -669,7 +669,7 @@
           "prior_label_failures": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-appbar-d74cadb-controls-failed-xml",
           "tests_compile_error": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-appbar-6422b14-controls.log",
           "oracle": "Title, action label and target cases pass. Platform focus order fails at line 197 in both inspector configurations.",
-          "owner_decision": "On 2026-11-30 QuanCters approved correcting the compact portrait map bar\u2019s traversal grouping after the two platform focus assertions at Ux001AccessibilityTest.kt line 197 failed on 9690a5c. Rerun those original assertions in both inspector configurations and the complete impacted layout matrix.",
+          "owner_decision": "On 2026-11-30 QuanCters approved correcting the compact portrait map bar’s traversal grouping after the two platform focus assertions at Ux001AccessibilityTest.kt line 197 failed on 9690a5c. Rerun those original assertions in both inspector configurations and the complete impacted layout matrix.",
           "repair": "f3bf2139da924c9de698833013e041c0a37a10ac",
           "repaired_platform_focus": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-traversal-f3bf213-Local.json"
         },
@@ -1448,7 +1448,7 @@
             "pilot"
           ],
           "result": "PASS",
-          "oracle": "After A=17 and B=82, late A=3 leaves B\u2019s visible identity, source and 82% intact. Fresh B=46 updates the sheet. The map separately requires the selected laser and connection generation.",
+          "oracle": "After A=17 and B=82, late A=3 leaves B’s visible identity, source and 82% intact. Fresh B=46 updates the sheet. The map separately requires the selected laser and connection generation.",
           "evidence": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
@@ -1463,7 +1463,7 @@
             "pilot"
           ],
           "result": "PASS",
-          "oracle": "After A=17 and B=82, late A=3 leaves B\u2019s visible identity, source and 82% intact. Fresh B=46 updates the sheet. The map separately requires the selected laser and connection generation.",
+          "oracle": "After A=17 and B=82, late A=3 leaves B’s visible identity, source and 82% intact. Fresh B=46 updates the sheet. The map separately requires the selected laser and connection generation.",
           "evidence": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
@@ -4162,7 +4162,7 @@
             "debug"
           ],
           "result": "PASS",
-          "oracle": "Fixed instants pin weekday midnight, reject DST gaps and ambiguous overlaps, and preserve elapsed countdown time across DST. The zone is the simulator\u2019s `America/New_York`.",
+          "oracle": "Fixed instants pin weekday midnight, reject DST gaps and ambiguous overlaps, and preserve elapsed countdown time across DST. The zone is the simulator’s `America/New_York`.",
           "evidence": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
@@ -4176,7 +4176,7 @@
             "debug"
           ],
           "result": "PASS",
-          "oracle": "Fixed instants pin weekday midnight, reject DST gaps and ambiguous overlaps, and preserve elapsed countdown time across DST. The zone is the simulator\u2019s `America/New_York`.",
+          "oracle": "Fixed instants pin weekday midnight, reject DST gaps and ambiguous overlaps, and preserve elapsed countdown time across DST. The zone is the simulator’s `America/New_York`.",
           "evidence": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
@@ -4190,7 +4190,7 @@
             "debug"
           ],
           "result": "PASS",
-          "oracle": "Fixed instants pin weekday midnight, reject DST gaps and ambiguous overlaps, and preserve elapsed countdown time across DST. The zone is the simulator\u2019s `America/New_York`.",
+          "oracle": "Fixed instants pin weekday midnight, reject DST gaps and ambiguous overlaps, and preserve elapsed countdown time across DST. The zone is the simulator’s `America/New_York`.",
           "evidence": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
@@ -5370,7 +5370,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Lead technically accepted Oracle v3 (a723bd1, 6045e268 CLEAR) and combined L10N-02 feasibility layout (bb8fedd, 6/6 XML pass, 146c3c4f PASS with 4 wiring caveats); awaiting mandatory qualified human fluent Vietnamese safety review on wb033-v3-human-review-table.md before production values-vi/ and MapScreen.kt integration.",
+      "next_action": "Oracle v3 (a723bd1, f1b7cd72...) and combined L10N-02 layout (bb8fedd, 693fffca...) ready; no human sign-off attached on wb033-v3-human-review-table.md (996d0065...), so mandatory human Vietnamese safety gate remains PENDING before production values-vi/ and MapScreen.kt edits.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -5872,10 +5872,10 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "WB035-PROTECTED-UNIT-DEADLINE",
-        "WB035-PROTECTED-LINT-FAILURE"
+        "WB035-PROTECTED-LINT-FAILURE",
+        "WB035-T4-PERSISTED-SEAL-AND-SYNC-INCOMPLETE"
       ],
-      "next_action": "Lead conditionally approved 7654d933 + 180->360s deadline T4 transition (47afc3ff...); fallback audit reproduced double-fork/env-scrubbed escape under non-systemd fallback and resolved it in v4 patch d890a3e3 (213/213 selftests OK, TEST_RUN_038), pending independent re-audit and Lead T4 TRANSITION_AUTHORIZATION.",
+      "next_action": "Owner fast-forwarded product/integration to fed94f1 (d890a3e3 + 47afc3ff...) at 2026-12-02T07:42:56Z; 14/15 checks PASS (213/213 selftests, 2387/2387 unit tests, 4 APKs verified), android-lint FAIL on 53 WB-033 MissingTranslation. T4 seal/CI baseline sync & 15/15 re-run remain pending WB-033 human sign-off.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -6021,6 +6021,17 @@
           "full_debug_lint": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/protected-f474272-retry1-debug-lint-full.txt",
           "interrupted_log": "sessions/01a23282-ff29-7f13-93ca-81889f13372f/protected-f474272.log",
           "result": "FAIL: Debug lint MissingTranslation; Debug, Pilot and Local unit tests and Pilot lint timeout under unchanged deadlines."
+        },
+        "fed94f1": {
+          "candidate": "fed94f1ed4b21d6ad0b01b84d6cb2348d4b7b755",
+          "tree": "93c8c34beb05b740855d411449ac3355b3fe82b1",
+          "product_integration_ff_utc": "2026-12-02T07:42:56Z",
+          "patch_sha256": "d890a3e3851fb3475962412620a9324e84ff902ef8154e8ac9c96cbe79de1df6",
+          "policy_sha256": "47afc3fff1602ef172bb84ca8791d2b1353e51b6a4c22505d53380ca641967da",
+          "approval_package_sha256": "063dffb2a0482ccc885f99ffc40a4db7a948d45c687741e8757018d115cce6ef",
+          "protected_report": "sessions/e910cfa5-a928-41e3-9b04-b745bafa1821/joined-fed94f1-run/joined-fed94f1/report.json",
+          "matrix": "sessions/e910cfa5-a928-41e3-9b04-b745bafa1821/joined-fed94f1-qualification.json",
+          "result": "FAIL (14/15 PASS; android-lint FAIL strictly on 53 WB-033 MissingTranslation; T4 persisted seal/baseline sync incomplete)"
         }
       }
     }
@@ -6638,7 +6649,7 @@
       "feature": "WB-005",
       "severity": "P1",
       "requirement": "TEST-UX-506, WM-05",
-      "root_cause": "In the 640 \u00d7 320 dp enlarged landscape window, the two dock rows wrapped to 138 dp and left only 126 dp of visible raster.",
+      "root_cause": "In the 640 × 320 dp enlarged landscape window, the two dock rows wrapped to 138 dp and left only 126 dp of visible raster.",
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-double-480f00f-red-failed-xml",
       "regression": "Ux001LayoutTest.compactLandscapeAtDoubleScaleKeepsRasterAndDockFullyVisible",
       "fix": "c60182a816d1af7bce46bf543753a8f75cc39d03",
@@ -7322,7 +7333,7 @@
       "feature": "WB-033",
       "requirement": "WB-033-VAL-04",
       "status": "FOCUSED_REGRESSION_VERIFIED",
-      "root_cause": "Backdrop capture omitted a sibling glyph that could replace the selected label\u2019s missing descender.",
+      "root_cause": "Backdrop capture omitted a sibling glyph that could replace the selected label’s missing descender.",
       "regression": [
         "com.weback.robot.ui.navigation.WorkspaceAccessibilityTest.siblingGlyphCannotReplaceTheSelectedLabelsDescender"
       ],
