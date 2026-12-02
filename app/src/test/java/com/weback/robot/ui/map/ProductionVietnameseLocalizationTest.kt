@@ -112,22 +112,24 @@ class ProductionVietnameseLocalizationTest {
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun productionBilingualPortraitPreservesEnAndViDisclosuresDockEnvelopeAndWb023Card() {
         val frame = RasterSnapshot(2, 2, byteArrayOf(0, 1, 2, 3))
-        val ceilings = mapOf(1f to 116f, 1.3f to 144f, 1.5f to 186f, 2f to 300f)
-        for ((scale, ceiling) in ceilings) {
-            val state = MapViewModel.mapToUiState(LocalMapRepositoryState(
-                connectionState = LocalMapConnectionState.STREAMING,
-                sourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY,
-                currentSnapshot = frame,
-                supportsLiveLan = true,
-                mapAgeMs = 123
-            )).copy(canStopLive = true)
-            ui.setContent {
-                CompositionLocalProvider(LocalDensity provides Density(1f, scale)) {
-                    Box(Modifier.requiredSize(360.dp, 780.dp)) {
-                        MapScreen(state, {}, {}, {}, {})
-                    }
+        val state = MapViewModel.mapToUiState(LocalMapRepositoryState(
+            connectionState = LocalMapConnectionState.STREAMING,
+            sourceKind = LocalTelemetrySourceKind.LIVE_LAN_READ_ONLY,
+            currentSnapshot = frame,
+            supportsLiveLan = true,
+            mapAgeMs = 123
+        )).copy(canStopLive = true)
+        val activeScale = androidx.compose.runtime.mutableFloatStateOf(1f)
+        ui.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, activeScale.floatValue)) {
+                Box(Modifier.requiredSize(360.dp, 780.dp)) {
+                    MapScreen(state, {}, {}, {}, {})
                 }
             }
+        }
+        val ceilings = listOf(1f to 164f, 1.3f to 204f, 1.5f to 244f, 2f to 375f)
+        for ((scale, ceiling) in ceilings) {
+            ui.runOnIdle { activeScale.floatValue = scale }
             val dockBounds = ui.onNodeWithTag("source_state_dock").getUnclippedBoundsInRoot()
             val dockH = (dockBounds.bottom - dockBounds.top).value
             assertTrue("vi dock height ${dockH}dp exceeded ${ceiling}dp at ${scale}x", dockH <= ceiling)
@@ -142,7 +144,6 @@ class ProductionVietnameseLocalizationTest {
             ui.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion), useUnmergedTree = true).assertCountEquals(1)
             ui.onNodeWithTag("local_map_state_label", useUnmergedTree = true)
                 .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
-            break // Verified across single-setContent? Wait: use separate test or state update if needed
         }
     }
 

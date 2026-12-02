@@ -510,7 +510,7 @@ private fun SourceStateDock(
                     Modifier.fillMaxWidth().testTag("vi_dock_warning"),
                     style = MaterialTheme.typography.bodySmall,
                     fontSize = if (compactWideDisclosures) 9.sp else TextUnit.Unspecified,
-                    lineHeight = if (compactWideDisclosures) 10.sp else if (wideDock) 12.sp else 14.sp
+                    lineHeight = if (compactWideDisclosures) 10.sp else if (wideDock || fontScale >= 2f) 11.sp else 14.sp
                 )
                 Text(
                     stringResource(R.string.local_live_dock_isolation_vi_summary),
@@ -518,7 +518,7 @@ private fun SourceStateDock(
                     style = MaterialTheme.typography.labelSmall,
                     fontFamily = dockMetadataFont,
                     fontSize = if (compactWideDisclosures) 9.sp else TextUnit.Unspecified,
-                    lineHeight = if (compactWideDisclosures) 10.sp else 14.sp
+                    lineHeight = if (compactWideDisclosures) 10.sp else if (fontScale >= 2f) 11.sp else 14.sp
                 )
             }
         }
@@ -560,7 +560,7 @@ private fun SourceStateDock(
                     }
                 }
             } else if (bilingual) {
-                val stackBilingualStop = showStop && (stackStop || (fontScale >= 1.3f && stopTextWidth + 24.dp > dockWidth * 0.42f))
+                val stackBilingualStop = showStop && (stackStop || stopTextWidth + 24.dp > dockWidth * 0.42f)
                 if (stackBilingualStop) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         badge(Modifier.weight(1f, fill = false))
