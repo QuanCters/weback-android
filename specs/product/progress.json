@@ -4929,10 +4929,10 @@
     },
     {
       "id": "WB-033",
-      "implementation": "IMPLEMENTING",
+      "implementation": "BASIC_TEST_PASS",
       "assurance": "BASIC_PASS",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": "f34eec45254cd252543935be337dc0e37fec0809",
+      "candidate_sha": "b9381033f485da67395d9f70afa5ec08c8f8b16b",
       "tests": [
         {
           "requirement": "WB-033-REQ-01",
@@ -5370,7 +5370,7 @@
         }
       ],
       "blockers": [],
-      "next_action": "Oracle v3 (a723bd1, f1b7cd72...) and combined L10N-02 layout (bb8fedd, 693fffca...) ready; no human sign-off attached on wb033-v3-human-review-table.md (996d0065...), so mandatory human Vietnamese safety gate remains PENDING before production values-vi/ and MapScreen.kt edits.",
+      "next_action": "All 55 approved Oracle v3 VI resources, combined L10N-02 layout, 4 production-wiring caveats, and ProductionVietnameseLocalizationTest regressions integrated on product/integration; 53 MissingTranslation errors resolved.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -5872,10 +5872,9 @@
       "candidate_sha": null,
       "tests": [],
       "blockers": [
-        "WB035-PROTECTED-LINT-FAILURE",
-        "WB035-T4-PERSISTED-SEAL-AND-SYNC-INCOMPLETE"
+        "WB035-T4-MAIN-PR-AND-CI-SYNC-PENDING"
       ],
-      "next_action": "Owner fast-forwarded product/integration to fed94f1 (d890a3e3 + 47afc3ff...) at 2026-12-02T07:42:56Z; 14/15 checks PASS (213/213 selftests, 2387/2387 unit tests, 4 APKs verified), android-lint FAIL on 53 WB-033 MissingTranslation. T4 seal/CI baseline sync & 15/15 re-run remain pending WB-033 human sign-off.",
+      "next_action": "WB-033 production localization integrated; executing full 15/15 candidate qualification and 4-variant matrix on product/integration and preparing fresh candidate-bound T4 authorization package.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
