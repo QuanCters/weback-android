@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_viewer_cloud_unavailable">Các tính năng đám mây không khả dụng trong trình xem cục bộ.</string>
+    <string name="local_viewer_invalid_target">Địa chỉ IPv4 đích trên mạng LAN không hợp lệ (%1$s). Hãy nhập địa chỉ IPv4 dạng số chuẩn thuộc RFC1918 (không dùng tên máy), kết thúc bằng .1-.254.</string>
+</resources>

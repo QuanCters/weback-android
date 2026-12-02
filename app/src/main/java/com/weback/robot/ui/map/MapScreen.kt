@@ -51,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.HorizontalAlignmentLine
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -71,6 +72,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import kotlin.math.roundToInt
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -203,9 +205,11 @@ fun MapScreen(
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val twoPane = maxWidth >= 600.dp && maxWidth > maxHeight
             val fontScale = LocalDensity.current.fontScale
+            val bilingual = LocalConfiguration.current.locales.let { !it.isEmpty && it[0].language == "vi" }
             val enlargedPortrait = !twoPane && fontScale >= 2f
-            val wideDock = twoPane && fontScale >= 1.3f
+            val wideDock = twoPane && (bilingual || fontScale >= 1.3f)
             val dockHeight = when {
+                wideDock && bilingual && maxHeight <= 320.dp -> 56.dp
                 wideDock -> 64.dp
                 fontScale >= 2f -> 184.dp
                 fontScale >= 1.5f -> 128.dp
@@ -236,7 +240,8 @@ fun MapScreen(
                     stopEnabled = uiState.canStopLive,
                     onStop = onStopLiveSession,
                     minimumHeight = dockHeight,
-                    wideDock = wideDock
+                    wideDock = wideDock,
+                    bilingual = bilingual
                 )
             }
             val map: @Composable () -> Unit = {
@@ -246,13 +251,14 @@ fun MapScreen(
                         LocalMapConnectionState.ERROR -> true
                         else -> false
                     }
-                    MapRegion(uiState.currentSnapshot, mapHeight, retainedFrame, tightSpacing = twoPane || enlargedPortrait, titleBelow = wideDock)
+                    MapRegion(uiState.currentSnapshot, mapHeight, retainedFrame, tightSpacing = twoPane || enlargedPortrait, titleBelow = wideDock || (enlargedPortrait && bilingual))
                 }
             }
             val details: @Composable () -> Unit = {
                 if (uiState.supportsLiveLan) {
                     LiveLanControlsCard(
                         uiState = uiState,
+                        bilingual = bilingual,
                         onTargetHostChanged = onTargetHostChanged,
                         onToggleTargetConfirmed = onToggleTargetConfirmed,
                         onStartLiveSession = onStartLiveSession,
@@ -288,10 +294,10 @@ fun MapScreen(
                     }
                 }
                 if (wideDock) {
-                    EnlargedLandscapePanes(body, dock, mapPane, controlPane)
+                    EnlargedLandscapePanes(body, if (bilingual) viMapPaneFraction else enMapPaneFraction, dock, mapPane, controlPane)
                 } else {
                     Row(body) {
-                        Column(Modifier.fillMaxWidth(mapPaneFraction)) {
+                        Column(Modifier.fillMaxWidth(enMapPaneFraction)) {
                             dock()
                             mapPane()
                         }
@@ -358,7 +364,8 @@ private fun CompactPortraitMapBar(title: @Composable () -> Unit, actions: @Compo
     }
 }
 
-private const val mapPaneFraction = 1.6f / 2.6f
+private const val enMapPaneFraction = 1.6f / 2.6f
+private const val viMapPaneFraction = 0.50f
 private val mapHeaderBottom = HorizontalAlignmentLine(::maxOf)
 private val controlHeaderBottom = HorizontalAlignmentLine(::maxOf)
 
@@ -370,6 +377,7 @@ private fun Modifier.reportHeaderBottom(line: HorizontalAlignmentLine) = layout 
 @Composable
 private fun EnlargedLandscapePanes(
     modifier: Modifier,
+    paneFraction: Float,
     dock: @Composable () -> Unit,
     map: @Composable () -> Unit,
     controls: @Composable () -> Unit
@@ -380,7 +388,7 @@ private fun EnlargedLandscapePanes(
         val headers = children[0].measure(constraints.copy(minHeight = 0))
         val mapTop = headers[mapHeaderBottom]
         val controlTop = headers[controlHeaderBottom]
-        val mapWidth = (width * mapPaneFraction).roundToInt()
+        val mapWidth = (width * paneFraction).roundToInt()
         val mapPane = children[1].measure(Constraints.fixed(mapWidth, height - mapTop))
         val controlPane = children[2].measure(Constraints.fixed(width - mapWidth, height - controlTop))
         layout(width, height) {
@@ -419,10 +427,12 @@ private fun SourceStateDock(
     stopEnabled: Boolean,
     onStop: () -> Unit,
     minimumHeight: Dp,
-    wideDock: Boolean
+    wideDock: Boolean,
+    bilingual: Boolean
 ) {
     val fontScale = LocalDensity.current.fontScale
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("source_state_dock")) {
+        val dockWidth = maxWidth
         val metadataMaxWidth = maxWidth * 0.36f
         val compact = maxWidth <= 320.dp
         val stackStop = compact || fontScale >= 2f
@@ -431,7 +441,11 @@ private fun SourceStateDock(
         val stopTextWidth = with(LocalDensity.current) {
             rememberTextMeasurer().measure(stopLabel, stopStyle, softWrap = false).size.width.toDp()
         }
-        val stopPadding = if (wideDock) 2.dp else 8.dp
+        val stopPadding = when {
+            bilingual -> 4.dp
+            wideDock -> 2.dp
+            else -> 8.dp
+        }
         val stop: @Composable (Modifier) -> Unit = { modifier ->
             OutlinedButton(
                 onClick = onStop,
@@ -460,40 +474,114 @@ private fun SourceStateDock(
                     style = MaterialTheme.typography.labelSmall, fontFamily = dockMetadataFont, lineHeight = 12.sp)
             }
         }
+        val compactWideDisclosures = wideDock && bilingual && maxHeight <= 320.dp
         val isolation: @Composable (Modifier) -> Unit = { modifier ->
-            if (showStop) Text(stringResource(R.string.local_live_dock_isolation), modifier,
-                style = MaterialTheme.typography.labelSmall, fontFamily = dockMetadataFont, lineHeight = 12.sp)
+            if (showStop) Text(
+                stringResource(if (bilingual) R.string.local_live_dock_isolation_en_disclosure else R.string.local_live_dock_isolation),
+                modifier,
+                style = MaterialTheme.typography.labelSmall,
+                fontFamily = dockMetadataFont,
+                fontSize = if (compactWideDisclosures) 9.sp else TextUnit.Unspecified,
+                lineHeight = if (compactWideDisclosures) 10.sp else 12.sp
+            )
         }
         val warning: @Composable () -> Unit = {
             Text(
-                stringResource(if (showStop) R.string.local_live_dock_warning_short else R.string.local_replay_dock_info),
+                stringResource(
+                    when {
+                        !showStop -> R.string.local_replay_dock_info
+                        bilingual -> R.string.local_live_dock_warning_en_disclosure
+                        else -> R.string.local_live_dock_warning_short
+                    }
+                ),
                 modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall,
-                lineHeight = if (wideDock) 12.sp else 14.sp
+                fontSize = if (compactWideDisclosures) 9.sp else TextUnit.Unspecified,
+                lineHeight = when {
+                    compactWideDisclosures -> 10.sp
+                    wideDock && bilingual -> 11.sp
+                    wideDock -> 12.sp
+                    bilingual -> 12.sp
+                    else -> 14.sp
+                }
             )
+            if (showStop && bilingual) {
+                Text(
+                    stringResource(R.string.local_live_dock_warning_vi_summary),
+                    Modifier.fillMaxWidth().testTag("vi_dock_warning"),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontSize = if (compactWideDisclosures) 9.sp else TextUnit.Unspecified,
+                    lineHeight = if (compactWideDisclosures) 10.sp else if (wideDock) 12.sp else 14.sp
+                )
+                Text(
+                    stringResource(R.string.local_live_dock_isolation_vi_summary),
+                    Modifier.fillMaxWidth().testTag("vi_dock_isolation"),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontFamily = dockMetadataFont,
+                    fontSize = if (compactWideDisclosures) 9.sp else TextUnit.Unspecified,
+                    lineHeight = if (compactWideDisclosures) 10.sp else 14.sp
+                )
+            }
+        }
+        val dockOuterPadding = when {
+            wideDock && bilingual -> 2.dp
+            wideDock -> 0.dp
+            bilingual -> 4.dp
+            else -> 8.dp
         }
         Column(
-            Modifier.fillMaxWidth().heightIn(min = minimumHeight).padding(horizontal = if (wideDock) 0.dp else 8.dp),
+            Modifier.fillMaxWidth().heightIn(min = minimumHeight).padding(horizontal = dockOuterPadding),
             verticalArrangement = Arrangement.Center
         ) {
             if (wideDock) {
+                val hdrFraction = if (bilingual) viMapPaneFraction else enMapPaneFraction
                 Row(Modifier.fillMaxWidth()) {
                     Row(
-                        Modifier.fillMaxWidth(mapPaneFraction).reportHeaderBottom(mapHeaderBottom)
-                            .heightIn(min = minimumHeight).padding(horizontal = 2.dp),
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        Modifier.fillMaxWidth(hdrFraction).reportHeaderBottom(mapHeaderBottom)
+                            .heightIn(min = minimumHeight).padding(horizontal = if (bilingual) 4.dp else 2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(if (bilingual) 4.dp else 2.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         state(Modifier.weight(1f))
                         if (showStop) stop(Modifier)
                     }
                     Column(Modifier.weight(1f).reportHeaderBottom(controlHeaderBottom)
-                        .padding(horizontal = 2.dp)) {
-                        badge(Modifier.fillMaxWidth())
-                        age(Modifier.fillMaxWidth())
+                        .padding(horizontal = if (bilingual) 4.dp else 2.dp)) {
+                        if (bilingual) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                badge(Modifier.weight(1f, fill = false))
+                                age(Modifier)
+                            }
+                        } else {
+                            badge(Modifier.fillMaxWidth())
+                            age(Modifier.fillMaxWidth())
+                        }
                         warning()
                         isolation(Modifier.fillMaxWidth())
                     }
                 }
+            } else if (bilingual) {
+                val stackBilingualStop = showStop && (stackStop || (fontScale >= 1.3f && stopTextWidth + 24.dp > dockWidth * 0.42f))
+                if (stackBilingualStop) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        badge(Modifier.weight(1f, fill = false))
+                        age(Modifier)
+                    }
+                    state(Modifier.fillMaxWidth())
+                    stop(Modifier.fillMaxWidth())
+                } else {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                badge(Modifier.weight(1f, fill = false))
+                                age(Modifier)
+                            }
+                            state(Modifier.fillMaxWidth())
+                        }
+                        if (showStop) stop(Modifier)
+                    }
+                }
+                warning()
+                isolation(Modifier.fillMaxWidth())
             } else if (showStop && !stackStop && fontScale < 1.3f) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -693,6 +781,7 @@ private fun SyntheticReplayControlsCard(
 @Composable
 private fun LiveLanControlsCard(
     uiState: LocalMapUiState,
+    bilingual: Boolean,
     onTargetHostChanged: (String) -> Unit,
     onToggleTargetConfirmed: (Boolean) -> Unit,
     onStartLiveSession: () -> Unit,
@@ -715,16 +804,36 @@ private fun LiveLanControlsCard(
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
-                text = stringResource(R.string.map_live_security_warning, uiState.targetPort),
+                text = stringResource(
+                    if (bilingual) R.string.map_live_security_warning_en_disclosure else R.string.map_live_security_warning,
+                    uiState.targetPort
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.testTag("local_live_security_warning")
             )
+            if (bilingual) {
+                Text(
+                    text = stringResource(R.string.map_live_security_warning, uiState.targetPort),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag("vi_card_warning")
+                )
+            }
             Text(
-                text = stringResource(R.string.map_live_isolation_disclosure),
+                text = stringResource(
+                    if (bilingual) R.string.map_live_isolation_disclosure_en_disclosure else R.string.map_live_isolation_disclosure
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.testTag("local_live_isolation_disclosure")
             )
+            if (bilingual) {
+                Text(
+                    text = stringResource(R.string.map_live_isolation_disclosure),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.testTag("vi_card_isolation")
+                )
+            }
             Text(
                 text = stringResource(R.string.local_viewer_cloud_unavailable),
                 style = MaterialTheme.typography.bodySmall
