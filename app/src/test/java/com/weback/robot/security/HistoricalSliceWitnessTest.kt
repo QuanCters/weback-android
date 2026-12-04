@@ -1,6 +1,9 @@
 package com.weback.robot.security
 
 import java.security.MessageDigest
+import java.util.Base64
+import org.junit.Assert.assertFalse
+import org.junit.Assert.fail
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertEquals
@@ -123,4 +126,126 @@ class HistoricalSliceWitnessTest {
         }
         rejected { witness.validateCurrentStop(valid + valid) }
     }
+
+    /** Fixture construction is independent of the reader; every altered object is readdressed. */
+    private data class ProofObject(val kind: String, val payload: ByteArray)
+    private fun proofObjects(): Map<String, ProofObject> = resource().decodeToString().lineSequence()
+        .drop(1).filter { it.isNotEmpty() }.associate { line ->
+            val fields = line.split('\t')
+            fields[0] to ProofObject(fields[1], Base64.getDecoder().decode(fields[2]))
+        }
+    private fun objectAddress(obj: ProofObject): String {
+        val raw = "${obj.kind} ${obj.payload.size}\u0000".toByteArray(Charsets.US_ASCII) + obj.payload
+        return MessageDigest.getInstance("SHA-1").digest(raw).joinToString("") { "%02x".format(it) }
+    }
+    private fun proofEnvelope(objects: Map<String, ProofObject>): ByteArray {
+        assertEquals(2085, objects.size)
+        val rows = objects.toSortedMap().map { (oid, obj) ->
+            assertTrue(obj.kind in setOf("commit", "tree", "blob"))
+            assertEquals("Fixture must pass Git preimage validation", oid, objectAddress(obj))
+            val encoded = Base64.getEncoder().encodeToString(obj.payload)
+            assertTrue(encoded.length <= 350000 && obj.payload.size <= 262144)
+            "$oid\t${obj.kind}\t$encoded"
+        }
+        return ("weback-t4-history-v1\n" + rows.joinToString("\n") + "\n").toByteArray(Charsets.US_ASCII)
+    }
+    private fun assertInnerRejection(objects: Map<String, ProofObject>, missingSource: Boolean) {
+        val bytes = proofEnvelope(objects)
+        assertEquals(2087, bytes.decodeToString().split('\n').size)
+        val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        try {
+            HistoricalSliceWitness.fromBytes(bytes, sha)
+            fail("A canonical, readdressed but unauthenticated proof was accepted")
+        } catch (failure: RuntimeException) {
+            if (missingSource) {
+                assertTrue(failure is IllegalArgumentException)
+                assertEquals("Missing or extra historical source payload", failure.message)
+            } else {
+                assertTrue("Missing fixed authority must fail in revision resolution", failure is NoSuchElementException)
+                assertTrue(failure.stackTrace.any { it.className.endsWith("HistoricalSliceWitness") && it.methodName == "resolve" })
+            }
+            assertTrue(failure.stackTrace.any { it.className.endsWith("HistoricalSliceWitness\$Companion") && it.methodName == "fromBytes" })
+        }
+    }
+    @Test fun missingMandatorySourceWithValidEnvelopeAndPreimagesIsRejected() {
+        val objects = proofObjects().toMutableMap()
+        val approved = "fcdbe8ca93a938848cbb7d0985e3caea5d6a20e9"
+        assertEquals("blob", objects.getValue(approved).kind)
+        val replacement = ProofObject("blob", "unapproved replacement source\n".toByteArray())
+        objects.remove(approved); assertFalse(objects.containsKey(objectAddress(replacement)))
+        objects[objectAddress(replacement)] = replacement
+        assertFalse(objects.containsKey(approved))
+        assertInnerRejection(objects, missingSource = true)
+    }
+    @Test fun missingMandatoryRootWithValidEnvelopeAndPreimagesIsRejected() {
+        val objects = proofObjects().toMutableMap()
+        val approved = "68d2aea811b554a3a9dff4f9b02fe88394fd4c80"
+        val old = objects.remove(approved)!!; assertEquals("commit", old.kind)
+        val replacement = ProofObject("commit", old.payload + "\nunapproved root message\n".toByteArray())
+        assertFalse(objects.containsKey(objectAddress(replacement))); objects[objectAddress(replacement)] = replacement
+        assertFalse(objects.containsKey(approved))
+        assertInnerRejection(objects, missingSource = false)
+    }
+    @Test fun validlyReaddressedWrongSourceTypeReachesInnerAuthentication() {
+        val objects = proofObjects().toMutableMap()
+        val approved = "fcdbe8ca93a938848cbb7d0985e3caea5d6a20e9"
+        assertEquals("blob", objects.remove(approved)!!.kind)
+        val target = "0863d47af7f82cc6a8f1e42499b3e2e5b8366889"
+        assertEquals("blob", objects.getValue(target).kind)
+        val targetBytes = target.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+        val wrongType = ProofObject("tree", "100644 control\u0000".toByteArray() + targetBytes)
+        assertFalse(objects.containsKey(objectAddress(wrongType))); objects[objectAddress(wrongType)] = wrongType
+        assertInnerRejection(objects, missingSource = true)
+    }
+    @Test fun independentlySerializedUnchangedProofRetainsItsApprovedDigest() {
+        assertTrue(resource().contentEquals(proofEnvelope(proofObjects())))
+    }
+    @Test fun coherentlyRehashedSourceTreeAndCommitGraphCannotReplaceApprovedRoots() {
+        val original = proofObjects()
+        // Canonical MapCanvas blob, independently retained in approved Git history.
+        val target = "65995941c6b5e7d40761910a7af87ff34f565e65"
+        val rewritten = linkedMapOf<String, ProofObject>()
+        val addresses = mutableMapOf<String, String>()
+        fun rewrite(oid: String): String {
+            addresses[oid]?.let { return it }
+            val old = original[oid] ?: return oid
+            val payload = when (old.kind) {
+                "blob" -> if (oid == target) old.payload + "\n// altered historical source\n".toByteArray() else old.payload
+                "tree" -> {
+                    val bytes = old.payload.copyOf(); var at = 0
+                    while (at < bytes.size) {
+                        val zero = (at until bytes.size).first { bytes[it] == 0.toByte() }
+                        val child = bytes.copyOfRange(zero + 1, zero + 21).joinToString("") { "%02x".format(it) }
+                        val replacement = rewrite(child).chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+                        replacement.copyInto(bytes, zero + 1); at = zero + 21
+                    }
+                    bytes
+                }
+                "commit" -> {
+                    val text = old.payload.decodeToString(); val boundary = text.indexOf("\n\n")
+                    assertTrue(boundary >= 0)
+                    val headers = text.substring(0, boundary).lines().map { line ->
+                        when {
+                            line.startsWith("tree ") -> "tree " + rewrite(line.removePrefix("tree "))
+                            line.startsWith("parent ") -> "parent " + rewrite(line.removePrefix("parent "))
+                            else -> line
+                        }
+                    }.joinToString("\n")
+                    (headers + text.substring(boundary)).toByteArray()
+                }
+                else -> error("Fixture object kind")
+            }
+            val obj = ProofObject(old.kind, payload); val newAddress = objectAddress(obj)
+            addresses[oid] = newAddress; rewritten[newAddress] = obj; return newAddress
+        }
+        original.keys.forEach { rewrite(it) }
+        val canonical = "68d2aea811b554a3a9dff4f9b02fe88394fd4c80"
+        val canonicalTree = "cb7dbf916d2cb759f5f39b977852264ae6489d9b"
+        assertTrue(addresses.getValue(target) != target)
+        assertTrue(addresses.getValue(canonicalTree) != canonicalTree)
+        assertTrue(addresses.getValue(canonical) != canonical)
+        assertFalse(rewritten.containsKey(canonical))
+        assertInnerRejection(rewritten, missingSource = false)
+    }
+
 }
