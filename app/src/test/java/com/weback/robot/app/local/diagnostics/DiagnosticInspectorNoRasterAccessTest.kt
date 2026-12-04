@@ -25,5 +25,9 @@ class DiagnosticInspectorNoRasterAccessTest {
             |
         """.trimMargin()
         assertEquals(baseline.replace(anchor, getters + anchor), ObsSlice.candidate(path).decodeToString())
+        com.weback.robot.security.HistoricalSliceWitness.load().validateCurrentModels(
+            ObsSlice.root.resolve(path).readText())
+        com.weback.robot.security.HistoricalSliceWitness.load().validateCurrentFile(
+            path, ObsSlice.root.resolve(path).readBytes())
     }
 }

@@ -13,27 +13,25 @@ internal object ObsSlice {
     val root = generateSequence(File(".").canonicalFile) { it.parentFile }
         .first { it.resolve("specs/product/approval-register.md").isFile }
 
-    fun git(vararg args: String): ByteArray {
-        val process = ProcessBuilder(listOf("git", "-C", root.path) + args)
-            .redirectError(ProcessBuilder.Redirect.INHERIT).start()
-        val bytes = process.inputStream.use { it.readBytes() }
-        check(process.waitFor() == 0) { "git failed: ${args.joinToString(" ")}" }
-        return bytes
-    }
+    fun git(vararg args: String): ByteArray =
+        requireNotNull(HistoricalSliceWitness.load().text(args.toList())).toByteArray()
 
-    fun blob(revision: String, path: String) = git("show", "$revision:$path")
+    fun blob(revision: String, path: String) = HistoricalSliceWitness.load().blob(revision, path)
 
-    // A feature worktree audits itself. After landing, the first-parent integration merge
-    // records the complete feature tip independently of any mutable tracker field.
+    // Historical scope is authenticated independently of the checkout's integration topology.
     fun landingParent(featureStart: String, tip: String): String? {
-        val firstParent = git("rev-list", "--first-parent", tip).decodeToString().lineSequence().toSet()
-        if (featureStart in firstParent) return null
-        val landing = git("rev-list", "--reverse", "--merges", "--ancestry-path",
-            "$featureStart..$tip").decodeToString().lineSequence().first { it.isNotBlank() && it in firstParent }
-        val parents = git("show", "-s", "--format=%P", landing).decodeToString().trim().split(' ')
-        require(parents.size == 2) { "Expected the OBS integration merge at $landing" }
-        git("merge-base", "--is-ancestor", featureStart, parents[1])
-        return parents[1]
+        val witness = HistoricalSliceWitness.load()
+        if (featureStart == start) {
+            require(tip == "HEAD" || Regex("[0-9a-f]{40}").matches(tip))
+            return HistoricalSliceWitness.OBS_TIP
+        }
+        val first = witness.firstParents(tip)
+        if (witness.resolve(featureStart) in first) return null
+        val landing = first.asReversed().first { revision ->
+            val parents = witness.parents(revision)
+            parents.size == 2 && witness.ancestor(featureStart, parents.last())
+        }
+        return witness.parents(landing).last()
     }
 
     val reviewedHead: String? by lazy { landingParent(start, "HEAD") }
@@ -148,6 +146,7 @@ class OBS001BaselineImmutabilityTest {
                 pins.getValue(path)
             }
             assertEquals(path, expected, digest(ObsSlice.candidate(path)))
+            HistoricalSliceWitness.load().validateCurrentFile(path, ObsSlice.root.resolve(path).readBytes())
         }
     }
 
