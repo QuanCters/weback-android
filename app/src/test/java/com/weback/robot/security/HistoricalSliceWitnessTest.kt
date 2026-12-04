@@ -127,6 +127,83 @@ class HistoricalSliceWitnessTest {
         rejected { witness.validateCurrentStop(valid + valid) }
     }
 
+    private fun assertNulListing(bytes: ByteArray, count: Int, size: Int, expectedSha: String) {
+        fun sha(value: ByteArray) = MessageDigest.getInstance("SHA-256").digest(value)
+            .joinToString("") { "%02x".format(it) }
+        assertEquals(size, bytes.size)
+        assertTrue(bytes.isNotEmpty() && bytes.last() == 0.toByte())
+        assertEquals(count, bytes.decodeToString().split('\u0000').count(String::isNotEmpty))
+        assertEquals(expectedSha, sha(bytes))
+        assertFalse(expectedSha == sha(bytes.dropLast(1).toByteArray()))
+        assertFalse(expectedSha == sha(bytes.decodeToString().replace('\u0000', '\n').toByteArray()))
+    }
+
+    @Test fun historicalObsInventoryQueryPreservesNulDelimitedGitOutput() {
+        // Native Git output independently retained before implementation, bound to OBS_START.
+        assertNulListing(ObsSlice.git("ls-tree", "-rz", "--name-only", ObsSlice.start),
+            619, 33113, "0d54b9d3914c4a50e758eea3687b2360e6fe8b2f48e600ad40c36c142d5a2dc8")
+    }
+
+    @Test fun historicalObsTwoRevisionDiffPreservesNulDelimitedGitOutput() {
+        val start = "8cbb918fb574cdd4d776bacde550892a97abb4c0"
+        val tip = "a02bd9ecbc91200d602a2754d0ec4a416aa1e5a0"
+        val expected = listOf(
+            "app/src/main/java/com/weback/robot/MainActivity.kt",
+            "app/src/main/java/com/weback/robot/app/local/LocalMapModels.kt",
+            "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt",
+            "app/src/main/java/com/weback/robot/app/local/diagnostics/DiagnosticSummary.kt",
+            "app/src/main/java/com/weback/robot/app/local/diagnostics/DiagnosticSummaryFormatter.kt",
+            "app/src/main/java/com/weback/robot/ui/map/DiagnosticInspectorScreen.kt",
+            "app/src/main/java/com/weback/robot/ui/map/DiagnosticInspectorViewModel.kt",
+            "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt",
+            "app/src/main/res/values/strings.xml",
+            "app/src/test/java/com/weback/robot/app/local/diagnostics/DiagnosticExportContractTest.kt",
+            "app/src/test/java/com/weback/robot/app/local/diagnostics/DiagnosticExportFormatTest.kt",
+            "app/src/test/java/com/weback/robot/app/local/diagnostics/DiagnosticInspectorNoIdentifiersTest.kt",
+            "app/src/test/java/com/weback/robot/app/local/diagnostics/DiagnosticInspectorNoInventedMetricsTest.kt",
+            "app/src/test/java/com/weback/robot/app/local/diagnostics/DiagnosticInspectorNoRasterAccessTest.kt",
+            "app/src/test/java/com/weback/robot/app/local/diagnostics/DiagnosticInspectorReadOnlyScanTest.kt",
+            "app/src/test/java/com/weback/robot/app/local/diagnostics/DiagnosticInspectorSensitiveDataExclusionTest.kt",
+            "app/src/test/java/com/weback/robot/app/local/diagnostics/DiagnosticMemoryBoundsTest.kt",
+            "app/src/test/java/com/weback/robot/app/local/diagnostics/DiagnosticNoNetworkInitiationTest.kt",
+            "app/src/test/java/com/weback/robot/app/local/diagnostics/DiagnosticNoPersistenceScanTest.kt",
+            "app/src/test/java/com/weback/robot/app/local/diagnostics/DiagnosticSummaryContractTest.kt",
+            "app/src/test/java/com/weback/robot/app/local/diagnostics/DiagnosticSummaryPrivacyReflectionTest.kt",
+            "app/src/test/java/com/weback/robot/app/local/diagnostics/DiagnosticSummaryTerminalCoverageTest.kt",
+            "app/src/test/java/com/weback/robot/security/OBS001BaselineImmutabilityTest.kt",
+            "app/src/test/java/com/weback/robot/ui/map/DiagnosticGenerationIsolationTest.kt",
+            "app/src/test/java/com/weback/robot/ui/map/DiagnosticInspectorScreenTest.kt",
+            "app/src/testLocal/java/com/weback/robot/security/OBS001AllowedPathsAuditTest.kt",
+            "specs/changes/OBS-001/OBS001_IMPLEMENTATION_REPORT.md",
+            "specs/changes/OBS-001/traceability.json")
+        val bytes = ObsSlice.git("diff", "--no-renames", "--name-only", "-z", start, tip)
+        assertNulListing(bytes, 28, 2222,
+            "09dd43fae1ccecc886ab9a9be0508b4b9b0c781e6d381b543a266e947596ccf6")
+        assertEquals(expected, bytes.decodeToString().split('\u0000').filter(String::isNotEmpty))
+        assertTrue(ObsSlice.git("diff", "--no-renames", "--name-only", "-z", start, start).isEmpty())
+        assertEquals(expected.joinToString("\n"),
+            witness.text(listOf("diff", "--name-only", "$start..$tip")))
+    }
+
+    @Test fun historicalNulQueriesFailClosedForInvalidReferencesAndArguments() {
+        val start = "8cbb918fb574cdd4d776bacde550892a97abb4c0"
+        val tip = "a02bd9ecbc91200d602a2754d0ec4a416aa1e5a0"
+        for (revision in listOf("HEAD", "main", "ffffffffffffffffffffffffffffffffffffffff", "not-an-object")) {
+            rejected { requireNotNull(witness.text(listOf("ls-tree", "-rz", "--name-only", revision))) }
+            rejected { requireNotNull(witness.text(listOf("diff", "--no-renames", "--name-only", "-z", revision, tip))) }
+            rejected { requireNotNull(witness.text(listOf("diff", "--no-renames", "--name-only", "-z", start, revision))) }
+        }
+        for (args in listOf(
+            listOf("ls-tree", "-rz", "--name-only"),
+            listOf("ls-tree", "-r", "--name-only", start),
+            listOf("ls-tree", "-rz", "--name-only", start, "unexpected"),
+            listOf("diff", "--no-renames", "--name-only", "-z", start),
+            listOf("diff", "--name-only", "-z", start, tip),
+            listOf("diff", "--no-renames", "--name-only", "-z", start, tip, "unexpected"))) {
+            rejected { requireNotNull(witness.text(args)) }
+        }
+    }
+
     /** Fixture construction is independent of the reader; every altered object is readdressed. */
     private data class ProofObject(val kind: String, val payload: ByteArray)
     private fun proofObjects(): Map<String, ProofObject> = resource().decodeToString().lineSequence()
