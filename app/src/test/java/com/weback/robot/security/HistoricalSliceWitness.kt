@@ -91,6 +91,14 @@ internal class HistoricalSliceWitness private constructor(private val objects: M
     }
     /** Historical operations only. null means the caller's existing current-checkout Git operation. */
     fun text(args: List<String>): String? {
+        if (args.size == 4 && args.take(3) == listOf("ls-tree", "-rz", "--name-only")) {
+            val paths = inventory(args[3]).keys
+            return paths.joinToString("\u0000", postfix = if (paths.isEmpty()) "" else "\u0000")
+        }
+        if (args.size == 6 && args.take(4) == listOf("diff", "--no-renames", "--name-only", "-z")) {
+            val paths = changedPaths(args[4], args[5])
+            return paths.joinToString("\u0000", postfix = if (paths.isEmpty()) "" else "\u0000")
+        }
         if (args.firstOrNull() == "show" && args.size == 2 && ':' in args[1] && !args[1].startsWith("HEAD:"))
             return blob(args[1].substringBefore(':'), args[1].substringAfter(':')).toString(Charsets.UTF_8)
         if (args.firstOrNull() == "rev-parse" && Regex("[0-9a-f]{7,40}(?:\\^\\{commit})?").matches(args.last()))
