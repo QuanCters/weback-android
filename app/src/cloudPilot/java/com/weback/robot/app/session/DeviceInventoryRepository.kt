@@ -61,7 +61,8 @@ class DeviceInventoryRepository(
         val capturedEpoch = authorized.epoch
         val generation = synchronized(lock) {
             if (sessionCoordinator.currentEpoch() != capturedEpoch) {
-                return RefreshResult(_inventoryState.value)
+                // Epoch notification may not have cleared the revoked cache yet.
+                return RefreshResult(InventoryState.Idle)
             }
             boundEpoch = capturedEpoch
             if (_inventoryState.value !is InventoryState.Loaded) {
@@ -75,7 +76,10 @@ class DeviceInventoryRepository(
         }
         return when (fetchResult) {
             is InventoryFetchResult.Success -> synchronized(lock) {
-                if (sessionCoordinator.currentEpoch() != capturedEpoch || generation != refreshGeneration) {
+                if (sessionCoordinator.currentEpoch() != capturedEpoch) {
+                    return@synchronized RefreshResult(InventoryState.Idle)
+                }
+                if (generation != refreshGeneration) {
                     return@synchronized RefreshResult(_inventoryState.value)
                 }
                 val newState = if (fetchResult.items.isEmpty()) {
@@ -99,7 +103,10 @@ class DeviceInventoryRepository(
                     )
                 }
                 synchronized(lock) {
-                    if (sessionCoordinator.currentEpoch() != capturedEpoch || generation != refreshGeneration) {
+                    if (sessionCoordinator.currentEpoch() != capturedEpoch) {
+                        return@synchronized RefreshResult(InventoryState.Idle)
+                    }
+                    if (generation != refreshGeneration) {
                         return@synchronized RefreshResult(_inventoryState.value)
                     }
                     val errState = InventoryState.Error(fetchResult.error, capturedEpoch)
