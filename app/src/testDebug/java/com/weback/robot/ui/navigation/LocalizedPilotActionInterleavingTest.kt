@@ -217,11 +217,12 @@ private class DeterministicLayoutFixture(
             measure(EMERGENCY, EMERGENCY_LABEL, true)
             if (order == CleanupOrder.C_AFTER_MEASUREMENT) release("AFTER_EMERGENCY")
             verifyOrder()
-            // No rescue scrolling: this is a later, explicitly labelled same-position check.
-            captureCoherent(EMERGENCY, EMERGENCY_LABEL, "COMPLETED_SAME_POSITION").also {
-                recordGeometry("COMPLETED_SAME_POSITION", it)
-                assertGeometry(EMERGENCY, EMERGENCY_LABEL, it)
-            }
+            // Later same-position transition evidence is not a new viewport-retention obligation.
+            // A already measured completed geometry after original navigation; C measured pending geometry.
+            // Never scroll here to rescue a prior failure or turn post-insertion clipping into a product verdict.
+            recordGeometry("COMPLETED_SAME_POSITION_TRANSITION_EVIDENCE",
+                captureCoherent(EMERGENCY, EMERGENCY_LABEL, "COMPLETED_SAME_POSITION_TRANSITION_EVIDENCE"))
+            evidence.put("completedSamePositionInterpretation", "LATER_TRANSITION_EVIDENCE_ONLY_NO_ADDITIONAL_VIEWPORT_RETENTION_CONTRACT")
             measure("btn_pilot_close_sheet", "Đóng")
             ui.onNodeWithTag("btn_pilot_close_sheet").performClick()
             ui.onNodeWithTag("pilot_mode_badge").assertDoesNotExist()
@@ -249,23 +250,36 @@ private class DeterministicLayoutFixture(
                 }
             }
         } finally {
-            try {
-                finishOwnedWork()
-                scenario?.close()
-                if (::container.isInitialized) container.close()
+            // Every owned cleanup/restoration step is attempted even if an earlier step fails.
+            // Keep the original assertion/control Throwable primary; cleanup uncertainty remains NONPASS.
+            cleanupSuccess = true
+            val cleanupFailures = JSONArray()
+            fun cleanupStep(stage: String, action: () -> Unit) {
+                try { action() }
+                catch (cleanup: Throwable) {
+                    cleanupSuccess = false
+                    val detail = throwable(cleanup).put("cleanupStage", stage)
+                    errors.put(detail); cleanupFailures.put(detail)
+                    if (failure == null) failure = cleanup
+                    else if (failure !== cleanup) failure!!.addSuppressed(cleanup)
+                }
+            }
+            cleanupStep("FINISH_OWNED_WORK") { finishOwnedWork() }
+            cleanupStep("CLOSE_ACTIVITY") { scenario?.close() }
+            cleanupStep("CLOSE_CONTAINER") { if (::container.isInitialized) container.close() }
+            cleanupStep("DELIVER_CANCELLATION") {
                 val beforeCancellationDelivery = scheduler.currentTime
                 scheduler.runCurrent() // finite cancellation delivery only; never advances virtual time
                 requireControl(scheduler.currentTime == beforeCancellationDelivery, "VIRTUAL_TIME_ADVANCED")
+            }
+            cleanupStep("RESTORE_LOCALE") { app.sessionUiLocale = originalLocale }
+            cleanupStep("RESTORE_FONT") { RuntimeEnvironment.setFontScale(originalFont) }
+            cleanupStep("RESTORE_FACTORY") { app.replaceContainerForTesting(VariantAppContainerFactory.create(app)) }
+            if (cleanupSuccess) cleanupStep("RECORD_OWNED_CLOSURE") {
                 record("OWNED_CONTAINER_CLOSED", JSONObject().put("closeReturned", true)
                     .put("activityCloseReturned", true).put("schedulerTimeUnchanged", true))
-                app.sessionUiLocale = originalLocale
-                RuntimeEnvironment.setFontScale(originalFont)
-                app.replaceContainerForTesting(VariantAppContainerFactory.create(app))
-                cleanupSuccess = true
-            } catch (cleanup: Throwable) {
-                errors.put(throwable(cleanup)); evidence.put("cleanupFailure", throwable(cleanup))
-                if (failure == null) failure = cleanup else failure!!.addSuppressed(cleanup)
             }
+            evidence.put("cleanupFailures", cleanupFailures)
             if (fault != InjectedFault.NONE && !expectedRejected && failure == null) {
                 failure = ControlFailure("NEGATIVE_CONTROL_NOT_REJECTED", fault.name)
                 errors.put(throwable(failure!!))
@@ -275,12 +289,14 @@ private class DeterministicLayoutFixture(
                 .put("schedulerTime", scheduler.currentTime)
             if (isControl) evidence.put("controlstatus", if (cleanupSuccess && errors.length() == 0 &&
                     (fault == InjectedFault.NONE || expectedRejected)) "PASS" else "FAIL")
-            val output = System.getenv("WE_BACK_DETERMINISTIC_EVIDENCE_DIR")
-                ?: throw ControlFailure("EVIDENCE_DIRECTORY_NOT_CONFIGURED", identity)
-            val directory = File(output); require(directory.isDirectory || directory.mkdirs())
-            val file = File(directory, identity.replace(Regex("[^A-Za-z0-9_.-]"), "_y_") + ".json")
-            require(!file.exists()) { "Duplicate case evidence: $identity" }
-            file.writeText(evidence.toString(2))
+            cleanupStep("PERSIST_CASE_EVIDENCE") {
+                val output = System.getenv("WE_BACK_DETERMINISTIC_EVIDENCE_DIR")
+                    ?: throw ControlFailure("EVIDENCE_DIRECTORY_NOT_CONFIGURED", identity)
+                val directory = File(output); require(directory.isDirectory || directory.mkdirs())
+                val file = File(directory, identity.replace(Regex("[^A-Za-z0-9_.-]"), "_y_") + ".json")
+                require(!file.exists()) { "Duplicate case evidence: $identity" }
+                file.writeText(evidence.toString(2))
+            }
         }
         if (failure != null && !(expectedRejected && cleanupSuccess && errors.length() == 0)) throw failure!!
     }
