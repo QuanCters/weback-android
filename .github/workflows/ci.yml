@@ -1,30 +1,50 @@
-name: Verification Harness CI
+name: Localized UI diagnostic only
 
 on:
-  push:
-    branches:
-      - main
   pull_request:
-    branches:
-      - main
+    branches: [main]
+    types: [opened]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: localized-ui-diagnostic-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
 
 jobs:
-  verify:
-    name: Candidate Verification Lane
+  localized-ui-diagnostic:
+    name: Localized UI full Debug diagnostic (NOT G4)
+    if: >-
+      github.event.pull_request.head.ref == 'codex/localized-ui-diagnostic-0d66415' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.base.sha == '6bf75af88f91630a836e3315691ca7118be6c64e' &&
+      github.run_attempt == 1
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPECTED_SOURCE_SHA: 0d664155fc6859fb8e07c177e14131a5fafa49f3
+      EXPECTED_SOURCE_TREE: 79a2711514aedb6c3b724e046d36fb25fe289975
+      DIAGNOSTIC_WORKFLOW_SHA: ${{ github.event.pull_request.head.sha }}
+      EXPECTED_DEBUG_IDENTITIES_SHA256: d1c6c1699ce9c4b26c6081bcb910d13b81aff325ffc1f7498755d5ced9b41eee
+      PYTHONDONTWRITEBYTECODE: "1"
     steps:
-      - name: Checkout candidate repository
+      - name: Checkout unchanged application and tests at canonical workspace root
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: 0d664155fc6859fb8e07c177e14131a5fafa49f3
           fetch-depth: 0
+          persist-credentials: false
+
+      - name: Retain separate executed diagnostic workflow
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: artifacts/verification/diagnostic-workflow-source
+          fetch-depth: 2
+          sparse-checkout: .github/workflows/ci.yml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -53,96 +73,114 @@ jobs:
             ${{ runner.os }}-gradle-
 
       - name: Validate Gradle Wrapper Integrity
-        run: |
-          python3 verification/checks/gradle_wrapper_check.py
+        run: python3 verification/checks/gradle_wrapper_check.py
 
-      - name: Pre-warm Gradle Dependencies
+      - name: Record exact diagnostic source and execution context
         run: |
-          ./gradlew testDebugUnitTest --no-daemon
+          python3 -B - <<'PYCODE'
+          from pathlib import Path
+          import datetime, hashlib, json, os, subprocess
+          root = Path.cwd()
+          out = root / "artifacts/verification/localized-ui-diagnostic"
+          out.mkdir(parents=True, exist_ok=False)
+          wfroot = root / "artifacts/verification/diagnostic-workflow-source"
+          workflow = wfroot / ".github/workflows/ci.yml"
+          def git(*args, cwd=root):
+              return subprocess.check_output(["git", *args], cwd=cwd, text=True).strip()
+          assert git("rev-parse", "HEAD") == os.environ["EXPECTED_SOURCE_SHA"]
+          assert git("rev-parse", "HEAD^{tree}") == os.environ["EXPECTED_SOURCE_TREE"]
+          assert not git("status", "--porcelain"), "Application/test source is dirty"
+          assert git("rev-parse", "--is-shallow-repository") == "false"
+          assert git("rev-parse", "HEAD", cwd=wfroot) == os.environ["DIAGNOSTIC_WORKFLOW_SHA"]
+          assert git("show", "-s", "--format=%P", "HEAD", cwd=wfroot) == "6bf75af88f91630a836e3315691ca7118be6c64e"
+          assert git("diff", "--name-only", "6bf75af88f91630a836e3315691ca7118be6c64e", "HEAD", cwd=wfroot) == ".github/workflows/ci.yml"
+          (out / "executed-workflow.yml").write_bytes(workflow.read_bytes())
+          paths = ["app/src/testDebug/java/com/weback/robot/ui/navigation/LocalizedPilotActionLayoutTest.kt", "app/build.gradle.kts", "gradle.properties", "gradle/libs.versions.toml", "gradle/wrapper/gradle-wrapper.properties"]
+          observed = {"diagnostic_only_not_G4": True, "source_sha": git("rev-parse", "HEAD"), "source_tree": git("rev-parse", "HEAD^{tree}"), "source_status": git("status", "--porcelain"), "workflow_sha": os.environ["DIAGNOSTIC_WORKFLOW_SHA"], "workflow_file_sha256": hashlib.sha256(workflow.read_bytes()).hexdigest(), "run_id": os.environ["GITHUB_RUN_ID"], "attempt": os.environ["GITHUB_RUN_ATTEMPT"], "started_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(), "cwd": str(root), "command": ["./gradlew", "testDebugUnitTest", "--no-daemon", "--stacktrace", "--info", "--console=plain"], "expected_test_count":899, "expected_debug_identity_sha256": os.environ["EXPECTED_DEBUG_IDENTITIES_SHA256"], "workers": 2, "heap_MiB": 2048, "file_sha256": {p: hashlib.sha256((root/p).read_bytes()).hexdigest() for p in paths}, "host_metadata": {k: os.environ.get(k) for k in ["RUNNER_OS", "RUNNER_ARCH", "ImageOS", "ImageVersion", "JAVA_HOME", "ANDROID_HOME"]}, "java_version": subprocess.run(["java", "-version"], capture_output=True, text=True, check=True).stderr, "canonical_differences": ["Adds stacktrace/info/plain logging; no test selection or deliberate ordering change", "Source at canonical workspace root and full history; separate ignored nested workflow-provenance checkout", "Checkout credentials not persisted; metadata-only diagnostic environment variables", "Single diagnostic job with360sec step and15min job deadlines; always-upload raw results; no canonical lane"]}
+          (out / "context.json").write_text(json.dumps(observed, indent=2)+"\n")
+          print(json.dumps(observed, indent=2))
+          PYCODE
 
-      - name: Install verification test dependencies
+      - name: Execute one unchanged full Debug suite
+        id: debug
+        timeout-minutes: 6
+        shell: bash
         run: |
-          python3 -m pip install --upgrade pip
-          python3 -m pip install pyyaml==6.0.2
+          set +e
+          set -o pipefail
+          out=artifacts/verification/localized-ui-diagnostic
+          date -u +%Y-%m-%dT%H:%M:%S.%NZ > "$out/gradle-started-utc.txt"
+          ./gradlew testDebugUnitTest --no-daemon --stacktrace --info --console=plain 2>&1 | tee "$out/gradle.log"
+          rc=${PIPESTATUS[0]}
+          printf '%s\n' "$rc" > "$out/gradle-exit-code.txt"
+          date -u +%Y-%m-%dT%H:%M:%S.%NZ > "$out/gradle-ended-utc.txt"
+          exit "$rc"
 
-      - name: Compute CI Verification Context
-        id: context
-        env:
-          TRANSITION_AUTHORIZATION: ${{ vars.TRANSITION_AUTHORIZATION }}
-          APPROVED_POLICY_SHA256: ${{ vars.APPROVED_POLICY_SHA256 }}
+      - name: Retain raw results, assertion details and available cleanup observations
+        if: always()
         run: |
-          # Context resolution for pull_request and push events
-          # Derives candidate_sha, base_sha, base_ref, run_id, report_path, policy_file
-          python3 verification/checks/transition.py resolve-context \
-            --event-name "${{ github.event_name }}" \
-            --pr-head "${{ github.event.pull_request.head.sha }}" \
-            --pr-base "${{ github.event.pull_request.base.sha }}" \
-            --pr-base-ref "${{ github.event.pull_request.base.ref }}" \
-            --push-sha "${{ github.sha }}" \
-            --push-before "${{ github.event.before }}" \
-            --run-id "ci-${{ github.run_id }}-${{ github.run_attempt }}" \
-            --output-github-env "$GITHUB_OUTPUT"
+          python3 -B - <<'PYCODE'
+          from pathlib import Path
+          import datetime, hashlib, json, os, re, shutil, subprocess
+          import xml.etree.ElementTree as ET
+          root = Path.cwd()
+          out = root / "artifacts/verification/localized-ui-diagnostic"
+          out.mkdir(parents=True, exist_ok=True)
+          cases = []
+          copied = {}
+          for src, dest in [(root/"app/build/test-results/testDebugUnitTest", out/"junit-xml"), (root/"app/build/reports/tests/testDebugUnitTest", out/"junit-html")]:
+              copied[dest.name] = src.is_dir()
+              if src.is_dir(): shutil.copytree(src, dest, dirs_exist_ok=False)
+          parse_errors = []
+          for p in sorted((out/"junit-xml").glob("TEST-*.xml")):
+              try:
+                  for tc in ET.parse(p).getroot().iter("testcase"):
+                      f = tc.find("failure")
+                      er = tc.find("error")
+                      cases.append({"identity": tc.attrib.get("classname", "")+"#"+tc.attrib.get("name", ""), "seconds":tc.attrib.get("time"), "outcome":"FAIL" if f is not None else "ERROR" if er is not None else "SKIPPED" if tc.find("skipped") is not None else "PASS", "failure": {"attributes": dict(f.attrib), "full_text": f.text} if f is not None else None, "error": {"attributes":dict(er.attrib), "full_text":er.text} if er is not None else None})
+              except Exception as ex: parse_errors.append({"file":p.name,"error":str(ex)})
+          identities = sorted(x["identity"] for x in cases)
+          inventory_sha = hashlib.sha256(("\n".join(identities)+"\n").encode()).hexdigest()
+          localized = [x for x in cases if x["identity"].startswith("com.weback.robot.ui.navigation.LocalizedPilotActionLayoutTest#")]
+          exit_file=out/"gradle-exit-code.txt"
+          rc=int(exit_file.read_text()) if exit_file.is_file() else None
+          processes = []
+          proc_errors = []
+          # Observations only: no process termination or inferred global cleanup verdict.
+          ps=subprocess.run(["ps","-eo","pid,ppid,pgid,stat,comm"],capture_output=True,text=True)
+          for line in ps.stdout.splitlines()[1:]:
+              fields=line.split(None,4)
+              if len(fields)!=5 or fields[4] not in ["java","gradle"]: continue
+              pid=fields[0]
+              try:
+                  args=(Path("/proc")/pid/"cmdline").read_bytes().replace(b"\0",b" ").decode(errors="replace")
+                  kinds=[v for v in ["GradleDaemon","GradleWorkerMain","GradleWrapperMain","Gradle Test Executor","KotlinCompileDaemon"] if v in args]
+                  processes.append({"pid":int(pid),"ppid":int(fields[1]),"pgid":int(fields[2]),"stat":fields[3],"comm":fields[4],"recognized_roles":kinds})
+              except OSError as ex:proc_errors.append({"pid":pid,"error":type(ex).__name__})
+          complete=len(cases)==899 and len(set(identities))==899 and len(localized)==18 and inventory_sha==os.environ["EXPECTED_DEBUG_IDENTITIES_SHA256"] and all(copied.values()) and not parse_errors and rc is not None
+          summary={"diagnostic_only_not_G4":True,"collected_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"run_id":os.environ["GITHUB_RUN_ID"],"attempt":os.environ["GITHUB_RUN_ATTEMPT"],"exit_code":rc,"result_directories":copied,"parse_errors":parse_errors,"case_count":len(cases),"identity_sha256":inventory_sha,"identity_inventory_matches":inventory_sha==os.environ["EXPECTED_DEBUG_IDENTITIES_SHA256"],"counts":{k:sum(x["outcome"]==k for x in cases) for k in ["PASS","FAIL","ERROR","SKIPPED"]},"localized_cases":localized,"cases":cases,"complete_evidence":complete,"result":"ALL_PASS_DIAGNOSTIC_NON_REPRODUCTION_ONLY" if complete and rc==0 and all(x["outcome"]=="PASS" for x in cases) else "NONPASS_OBSERVED" if complete else "INCOMPLETE_EVIDENCE","cleanup_observation":{"java_gradle_processes_at_collection":processes,"unreadable_process_observations":proc_errors,"ps_exit_code":ps.returncode,"not_a_global_cleanup_verdict":True,"native_job_post_cleanup_and_terminal_status_require_external_readback":True},"unobserved_values":"Do not invent geometry, effective UI configuration or total cross-class ordering absent original results."}
+          (out/"collection.json").write_text(json.dumps(summary,indent=2)+"\n")
+          redactions=[]
+          for p in out.rglob("*"):
+              if not p.is_file() or p.suffix not in [".json",".xml",".html",".log",".txt",".yml",".css",".js"]:continue
+              original=p.read_text()
+              sanitized=re.sub(r"(https?://)[^/\s<>]+@",r"\1[REDACTED]@",original)
+              sanitized=re.sub(r"(?im)^(authorization|proxy-authorization)(\s*[:=]\s*)[^\r\n<]+",r"\1\2[REDACTED]",sanitized)
+              if sanitized!=original:
+                  redactions.append({"path":str(p.relative_to(out)),"original_sha256":hashlib.sha256(p.read_bytes()).hexdigest()})
+                  p.write_text(sanitized)
+          (out/"redaction-summary.json").write_text(json.dumps({"files":redactions,"policy":"Only URL userinfo and authorization-header values"},indent=2)+"\n")
+          manifest={str(p.relative_to(out)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(out.rglob("*")) if p.is_file()}
+          (out/"sha256-manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
+          print(json.dumps({k:v for k,v in summary.items() if k not in ["cases","localized_cases"]},indent=2))
+          assert complete,"Full original XML/HTML,exit status or899/18 identity inventory missing; retain incomplete diagnostic evidence"
+          PYCODE
 
-      - name: Run Candidate Verification Lane
-        env:
-          TRANSITION_AUTHORIZATION: ${{ vars.TRANSITION_AUTHORIZATION }}
-          APPROVED_POLICY_SHA256: ${{ vars.APPROVED_POLICY_SHA256 }}
-        run: |
-          python3 verification/run.py \
-            --lane candidate \
-            --event-name "${{ github.event_name }}" \
-            --config "${{ steps.context.outputs.policy_file }}" \
-            --base-ref "${{ steps.context.outputs.base_sha }}" \
-            --run-id "${{ steps.context.outputs.run_id }}"
-
-      - name: Run Diagnostic Proposed Checks
-        if: steps.context.outputs.is_transition == 'false'
-        run: |
-          python3 verification/run.py \
-            --lane fast \
-            --config policies/checks.json \
-            --run-id "${{ steps.context.outputs.run_id }}-diagnostic"
-
-      - name: Authoritative Evidence Audit (Approved Policy Enforcement)
-        env:
-          TRANSITION_AUTHORIZATION: ${{ vars.TRANSITION_AUTHORIZATION }}
-        run: |
-          REPORT_PATH="${{ steps.context.outputs.report_path }}"
-          if [ ! -f "$REPORT_PATH" ]; then
-            echo "Error: Expected authoritative evidence report not found at $REPORT_PATH" >&2
-            exit 1
-          fi
-          echo "Auditing candidate evidence report: $REPORT_PATH"
-          python3 verification/checks/evidence.py \
-            --report "$REPORT_PATH" \
-            --require-candidate \
-            --expected-run-id "${{ steps.context.outputs.run_id }}" \
-            --expected-sha "${{ steps.context.outputs.candidate_sha }}" \
-            --expected-base-sha "${{ steps.context.outputs.base_sha }}" \
-            --expected-policy-sha256 "${{ vars.APPROVED_POLICY_SHA256 }}" \
-            --expected-required-checks ${{ steps.context.outputs.expected_required_checks }} \
-            --policy "${{ steps.context.outputs.policy_file }}" \
-            --event-name "${{ github.event_name }}" \
-            --expected-tree-sha "${{ steps.context.outputs.tree_sha }}" \
-            --parent-shas ${{ steps.context.outputs.parent_shas }}
-
-      - name: Audit Diagnostic Android Evidence Report
-        if: steps.context.outputs.is_transition == 'false'
-        run: |
-          DIAG_REPORT="artifacts/verification/${{ steps.context.outputs.run_id }}-diagnostic/report.json"
-          if [ ! -f "$DIAG_REPORT" ]; then
-            echo "Error: Expected diagnostic evidence report not found at $DIAG_REPORT" >&2
-            exit 1
-          fi
-          echo "Auditing diagnostic FCT-001 evidence report: $DIAG_REPORT"
-          python3 verification/checks/evidence.py \
-            --report "$DIAG_REPORT" \
-            --policy policies/checks.json
-
-      - name: Upload Verification Evidence Artifacts
+      - name: Upload diagnostic-only evidence even on failure
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: verification-evidence
-          path: artifacts/verification/
-          if-no-files-found: ignore
+          name: localized-ui-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/verification/localized-ui-diagnostic/
+          if-no-files-found: error
+          retention-days: 14
