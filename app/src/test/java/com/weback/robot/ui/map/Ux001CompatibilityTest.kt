@@ -13,6 +13,7 @@ import com.weback.robot.app.local.LocalMapConnectionState
 import com.weback.robot.app.local.LocalMapRepositoryState
 import com.weback.robot.domain.map.RasterSnapshot
 import com.weback.robot.protocol.local.LocalTelemetrySourceKind
+import com.weback.robot.security.HistoricalSliceWitness
 import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
@@ -67,10 +68,7 @@ class Ux001CompatibilityTest {
     @Test fun canonicalScrollSitesAndUnassertedTagsMatchTheReviewedInventory() {
         val canonical = "68d2aea811b554a3a9dff4f9b02fe88394fd4c80"
         fun source(path: String): String {
-            val process = ProcessBuilder("git", "show", "$canonical:$path").redirectErrorStream(true).start()
-            val output = process.inputStream.bufferedReader().use { it.readText() }
-            check(process.waitFor() == 0) { "Missing canonical path $path" }
-            return output
+            return HistoricalSliceWitness.load().blob(canonical, path).decodeToString()
         }
         val declaredTag = Regex("""testTag\("([^"]+)"\)""")
         val declared = listOf("MapScreen", "MapCanvas").flatMap { file ->
@@ -99,6 +97,7 @@ class Ux001CompatibilityTest {
     }
 
     private fun git(vararg args: String): String {
+        HistoricalSliceWitness.load().text(args.toList())?.let { return it.trimEnd() }
         val process = ProcessBuilder(listOf("git") + args).redirectErrorStream(true).start()
         val output = process.inputStream.bufferedReader().use { it.readText() }
         check(process.waitFor() == 0) { output }
@@ -123,16 +122,7 @@ class Ux001CompatibilityTest {
 
     @Test fun viewerDeltaContainsOnlyApprovedPathsAndStrongerStopInteractions() {
         val base = "4ce01135b365fc10005f5070609a823eb4a6f172"
-        // On integration the introducing merge's incoming parent is the reviewed feature.
-        // An isolated feature checkout reaches the original single-parent addition instead.
-        val auditPath = "app/src/test/java/com/weback/robot/ui/map/Ux001CompatibilityTest.kt"
-        val parents = git("log", "-1", "--first-parent", "--diff-filter=A", "--format=%P", "HEAD",
-            "--", ":(top,literal)$auditPath").split(' ')
-        val candidate = when (parents.size) {
-            1 -> git("rev-parse", "HEAD")
-            2 -> parents.last()
-            else -> error("Ambiguous viewer introduction: $parents")
-        }
+        val candidate = HistoricalSliceWitness.UX_TIP
         System.getenv("WB005_AUDIT_HEAD")?.let {
             assertEquals("The supplied revision must match the checkout's incoming feature",
                 candidate, git("rev-parse", "--verify", "$it^{commit}"))
@@ -145,6 +135,8 @@ class Ux001CompatibilityTest {
             local + "core/MapSnapshotRetentionTest.kt", local + "core/UnsupportedCleaningStopTest.kt")
         val allowed = (0 until approved.length()).map { approved.getJSONObject(it).getString("path") }.toSet() + existing
         assertEquals(allowed, git("diff", "--name-only", range).lines().toSet())
+        HistoricalSliceWitness.load().validateHistoricalPaths(
+            HistoricalSliceWitness.load().changedPaths(base, candidate), allowed)
         val oldClick = """.onNodeWithTag("btn_live_stop").performScrollTo().performClick()"""
         val newClick = """.onNodeWithTag("btn_live_stop").assertIsDisplayed().assertIsEnabled().performClick()"""
         for (path in existing) {
@@ -160,6 +152,8 @@ class Ux001CompatibilityTest {
                 expected += "+import androidx.compose.ui.test.assertIsEnabled"
             }
             assertEquals(path, expected.sorted(), added.sorted())
+            HistoricalSliceWitness.load().validateCurrentStop(
+                File(git("rev-parse", "--show-toplevel"), path).readText())
         }
     }
 

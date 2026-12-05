@@ -62,3 +62,7 @@ A task slice is Done only when:
    - Waiver ID, affected check/requirement, commit SHA, technical rationale, residual risk analysis, compensating control, expiration date, and tracking issue.
 3. **No False Passes:** A waiver does not convert `FAIL` to `PASS`. The harness report retains `WAIVED` status, and the gate aggregator records the exception.
 4. **Non-Waivable Invariants:** Secret exposure, verification tampering, and zero-evidence assertions can never be waived.
+
+## 5. Administrative Retirement of Historical Verification Campaigns
+
+A historical verification campaign may be administratively retired by joint Product Owner and Lead Maintainer decision without qualification credit. Preserve its original outcomes, available evidence, missing-evidence limitations and resource accounting. Every unsatisfied mandatory obligation retains its identity and blocking effect at its applicable gate. Retirement grants no PASS, waiver, execution admission or release authority and does not clear operational or native holds.
