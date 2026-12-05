@@ -202,8 +202,9 @@ jobs:
           manifest = {str(p.relative_to(evidence)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(evidence.rglob("*")) if p.is_file()}
           (evidence / "diagnostic-sha256-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
           print(json.dumps(summary, indent=2))
-          assert summary["exact_selected_identities"], "Missing or unexpected diagnostic test identities"
-          assert len(reports) == 2, "Existing runner reports missing; diagnostic incomplete"
+          assert summary["required_identities_retained"], "Required historical or session identities missing or duplicated"
+          assert summary["all_available_cases_pass"], "Synthetic full suites contain non-PASS cases"
+          assert len(reports) == 3, "Existing runner reports missing; diagnostic incomplete"
           assert all(copies.values()), "Complete XML/HTML evidence missing"
           PYCODE
 
