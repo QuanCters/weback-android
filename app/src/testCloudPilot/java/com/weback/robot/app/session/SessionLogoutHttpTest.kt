@@ -1,5 +1,21 @@
 package com.weback.robot.app.session
 
+import com.weback.robot.domain.device.DeviceCapabilityClassifier
+import com.weback.robot.domain.model.ConnectivityError
+import com.weback.robot.domain.model.DeviceInventoryItem
+import com.weback.robot.domain.model.SessionCredentials
+import com.weback.robot.protocol.auth.AuthGateway
+import com.weback.robot.protocol.inventory.DeviceInventoryGateway
+import com.weback.robot.protocol.inventory.InventoryFetchResult
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import com.weback.robot.core.AuthMonotonicClock
 import com.weback.robot.core.BootSessionTimeProvider
 import com.weback.robot.core.BootTimeSnapshot
@@ -212,6 +228,271 @@ class SessionLogoutHttpTest {
             held.get()?.cancel()
             server.shutdown()
         }
+    }
+
+    // AC-303.3: rejection must not return revoked cached rows while notification is pending.
+    @Test fun epochRevokedSuccessReturnsIdleWhileNotificationHeld() =
+        completionInNotificationGap(InventoryFetchResult.Success(listOf(epochItem("late-A"))))
+
+    @Test fun epochRevokedFailureReturnsIdleWhileNotificationHeld() =
+        completionInNotificationGap(InventoryFetchResult.Failure(ConnectivityError.NetworkUnavailable))
+
+    private fun completionInNotificationGap(completion: InventoryFetchResult) = runBlocking {
+        val f = EpochFixture()
+        try {
+            f.warmAccountA()
+            val oldEpoch = f.session.currentEpoch()
+            f.notificationArmed.set(true)
+            val pending = f.owned(this) { f.inventory.refreshWithReceipt() }
+            withTimeout(5_000L) { f.fetchEntered.await() }
+            val logout = f.owned(this) { f.session.signOut() }
+            f.notification.awaitEntered()
+            f.notification.assertHeld()
+            assertTrue(f.session.currentEpoch() > oldEpoch)
+            assertEquals(SessionState.SignedOut, f.session.sessionState.value)
+            assertEquals(oldEpoch, (f.inventory.inventoryState.value as InventoryState.Loaded).epoch)
+            f.reply.complete(completion)
+            val result = withTimeout(5_000L) { pending.await() }
+            f.notification.assertHeld()
+            assertNull(result.accepted)
+            assertEquals(InventoryState.Idle, result.state)
+            f.notification.release.countDown()
+            assertEquals(LogoutResult.DurableSuccess, withTimeout(5_000L) { logout.await() })
+            f.assertSignedOut()
+        } finally {
+            f.close()
+        }
+    }
+
+    @Test fun epochRevokedAdmissionReturnsIdleWithoutDispatch() = runBlocking {
+        val f = EpochFixture()
+        try {
+            f.warmAccountA()
+            val warmDispatches = f.fetches.get()
+            val oldEpoch = f.session.currentEpoch()
+            f.snapshotArmed.set(f.authorization)
+            val pending = f.owned(this) { f.inventory.refreshWithReceipt() }
+            f.authorization.awaitEntered()
+            f.notificationArmed.set(true)
+            val logout = f.owned(this) { f.session.signOut() }
+            f.notification.awaitEntered()
+            f.notification.assertHeld()
+            assertTrue(f.session.currentEpoch() > oldEpoch)
+            assertEquals(SessionState.SignedOut, f.session.sessionState.value)
+            assertEquals(warmDispatches, f.fetches.get())
+            f.authorization.release.countDown()
+            val result = withTimeout(5_000L) { pending.await() }
+            f.notification.assertHeld()
+            f.authorization.assertHealthy()
+            assertEquals(warmDispatches, f.fetches.get())
+            assertNull(result.accepted)
+            assertEquals(InventoryState.Idle, result.state)
+            f.notification.release.countDown()
+            assertEquals(LogoutResult.DurableSuccess, withTimeout(5_000L) { logout.await() })
+            f.assertSignedOut()
+        } finally {
+            f.close()
+        }
+    }
+
+    @Test fun epochNotificationBeforeCompletionRemainsIdle() = runBlocking {
+        val outcomes = listOf(
+            InventoryFetchResult.Success(listOf(epochItem("late-A"))),
+            InventoryFetchResult.Failure(ConnectivityError.NetworkUnavailable)
+        )
+        for (outcome in outcomes) {
+            val f = EpochFixture()
+            try {
+                f.warmAccountA()
+                val pending = f.owned(this) { f.inventory.refreshWithReceipt() }
+                withTimeout(5_000L) { f.fetchEntered.await() }
+                assertEquals(LogoutResult.DurableSuccess, f.session.signOut())
+                f.assertSignedOut()
+                f.reply.complete(outcome)
+                val result = withTimeout(5_000L) { pending.await() }
+                assertEquals(InventoryState.Idle, result.state)
+                assertNull(result.accepted)
+                f.assertSignedOut()
+            } finally {
+                f.close()
+            }
+        }
+    }
+
+    @Test fun epochRevokedCompletionPreservesNewerAccount() = runBlocking {
+        val outcomes = listOf(
+            InventoryFetchResult.Success(listOf(epochItem("late-A"))),
+            InventoryFetchResult.Failure(ConnectivityError.TokenExpired),
+            InventoryFetchResult.Failure(ConnectivityError.AuthorizationDenied)
+        )
+        for (outcome in outcomes) {
+            val f = EpochFixture()
+            try {
+                f.warmAccountA()
+                val pending = f.owned(this) { f.inventory.refreshWithReceipt() }
+                withTimeout(5_000L) { f.fetchEntered.await() }
+                assertTrue(f.session.switchAccount(f.credentials("B")) is AuthResult.Success)
+                val accountB = f.session.sessionState.value as SessionState.Authenticated
+                assertEquals(listOf(epochItem("robot-B")), f.inventory.refreshWithReceipt().accepted?.items)
+                assertEquals("robot-B", f.inventory.selectDevice("robot-B", accountB.epoch)?.thingName)
+                val stateB = f.inventory.inventoryState.value
+                val selectionB = f.inventory.selectedDevice.value
+                val storedB = f.store.record
+                assertTrue(storedB != null)
+                val trust = TestLoopbackTrustPolicy(setOf(UriValidator.NormalizedOrigin("http", "127.0.0.1", 1)))
+                val callB = OkHttpSecurityGuard.buildHardenedClient(trust).newCall(
+                    Request.Builder().url("http://127.0.0.1:1/never-executed").build())
+                val callsB = f.session.callsForEpoch(accountB.epoch)
+                assertTrue(callsB.register(callB))
+                try {
+                    f.reply.complete(outcome)
+                    val result = withTimeout(5_000L) { pending.await() }
+                    assertNull(result.accepted)
+                    if (result.state is InventoryState.Loaded) {
+                        assertEquals(accountB.epoch, (result.state as InventoryState.Loaded).epoch)
+                        assertEquals(listOf(epochItem("robot-B")), (result.state as InventoryState.Loaded).items)
+                    } else {
+                        assertEquals(InventoryState.Idle, result.state)
+                    }
+                    assertEquals(accountB, f.session.sessionState.value)
+                    assertEquals(accountB.epoch, f.session.currentEpoch())
+                    assertEquals(stateB, f.inventory.inventoryState.value)
+                    assertEquals(selectionB, f.inventory.selectedDevice.value)
+                    assertEquals(storedB, f.store.record)
+                    assertFalse("Old completion canceled account B call", callB.isCanceled())
+                } finally {
+                    callsB.registry.unregister(callB)
+                    callB.cancel()
+                }
+            } finally {
+                f.close()
+            }
+        }
+    }
+
+    /** Failure is observed outside notifyEpochListeners' runCatching boundary. */
+    private class ObservationGate {
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        private val exited = CountDownLatch(1)
+        private val failure = AtomicReference<Throwable>()
+
+        fun block() {
+            entered.countDown()
+            try {
+                check(release.await(5, TimeUnit.SECONDS)) { "Fixture gate timed out" }
+            } catch (t: Throwable) {
+                failure.set(t)
+            } finally {
+                exited.countDown()
+            }
+        }
+
+        fun awaitEntered() {
+            assertTrue("Fixture did not reach required boundary", entered.await(5, TimeUnit.SECONDS))
+            assertHealthy()
+        }
+
+        fun assertHeld() {
+            assertEquals(0L, entered.count)
+            assertHealthy()
+            assertEquals("Fixture left notification boundary early", 1L, exited.count)
+        }
+
+        fun assertHealthy() { assertNull("Fixture gate failure", failure.get()) }
+
+        fun assertReleased() {
+            if (entered.count == 0L) assertTrue("Fixture gate did not exit", exited.await(5, TimeUnit.SECONDS))
+            assertHealthy()
+        }
+    }
+
+    private class EpochStore : TokenStore {
+        @Volatile var record: PersistedSessionRecord? = null
+        override suspend fun load(): TokenLoadResult = record?.let { TokenLoadResult.Loaded(it) } ?: TokenLoadResult.Empty
+        override suspend fun save(record: PersistedSessionRecord): TokenSaveResult {
+            this.record = record
+            return TokenSaveResult.Success
+        }
+        override suspend fun clear(): TokenClearResult {
+            record = null
+            return TokenClearResult.Success
+        }
+    }
+
+    private class EpochFixture {
+        val notification = ObservationGate()
+        val authorization = ObservationGate()
+        val notificationArmed = AtomicBoolean(false)
+        val snapshotArmed = AtomicReference<ObservationGate?>()
+        val fetches = AtomicInteger()
+        val fetchEntered = CompletableDeferred<Unit>()
+        val reply = CompletableDeferred<InventoryFetchResult>()
+        val store = EpochStore()
+        private val jobs = mutableListOf<Job>()
+        val session = SessionCoordinator(object : AuthGateway {
+            override suspend fun signIn(credentials: AuthCredentials) = AuthResult.Success(
+                SessionCredentials("fixture-${credentials.account}", "https://api.invalid", "wss://read.invalid", "us", 3600, 1_000)
+            )
+        }, store, BootSessionTimeProvider {
+            snapshotArmed.getAndSet(null)?.block()
+            BootTimeSnapshot("fixture", 1_000L, 10_000L)
+        })
+        val inventory: DeviceInventoryRepository
+
+        init {
+            // Register before the repository, but arm only after its initial valid cache exists.
+            session.registerOnEpochAdvanced {
+                if (notificationArmed.compareAndSet(true, false)) notification.block()
+            }
+            inventory = DeviceInventoryRepository(session, object : DeviceInventoryGateway {
+                override suspend fun fetchThings(session: SessionCredentials): InventoryFetchResult {
+                    fetches.incrementAndGet()
+                    if (session.jwtToken == "fixture-B") {
+                        return InventoryFetchResult.Success(listOf(epochItem("robot-B")))
+                    }
+                    if (fetches.get() == 1) return InventoryFetchResult.Success(listOf(epochItem("first-A")))
+                    fetchEntered.complete(Unit)
+                    return reply.await()
+                }
+            })
+        }
+
+        fun credentials(account: String) = AuthCredentials("+1", account, "fixture".toCharArray())
+
+        suspend fun warmAccountA() {
+            assertTrue(session.signIn(credentials("A")) is AuthResult.Success)
+            assertEquals(listOf(epochItem("first-A")), inventory.refreshWithReceipt().accepted?.items)
+            assertEquals("first-A", inventory.selectDevice("first-A", session.currentEpoch())?.thingName)
+        }
+
+        fun <T> owned(scope: CoroutineScope, block: suspend () -> T): Deferred<T> =
+            scope.async(Dispatchers.IO) { block() }.also { jobs.add(it) }
+
+        fun assertSignedOut() {
+            assertEquals(SessionState.SignedOut, session.sessionState.value)
+            assertEquals(InventoryState.Idle, inventory.inventoryState.value)
+            assertNull(inventory.selectedDevice.value)
+        }
+
+        suspend fun close() {
+            notification.release.countDown()
+            authorization.release.countDown()
+            reply.complete(InventoryFetchResult.Failure(ConnectivityError.NetworkUnavailable))
+            withContext(NonCancellable) {
+                withTimeout(5_000L) { jobs.forEach { it.cancelAndJoin() } }
+            }
+            notification.assertReleased()
+            authorization.assertReleased()
+            assertTrue("Owned coroutine cleanup incomplete", jobs.all { it.isCompleted })
+        }
+    }
+
+    private companion object {
+        fun epochItem(id: String) = DeviceInventoryItem(
+            id, "xs-x8-eu", "Fixture", false,
+            capability = DeviceCapabilityClassifier.classify("xs-x8-eu")
+        )
     }
 
     private class RecordingStore : TokenStore {
