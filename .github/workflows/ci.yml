@@ -44,7 +44,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           path: artifacts/verification/diagnostic-workflow-source
-          fetch-depth: 2
+          fetch-depth: 0
           sparse-checkout: .github/workflows/ci.yml
           sparse-checkout-cone-mode: false
           persist-credentials: false
@@ -102,7 +102,7 @@ jobs:
           assert not git("status","--porcelain"),"Strict source cleanliness failed"
           assert git("rev-parse","--is-shallow-repository")=="false"
           assert git("rev-parse","HEAD",cwd=wfroot)==os.environ["DIAGNOSTIC_WORKFLOW_SHA"]
-          assert git("show","-s","--format=%P","HEAD",cwd=wfroot)=="29a2652a90f8cdc7491f2794eb3872957f2f96d8"
+          assert git("show","-s","--format=%P","HEAD",cwd=wfroot)=="995da7a80df0ecbb9132018228f6dbdba95870de"
           subprocess.run(["git","merge-base","--is-ancestor","6bf75af88f91630a836e3315691ca7118be6c64e","HEAD"],cwd=wfroot,check=True)
           assert git("diff","--name-only","6bf75af88f91630a836e3315691ca7118be6c64e","HEAD",cwd=wfroot)==".github/workflows/ci.yml"
           workflow=wfroot/".github/workflows/ci.yml"
