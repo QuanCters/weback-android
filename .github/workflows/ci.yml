@@ -1,30 +1,52 @@
-name: Verification Harness CI
+name: Localized UI paired observation only
 
 on:
-  push:
-    branches:
-      - main
   pull_request:
-    branches:
-      - main
+    branches: [main]
+    types: [opened]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: localized-ui-observation-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
 
 jobs:
-  verify:
-    name: Candidate Verification Lane
+  localized-ui-observation:
+    name: Localized UI paired observation (NOT G4)
+    if: >-
+      github.event.pull_request.head.ref == 'codex/localized-ui-observation-pair-0d66415' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.base.sha == '6bf75af88f91630a836e3315691ca7118be6c64e' &&
+      github.run_attempt == 1
     runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      EXPECTED_SOURCE_SHA: 084122d17871c86a83645537df63604e13c79d22
+      EXPECTED_SOURCE_TREE: dec62c2ce3ce984791d1b39eb5c28458ccaf566a
+      BASELINE_SOURCE_SHA: 0d664155fc6859fb8e07c177e14131a5fafa49f3
+      BASELINE_SOURCE_TREE: 79a2711514aedb6c3b724e046d36fb25fe289975
+      DIAGNOSTIC_WORKFLOW_SHA: ${{ github.event.pull_request.head.sha }}
+      EXPECTED_DEBUG_IDENTITIES_SHA256: d1c6c1699ce9c4b26c6081bcb910d13b81aff325ffc1f7498755d5ced9b41eee
+      PYTHONDONTWRITEBYTECODE: "1"
     steps:
-      - name: Checkout candidate repository
+      - name: Checkout observation-only tests and baseline application at canonical workspace root
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: 084122d17871c86a83645537df63604e13c79d22
           fetch-depth: 0
+          persist-credentials: false
+
+      - name: Retain separately executed diagnostic workflow
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: artifacts/verification/diagnostic-workflow-source
+          fetch-depth: 2
+          sparse-checkout: .github/workflows/ci.yml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -53,96 +75,529 @@ jobs:
             ${{ runner.os }}-gradle-
 
       - name: Validate Gradle Wrapper Integrity
-        run: |
-          python3 verification/checks/gradle_wrapper_check.py
+        run: python3 verification/checks/gradle_wrapper_check.py
 
-      - name: Pre-warm Gradle Dependencies
+      - name: Verify identities and install passive test-order observer
         run: |
-          ./gradlew testDebugUnitTest --no-daemon
+          python3 -B - <<'PYCODE'
+          from pathlib import Path
+          import datetime, hashlib, json, os, subprocess
+          root = Path.cwd()
+          out = root / "artifacts/verification/localized-ui-observation"
+          out.mkdir(parents=True, exist_ok=False)
+          wfroot = root / "artifacts/verification/diagnostic-workflow-source"
+          workflow = wfroot / ".github/workflows/ci.yml"
+          target = "app/src/testDebug/java/com/weback/robot/ui/navigation/LocalizedPilotActionLayoutTest.kt"
+          def git(*args, cwd=root):
+              return subprocess.check_output(["git", *args], cwd=cwd, text=True).strip()
+          assert git("rev-parse", "HEAD") == os.environ["EXPECTED_SOURCE_SHA"]
+          assert git("rev-parse", "HEAD^{tree}") == os.environ["EXPECTED_SOURCE_TREE"]
+          assert git("show", "-s", "--format=%P", "HEAD") == os.environ["BASELINE_SOURCE_SHA"]
+          assert git("rev-parse", os.environ["BASELINE_SOURCE_SHA"]+"^{tree}") == os.environ["BASELINE_SOURCE_TREE"]
+          assert git("diff", "--name-only", os.environ["BASELINE_SOURCE_SHA"], "HEAD") == target
+          assert not git("diff", os.environ["BASELINE_SOURCE_SHA"], "HEAD", "--", "app/src/main", "app/src/cloudPilot", "app/src/local", "app/src/pilot", "app/build.gradle.kts", "gradle", "gradle.properties", "verification", "policies")
+          assert not git("status", "--porcelain"), "Observation checkout is dirty"
+          assert git("rev-parse", "--is-shallow-repository") == "false"
+          assert git("rev-parse", "HEAD", cwd=wfroot) == os.environ["DIAGNOSTIC_WORKFLOW_SHA"]
+          assert git("show", "-s", "--format=%P", "HEAD", cwd=wfroot) == "6bf75af88f91630a836e3315691ca7118be6c64e"
+          assert git("diff", "--name-only", "6bf75af88f91630a836e3315691ca7118be6c64e", "HEAD", cwd=wfroot) == ".github/workflows/ci.yml"
+          (out/"executed-workflow.yml").write_bytes(workflow.read_bytes())
+          (out/"observation-test.kt").write_bytes((root/target).read_bytes())
+          (out/"observation-test.patch").write_text(git("diff", os.environ["BASELINE_SOURCE_SHA"], "HEAD", "--", target)+"\n")
+          paths = [target,"app/build.gradle.kts","gradle.properties","gradle/libs.versions.toml","gradle/wrapper/gradle-wrapper.properties","verification/checks/gradle_test_adapter.py","verification/checks/runner.py","policies/checks.json"]
+          metadata = {"diagnostic_only_not_G4":True,"source_sha":git("rev-parse","HEAD"),"source_tree":git("rev-parse","HEAD^{tree}"),"source_parent":git("show","-s","--format=%P","HEAD"),"baseline_source_sha":os.environ["BASELINE_SOURCE_SHA"],"baseline_source_tree":os.environ["BASELINE_SOURCE_TREE"],"workflow_sha":git("rev-parse","HEAD",cwd=wfroot),"workflow_sha256":hashlib.sha256(workflow.read_bytes()).hexdigest(),"run_id":os.environ["GITHUB_RUN_ID"],"attempt":os.environ["GITHUB_RUN_ATTEMPT"],"recorded_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"cwd":str(root),"workers":2,"Gradle_heap_MiB":2048,"source_status":git("status","--porcelain"),"file_sha256":{p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in paths},"host_metadata":{k:os.environ.get(k) for k in ["RUNNER_OS","RUNNER_ARCH","ImageOS","ImageVersion","JAVA_HOME","ANDROID_HOME"]},"java_version":subprocess.run(["java","-version"],capture_output=True,text=True,check=True).stderr,"limitations":["One test file contains passive observations; production baseline bytes unchanged.","Phase A raw Gradle argv is unchanged but uses existing containment/cleanup verification instead of a direct shell launch.","Selected diagnostic checks use unchanged registry selection and execute_check directly; full dispatcher aggregation requires all15 checks and would report missing_required. This is an explicit fidelity difference and grants no G4 credit.","Listener notifications do not establish a total cross-worker execution order.","Observers and artifact IO may perturb scheduling; no PASS implies root-cause closure or G4 qualification.","POST_FAILURE snapshots may synchronize and observe a later state."]}
+          (out/"context.json").write_text(json.dumps(metadata,indent=2)+"\n")
+          init = out/"test-order-observer.init.gradle"
+          init.write_text(r'''
+          import groovy.json.JsonOutput
+          import org.gradle.api.tasks.testing.Test
+          import org.gradle.api.tasks.testing.TestListener
+          import org.gradle.api.tasks.testing.TestDescriptor
+          import org.gradle.api.tasks.testing.TestResult
+          import java.lang.management.ManagementFactory
+          def destination = System.getenv('LOCALIZED_UI_OBS_DIR')
+          if (destination != null && !destination.isEmpty()) {
+              gradle.projectsEvaluated {
+                  allprojects { p ->
+                      p.tasks.withType(Test).configureEach { task ->
+                          def phaseDir = new File(destination).parentFile
+                          def events = []
+                          def eventLock = new Object()
+                          def overflow = [value:false]
+                          def sequence = [value:0L]
+                          def record = { kind, descriptor, result ->
+                              synchronized (eventLock) {
+                                  if (events.size() >= 8192) { overflow.value = true; return }
+                                  events.add([sequence:++sequence.value,kind:kind,nanoTime:System.nanoTime(),wallMillis:System.currentTimeMillis(),className:descriptor.className,name:descriptor.name,result:result == null ? null : result.resultType.toString(),emitter:'Gradle listener notification; not test-worker execution boundary'])
+                              }
+                          }
+                          task.doFirst {
+                              phaseDir.mkdirs()
+                              def mx = ManagementFactory.runtimeMXBean
+                              def data = [taskPath:task.path,taskType:task.class.name,emitterPid:ProcessHandle.current().pid(),emitterJvmStartMillis:mx.startTime,maxParallelForks:task.maxParallelForks,forkEvery:task.forkEvery,maxHeapSize:task.maxHeapSize,minHeapSize:task.minHeapSize,failFast:task.failFast,includePatterns:task.filter.includePatterns.toList().sort(),excludePatterns:task.filter.excludePatterns.toList().sort(),workingDirectory:task.workingDir.absolutePath,classpath:task.classpath.files.findAll { f -> f.absolutePath.contains('compose') || f.absolutePath.contains('ui-test') || f.absolutePath.contains('robolectric') }.collect { f -> [name:f.name,path:f.absolutePath,bytes:f.length(),sha256:f.isFile() ? java.security.MessageDigest.getInstance('SHA-256').digest(f.bytes).encodeHex().toString() : null] },phase:System.getenv('LOCALIZED_UI_OBS_PHASE'),note:'Read-only task settings; no fork,order,filter,cache or JVM configuration changes']
+                              new File(phaseDir,'task-metadata.json').text = JsonOutput.prettyPrint(JsonOutput.toJson(data))+'\n'
+                          }
+                          task.addTestListener(new TestListener() {
+                              void beforeSuite(TestDescriptor descriptor) {}
+                              void beforeTest(TestDescriptor descriptor) { record('beforeTest',descriptor,null) }
+                              void afterTest(TestDescriptor descriptor, TestResult result) { record('afterTest',descriptor,result) }
+                              void afterSuite(TestDescriptor descriptor, TestResult result) {
+                                  if (descriptor.parent == null) {
+                                      phaseDir.mkdirs()
+                                      synchronized (eventLock) {
+                                          new File(phaseDir,'test-events.json').text = JsonOutput.prettyPrint(JsonOutput.toJson([schema_version:1,phase:System.getenv('LOCALIZED_UI_OBS_PHASE'),complete:!overflow.value,overflow:overflow.value,emitterPid:ProcessHandle.current().pid(),events:events,ordering:'Observed notification sequence only; not total cross-worker happens-before']))+'\n'
+                                      }
+                                  }
+                              }
+                          })
+                      }
+                  }
+              }
+          }
+          '''.strip()+"\n")
+          home = Path(os.environ.get("GRADLE_USER_HOME", str(Path.home()/".gradle")))
+          initdir = home/"init.d"
+          initdir.mkdir(parents=True,exist_ok=True)
+          link = initdir/f"weback-localized-observation-{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}.gradle"
+          assert not os.path.lexists(link), "Observer init path already exists; do not replace it"
+          link.symlink_to(init.resolve())
+          (out/"observer-installation.json").write_text(json.dumps({"link":str(link),"target":str(init.resolve()),"sha256":hashlib.sha256(init.read_bytes()).hexdigest(),"created_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"Gradle_user_home":str(home),"cache_root_unchanged":True},indent=2)+"\n")
+          collector = out/"collect-phase.py"
+          collector.write_text(r'''
+          from pathlib import Path
+          import datetime, hashlib, json, os, shutil, sys
+          import xml.etree.ElementTree as ET
+          root = Path.cwd()
+          phase = sys.argv[1]
+          assert phase in ["phase-a","phase-b"]
+          out = root/"artifacts/verification/localized-ui-observation"/phase
+          out.mkdir(parents=True,exist_ok=True)
+          copied = {}
+          for source,dest in [(root/"app/build/test-results/testDebugUnitTest",out/"junit-xml"),(root/"app/build/reports/tests/testDebugUnitTest",out/"junit-html")]:
+              copied[dest.name] = source.is_dir()
+              if source.is_dir(): shutil.copytree(source,dest,dirs_exist_ok=False)
+          cases,errors = [],[]
+          for p in sorted((out/"junit-xml").glob("TEST-*.xml")):
+              try:
+                  for tc in ET.parse(p).getroot().iter("testcase"):
+                      failure,error = tc.find("failure"),tc.find("error")
+                      cases.append({"identity":tc.attrib.get("classname","")+"#"+tc.attrib.get("name",""),"seconds":tc.attrib.get("time"),"outcome":"FAIL" if failure is not None else "ERROR" if error is not None else "SKIPPED" if tc.find("skipped") is not None else "PASS","failure":{"attributes":dict(failure.attrib),"full_text":failure.text} if failure is not None else None,"error":{"attributes":dict(error.attrib),"full_text":error.text} if error is not None else None})
+              except Exception as ex:errors.append({"file":p.name,"error":type(ex).__name__+":"+str(ex)})
+          identities = sorted(c["identity"] for c in cases)
+          ih = hashlib.sha256(("\n".join(identities)+"\n").encode()).hexdigest()
+          localized = [c for c in cases if c["identity"].startswith("com.weback.robot.ui.navigation.LocalizedPilotActionLayoutTest#")]
+          observations = []
+          for p in sorted((out/"observations").glob("*.json")):
+              try:
+                  v=json.loads(p.read_text());observations.append({"file":p.name,"identity":v.get("identity"),"complete":v.get("complete"),"errors":v.get("errors"),"event_count":len(v.get("events",[])),"sha256":hashlib.sha256(p.read_bytes()).hexdigest()})
+              except Exception as ex:errors.append({"file":p.name,"error":type(ex).__name__+":"+str(ex)})
+          observer_ids=[o["identity"] for o in observations]
+          observer_complete=len(observations)==18 and len(set(observer_ids))==18 and set(observer_ids)=={c["identity"] for c in localized} and all(o["complete"] is True and o["errors"]==[] and o["event_count"]>0 for o in observations)
+          eventfile=out/"test-events.json"
+          event_data=json.loads(eventfile.read_text()) if eventfile.is_file() else {}
+          before=[x for x in event_data.get("events",[]) if x.get("kind")=="beforeTest"]
+          after=[x for x in event_data.get("events",[]) if x.get("kind")=="afterTest"]
+          def event_inventory(items):return sorted(str(x.get("className"))+"#"+str(x.get("name")) for x in items)
+          ordering_complete=event_data.get("complete") is True and len(before)==899 and len(after)==899 and event_inventory(before)==identities and event_inventory(after)==identities
+          exitfile=out/"exit-code.txt"
+          rc=int(exitfile.read_text()) if exitfile.is_file() else None
+          if phase=="phase-a":
+              receiptfile=out/"existing-runner-receipt.json"
+              cleanup_receipt=json.loads(receiptfile.read_text()) if receiptfile.is_file() else {}
+          else:
+              receiptfile=out.parent/"checks"/"android-unit-tests"/"result.json"
+              cleanup_receipt=json.loads(receiptfile.read_text()) if receiptfile.is_file() else {}
+              if cleanup_receipt.get("id")!="android-unit-tests":cleanup_receipt={}
+          cleanup_known=bool(cleanup_receipt) and cleanup_receipt.get("cleanup_failed") is False and cleanup_receipt.get("status") not in ["TIMEOUT","ERROR"]
+          complete=cleanup_known and all(copied.values()) and len(cases)==899 and len(set(identities))==899 and len(localized)==18 and ih==os.environ["EXPECTED_DEBUG_IDENTITIES_SHA256"] and not errors and observer_complete and ordering_complete and (out/"task-metadata.json").is_file() and rc is not None
+          counts={k:sum(c["outcome"]==k for c in cases) for k in ["PASS","FAIL","ERROR","SKIPPED"]}
+          summary={"diagnostic_only_not_G4":True,"phase":phase,"collected_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"exit_code":rc,"result_directories":copied,"identity_sha256":ih,"counts":counts,"case_count":len(cases),"localized_cases":localized,"cases":cases,"observation_files":observations,"observer_complete":observer_complete,"ordering_complete":ordering_complete,"existing_runner_cleanup_receipt":cleanup_receipt,"cleanup_known":cleanup_known,"parse_errors":errors,"complete_evidence":complete,"result":"PASS_OBSERVATION_NON_REPRODUCTION_ONLY" if complete and rc==0 and counts["PASS"]==899 else "NONPASS_OBSERVED" if complete else "INCOMPLETE_EVIDENCE","missing_or_later_values":"POST_FAILURE semantics are not contemporaneous failing operands; counters are proxies; absent data remains unknown"}
+          (out/"collection.json").write_text(json.dumps(summary,indent=2)+"\n")
+          print(json.dumps({k:v for k,v in summary.items() if k not in ["cases","localized_cases","observation_files"]},indent=2))
+          assert complete,"Observation/XML/HTML/ordering/identity/exit evidence incomplete; retain and STOP"
+          assert rc==0 and counts["PASS"]==899,"Observed Debug NONPASS; retain original failures and STOP"
+          '''.strip()+"\n")
+          print(json.dumps(metadata,indent=2))
+          PYCODE
 
-      - name: Install verification test dependencies
+      - name: Phase A raw full Debug pre-warm through existing containment
+        id: phase_a
+        timeout-minutes: 7
+        env:
+          LOCALIZED_UI_OBS_PHASE: phase-a
+          LOCALIZED_UI_OBS_DIR: ${{ github.workspace }}/artifacts/verification/localized-ui-observation/phase-a/observations
+        run: |
+          python3 -B - <<'PYCODE'
+          from pathlib import Path
+          import datetime,json,sys
+          from verification.checks.registry import CheckDefinition
+          from verification.checks.runner import execute_check
+          out=Path("artifacts/verification/localized-ui-observation/phase-a")
+          (out/"observations").mkdir(parents=True,exist_ok=False)
+          command=["./gradlew","testDebugUnitTest","--no-daemon"]
+          (out/"command.json").write_text(json.dumps(command)+"\n")
+          (out/"started-utc.txt").write_text(datetime.datetime.now(datetime.timezone.utc).isoformat()+"\n")
+          result=execute_check(CheckDefinition(id="localized-raw-prewarm",argv=command,required=True,timeout_seconds=360,type="command",cwd=Path.cwd()))
+          (out/"gradle.log").write_bytes(result.output)
+          (out/"exit-code.txt").write_text(str(result.exit_code)+"\n")
+          (out/"ended-utc.txt").write_text(datetime.datetime.now(datetime.timezone.utc).isoformat()+"\n")
+          receipt={"status":result.status,"exit_code":result.exit_code,"duration_seconds":result.duration_seconds,"cleanup_failed":result.cleanup_failed,"argv":command,"containment":"Unchanged verification.checks.runner.execute_check, diagnostic CheckDefinition only; no registry edit"}
+          (out/"existing-runner-receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
+          sys.stdout.buffer.write(result.output)
+          print(json.dumps(receipt,indent=2))
+          if result.status!="PASS" or result.exit_code!=0 or result.cleanup_failed:sys.exit(result.exit_code if result.exit_code!=0 else 1)
+          PYCODE
+
+      - name: Archive Phase A before any adapter deletes its XML
+        if: always() && steps.phase_a.outcome != 'skipped'
+        run: python3 -B artifacts/verification/localized-ui-observation/collect-phase.py phase-a
+
+      - name: Install existing harness test dependencies
         run: |
           python3 -m pip install --upgrade pip
           python3 -m pip install pyyaml==6.0.2
 
-      - name: Compute CI Verification Context
-        id: context
+      - name: Intervening spec hygiene through existing selected-check API
+        timeout-minutes: 2
         env:
           TRANSITION_AUTHORIZATION: ${{ vars.TRANSITION_AUTHORIZATION }}
           APPROVED_POLICY_SHA256: ${{ vars.APPROVED_POLICY_SHA256 }}
         run: |
-          # Context resolution for pull_request and push events
-          # Derives candidate_sha, base_sha, base_ref, run_id, report_path, policy_file
-          python3 verification/checks/transition.py resolve-context \
-            --event-name "${{ github.event_name }}" \
-            --pr-head "${{ github.event.pull_request.head.sha }}" \
-            --pr-base "${{ github.event.pull_request.base.sha }}" \
-            --pr-base-ref "${{ github.event.pull_request.base.ref }}" \
-            --push-sha "${{ github.sha }}" \
-            --push-before "${{ github.event.before }}" \
-            --run-id "ci-${{ github.run_id }}-${{ github.run_attempt }}" \
-            --output-github-env "$GITHUB_OUTPUT"
+          python3 -B - <<'PYCODE'
+          from pathlib import Path
+          from dataclasses import asdict
+          import datetime,hashlib,json,os,subprocess,sys
+          from verification.checks.registry import load_and_validate_registry,validate_check_selection
+          from verification.checks.runner import execute_check
+          root=Path.cwd()
+          check_id='spec-hygiene'
+          phase=None
+          out=root/"artifacts/verification/localized-ui-observation"
+          destination=out/"checks"/check_id
+          (destination).mkdir(parents=True,exist_ok=False)
+          if phase:
+              phase_dir=out/phase
+              (phase_dir/"observations").mkdir(parents=True,exist_ok=False)
+          def git(*args):return subprocess.check_output(["git",*args],text=True).strip()
+          def digest(path):return hashlib.sha256((root/path).read_bytes()).hexdigest()
+          policy="policies/checks.json"
+          source_sha=git("rev-parse","HEAD")
+          policy_hash=digest(policy)
+          assert source_sha==os.environ["EXPECTED_SOURCE_SHA"]
+          assert git("rev-parse","HEAD^{tree}")==os.environ["EXPECTED_SOURCE_TREE"]
+          assert not git("status","--porcelain"),"Strict pre-check cleanliness failed"
+          registry=load_and_validate_registry(str(root/policy))
+          check=validate_check_selection(registry,check_id)
+          if check.cwd is None:check.cwd=root
+          check_definition=asdict(check)
+          check_definition["cwd"]=str(check.cwd) if check.cwd is not None else None
+          start=datetime.datetime.now(datetime.timezone.utc).isoformat()
+          context={"diagnostic_only_not_G4":True,"check_id":check_id,"source_sha":source_sha,"source_tree":git("rev-parse","HEAD^{tree}"),"policy_sha256":policy_hash,"registry_sha256":digest("verification/checks/registry.py"),"runner_sha256":digest("verification/checks/runner.py"),"definition":check_definition,"started_utc":start,"fidelity":"Selected existing registry CheckDefinition and unchanged execute_check API; full dispatcher all15 aggregation would report missing_required and is not invoked; no candidate qualification claim"}
+          (destination/"context.json").write_text(json.dumps(context,indent=2)+"\n")
+          if phase:
+              (phase_dir/"command.json").write_text(json.dumps(check.argv)+"\n")
+              (phase_dir/"started-utc.txt").write_text(start+"\n")
+          result=execute_check(check)
+          receipt=asdict(result)
+          output=receipt.pop("output")
+          (destination/"check.log").write_bytes(output)
+          receipt.update({"diagnostic_only_not_G4":True,"source_sha":source_sha,"policy_sha256":policy_hash,"registry_sha256":context["registry_sha256"],"runner_sha256":context["runner_sha256"],"definition":check_definition,"started_utc":start,"ended_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"log_sha256":hashlib.sha256(output).hexdigest()})
+          (destination/"result.json").write_text(json.dumps(receipt,indent=2)+"\n")
+          if phase:
+              (phase_dir/"adapter.log").write_bytes(output)
+              (phase_dir/"exit-code.txt").write_text(str(result.exit_code)+"\n")
+              (phase_dir/"ended-utc.txt").write_text(receipt["ended_utc"]+"\n")
+          sys.stdout.buffer.write(output)
+          print(json.dumps(receipt,indent=2))
+          assert git("rev-parse","HEAD")==source_sha,"Source identity changed during check"
+          assert digest(policy)==policy_hash,"Policy changed during check"
+          assert not git("status","--porcelain"),"Strict post-check cleanliness failed"
+          if result.status!="PASS" or result.exit_code!=0 or result.cleanup_failed:sys.exit(result.exit_code if result.exit_code!=0 else 1)
+          PYCODE
 
-      - name: Run Candidate Verification Lane
+      - name: Intervening harness selftests through existing selected-check API
+        timeout-minutes: 2
         env:
           TRANSITION_AUTHORIZATION: ${{ vars.TRANSITION_AUTHORIZATION }}
           APPROVED_POLICY_SHA256: ${{ vars.APPROVED_POLICY_SHA256 }}
         run: |
-          python3 verification/run.py \
-            --lane candidate \
-            --event-name "${{ github.event_name }}" \
-            --config "${{ steps.context.outputs.policy_file }}" \
-            --base-ref "${{ steps.context.outputs.base_sha }}" \
-            --run-id "${{ steps.context.outputs.run_id }}"
+          python3 -B - <<'PYCODE'
+          from pathlib import Path
+          from dataclasses import asdict
+          import datetime,hashlib,json,os,subprocess,sys
+          from verification.checks.registry import load_and_validate_registry,validate_check_selection
+          from verification.checks.runner import execute_check
+          root=Path.cwd()
+          check_id='harness-selftests'
+          phase=None
+          out=root/"artifacts/verification/localized-ui-observation"
+          destination=out/"checks"/check_id
+          (destination).mkdir(parents=True,exist_ok=False)
+          if phase:
+              phase_dir=out/phase
+              (phase_dir/"observations").mkdir(parents=True,exist_ok=False)
+          def git(*args):return subprocess.check_output(["git",*args],text=True).strip()
+          def digest(path):return hashlib.sha256((root/path).read_bytes()).hexdigest()
+          policy="policies/checks.json"
+          source_sha=git("rev-parse","HEAD")
+          policy_hash=digest(policy)
+          assert source_sha==os.environ["EXPECTED_SOURCE_SHA"]
+          assert git("rev-parse","HEAD^{tree}")==os.environ["EXPECTED_SOURCE_TREE"]
+          assert not git("status","--porcelain"),"Strict pre-check cleanliness failed"
+          registry=load_and_validate_registry(str(root/policy))
+          check=validate_check_selection(registry,check_id)
+          if check.cwd is None:check.cwd=root
+          check_definition=asdict(check)
+          check_definition["cwd"]=str(check.cwd) if check.cwd is not None else None
+          start=datetime.datetime.now(datetime.timezone.utc).isoformat()
+          context={"diagnostic_only_not_G4":True,"check_id":check_id,"source_sha":source_sha,"source_tree":git("rev-parse","HEAD^{tree}"),"policy_sha256":policy_hash,"registry_sha256":digest("verification/checks/registry.py"),"runner_sha256":digest("verification/checks/runner.py"),"definition":check_definition,"started_utc":start,"fidelity":"Selected existing registry CheckDefinition and unchanged execute_check API; full dispatcher all15 aggregation would report missing_required and is not invoked; no candidate qualification claim"}
+          (destination/"context.json").write_text(json.dumps(context,indent=2)+"\n")
+          if phase:
+              (phase_dir/"command.json").write_text(json.dumps(check.argv)+"\n")
+              (phase_dir/"started-utc.txt").write_text(start+"\n")
+          result=execute_check(check)
+          receipt=asdict(result)
+          output=receipt.pop("output")
+          (destination/"check.log").write_bytes(output)
+          receipt.update({"diagnostic_only_not_G4":True,"source_sha":source_sha,"policy_sha256":policy_hash,"registry_sha256":context["registry_sha256"],"runner_sha256":context["runner_sha256"],"definition":check_definition,"started_utc":start,"ended_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"log_sha256":hashlib.sha256(output).hexdigest()})
+          (destination/"result.json").write_text(json.dumps(receipt,indent=2)+"\n")
+          if phase:
+              (phase_dir/"adapter.log").write_bytes(output)
+              (phase_dir/"exit-code.txt").write_text(str(result.exit_code)+"\n")
+              (phase_dir/"ended-utc.txt").write_text(receipt["ended_utc"]+"\n")
+          sys.stdout.buffer.write(output)
+          print(json.dumps(receipt,indent=2))
+          assert git("rev-parse","HEAD")==source_sha,"Source identity changed during check"
+          assert digest(policy)==policy_hash,"Policy changed during check"
+          assert not git("status","--porcelain"),"Strict post-check cleanliness failed"
+          if result.status!="PASS" or result.exit_code!=0 or result.cleanup_failed:sys.exit(result.exit_code if result.exit_code!=0 else 1)
+          PYCODE
 
-      - name: Run Diagnostic Proposed Checks
-        if: steps.context.outputs.is_transition == 'false'
-        run: |
-          python3 verification/run.py \
-            --lane fast \
-            --config policies/checks.json \
-            --run-id "${{ steps.context.outputs.run_id }}-diagnostic"
-
-      - name: Authoritative Evidence Audit (Approved Policy Enforcement)
+      - name: Intervening wrapper validation through existing selected-check API
+        timeout-minutes: 2
         env:
           TRANSITION_AUTHORIZATION: ${{ vars.TRANSITION_AUTHORIZATION }}
+          APPROVED_POLICY_SHA256: ${{ vars.APPROVED_POLICY_SHA256 }}
         run: |
-          REPORT_PATH="${{ steps.context.outputs.report_path }}"
-          if [ ! -f "$REPORT_PATH" ]; then
-            echo "Error: Expected authoritative evidence report not found at $REPORT_PATH" >&2
-            exit 1
-          fi
-          echo "Auditing candidate evidence report: $REPORT_PATH"
-          python3 verification/checks/evidence.py \
-            --report "$REPORT_PATH" \
-            --require-candidate \
-            --expected-run-id "${{ steps.context.outputs.run_id }}" \
-            --expected-sha "${{ steps.context.outputs.candidate_sha }}" \
-            --expected-base-sha "${{ steps.context.outputs.base_sha }}" \
-            --expected-policy-sha256 "${{ vars.APPROVED_POLICY_SHA256 }}" \
-            --expected-required-checks ${{ steps.context.outputs.expected_required_checks }} \
-            --policy "${{ steps.context.outputs.policy_file }}" \
-            --event-name "${{ github.event_name }}" \
-            --expected-tree-sha "${{ steps.context.outputs.tree_sha }}" \
-            --parent-shas ${{ steps.context.outputs.parent_shas }}
+          python3 -B - <<'PYCODE'
+          from pathlib import Path
+          from dataclasses import asdict
+          import datetime,hashlib,json,os,subprocess,sys
+          from verification.checks.registry import load_and_validate_registry,validate_check_selection
+          from verification.checks.runner import execute_check
+          root=Path.cwd()
+          check_id='gradle-wrapper-validation'
+          phase=None
+          out=root/"artifacts/verification/localized-ui-observation"
+          destination=out/"checks"/check_id
+          (destination).mkdir(parents=True,exist_ok=False)
+          if phase:
+              phase_dir=out/phase
+              (phase_dir/"observations").mkdir(parents=True,exist_ok=False)
+          def git(*args):return subprocess.check_output(["git",*args],text=True).strip()
+          def digest(path):return hashlib.sha256((root/path).read_bytes()).hexdigest()
+          policy="policies/checks.json"
+          source_sha=git("rev-parse","HEAD")
+          policy_hash=digest(policy)
+          assert source_sha==os.environ["EXPECTED_SOURCE_SHA"]
+          assert git("rev-parse","HEAD^{tree}")==os.environ["EXPECTED_SOURCE_TREE"]
+          assert not git("status","--porcelain"),"Strict pre-check cleanliness failed"
+          registry=load_and_validate_registry(str(root/policy))
+          check=validate_check_selection(registry,check_id)
+          if check.cwd is None:check.cwd=root
+          check_definition=asdict(check)
+          check_definition["cwd"]=str(check.cwd) if check.cwd is not None else None
+          start=datetime.datetime.now(datetime.timezone.utc).isoformat()
+          context={"diagnostic_only_not_G4":True,"check_id":check_id,"source_sha":source_sha,"source_tree":git("rev-parse","HEAD^{tree}"),"policy_sha256":policy_hash,"registry_sha256":digest("verification/checks/registry.py"),"runner_sha256":digest("verification/checks/runner.py"),"definition":check_definition,"started_utc":start,"fidelity":"Selected existing registry CheckDefinition and unchanged execute_check API; full dispatcher all15 aggregation would report missing_required and is not invoked; no candidate qualification claim"}
+          (destination/"context.json").write_text(json.dumps(context,indent=2)+"\n")
+          if phase:
+              (phase_dir/"command.json").write_text(json.dumps(check.argv)+"\n")
+              (phase_dir/"started-utc.txt").write_text(start+"\n")
+          result=execute_check(check)
+          receipt=asdict(result)
+          output=receipt.pop("output")
+          (destination/"check.log").write_bytes(output)
+          receipt.update({"diagnostic_only_not_G4":True,"source_sha":source_sha,"policy_sha256":policy_hash,"registry_sha256":context["registry_sha256"],"runner_sha256":context["runner_sha256"],"definition":check_definition,"started_utc":start,"ended_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"log_sha256":hashlib.sha256(output).hexdigest()})
+          (destination/"result.json").write_text(json.dumps(receipt,indent=2)+"\n")
+          if phase:
+              (phase_dir/"adapter.log").write_bytes(output)
+              (phase_dir/"exit-code.txt").write_text(str(result.exit_code)+"\n")
+              (phase_dir/"ended-utc.txt").write_text(receipt["ended_utc"]+"\n")
+          sys.stdout.buffer.write(output)
+          print(json.dumps(receipt,indent=2))
+          assert git("rev-parse","HEAD")==source_sha,"Source identity changed during check"
+          assert digest(policy)==policy_hash,"Policy changed during check"
+          assert not git("status","--porcelain"),"Strict post-check cleanliness failed"
+          if result.status!="PASS" or result.exit_code!=0 or result.cleanup_failed:sys.exit(result.exit_code if result.exit_code!=0 else 1)
+          PYCODE
 
-      - name: Audit Diagnostic Android Evidence Report
-        if: steps.context.outputs.is_transition == 'false'
+      - name: Intervening Android lint through existing selected-check API
+        timeout-minutes: 6
+        env:
+          TRANSITION_AUTHORIZATION: ${{ vars.TRANSITION_AUTHORIZATION }}
+          APPROVED_POLICY_SHA256: ${{ vars.APPROVED_POLICY_SHA256 }}
         run: |
-          DIAG_REPORT="artifacts/verification/${{ steps.context.outputs.run_id }}-diagnostic/report.json"
-          if [ ! -f "$DIAG_REPORT" ]; then
-            echo "Error: Expected diagnostic evidence report not found at $DIAG_REPORT" >&2
-            exit 1
-          fi
-          echo "Auditing diagnostic FCT-001 evidence report: $DIAG_REPORT"
-          python3 verification/checks/evidence.py \
-            --report "$DIAG_REPORT" \
-            --policy policies/checks.json
+          python3 -B - <<'PYCODE'
+          from pathlib import Path
+          from dataclasses import asdict
+          import datetime,hashlib,json,os,subprocess,sys
+          from verification.checks.registry import load_and_validate_registry,validate_check_selection
+          from verification.checks.runner import execute_check
+          root=Path.cwd()
+          check_id='android-lint'
+          phase=None
+          out=root/"artifacts/verification/localized-ui-observation"
+          destination=out/"checks"/check_id
+          (destination).mkdir(parents=True,exist_ok=False)
+          if phase:
+              phase_dir=out/phase
+              (phase_dir/"observations").mkdir(parents=True,exist_ok=False)
+          def git(*args):return subprocess.check_output(["git",*args],text=True).strip()
+          def digest(path):return hashlib.sha256((root/path).read_bytes()).hexdigest()
+          policy="policies/checks.json"
+          source_sha=git("rev-parse","HEAD")
+          policy_hash=digest(policy)
+          assert source_sha==os.environ["EXPECTED_SOURCE_SHA"]
+          assert git("rev-parse","HEAD^{tree}")==os.environ["EXPECTED_SOURCE_TREE"]
+          assert not git("status","--porcelain"),"Strict pre-check cleanliness failed"
+          registry=load_and_validate_registry(str(root/policy))
+          check=validate_check_selection(registry,check_id)
+          if check.cwd is None:check.cwd=root
+          check_definition=asdict(check)
+          check_definition["cwd"]=str(check.cwd) if check.cwd is not None else None
+          start=datetime.datetime.now(datetime.timezone.utc).isoformat()
+          context={"diagnostic_only_not_G4":True,"check_id":check_id,"source_sha":source_sha,"source_tree":git("rev-parse","HEAD^{tree}"),"policy_sha256":policy_hash,"registry_sha256":digest("verification/checks/registry.py"),"runner_sha256":digest("verification/checks/runner.py"),"definition":check_definition,"started_utc":start,"fidelity":"Selected existing registry CheckDefinition and unchanged execute_check API; full dispatcher all15 aggregation would report missing_required and is not invoked; no candidate qualification claim"}
+          (destination/"context.json").write_text(json.dumps(context,indent=2)+"\n")
+          if phase:
+              (phase_dir/"command.json").write_text(json.dumps(check.argv)+"\n")
+              (phase_dir/"started-utc.txt").write_text(start+"\n")
+          result=execute_check(check)
+          receipt=asdict(result)
+          output=receipt.pop("output")
+          (destination/"check.log").write_bytes(output)
+          receipt.update({"diagnostic_only_not_G4":True,"source_sha":source_sha,"policy_sha256":policy_hash,"registry_sha256":context["registry_sha256"],"runner_sha256":context["runner_sha256"],"definition":check_definition,"started_utc":start,"ended_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"log_sha256":hashlib.sha256(output).hexdigest()})
+          (destination/"result.json").write_text(json.dumps(receipt,indent=2)+"\n")
+          if phase:
+              (phase_dir/"adapter.log").write_bytes(output)
+              (phase_dir/"exit-code.txt").write_text(str(result.exit_code)+"\n")
+              (phase_dir/"ended-utc.txt").write_text(receipt["ended_utc"]+"\n")
+          sys.stdout.buffer.write(output)
+          print(json.dumps(receipt,indent=2))
+          assert git("rev-parse","HEAD")==source_sha,"Source identity changed during check"
+          assert digest(policy)==policy_hash,"Policy changed during check"
+          assert not git("status","--porcelain"),"Strict post-check cleanliness failed"
+          if result.status!="PASS" or result.exit_code!=0 or result.cleanup_failed:sys.exit(result.exit_code if result.exit_code!=0 else 1)
+          PYCODE
 
-      - name: Upload Verification Evidence Artifacts
+      - name: Phase B unchanged forced full Debug adapter through existing selected-check API
+        id: phase_b
+        timeout-minutes: 7
+        env:
+          LOCALIZED_UI_OBS_PHASE: phase-b
+          LOCALIZED_UI_OBS_DIR: ${{ github.workspace }}/artifacts/verification/localized-ui-observation/phase-b/observations
+          TRANSITION_AUTHORIZATION: ${{ vars.TRANSITION_AUTHORIZATION }}
+          APPROVED_POLICY_SHA256: ${{ vars.APPROVED_POLICY_SHA256 }}
+        run: |
+          python3 -B - <<'PYCODE'
+          from pathlib import Path
+          from dataclasses import asdict
+          import datetime,hashlib,json,os,subprocess,sys
+          from verification.checks.registry import load_and_validate_registry,validate_check_selection
+          from verification.checks.runner import execute_check
+          root=Path.cwd()
+          check_id='android-unit-tests'
+          phase='phase-b'
+          out=root/"artifacts/verification/localized-ui-observation"
+          destination=out/"checks"/check_id
+          (destination).mkdir(parents=True,exist_ok=False)
+          if phase:
+              phase_dir=out/phase
+              (phase_dir/"observations").mkdir(parents=True,exist_ok=False)
+          def git(*args):return subprocess.check_output(["git",*args],text=True).strip()
+          def digest(path):return hashlib.sha256((root/path).read_bytes()).hexdigest()
+          policy="policies/checks.json"
+          source_sha=git("rev-parse","HEAD")
+          policy_hash=digest(policy)
+          assert source_sha==os.environ["EXPECTED_SOURCE_SHA"]
+          assert git("rev-parse","HEAD^{tree}")==os.environ["EXPECTED_SOURCE_TREE"]
+          assert not git("status","--porcelain"),"Strict pre-check cleanliness failed"
+          registry=load_and_validate_registry(str(root/policy))
+          check=validate_check_selection(registry,check_id)
+          if check.cwd is None:check.cwd=root
+          check_definition=asdict(check)
+          check_definition["cwd"]=str(check.cwd) if check.cwd is not None else None
+          start=datetime.datetime.now(datetime.timezone.utc).isoformat()
+          context={"diagnostic_only_not_G4":True,"check_id":check_id,"source_sha":source_sha,"source_tree":git("rev-parse","HEAD^{tree}"),"policy_sha256":policy_hash,"registry_sha256":digest("verification/checks/registry.py"),"runner_sha256":digest("verification/checks/runner.py"),"definition":check_definition,"started_utc":start,"fidelity":"Selected existing registry CheckDefinition and unchanged execute_check API; full dispatcher all15 aggregation would report missing_required and is not invoked; no candidate qualification claim"}
+          (destination/"context.json").write_text(json.dumps(context,indent=2)+"\n")
+          if phase:
+              (phase_dir/"command.json").write_text(json.dumps(check.argv)+"\n")
+              (phase_dir/"started-utc.txt").write_text(start+"\n")
+          result=execute_check(check)
+          receipt=asdict(result)
+          output=receipt.pop("output")
+          (destination/"check.log").write_bytes(output)
+          receipt.update({"diagnostic_only_not_G4":True,"source_sha":source_sha,"policy_sha256":policy_hash,"registry_sha256":context["registry_sha256"],"runner_sha256":context["runner_sha256"],"definition":check_definition,"started_utc":start,"ended_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"log_sha256":hashlib.sha256(output).hexdigest()})
+          (destination/"result.json").write_text(json.dumps(receipt,indent=2)+"\n")
+          if phase:
+              (phase_dir/"adapter.log").write_bytes(output)
+              (phase_dir/"exit-code.txt").write_text(str(result.exit_code)+"\n")
+              (phase_dir/"ended-utc.txt").write_text(receipt["ended_utc"]+"\n")
+          sys.stdout.buffer.write(output)
+          print(json.dumps(receipt,indent=2))
+          assert git("rev-parse","HEAD")==source_sha,"Source identity changed during check"
+          assert digest(policy)==policy_hash,"Policy changed during check"
+          assert not git("status","--porcelain"),"Strict post-check cleanliness failed"
+          if result.status!="PASS" or result.exit_code!=0 or result.cleanup_failed:sys.exit(result.exit_code if result.exit_code!=0 else 1)
+          PYCODE
+
+      - name: Archive Phase B on every available result
+        if: always() && steps.phase_b.outcome != 'skipped'
+        run: python3 -B artifacts/verification/localized-ui-observation/collect-phase.py phase-b
+
+      - name: Remove only owned listener and retain final evidence
+        if: always()
+        run: |
+          python3 -B - <<'PYCODE'
+          from pathlib import Path
+          import datetime,hashlib,json,os,re,subprocess
+          root=Path.cwd()
+          out=root/"artifacts/verification/localized-ui-observation"
+          out.mkdir(parents=True,exist_ok=True)
+          installation=out/"observer-installation.json"
+          cleanup={"utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"listener_status":"NOT_INSTALLED_OR_INSTALLATION_RECORD_MISSING","errors":[],"no_process_termination":True,"native_job_post_cleanup_requires_external_readback":True}
+          if installation.is_file():
+              data=json.loads(installation.read_text());link=Path(data["link"]);target=Path(data["target"])
+              if not link.is_symlink() or link.resolve()!=target or hashlib.sha256(target.read_bytes()).hexdigest()!=data["sha256"]:
+                  cleanup["errors"].append("Owned observer link/target identity mismatch; do not unlink foreign path")
+              else:
+                  link.unlink();cleanup["listener_status"]="EXACT_OWNED_SYMLINK_REMOVED";cleanup["listener_absent_verified"]=not os.path.lexists(link)
+          ps=subprocess.run(["ps","-eo","pid,ppid,pgid,stat,comm"],capture_output=True,text=True)
+          cleanup["process_snapshot_exit"]=ps.returncode
+          cleanup["java_process_metadata"]=[line.strip() for line in ps.stdout.splitlines()[1:] if line.split() and line.split()[-1] in ["java","gradle"]]
+          cleanup["not_a_global_cleanup_verdict"]=True
+          cleanup["post_source_status"]=subprocess.check_output(["git","status","--porcelain"],text=True).strip()
+          (out/"cleanup-observations.json").write_text(json.dumps(cleanup,indent=2)+"\n")
+          redactions=[]
+          for p in out.rglob("*"):
+              if not p.is_file() or p.suffix not in [".json",".xml",".html",".log",".txt",".yml",".css",".js"]:continue
+              original=p.read_text()
+              sanitized=re.sub(r"(https?://)[^/\s<>]+@",r"\1[REDACTED]@",original)
+              sanitized=re.sub(r"(?im)^(authorization|proxy-authorization)(\s*[:=]\s*)[^\r\n<]+",r"\1\2[REDACTED]",sanitized)
+              if sanitized!=original:
+                  redactions.append({"path":str(p.relative_to(out)),"original_sha256":hashlib.sha256(p.read_bytes()).hexdigest()})
+                  p.write_text(sanitized)
+          (out/"redaction-summary.json").write_text(json.dumps({"files":redactions,"policy":"Only URL userinfo and authorization-header values; original digests retained"},indent=2)+"\n")
+          manifest={str(p.relative_to(out)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(out.rglob("*")) if p.is_file()}
+          (out/"sha256-manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
+          print(json.dumps(cleanup,indent=2))
+          assert not cleanup["errors"] and not cleanup["post_source_status"],"Cleanup identity or strict cleanliness failed; preserve evidence"
+          PYCODE
+
+      - name: Upload observation-only evidence even on failure
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: verification-evidence
-          path: artifacts/verification/
-          if-no-files-found: ignore
+          name: localized-ui-observation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/verification/localized-ui-observation/
+          if-no-files-found: error
+          retention-days: 14
