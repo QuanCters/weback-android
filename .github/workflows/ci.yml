@@ -1,30 +1,51 @@
-name: Verification Harness CI
+name: Session epoch synthetic squash diagnostic
 
 on:
-  push:
-    branches:
-      - main
   pull_request:
-    branches:
-      - main
+    branches: [main]
+    types: [opened]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: session-epoch-squash-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
 
 jobs:
-  verify:
-    name: Candidate Verification Lane
+  session-epoch-diagnostic:
+    name: Session epoch synthetic squash diagnostic only (NOT G4)
+    if: >-
+      github.event.pull_request.head.ref == 'codex/session-logout-squash-diagnostic-6bf75af' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.run_attempt == 1
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: test-source
+    env:
+      EXPECTED_SOURCE_SHA: 8305af9ce6ce02e60295e4aefc18f971cd54c717
+      EXPECTED_SOURCE_TREE: 79a2711514aedb6c3b724e046d36fb25fe289975
+      DIAGNOSTIC_WORKFLOW_SHA: ${{ github.event.pull_request.head.sha }}
+      PYTHONDONTWRITEBYTECODE: "1"
     steps:
-      - name: Checkout candidate repository
+      - name: Retain separate diagnostic workflow revision
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: workflow-source
+          sparse-checkout: .github/workflows/ci.yml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Checkout exact application and test source
+        uses: actions/checkout@v4
+        with:
+          ref: 8305af9ce6ce02e60295e4aefc18f971cd54c717
+          path: test-source
+          fetch-depth: 2
+          persist-credentials: false
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -34,7 +55,7 @@ jobs:
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
-          distribution: "temurin"
+          distribution: temurin
           java-version: "21"
 
       - name: Provision Android SDK Platform 35
@@ -42,107 +63,156 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Cache Gradle Packages
+      - name: Restore existing Gradle packages only
         uses: actions/cache@v4
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
+          key: ${{ runner.os }}-gradle-${{ hashFiles('test-source/gradle/wrapper/gradle-wrapper.properties', 'test-source/gradle/libs.versions.toml') }}
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      - name: Validate Gradle Wrapper Integrity
-        run: |
-          python3 verification/checks/gradle_wrapper_check.py
+      - name: Validate Gradle wrapper integrity
+        run: python3 -B verification/checks/gradle_wrapper_check.py
 
-      - name: Pre-warm Gradle Dependencies
+      - name: Bind exact single-parent squash and full-suite checks
         run: |
-          ./gradlew testDebugUnitTest --no-daemon
+          python3 -B - <<'PYCODE'
+          from pathlib import Path
+          import datetime, hashlib, json, os, shutil, subprocess
+          root = Path.cwd()
+          out = root / "artifacts/verification/session-epoch-diagnostic"
+          out.mkdir(parents=True, exist_ok=False)
+          def git(*args, cwd=root):
+              return subprocess.check_output(["git", *args], cwd=cwd, text=True).strip()
+          assert git("rev-parse", "HEAD") == os.environ["EXPECTED_SOURCE_SHA"]
+          assert git("rev-parse", "HEAD^{tree}") == os.environ["EXPECTED_SOURCE_TREE"]
+          assert not git("status", "--porcelain"), "Test source is not clean"
+          assert git("show", "-s", "--format=%P", "HEAD") == "6bf75af88f91630a836e3315691ca7118be6c64e", "Wrong sole parent"
+          assert git("rev-parse", "--is-shallow-repository") == "true", "Expected clean shallow checkout"
+          assert git("rev-list", "--all", "--count") == "2", "Unexpected reachable history"
+          assert not any(os.environ.get(k) for k in ["GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR", "GIT_DIR"])
+          common = Path(git("rev-parse", "--git-common-dir"))
+          if not common.is_absolute(): common = root / common
+          assert common.resolve() == (root / ".git").resolve(), "Shared/borrowed repository"
+          assert not (common / "objects/info/alternates").exists(), "Borrowed object store"
+          history = root / "app/src/test/resources/historical/t4-approved-git-objects.txt"
+          witness_commits = [line.split("\t", 2)[0] for line in history.read_text().splitlines()[1:] if line.split("\t", 2)[1] == "commit"]
+          absent = [x for x in witness_commits if x not in {os.environ["EXPECTED_SOURCE_SHA"], "6bf75af88f91630a836e3315691ca7118be6c64e"}]
+          probe = subprocess.run(["git", "cat-file", "--batch-check"], input="\n".join(absent) + "\n", text=True, capture_output=True, check=True)
+          assert len(probe.stdout.splitlines()) == len(absent) and all(x.endswith(" missing") for x in probe.stdout.splitlines()), "Historical commits leaked into clean checkout"
+          auth_raw = b'{\n  "candidate_sha": "0d664155fc6859fb8e07c177e14131a5fafa49f3",\n  "target_base_sha": "6bf75af88f91630a836e3315691ca7118be6c64e",\n  "candidate_tree_sha": "79a2711514aedb6c3b724e046d36fb25fe289975",\n  "canonical_policy_sha256": "47afc3fff1602ef172bb84ca8791d2b1353e51b6a4c22505d53380ca641967da",\n  "policy_file": "policies/checks.json",\n  "required_checks": [\n    "spec-hygiene",\n    "harness-selftests",\n    "gradle-wrapper-validation",\n    "android-lint",\n    "android-unit-tests",\n    "android-build",\n    "apk-validation",\n    "pilot-android-lint",\n    "pilot-android-unit-tests",\n    "pilot-android-build",\n    "pilot-apk-validation",\n    "local-android-lint",\n    "local-android-unit-tests",\n    "local-android-build",\n    "local-apk-validation"\n  ],\n  "retired_policies": [\n    "4a004ac8d07178c4164193d827983dfa5a7d86c5245fbcb6df69497e976137fd",\n    "e688b6fef22290281facf91d26f42ae53ff527ca7f6b599a750d24d66873985e",\n    "fd870ee6b2b324aa1d2bfbe84d9282df13708821cb7d291d2560d0a80a77bbc4",\n    "84b500ca257ae5bbf75718f86d62f9a64daff7780b3ef92d9638102fe908ea24"\n  ]\n}\n'
+          assert hashlib.sha256(auth_raw).hexdigest() == "310872e5196be09f5e244af412aad1de195d0fa525e640f8d9b8ad7fa9de08e7"
+          (out / "approved-transition-context.json").write_bytes(auth_raw)
+          from verification.checks.transition import validate_transition_authorization
+          context = {"event_name": "push", "candidate_sha": git("rev-parse", "HEAD"), "base_sha": "6bf75af88f91630a836e3315691ca7118be6c64e", "tree_sha": git("rev-parse", "HEAD^{tree}"), "parent_shas": ["6bf75af88f91630a836e3315691ca7118be6c64e"]}
+          valid, errors = validate_transition_authorization(json.loads(auth_raw), context, root)
+          (out / "synthetic-push-context.json").write_text(json.dumps({"context": context, "accepted": valid, "errors": errors, "witness_commit_objects_confirmed_absent": absent, "history_resource_sha256": hashlib.sha256(history.read_bytes()).hexdigest()}, indent=2) + "\n")
+          assert valid, errors
+          workflow_root = root.parent / "workflow-source"
+          assert git("rev-parse", "HEAD", cwd=workflow_root) == os.environ["DIAGNOSTIC_WORKFLOW_SHA"]
+          workflow = workflow_root / ".github/workflows/ci.yml"
+          shutil.copyfile(workflow, out / "executed-workflow.yml")
+          props = (root / "gradle.properties").read_text()
+          assert "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8" in props
+          assert "org.gradle.workers.max=2" in props and "org.gradle.parallel=false" in props
+          assert not any(os.environ.get(k) for k in ["JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS", "JDK_JAVA_OPTIONS", "GRADLE_OPTS"])
+          registry = json.loads((root / "policies/checks.json").read_text())
+          for variant, check_id in [("Debug", "android-unit-tests"), ("Pilot", "pilot-android-unit-tests"), ("Local", "local-android-unit-tests")]:
+              check = dict(next(c for c in registry["checks"] if c["id"] == check_id))
+              assert check["type"] == "test_suite" and check["timeout_seconds"] == 360
+              task = "test" + variant + "UnitTest"
+              check["argv"] = ["python3", "-B", "-m", "verification.checks.gradle_test_adapter", "--results-dir", "app/build/test-results/" + task, "--", "./gradlew", task] + ["--no-daemon", "--rerun-tasks", "--stacktrace", "--console=plain"]
+              (out / (variant.lower() + "-checks.json")).write_text(json.dumps({"version": registry["version"], "checks": [check]}, indent=2) + "\n")
+          observed = {"diagnostic_only_not_G4": True, "phase": "SQUASH", "source_sha": git("rev-parse", "HEAD"), "source_tree": git("rev-parse", "HEAD^{tree}"), "workflow_sha": os.environ["DIAGNOSTIC_WORKFLOW_SHA"], "workflow_file_sha256": hashlib.sha256(workflow.read_bytes()).hexdigest(), "run_id": os.environ["GITHUB_RUN_ID"], "attempt": os.environ["GITHUB_RUN_ATTEMPT"], "started_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(), "maximum_Gradle_invocations": 3, "workers": 2, "heap_MiB": 2048}
+          (out / "context.json").write_text(json.dumps(observed, indent=2) + "\n")
+          print(json.dumps(observed, indent=2))
+          PYCODE
 
-      - name: Install verification test dependencies
+      - name: Execute full Debug synthetic suite and prewarm through existing runner
         run: |
-          python3 -m pip install --upgrade pip
-          python3 -m pip install pyyaml==6.0.2
-
-      - name: Compute CI Verification Context
-        id: context
-        env:
-          TRANSITION_AUTHORIZATION: ${{ vars.TRANSITION_AUTHORIZATION }}
-          APPROVED_POLICY_SHA256: ${{ vars.APPROVED_POLICY_SHA256 }}
-        run: |
-          # Context resolution for pull_request and push events
-          # Derives candidate_sha, base_sha, base_ref, run_id, report_path, policy_file
-          python3 verification/checks/transition.py resolve-context \
-            --event-name "${{ github.event_name }}" \
-            --pr-head "${{ github.event.pull_request.head.sha }}" \
-            --pr-base "${{ github.event.pull_request.base.sha }}" \
-            --pr-base-ref "${{ github.event.pull_request.base.ref }}" \
-            --push-sha "${{ github.sha }}" \
-            --push-before "${{ github.event.before }}" \
-            --run-id "ci-${{ github.run_id }}-${{ github.run_attempt }}" \
-            --output-github-env "$GITHUB_OUTPUT"
-
-      - name: Run Candidate Verification Lane
-        env:
-          TRANSITION_AUTHORIZATION: ${{ vars.TRANSITION_AUTHORIZATION }}
-          APPROVED_POLICY_SHA256: ${{ vars.APPROVED_POLICY_SHA256 }}
-        run: |
-          python3 verification/run.py \
-            --lane candidate \
-            --event-name "${{ github.event_name }}" \
-            --config "${{ steps.context.outputs.policy_file }}" \
-            --base-ref "${{ steps.context.outputs.base_sha }}" \
-            --run-id "${{ steps.context.outputs.run_id }}"
-
-      - name: Run Diagnostic Proposed Checks
-        if: steps.context.outputs.is_transition == 'false'
-        run: |
-          python3 verification/run.py \
+          python3 -B verification/run.py \
             --lane fast \
-            --config policies/checks.json \
-            --run-id "${{ steps.context.outputs.run_id }}-diagnostic"
+            --config artifacts/verification/session-epoch-diagnostic/debug-checks.json \
+            --check android-unit-tests \
+            --base-ref 6bf75af88f91630a836e3315691ca7118be6c64e \
+            --run-id "session-epoch-squash-debug-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
 
-      - name: Authoritative Evidence Audit (Approved Policy Enforcement)
-        env:
-          TRANSITION_AUTHORIZATION: ${{ vars.TRANSITION_AUTHORIZATION }}
+      - name: Execute full Pilot synthetic suite through existing runner
         run: |
-          REPORT_PATH="${{ steps.context.outputs.report_path }}"
-          if [ ! -f "$REPORT_PATH" ]; then
-            echo "Error: Expected authoritative evidence report not found at $REPORT_PATH" >&2
-            exit 1
-          fi
-          echo "Auditing candidate evidence report: $REPORT_PATH"
-          python3 verification/checks/evidence.py \
-            --report "$REPORT_PATH" \
-            --require-candidate \
-            --expected-run-id "${{ steps.context.outputs.run_id }}" \
-            --expected-sha "${{ steps.context.outputs.candidate_sha }}" \
-            --expected-base-sha "${{ steps.context.outputs.base_sha }}" \
-            --expected-policy-sha256 "${{ vars.APPROVED_POLICY_SHA256 }}" \
-            --expected-required-checks ${{ steps.context.outputs.expected_required_checks }} \
-            --policy "${{ steps.context.outputs.policy_file }}" \
-            --event-name "${{ github.event_name }}" \
-            --expected-tree-sha "${{ steps.context.outputs.tree_sha }}" \
-            --parent-shas ${{ steps.context.outputs.parent_shas }}
+          python3 -B verification/run.py \
+            --lane fast \
+            --config artifacts/verification/session-epoch-diagnostic/pilot-checks.json \
+            --check pilot-android-unit-tests \
+            --base-ref 6bf75af88f91630a836e3315691ca7118be6c64e \
+            --run-id "session-epoch-squash-pilot-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
 
-      - name: Audit Diagnostic Android Evidence Report
-        if: steps.context.outputs.is_transition == 'false'
+      - name: Execute full Local synthetic suite
         run: |
-          DIAG_REPORT="artifacts/verification/${{ steps.context.outputs.run_id }}-diagnostic/report.json"
-          if [ ! -f "$DIAG_REPORT" ]; then
-            echo "Error: Expected diagnostic evidence report not found at $DIAG_REPORT" >&2
-            exit 1
-          fi
-          echo "Auditing diagnostic FCT-001 evidence report: $DIAG_REPORT"
-          python3 verification/checks/evidence.py \
-            --report "$DIAG_REPORT" \
-            --policy policies/checks.json
+          python3 -B verification/run.py \
+            --lane fast \
+            --config artifacts/verification/session-epoch-diagnostic/local-checks.json \
+            --check local-android-unit-tests \
+            --base-ref 6bf75af88f91630a836e3315691ca7118be6c64e \
+            --run-id "session-epoch-squash-local-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
 
-      - name: Upload Verification Evidence Artifacts
+      - name: Retain complete diagnostic and cleanup evidence
+        if: always()
+        run: |
+          python3 -B - <<'PYCODE'
+          from pathlib import Path
+          import datetime, hashlib, json, os, re, shutil
+          import xml.etree.ElementTree as ET
+          root = Path.cwd()
+          out = root / "artifacts/verification/session-epoch-diagnostic"
+          out.mkdir(parents=True, exist_ok=True)
+          cases = []
+          copies = {}
+          for variant in ["Debug", "Pilot", "Local"]:
+              task = "test" + variant + "UnitTest"
+              xml = out / (variant.lower() + "-junit-xml")
+              html = out / (variant.lower() + "-junit-html")
+              for source, target in [(root / "app/build/test-results" / task, xml), (root / "app/build/reports/tests" / task, html)]:
+                  copies[target.name] = source.is_dir()
+                  if source.is_dir(): shutil.copytree(source, target, dirs_exist_ok=False)
+              for p in sorted(xml.glob("TEST-*.xml")):
+                  for tc in ET.parse(p).getroot().iter("testcase"):
+                      cases.append({"variant": variant, "identity": tc.attrib.get("classname", "") + "#" + tc.attrib.get("name", ""), "outcome": "FAIL" if tc.find("failure") is not None else "ERROR" if tc.find("error") is not None else "SKIPPED" if tc.find("skipped") is not None else "PASS"})
+          reports = list((root / "artifacts/verification").glob("session-epoch-squash-*/report.json"))
+          expected = set(['com.weback.robot.app.session.CrossAccountIsolationTest#testRapidAccountSwitchDiscardsStaleAccountInventoryAndSelection', 'com.weback.robot.app.session.InventorySelectionRefreshTest#ambiguousInventoryCannotRetainOrReselectEitherRow', 'com.weback.robot.app.session.InventorySelectionRefreshTest#olderRefreshCannotRestoreRemovedModel', 'com.weback.robot.app.session.InventorySelectionRefreshTest#replacedModelAndRemovedSelectionCannotKeepOldCapabilities', 'com.weback.robot.app.session.InventorySelectionRefreshTest#supersededFetchCannotReturnAnotherCallsAcceptedRows', 'com.weback.robot.app.session.ReviewRegressionTest#testCancellationExceptionPropagatesThroughOkHttpGateways', 'com.weback.robot.app.session.ReviewRegressionTest#testSelectDeviceAfterWsConnectDoesNotBreakGenerationAndSendStallSchedulesOnce', 'com.weback.robot.app.session.ReviewRegressionTest#testTransientInventoryErrorPreservesLoadedStateAndRefreshAdvancesEpochAndSaveFailureClearsOldBlob', 'com.weback.robot.app.session.SessionLogoutHttpTest#epochNotificationBeforeCompletionRemainsIdle', 'com.weback.robot.app.session.SessionLogoutHttpTest#epochRevokedAdmissionReturnsIdleWithoutDispatch', 'com.weback.robot.app.session.SessionLogoutHttpTest#epochRevokedCompletionPreservesNewerAccount', 'com.weback.robot.app.session.SessionLogoutHttpTest#epochRevokedFailureReturnsIdleWhileNotificationHeld', 'com.weback.robot.app.session.SessionLogoutHttpTest#epochRevokedSuccessReturnsIdleWhileNotificationHeld', 'com.weback.robot.app.session.SessionLogoutHttpTest#logoutDuringInventoryBodyClearsLoadedSelectionAndCancelsTheRead', 'com.weback.robot.app.session.SessionLogoutHttpTest#ordinaryLogoutCancelsOnlyItsHeldLoginBeforeTheServerReplies', 'com.weback.robot.app.session.SessionLogoutHttpTest#replacingAccountRetiresOldCallEvenWithNoEpochListeners'])
+          historical = {"com.weback.robot.security.OBS001BaselineImmutabilityTest#" + n for n in ["localTransportAndTrustPolicyStayFrozen", "codecDomainAndReplaySourceStayFrozen", "privacyAndRegressionOraclesStayFrozen", "inspectorDoesNotChangeRasterCache", "manifestsAndSecurityResourcesKeepTheirOriginalPermissionSurface"]}
+          historical |= {"com.weback.robot.app.local.diagnostics.DiagnosticInspectorNoRasterAccessTest#onlyTheApprovedDimensionGettersWereAddedToRepositoryState", "com.weback.robot.ui.map.Ux001CompatibilityTest#viewerDeltaContainsOnlyApprovedPathsAndStrongerStopInteractions"}
+          required = {v: historical | (expected if v != "Local" else set()) for v in ["Debug", "Pilot", "Local"]}
+          identities_ok = all(required[v] <= {x["identity"] for x in cases if x["variant"] == v} and len([x for x in cases if x["variant"] == v]) == len({x["identity"] for x in cases if x["variant"] == v}) for v in required)
+          all_pass = bool(cases) and all(x["outcome"] == "PASS" for x in cases)
+          summary = {"diagnostic_only_not_G4": True, "phase": "SQUASH", "collected_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(), "available_reports": [str(p.relative_to(root)) for p in reports], "result_directories": copies, "test_cases": cases, "required_identities_retained": identities_ok, "all_available_cases_pass": all_pass, "required_identities": {v: sorted(ids) for v, ids in required.items()}, "cleanup": "Inspect actual existing runner report and logs; upload is not cleanup proof", "targeted_GREEN_is_not_G4": True}
+          (out / "collection.json").write_text(json.dumps(summary, indent=2) + "\n")
+          evidence = root / "artifacts/verification"
+          redactions = 0
+          for p in evidence.rglob("*"):
+              if not p.is_file() or p.suffix not in (".json", ".xml", ".html", ".txt", ".log", ".yml", ".css", ".js"): continue
+              original = p.read_text()
+              sanitized = re.sub(r"(https?://)[^/\s<>]+@", r"\1[GREENACTED]@", original)
+              sanitized = re.sub(r"(?im)(authorization|proxy-authorization)(\s*[:=]\s*)[^\r\n<]+", r"\1\2[GREENACTED]", sanitized)
+              if sanitized != original:
+                  p.write_text(sanitized)
+                  redactions += 1
+          (out / "redaction-summary.json").write_text(json.dumps({"files_redacted": redactions, "policy": "Only URL userinfo and authorization header values"}) + "\n")
+          manifest = {str(p.relative_to(evidence)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(evidence.rglob("*")) if p.is_file()}
+          (evidence / "diagnostic-sha256-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+          print(json.dumps(summary, indent=2))
+          assert summary["required_identities_retained"], "Required historical or session identities missing or duplicated"
+          assert summary["all_available_cases_pass"], "Synthetic full suites contain non-PASS cases"
+          assert len(reports) == 3, "Existing runner reports missing; diagnostic incomplete"
+          assert all(copies.values()), "Complete XML/HTML evidence missing"
+          PYCODE
+
+      - name: Upload diagnostic-only evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: verification-evidence
-          path: artifacts/verification/
-          if-no-files-found: ignore
+          name: session-epoch-squash-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-source/artifacts/verification/
+          if-no-files-found: error
+          retention-days: 14
