@@ -23,9 +23,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      EXPECTED_SOURCE_SHA: 98613fbc36094c7eb4e5713d42cd56f89379a140
-      EXPECTED_SOURCE_TREE: d113f79fdd314612fde7ccb83c0c370943a15a75
-      EXPECTED_SOURCE_FILE_SHA256: e22191eb0ad98bdec281aa2e0155eb916b1f636f456267a9a2c4705f12640063
+      EXPECTED_SOURCE_SHA: eebd97e881129f966c01fb6a46cff7b5c4f94800
+      EXPECTED_SOURCE_TREE: 24ae473567354d2817af8359d44f6f5adbbd9973
+      EXPECTED_SOURCE_FILE_SHA256: 8d57eb54ffae13c7410c71845e2f0ff35af1bd45abb81598491fa40c0d5e9bd5
       BASELINE_SOURCE_SHA: 0d664155fc6859fb8e07c177e14131a5fafa49f3
       BASELINE_SOURCE_TREE: 79a2711514aedb6c3b724e046d36fb25fe289975
       EXPECTED_ORIGINAL_FILE_SHA256: fd194febeee88b875bcaa265a9e939d08d713488772784c7c4ad5994174c743e
@@ -35,7 +35,7 @@ jobs:
       - name: Checkout frozen additive tests and unchanged application at canonical workspace root
         uses: actions/checkout@v4
         with:
-          ref: 98613fbc36094c7eb4e5713d42cd56f89379a140
+          ref: eebd97e881129f966c01fb6a46cff7b5c4f94800
           fetch-depth: 0
           persist-credentials: false
 
@@ -93,7 +93,8 @@ jobs:
           def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
           assert git("rev-parse","HEAD")==os.environ["EXPECTED_SOURCE_SHA"]
           assert git("rev-parse","HEAD^{tree}")==os.environ["EXPECTED_SOURCE_TREE"]
-          assert git("show","-s","--format=%P","HEAD")==os.environ["BASELINE_SOURCE_SHA"]
+          assert git("show","-s","--format=%P","HEAD")=="98613fbc36094c7eb4e5713d42cd56f89379a140"
+          subprocess.run(["git","merge-base","--is-ancestor",os.environ["BASELINE_SOURCE_SHA"],"HEAD"],check=True)
           assert git("rev-parse",os.environ["BASELINE_SOURCE_SHA"]+"^{tree}")==os.environ["BASELINE_SOURCE_TREE"]
           assert git("diff","--name-status",os.environ["BASELINE_SOURCE_SHA"],"HEAD")=="A\t"+target
           assert digest(root/target)==os.environ["EXPECTED_SOURCE_FILE_SHA256"]
@@ -101,7 +102,8 @@ jobs:
           assert not git("status","--porcelain"),"Strict source cleanliness failed"
           assert git("rev-parse","--is-shallow-repository")=="false"
           assert git("rev-parse","HEAD",cwd=wfroot)==os.environ["DIAGNOSTIC_WORKFLOW_SHA"]
-          assert git("show","-s","--format=%P","HEAD",cwd=wfroot)=="6bf75af88f91630a836e3315691ca7118be6c64e"
+          assert git("show","-s","--format=%P","HEAD",cwd=wfroot)=="29a2652a90f8cdc7491f2794eb3872957f2f96d8"
+          subprocess.run(["git","merge-base","--is-ancestor","6bf75af88f91630a836e3315691ca7118be6c64e","HEAD"],cwd=wfroot,check=True)
           assert git("diff","--name-only","6bf75af88f91630a836e3315691ca7118be6c64e","HEAD",cwd=wfroot)==".github/workflows/ci.yml"
           workflow=wfroot/".github/workflows/ci.yml"
           (out/"executed-workflow.yml").write_bytes(workflow.read_bytes())
