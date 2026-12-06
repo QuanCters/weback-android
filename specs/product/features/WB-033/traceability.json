@@ -37,6 +37,21 @@
         "ink": "Owner approved painting independently laid-out reference glyphs with native foreground compositing over sampled local backgrounds. Compare channels at every high-opacity reference pixel. Preserve wrap, truncation, viewport, clipping, undersized-box and two-color erasure controls.",
         "inverted_ink_red": "At a2c4fb8, whiteDescendersOnBlackMustSurviveANearWhiteOverlay accepted erased descenders. Require high-opacity ink to differ from its local backdrop in addition to matching the native reference.",
         "stop_contrast_red": "At a2c4fb8, activeInspectorStopMeetsDayContrast measured 1.324:1. The transparent Stop row exposed the activity window. Paint the inspector route with the theme surface and verify the active action in both day and night modes."
+      },
+      "tu01_clarification": {
+        "decision": "PRESERVE_VISIBLE_EMERGENCY_CONTROL",
+        "approval_date": "2026-12-06",
+        "request_sha256": "87c32369bc5a2b9259f14fca29cc4e921dc4a07862229fd7a20867ae99c9662a",
+        "validation_id": "WB-033-VAL-04",
+        "test_case": [
+          "LocalizedPilotActionLayoutTest (18 preserved identities)",
+          "LocalizedPilotActionInterleavingTest (72 explicitly traced prospective identities)",
+          "LocalizedPilotActionInterleavingControlTest (15 control identities)"
+        ],
+        "result": "NOT_RUN",
+        "historical_diagnostic_manifest_sha256": "4330086d9d1da47bd0491bd6172656661e20e1ad9e5f679603ae12bcc80301b6",
+        "historical_failure_disposition": "NONPASS preserved; historical canonical cause unresolved",
+        "no_canonical_qualification_credit": true
       }
     }
   ]
