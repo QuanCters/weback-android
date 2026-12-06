@@ -1,30 +1,53 @@
-name: Verification Harness CI
+name: TU01 session external-composition synthetic diagnostic
 
 on:
-  push:
-    branches:
-      - main
   pull_request:
-    branches:
-      - main
+    branches: [main]
+    types: [opened]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: tu01-integration-synthetic-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
 
 jobs:
-  verify:
-    name: Candidate Verification Lane
+  tu01-integration-external:
+    name: TU01 session external-composition synthetic diagnostic only (NOT G4)
+    if: >-
+      github.event.pull_request.head.ref == 'codex/tu01-integration-synthetic-diag-43e44b9' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.base.sha == '6bf75af88f91630a836e3315691ca7118be6c64e' &&
+      github.run_attempt == 1
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: test-source
+    env:
+      EXPECTED_SOURCE_SHA: f0a82c6c43b46145ba238bd67e22f56b5ba44fdb
+      EXPECTED_SOURCE_TREE: 86f2a25f4ca0519296114636bfb1641cebbde331
+      DIAGNOSTIC_WORKFLOW_SHA: ${{ github.event.pull_request.head.sha }}
+      PYTHONDONTWRITEBYTECODE: "1"
     steps:
-      - name: Checkout candidate repository
+      - name: Retain separate diagnostic workflow revision
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: workflow-source
+          fetch-depth: 2
+          sparse-checkout: .github/workflows/ci.yml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Checkout exact application and test source
+        uses: actions/checkout@v4
+        with:
+          ref: f0a82c6c43b46145ba238bd67e22f56b5ba44fdb
+          path: test-source
+          fetch-depth: 2
+          persist-credentials: false
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -34,7 +57,7 @@ jobs:
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
-          distribution: "temurin"
+          distribution: temurin
           java-version: "21"
 
       - name: Provision Android SDK Platform 35
@@ -42,107 +65,274 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Cache Gradle Packages
+      - name: Restore existing Gradle packages only
         uses: actions/cache@v4
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
+          key: ${{ runner.os }}-gradle-${{ hashFiles('test-source/gradle/wrapper/gradle-wrapper.properties', 'test-source/gradle/libs.versions.toml') }}
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      - name: Validate Gradle Wrapper Integrity
-        run: |
-          python3 verification/checks/gradle_wrapper_check.py
+      - name: Validate Gradle wrapper integrity
+        run: python3 -B verification/checks/gradle_wrapper_check.py
 
-      - name: Pre-warm Gradle Dependencies
+      - name: Bind exact single-parent squash and full-suite checks
         run: |
-          ./gradlew testDebugUnitTest --no-daemon
+          python3 -B - <<'PYCODE'
+          from pathlib import Path
+          import datetime, hashlib, json, os, shutil, subprocess
+          root = Path.cwd()
+          out = root / "artifacts/verification/tu01-integration-external"
+          out.mkdir(parents=True, exist_ok=False)
+          def git(*args, cwd=root):
+              return subprocess.check_output(["git", *args], cwd=cwd, text=True).strip()
+          assert git("rev-parse", "HEAD") == os.environ["EXPECTED_SOURCE_SHA"]
+          assert git("rev-parse", "HEAD^{tree}") == os.environ["EXPECTED_SOURCE_TREE"]
+          assert not git("status", "--porcelain"), "Test source is not clean"
+          assert git("show", "-s", "--format=%P", "HEAD") == "6bf75af88f91630a836e3315691ca7118be6c64e", "Wrong sole parent"
+          assert git("rev-parse", "--is-shallow-repository") == "true", "Expected clean shallow checkout"
+          assert git("rev-list", "--all", "--count") == "2", "Unexpected reachable history"
+          assert not any(os.environ.get(k) for k in ["GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR", "GIT_DIR"])
+          common = Path(git("rev-parse", "--git-common-dir"))
+          if not common.is_absolute(): common = root / common
+          assert common.resolve() == (root / ".git").resolve(), "Shared/borrowed repository"
+          assert not (common / "objects/info/alternates").exists(), "Borrowed object store"
+          history = root / "app/src/test/resources/historical/t4-approved-git-objects.txt"
+          witness_commits = [line.split("\t", 2)[0] for line in history.read_text().splitlines()[1:] if line.split("\t", 2)[1] == "commit"]
+          absent = [x for x in witness_commits if x not in {os.environ["EXPECTED_SOURCE_SHA"], "6bf75af88f91630a836e3315691ca7118be6c64e"}]
+          probe = subprocess.run(["git", "cat-file", "--batch-check"], input="\n".join(absent) + "\n", text=True, capture_output=True, check=True)
+          assert len(probe.stdout.splitlines()) == len(absent) and all(x.endswith(" missing") for x in probe.stdout.splitlines()), "Historical commits leaked into clean checkout"
+          policy = root / "policies/checks.json"
+          assert hashlib.sha256(policy.read_bytes()).hexdigest() == "47afc3fff1602ef172bb84ca8791d2b1353e51b6a4c22505d53380ca641967da"
+          context = {"diagnostic_only_not_G4": True, "source_sha": git("rev-parse", "HEAD"), "tree_sha": git("rev-parse", "HEAD^{tree}"), "parent_shas": ["6bf75af88f91630a836e3315691ca7118be6c64e"], "witness_commit_objects_confirmed_absent": absent, "history_resource_sha256": hashlib.sha256(history.read_bytes()).hexdigest(), "policy_sha256": hashlib.sha256(policy.read_bytes()).hexdigest(), "Route_B_authorization": "NOT_PERFORMED_NOT_REQUIRED_FOR_THIS_EXTERNAL_DIAGNOSTIC; actual application grant is separately gated"}
+          (out / "synthetic-source-context.json").write_text(json.dumps(context, indent=2) + "\n")
+          workflow_root = root.parent / "workflow-source"
+          assert git("rev-parse", "HEAD", cwd=workflow_root) == os.environ["DIAGNOSTIC_WORKFLOW_SHA"]
+          assert git("show", "-s", "--format=%P", "HEAD", cwd=workflow_root) == "6bf75af88f91630a836e3315691ca7118be6c64e"
+          assert git("diff", "--name-only", "6bf75af88f91630a836e3315691ca7118be6c64e", "HEAD", cwd=workflow_root) == ".github/workflows/ci.yml"
+          workflow = workflow_root / ".github/workflows/ci.yml"
+          shutil.copyfile(workflow, out / "executed-workflow.yml")
+          props = (root / "gradle.properties").read_text()
+          assert "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8" in props
+          assert "org.gradle.workers.max=2" in props and "org.gradle.parallel=false" in props
+          assert not any(os.environ.get(k) for k in ["JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS", "JDK_JAVA_OPTIONS", "GRADLE_OPTS"])
+          registry = json.loads((root / "policies/checks.json").read_text())
+          for variant, check_id in [("Debug", "android-unit-tests"), ("Pilot", "pilot-android-unit-tests"), ("Local", "local-android-unit-tests")]:
+              check = dict(next(c for c in registry["checks"] if c["id"] == check_id))
+              assert check["type"] == "test_suite" and check["timeout_seconds"] == 360
+              task = "test" + variant + "UnitTest"
+              check["argv"] = ["python3", "-B", "-m", "verification.checks.gradle_test_adapter", "--results-dir", "app/build/test-results/" + task, "--", "./gradlew", task] + ["--no-daemon", "--rerun-tasks", "--stacktrace", "--console=plain"]
+              (out / (variant.lower() + "-checks.json")).write_text(json.dumps({"version": registry["version"], "checks": [check]}, indent=2) + "\n")
+          observed = {"diagnostic_only_not_G4": True, "phase": "SQUASH", "source_sha": git("rev-parse", "HEAD"), "source_tree": git("rev-parse", "HEAD^{tree}"), "workflow_sha": os.environ["DIAGNOSTIC_WORKFLOW_SHA"], "workflow_file_sha256": hashlib.sha256(workflow.read_bytes()).hexdigest(), "run_id": os.environ["GITHUB_RUN_ID"], "attempt": os.environ["GITHUB_RUN_ATTEMPT"], "started_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(), "maximum_Gradle_invocations": 3, "workers": 2, "heap_MiB": 2048}
+          (out / "context.json").write_text(json.dumps(observed, indent=2) + "\n")
+          (out / "collect-phase.py").write_text(r'''
+          from pathlib import Path
+          from dataclasses import asdict
+          import datetime,hashlib,json,os,shutil,subprocess,sys,traceback
+          root=Path.cwd()
+          if str(root) not in sys.path:sys.path.insert(0,str(root))
+          from verification.checks.gradle_test_adapter import collect_and_parse_results
+          phase=sys.argv[1]
+          assert phase in ["debug","pilot","local"]
+          variant=phase.capitalize()
+          out=root/"artifacts/verification/tu01-integration-external"/phase
+          out.mkdir(parents=True,exist_ok=True)
+          task="test"+variant+"UnitTest"
+          errors=[];copies={}
+          for source,dest in [(root/"app/build/test-results"/task,out/"junit-xml"),(root/"app/build/reports/tests"/task,out/"junit-html")]:
+              copies[dest.name]=source.is_dir()
+              if source.is_dir():
+                  try:shutil.copytree(source,dest,dirs_exist_ok=False)
+                  except Exception as ex:errors.append({"archive":str(ex)})
+          context=json.loads((out/"command-context.json").read_text()) if (out/"command-context.json").is_file() else {}
+          parsed=None
+          try:parsed=collect_and_parse_results(out/"junit-xml",min_mtime=context["min_mtime"])
+          except Exception as ex:errors.append({"fresh_XML_error":str(ex),"stack":traceback.format_exc()})
+          cases=[asdict(x) for x in parsed.test_cases] if parsed else []
+          ids=sorted(x["classname"]+"#"+x["name"] for x in cases)
+          expected={"debug":(986,"b2ee204418c6076410e36209721572737cbbafcad3a2331f803172131a66c400"),"pilot":(696,"1b4fd54b2ff789973e0b6a78ed3267c376bc10d12a6a33325c6fc6288ebb1255"),"local":(512,"c365c7b153869a338f15a64b844bf8b1b66aa1530b6c82e2f68e8b9734f68fbc")}
+          actual_hash=hashlib.sha256(("\n".join(ids)+"\n").encode()).hexdigest()
+          identities_ok=len(ids)==expected[phase][0] and len(set(ids))==len(ids) and actual_hash==expected[phase][1]
+          report_path=root/"artifacts/verification"/("tu01-integration-synthetic-"+phase+"-"+os.environ["GITHUB_RUN_ID"]+"-"+os.environ["GITHUB_RUN_ATTEMPT"])/"report.json"
+          report=json.loads(report_path.read_text()) if report_path.is_file() else {}
+          check_id={"debug":"android-unit-tests","pilot":"pilot-android-unit-tests","local":"local-android-unit-tests"}[phase]
+          checks=report.get("checks",[])
+          runner_ok=report.get("tested_sha")==os.environ["EXPECTED_SOURCE_SHA"] and report.get("base_sha")=="6bf75af88f91630a836e3315691ca7118be6c64e" and report.get("verdict")=="PASS" and len(checks)==1 and checks[0].get("id")==check_id and checks[0].get("status")=="PASS" and checks[0].get("exit_code")==0 and checks[0].get("cleanup_failed",False) is False
+          exit_code=int((out/"dispatcher-exit-code.txt").read_text()) if (out/"dispatcher-exit-code.txt").is_file() else None
+          observations=[];case_ok=True
+          if phase=="debug":
+              package="com.weback.robot.ui.navigation."
+              methods=["portrait320","portrait360","portrait412","landscape320","landscape360","landscape412"];scales=["1","1.5","2"]
+              schedules=["A_BEFORE_TARGET","B1_TRANSITION_VISIBILITY","B2_TRANSITION_CONTAINMENT","C_AFTER_MEASUREMENT"]
+              control_methods=["completionBeforeOriginalScroll","pendingThroughEmergencyMeasurement","rejectPrematureRelease","rejectOmittedRelease","rejectForeignCompletionReceipt","rejectUnexpectedCompanionState","rejectStalePreLanguageRoot","rejectMutatedContainmentOperand","preserveInjectedFailureAndCleanup","rejectMixedStateReceiptAtVisibilityBoundary","rejectMixedStateReceiptAtGeometryBoundary","rejectCoincidentGeometryFromDifferentState","rejectReverseStateReceiptAtGeometryBoundary","rejectUnrenderedCompletionReceipt","rejectReleaseInsideWholeMeasurement"]
+              control_ids={package+"LocalizedPilotActionInterleavingControlTest#"+x for x in control_methods}
+              wanted=sorted(control_ids|{package+"LocalizedPilotActionLayoutTest#"+m+"[scale="+z+"]" for m in methods for z in scales}|{package+"LocalizedPilotActionInterleavingTest#"+m+"[scale="+z+",schedule="+q+"]" for m in methods for z in scales for q in schedules})
+              negative_codes={"rejectPrematureRelease":"WRONG_COMPLETION_ORDER","rejectOmittedRelease":"MISSING_PRODUCTION_COMPLETION","rejectForeignCompletionReceipt":"FOREIGN_CASE_RECEIPT","rejectUnexpectedCompanionState":"UNEXPECTED_COMPANION_STATE","rejectStalePreLanguageRoot":"STALE_ACTIVITY_ROOT","rejectMutatedContainmentOperand":"INJECTED_CONTAINMENT_REJECTED","preserveInjectedFailureAndCleanup":"INJECTED_EARLY_REJECTION","rejectMixedStateReceiptAtVisibilityBoundary":"MIXED_STATE_RECEIPT","rejectMixedStateReceiptAtGeometryBoundary":"MIXED_STATE_RECEIPT","rejectCoincidentGeometryFromDifferentState":"MIXED_STATE_RECEIPT","rejectReverseStateReceiptAtGeometryBoundary":"MIXED_STATE_RECEIPT","rejectUnrenderedCompletionReceipt":"RENDERED_STATE_MISMATCH","rejectReleaseInsideWholeMeasurement":"STATE_CHANGED_DURING_TRANSACTION"}
+              for f in sorted((out/"case-evidence").glob("*.json")):
+                  try:observations.append({"file":f.name,"sha256":hashlib.sha256(f.read_bytes()).hexdigest(),"value":json.loads(f.read_text())})
+                  except Exception as ex:errors.append({"case_file":f.name,"error":str(ex)})
+              observed_ids=[x["value"].get("identity") for x in observations]
+              case_ok=len(observed_ids)==105 and len(set(observed_ids))==105 and sorted(observed_ids)==wanted
+              for x in observations:
+                  v=x["value"];identity=v.get("identity","");method=identity.split("#")[-1]
+                  good=v.get("complete") is True and v.get("cleanup_success") is True and v.get("errors")==[]
+                  if identity in control_ids:
+                      good=good and v.get("controlstatus")=="PASS" and v.get("classification")==("EXPECTED_CONTROL_REJECTION" if method in negative_codes else "CONTROL_POSITIVE_PASS")
+                      if method in negative_codes:
+                          rejection=v.get("expectedRejection",{});good=good and rejection.get("code")==negative_codes[method] and all(rejection.get(k) for k in ["type","message"])
+                  else:
+                      good=good and v.get("controlstatus")=="NOT_APPLICABLE" and v.get("classification")=="DETERMINISTIC_CASE_PASS" and bool(v.get("milestones")) and bool(v.get("measurements")) and bool(v.get("verifiedOrdering"))
+                  case_ok=case_ok and bool(good)
+          all_pass=bool(parsed) and parsed.passed==expected[phase][0] and parsed.failures==0 and parsed.errors==0 and parsed.skipped==0
+          clean=subprocess.check_output(["git","status","--porcelain"],text=True).strip()
+          qualified=not errors and all(copies.values()) and identities_ok and all_pass and runner_ok and exit_code==0 and case_ok and not clean
+          summary={"diagnostic_only_not_G4":True,"phase":phase,"qualified":qualified,"source_sha":os.environ["EXPECTED_SOURCE_SHA"],"utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"identity_count":len(ids),"identity_sha256":actual_hash,"expected_inventory":expected[phase],"fresh_XML_summary":asdict(parsed) if parsed else None,"complete_inventory":identities_ok,"runner_report":str(report_path.relative_to(root)),"runner_success_and_cleanup":runner_ok,"dispatcher_exit_code":exit_code,"result_directories":copies,"Debug105_case_evidence_complete":case_ok if phase=="debug" else "NOT_APPLICABLE","case_evidence":observations,"post_source_status":clean,"errors":errors,"HTML_nonoracle":True}
+          (out/"collection.json").write_text(json.dumps(summary,indent=2)+"\n")
+          print(json.dumps({k:v for k,v in summary.items() if k not in ["fresh_XML_summary","case_evidence"]},indent=2))
+          assert qualified,"Synthetic phase NONPASS or incomplete; retain actual failure and STOP"
+          (out/"ARCHIVED_AND_QUALIFIED.json").write_text(json.dumps({"source_sha":os.environ["EXPECTED_SOURCE_SHA"],"collection_sha256":hashlib.sha256((out/"collection.json").read_bytes()).hexdigest()},indent=2)+"\n")
+          '''.strip()+"\n")
+          print(json.dumps(observed, indent=2))
+          PYCODE
 
-      - name: Install verification test dependencies
-        run: |
-          python3 -m pip install --upgrade pip
-          python3 -m pip install pyyaml==6.0.2
-
-      - name: Compute CI Verification Context
-        id: context
+      - name: Execute full Debug synthetic suite through unchanged runner and adapter
+        id: debug
+        timeout-minutes: 7
         env:
-          TRANSITION_AUTHORIZATION: ${{ vars.TRANSITION_AUTHORIZATION }}
-          APPROVED_POLICY_SHA256: ${{ vars.APPROVED_POLICY_SHA256 }}
+          WE_BACK_DETERMINISTIC_EVIDENCE_DIR: ${{ github.workspace }}/test-source/artifacts/verification/tu01-integration-external/debug/case-evidence
         run: |
-          # Context resolution for pull_request and push events
-          # Derives candidate_sha, base_sha, base_ref, run_id, report_path, policy_file
-          python3 verification/checks/transition.py resolve-context \
-            --event-name "${{ github.event_name }}" \
-            --pr-head "${{ github.event.pull_request.head.sha }}" \
-            --pr-base "${{ github.event.pull_request.base.sha }}" \
-            --pr-base-ref "${{ github.event.pull_request.base.ref }}" \
-            --push-sha "${{ github.sha }}" \
-            --push-before "${{ github.event.before }}" \
-            --run-id "ci-${{ github.run_id }}-${{ github.run_attempt }}" \
-            --output-github-env "$GITHUB_OUTPUT"
+          python3 -B - <<'PYCODE'
+          from pathlib import Path
+          import datetime,json,os,subprocess,sys,time
+          root=Path.cwd()
+          variant='Debug'
+          out=root/"artifacts/verification/tu01-integration-external"
+          phase=out/variant.lower()
+          phase.mkdir(parents=True,exist_ok=False)
+          previous=None
+          if previous:
+              marker=out/previous/"ARCHIVED_AND_QUALIFIED.json"
+              receipt=json.loads(marker.read_text())
+              import hashlib
+              assert receipt["source_sha"]==os.environ["EXPECTED_SOURCE_SHA"]
+              assert receipt["collection_sha256"]==hashlib.sha256((marker.parent/"collection.json").read_bytes()).hexdigest(),"Prior phase archive changed"
+          command=["python3","-B","verification/run.py","--lane","fast","--config",str(out/(variant.lower()+"-checks.json")),"--check",'android-unit-tests',"--base-ref","6bf75af88f91630a836e3315691ca7118be6c64e","--run-id","tu01-integration-synthetic-"+variant.lower()+"-"+os.environ["GITHUB_RUN_ID"]+"-"+os.environ["GITHUB_RUN_ATTEMPT"]]
+          context={"source_sha":os.environ["EXPECTED_SOURCE_SHA"],"command":command,"min_mtime":time.time(),"started_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"diagnostic_only_not_G4":True}
+          (phase/"command-context.json").write_text(json.dumps(context,indent=2)+"\n")
+          result=subprocess.run(command,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,check=False)
+          (phase/"dispatcher.log").write_bytes(result.stdout)
+          (phase/"dispatcher-exit-code.txt").write_text(str(result.returncode)+"\n")
+          (phase/"ended-utc.txt").write_text(datetime.datetime.now(datetime.timezone.utc).isoformat()+"\n")
+          sys.stdout.buffer.write(result.stdout)
+          sys.exit(result.returncode)
+          PYCODE
 
-      - name: Run Candidate Verification Lane
-        env:
-          TRANSITION_AUTHORIZATION: ${{ vars.TRANSITION_AUTHORIZATION }}
-          APPROVED_POLICY_SHA256: ${{ vars.APPROVED_POLICY_SHA256 }}
+      - name: Archive Debug complete results before the next phase
+        if: always() && steps.debug.outcome != 'skipped'
+        run: python3 -B artifacts/verification/tu01-integration-external/collect-phase.py debug
+
+      - name: Execute full Pilot synthetic suite through unchanged runner and adapter
+        id: pilot
+        timeout-minutes: 7
         run: |
-          python3 verification/run.py \
-            --lane candidate \
-            --event-name "${{ github.event_name }}" \
-            --config "${{ steps.context.outputs.policy_file }}" \
-            --base-ref "${{ steps.context.outputs.base_sha }}" \
-            --run-id "${{ steps.context.outputs.run_id }}"
+          python3 -B - <<'PYCODE'
+          from pathlib import Path
+          import datetime,json,os,subprocess,sys,time
+          root=Path.cwd()
+          variant='Pilot'
+          out=root/"artifacts/verification/tu01-integration-external"
+          phase=out/variant.lower()
+          phase.mkdir(parents=True,exist_ok=False)
+          previous='debug'
+          if previous:
+              marker=out/previous/"ARCHIVED_AND_QUALIFIED.json"
+              receipt=json.loads(marker.read_text())
+              import hashlib
+              assert receipt["source_sha"]==os.environ["EXPECTED_SOURCE_SHA"]
+              assert receipt["collection_sha256"]==hashlib.sha256((marker.parent/"collection.json").read_bytes()).hexdigest(),"Prior phase archive changed"
+          command=["python3","-B","verification/run.py","--lane","fast","--config",str(out/(variant.lower()+"-checks.json")),"--check",'pilot-android-unit-tests',"--base-ref","6bf75af88f91630a836e3315691ca7118be6c64e","--run-id","tu01-integration-synthetic-"+variant.lower()+"-"+os.environ["GITHUB_RUN_ID"]+"-"+os.environ["GITHUB_RUN_ATTEMPT"]]
+          context={"source_sha":os.environ["EXPECTED_SOURCE_SHA"],"command":command,"min_mtime":time.time(),"started_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"diagnostic_only_not_G4":True}
+          (phase/"command-context.json").write_text(json.dumps(context,indent=2)+"\n")
+          result=subprocess.run(command,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,check=False)
+          (phase/"dispatcher.log").write_bytes(result.stdout)
+          (phase/"dispatcher-exit-code.txt").write_text(str(result.returncode)+"\n")
+          (phase/"ended-utc.txt").write_text(datetime.datetime.now(datetime.timezone.utc).isoformat()+"\n")
+          sys.stdout.buffer.write(result.stdout)
+          sys.exit(result.returncode)
+          PYCODE
 
-      - name: Run Diagnostic Proposed Checks
-        if: steps.context.outputs.is_transition == 'false'
+      - name: Archive Pilot complete results before the next phase
+        if: always() && steps.pilot.outcome != 'skipped'
+        run: python3 -B artifacts/verification/tu01-integration-external/collect-phase.py pilot
+
+      - name: Execute full Local synthetic suite through unchanged runner and adapter
+        id: local
+        timeout-minutes: 7
         run: |
-          python3 verification/run.py \
-            --lane fast \
-            --config policies/checks.json \
-            --run-id "${{ steps.context.outputs.run_id }}-diagnostic"
+          python3 -B - <<'PYCODE'
+          from pathlib import Path
+          import datetime,json,os,subprocess,sys,time
+          root=Path.cwd()
+          variant='Local'
+          out=root/"artifacts/verification/tu01-integration-external"
+          phase=out/variant.lower()
+          phase.mkdir(parents=True,exist_ok=False)
+          previous='pilot'
+          if previous:
+              marker=out/previous/"ARCHIVED_AND_QUALIFIED.json"
+              receipt=json.loads(marker.read_text())
+              import hashlib
+              assert receipt["source_sha"]==os.environ["EXPECTED_SOURCE_SHA"]
+              assert receipt["collection_sha256"]==hashlib.sha256((marker.parent/"collection.json").read_bytes()).hexdigest(),"Prior phase archive changed"
+          command=["python3","-B","verification/run.py","--lane","fast","--config",str(out/(variant.lower()+"-checks.json")),"--check",'local-android-unit-tests',"--base-ref","6bf75af88f91630a836e3315691ca7118be6c64e","--run-id","tu01-integration-synthetic-"+variant.lower()+"-"+os.environ["GITHUB_RUN_ID"]+"-"+os.environ["GITHUB_RUN_ATTEMPT"]]
+          context={"source_sha":os.environ["EXPECTED_SOURCE_SHA"],"command":command,"min_mtime":time.time(),"started_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"diagnostic_only_not_G4":True}
+          (phase/"command-context.json").write_text(json.dumps(context,indent=2)+"\n")
+          result=subprocess.run(command,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,check=False)
+          (phase/"dispatcher.log").write_bytes(result.stdout)
+          (phase/"dispatcher-exit-code.txt").write_text(str(result.returncode)+"\n")
+          (phase/"ended-utc.txt").write_text(datetime.datetime.now(datetime.timezone.utc).isoformat()+"\n")
+          sys.stdout.buffer.write(result.stdout)
+          sys.exit(result.returncode)
+          PYCODE
 
-      - name: Authoritative Evidence Audit (Approved Policy Enforcement)
-        env:
-          TRANSITION_AUTHORIZATION: ${{ vars.TRANSITION_AUTHORIZATION }}
+      - name: Archive Local complete results before the next phase
+        if: always() && steps.local.outcome != 'skipped'
+        run: python3 -B artifacts/verification/tu01-integration-external/collect-phase.py local
+
+      - name: Retain final available evidence and integrity manifest
+        if: always()
         run: |
-          REPORT_PATH="${{ steps.context.outputs.report_path }}"
-          if [ ! -f "$REPORT_PATH" ]; then
-            echo "Error: Expected authoritative evidence report not found at $REPORT_PATH" >&2
-            exit 1
-          fi
-          echo "Auditing candidate evidence report: $REPORT_PATH"
-          python3 verification/checks/evidence.py \
-            --report "$REPORT_PATH" \
-            --require-candidate \
-            --expected-run-id "${{ steps.context.outputs.run_id }}" \
-            --expected-sha "${{ steps.context.outputs.candidate_sha }}" \
-            --expected-base-sha "${{ steps.context.outputs.base_sha }}" \
-            --expected-policy-sha256 "${{ vars.APPROVED_POLICY_SHA256 }}" \
-            --expected-required-checks ${{ steps.context.outputs.expected_required_checks }} \
-            --policy "${{ steps.context.outputs.policy_file }}" \
-            --event-name "${{ github.event_name }}" \
-            --expected-tree-sha "${{ steps.context.outputs.tree_sha }}" \
-            --parent-shas ${{ steps.context.outputs.parent_shas }}
+          python3 -B - <<'PYCODE'
+          from pathlib import Path
+          import datetime,hashlib,json,re,subprocess
+          root=Path.cwd();evidence=root/"artifacts/verification"
+          out=evidence/"tu01-integration-external";out.mkdir(parents=True,exist_ok=True)
+          status=subprocess.check_output(["git","status","--porcelain"],text=True).strip()
+          results={}
+          for phase in ["debug","pilot","local"]:
+              marker=out/phase/"ARCHIVED_AND_QUALIFIED.json"
+              results[phase]=json.loads(marker.read_text()) if marker.is_file() else None
+          final={"diagnostic_only_not_G4":True,"source_sha":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),"phases":results,"all_three_phases_qualified":all(results.values()),"post_source_status":status,"native_job_cleanup_requires_external_terminal_readback":True,"utc":datetime.datetime.now(datetime.timezone.utc).isoformat()}
+          (out/"final-collection.json").write_text(json.dumps(final,indent=2)+"\n")
+          redactions=[]
+          for f in evidence.rglob("*"):
+              if not f.is_file() or f.suffix not in [".json",".xml",".html",".txt",".log",".yml",".css",".js"]:continue
+              raw=f.read_text();safe=re.sub(r"(https?://)[^/\s<>]+@",r"\1[REDACTED]@",raw);safe=re.sub(r"(?im)^(authorization|proxy-authorization)(\s*[:=]\s*)[^\r\n<]+",r"\1\2[REDACTED]",safe)
+              if safe!=raw:redactions.append({"path":str(f.relative_to(evidence)),"original_sha256":hashlib.sha256(f.read_bytes()).hexdigest()});f.write_text(safe)
+          (out/"redaction-summary.json").write_text(json.dumps(redactions,indent=2)+"\n")
+          manifest={str(f.relative_to(evidence)):hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(evidence.rglob("*")) if f.is_file()}
+          (evidence/"diagnostic-sha256-manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
+          print(json.dumps(final,indent=2))
+          assert final["all_three_phases_qualified"] and not status,"External composition diagnostic incomplete or NONPASS"
+          PYCODE
 
-      - name: Audit Diagnostic Android Evidence Report
-        if: steps.context.outputs.is_transition == 'false'
-        run: |
-          DIAG_REPORT="artifacts/verification/${{ steps.context.outputs.run_id }}-diagnostic/report.json"
-          if [ ! -f "$DIAG_REPORT" ]; then
-            echo "Error: Expected diagnostic evidence report not found at $DIAG_REPORT" >&2
-            exit 1
-          fi
-          echo "Auditing diagnostic FCT-001 evidence report: $DIAG_REPORT"
-          python3 verification/checks/evidence.py \
-            --report "$DIAG_REPORT" \
-            --policy policies/checks.json
-
-      - name: Upload Verification Evidence Artifacts
+      - name: Upload diagnostic-only evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: verification-evidence
-          path: artifacts/verification/
-          if-no-files-found: ignore
+          name: tu01-integration-synthetic-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-source/artifacts/verification/
+          if-no-files-found: error
+          retention-days: 14
