@@ -57,6 +57,8 @@ jobs:
           python3 verification/checks/gradle_wrapper_check.py
 
       - name: Pre-warm Gradle Dependencies
+        env:
+          WE_BACK_DETERMINISTIC_EVIDENCE_DIR: ${{ github.workspace }}/artifacts/verification/tu01-case-evidence/${{ github.run_id }}-${{ github.run_attempt }}/prewarm
         run: |
           ./gradlew testDebugUnitTest --no-daemon
 
@@ -85,6 +87,7 @@ jobs:
 
       - name: Run Candidate Verification Lane
         env:
+          WE_BACK_DETERMINISTIC_EVIDENCE_DIR: ${{ github.workspace }}/artifacts/verification/tu01-case-evidence/${{ github.run_id }}-${{ github.run_attempt }}/candidate
           TRANSITION_AUTHORIZATION: ${{ vars.TRANSITION_AUTHORIZATION }}
           APPROVED_POLICY_SHA256: ${{ vars.APPROVED_POLICY_SHA256 }}
         run: |
@@ -97,6 +100,8 @@ jobs:
 
       - name: Run Diagnostic Proposed Checks
         if: steps.context.outputs.is_transition == 'false'
+        env:
+          WE_BACK_DETERMINISTIC_EVIDENCE_DIR: ${{ github.workspace }}/artifacts/verification/tu01-case-evidence/${{ github.run_id }}-${{ github.run_attempt }}/diagnostic
         run: |
           python3 verification/run.py \
             --lane fast \
