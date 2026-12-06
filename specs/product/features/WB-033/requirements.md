@@ -33,6 +33,10 @@ Use accessible labels, responsive layouts and centralized strings; do not introd
 
 **Acceptance:** Compact/landscape/font tests; manifest and dependency comparison detects unexpected additions. ([WB-033-VAL-04](validation.md#wb-033-val-04)).
 
+**TU-01 — selected clarification (2026-12-06):** Once the pilot Emergency Disconnect control has been brought fully into view, asynchronous cleanup-result insertion must preserve its full readability and operability without requiring another scroll. This applies to that already-visible control during the cleanup-result insertion transition. It does not require exact pixel-coordinate preservation, exact scroll-offset equality, a permanently fixed/sticky control, or a global no-scroll rule for all pilot controls. Existing Stop Live requirements apply independently. Pilot Emergency Disconnect, network-admission revocation and physical robot stopping are different operations and must not be conflated.
+
+This is a prospective explicit product requirement clarification, not a retrospective finding that the earlier implementation violated an explicit continuous-visibility contract or proof of the historical canonical failure's cause. Preserve pending and completed-state usability, all original visibility/full-label/ellipsis/text-line containment (0.5 px), touch-target, nonoverlap, locale, viewport and font-scale obligations. See the TU-01 verification design under WB-033-VAL-04.
+
 ## Non-goals
 No fake controls, marketing claims of full parity or new vendor assets.
 
