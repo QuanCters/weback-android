@@ -104,7 +104,7 @@ jobs:
           assert not git("status","--porcelain"),"Strict source cleanliness failed"
           assert git("rev-parse","--is-shallow-repository")=="false"
           assert git("rev-parse","HEAD",cwd=wfroot)==os.environ["DIAGNOSTIC_WORKFLOW_SHA"]
-          assert git("show","-s","--format=%P","HEAD",cwd=wfroot)=="6bf75af88f91630a836e3315691ca7118be6c64e"
+          assert git("show","-s","--format=%P","HEAD",cwd=wfroot)=="e4df7cad6c5b702f7ec4e2d97cd6af29b5efb574"
           subprocess.run(["git","merge-base","--is-ancestor","6bf75af88f91630a836e3315691ca7118be6c64e","HEAD"],cwd=wfroot,check=True)
           assert git("diff","--name-only","6bf75af88f91630a836e3315691ca7118be6c64e","HEAD",cwd=wfroot)==".github/workflows/ci.yml"
           workflow=wfroot/".github/workflows/ci.yml"
