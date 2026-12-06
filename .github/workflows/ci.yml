@@ -149,7 +149,8 @@ jobs:
           try:parsed=collect_and_parse_results(out/"junit-xml",min_mtime=context["min_mtime"])
           except Exception as ex:errors.append({"stage":"fresh-JUnit","error":str(ex),"stack":traceback.format_exc()})
           cases=[asdict(x) for x in parsed.test_cases] if parsed else []
-          actual=sorted(x["classname"]+"#"+x["name"] for x in cases)
+          case_by_id={x["classname"]+"#"+x["name"]:x for x in cases}
+          actual=sorted(case_by_id)
           xml_exact=bool(parsed) and actual==expected and parsed.total==105 and parsed.passed==51 and parsed.failures==54 and parsed.errors==0 and parsed.skipped==0 and all(x["outcome"]==("FAIL" if x["classname"]+"#"+x["name"] in expected_fail else "PASS") for x in cases)
           observations=[]
           for f in sorted((out/"case-evidence").glob("*.json")):
@@ -189,6 +190,17 @@ jobs:
                       t=rect(g["target"]);z=rect(g["visible"])
                       return t[2]-t[0]<48 or t[3]-t[1]<48 or z[2]<=z[0] or z[3]<=z[1] or any(x["ellipsized"] or x["left"]<z[0]-.5 or x["right"]>z[2]+.5 or x["top"]<z[1]-.5 or x["bottom"]>z[3]+.5 for x in g["lines"])
                   ok=ok and bool(rendered) and bool(operands) and any(clipped(x) for x in operands) and len(v.get("errors",[]))==1 and original.get("type","").endswith("AssertionError")
+                  # Bind THIS original failure to THIS no-rescroll emergency predicate, not any
+                  # later Close/assertion with coincident earlier clipping evidence.
+                  raw=case_by_id.get(identity,{})
+                  primary=v.get("errors",[None])[0] if len(v.get("errors",[]))==1 else None
+                  records=[x for x in v.get("measurements",[]) if x.get("stage")!="LATER_POST_FAILURE"]
+                  last_geometry=next((x for x in reversed(records) if "lines" in x),{})
+                  frame_lines={"B1_TRANSITION_VISIBILITY":{455,456,471,472,473},"B2_TRANSITION_CONTAINMENT":{471,472,473},"C_AFTER_MEASUREMENT":{416,417,418,425,432}}[schedule]
+                  method="measureWhole" if schedule=="C_AFTER_MEASUREMENT" else "transitionProbe"
+                  expected_frames=["com.weback.robot.ui.navigation.DeterministicLayoutFixture."+method+"(LocalizedPilotActionInterleavingTest.kt:"+str(line)+")" for line in frame_lines]
+                  matched=[frame for frame in expected_frames if frame in original.get("stack","") and frame in raw.get("diagnostic","")]
+                  ok=ok and v.get("tu01NoRescrollVerified") is not True and primary==original and bool(original.get("message")) and original["message"] in raw.get("message","") and bool(matched) and last_geometry.get("text")=="Ngắt kết nối khẩn cấp và xóa dữ liệu" and last_geometry in operands and clipped(last_geometry)
               else:ok=ok and v.get("classification")=="DETERMINISTIC_CASE_PASS" and v.get("errors")==[]
               evidence_valid=evidence_valid and bool(ok)
           compile_log=(out/"check.log").read_text(errors="replace") if (out/"check.log").is_file() else ""
