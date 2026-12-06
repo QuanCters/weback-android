@@ -943,6 +943,24 @@ fun PilotReadinessSheet(
             }
         }
 
+        // Emergency Disconnect & Wipe Button
+        Button(
+            onClick = {
+                passwordBuffer.wipe()
+                regionInput = ""
+                accountInput = ""
+                clearLiveAuthInputs()
+                bufferVersion++
+                onEmergencyDisconnect()
+            },
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("btn_pilot_emergency_disconnect")
+        ) {
+            Text(stringResource(R.string.pilot_emergency_disconnect))
+        }
+
         // Emergency Disconnect Result / Abort Status
         if (state.lastAbortReason != null || state.lastDisconnectResult != null) {
             Surface(
@@ -976,24 +994,6 @@ fun PilotReadinessSheet(
                     }
                 }
             }
-        }
-
-        // Emergency Disconnect & Wipe Button
-        Button(
-            onClick = {
-                passwordBuffer.wipe()
-                regionInput = ""
-                accountInput = ""
-                clearLiveAuthInputs()
-                bufferVersion++
-                onEmergencyDisconnect()
-            },
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("btn_pilot_emergency_disconnect")
-        ) {
-            Text(stringResource(R.string.pilot_emergency_disconnect))
         }
 
         Spacer(modifier = Modifier.height(8.dp))
