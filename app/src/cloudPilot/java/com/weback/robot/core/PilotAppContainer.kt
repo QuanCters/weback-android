@@ -606,7 +606,8 @@ class DefaultPilotContainer(
                 externalRecordRef = "MOCK-FIXTURE-$seq"
             ),
             uiConsentCheckedOnly = false,
-            environment = PilotEnvironment.OFFLINE_MOCK_FIXTURE
+            environment = PilotEnvironment.OFFLINE_MOCK_FIXTURE,
+            ownerAccountSelectionScope = null
         )
         return offlineMockPilotController.activatePilot(ctx)
     }
