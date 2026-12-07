@@ -981,11 +981,12 @@ fun PilotReadinessSheet(
         }
         }
 
-        if (state.isLiveWorkflowActive && state.modeState is PilotModeState.InventoryVerified) {
-            val selected = state.modeState.targetSummary
+        if (state.isLiveWorkflowActive && targetSummary != null) {
             DeviceInformation(
-                selected.thingNameRedacted, selected.normalizedSubType,
-                stringResource(R.string.pilot_details_cloud_source)
+                targetSummary.thingNameRedacted, targetSummary.normalizedSubType,
+                stringResource(R.string.pilot_details_cloud_source),
+                historicalNotice = if (state.modeState is PilotModeState.InventoryVerified) null
+                else stringResource(R.string.pilot_review_historical)
             )
         }
         if (!state.isLiveWorkflowActive && state.modeState is PilotModeState.Observing) {
@@ -1123,7 +1124,8 @@ private fun DeviceInformation(
     selection: String,
     normalizedSubType: String,
     sourceLabel: String,
-    fixtureFilter: FilterRemainingPercent? = null
+    fixtureFilter: FilterRemainingPercent? = null,
+    historicalNotice: String? = null
 ) {
     var open by remember(selection, normalizedSubType) { mutableStateOf(false) }
     TextButton(onClick = { open = true }) { Text(stringResource(R.string.pilot_details_title)) }
@@ -1137,6 +1139,7 @@ private fun DeviceInformation(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(sourceLabel)
+                    historicalNotice?.let { Text(it) }
                     val model = if (normalizedSubType == "rapido-r8s-") "Rapido R8S" else stringResource(R.string.pilot_details_unknown)
                     Text(stringResource(R.string.pilot_details_model, model))
                     Text(stringResource(R.string.pilot_details_firmware))
