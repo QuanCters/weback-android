@@ -448,6 +448,110 @@ class AuthenticatedInventorySelectionTest {
         }
     }
 
+    private fun retainedBinding(controller: PilotSessionController): Any = requireNotNull(
+        PilotSessionController::class.java.getDeclaredField("localSelectionSession").apply { isAccessible = true }.get(controller)
+    )
+
+    private fun installedDeadline(controller: PilotSessionController): Any = requireNotNull(
+        PilotSessionController::class.java.getDeclaredField("deadlineJob").apply { isAccessible = true }.get(controller)
+    )
+
+    /** Replay the existing private arm boundary, without adding a production callback/seam. */
+    private fun deliverCapturedArm(controller: PilotSessionController, captured: Any, bound: Boolean) {
+        fun field(name: String): Any = captured.javaClass.getDeclaredField(name).apply { isAccessible = true }.get(captured)
+        val context = field("context") as PilotAuthorizationContext
+        PilotSessionController::class.java.declaredMethods.single { it.name == "scheduleObservationDeadline" }
+            .apply { isAccessible = true }
+            .invoke(controller, field("controllerEpoch"), field("generation"), context.observationDeadlineElapsedMs, if (bound) captured else null)
+    }
+
+    @Test fun l03DelayedEpochNotificationCannotClearOrRearmAReplacementBinding() = runTest {
+        withHarness {
+            ready()
+            val previousEpoch = coordinator.currentEpoch()
+            // Capture the actual registered controller listener. Delivery is outside commitLock;
+            // invoking it later models an already captured old notification, without lock waits.
+            @Suppress("UNCHECKED_CAST")
+            val listener = (SessionCoordinator::class.java.getDeclaredField("epochListeners")
+                .apply { isAccessible = true }.get(coordinator) as List<(Long) -> Unit>).last()
+            controller.emergencyDisconnectAndWipe()
+            val logoutEpoch = coordinator.currentEpoch()
+            clock.now = 11_000L
+            suppliedSession = session(issue = 11_000L, lifetime = 5L)
+            ready(context("epoch-replacement", 25_000L))
+            runCurrent()
+            val replacementEpoch = coordinator.currentEpoch()
+            val replacementGeneration = gate.currentGeneration()
+            val replacementBinding = retainedBinding(controller)
+            val replacementJob = installedDeadline(controller)
+            val revision = controller.localSelectionRevision.value
+            val before = traffic()
+            assertTrue(previousEpoch < logoutEpoch)
+            assertTrue(logoutEpoch < replacementEpoch)
+
+            listener(previousEpoch)
+            listener(logoutEpoch)
+
+            assertSame(replacementBinding, retainedBinding(controller))
+            assertSame(replacementJob, installedDeadline(controller))
+            assertEquals(revision, controller.localSelectionRevision.value)
+            assertEquals(replacementEpoch, coordinator.currentEpoch())
+            assertEquals(replacementGeneration, gate.currentGeneration())
+            assertTrue(controller.effectiveLocalSelection() is PilotLocalSelectionProjection.Selected)
+            clock.now = 16_000L
+            advanceTimeBy(5_000L)
+            runCurrent()
+            // Observe delivery before any gate/projection read could independently enforce expiry.
+            assertEquals(PilotModeState.OfflineDefault, controller.pilotModeState.value)
+            assertNoSelection()
+            assertNoAddedTraffic(before)
+        }
+    }
+
+    @Test fun l03LateBoundArmAfterLogoutCannotDisplaceTheCurrentAuthorizationTimer() = runTest {
+        withHarness {
+            ready()
+            runCurrent()
+            val previousBinding = retainedBinding(controller)
+            coordinator.signOut()
+            runCurrent()
+            val authorizationJob = installedDeadline(controller)
+            val before = traffic()
+
+            deliverCapturedArm(controller, previousBinding, bound = true)
+
+            assertSame(authorizationJob, installedDeadline(controller))
+            assertNoSelection()
+            clock.now = 20_000L
+            advanceTimeBy(10_000L)
+            runCurrent()
+            assertEquals(PilotModeState.OfflineDefault, controller.pilotModeState.value)
+            assertNoAddedTraffic(before)
+        }
+    }
+
+    @Test fun l03LateUnboundArmCannotReplaceTheCurrentShorterSessionDeadline() = runTest {
+        withHarness {
+            ready()
+            runCurrent()
+            val currentBinding = retainedBinding(controller)
+            val currentJob = installedDeadline(controller)
+            val before = traffic()
+
+            deliverCapturedArm(controller, currentBinding, bound = false)
+
+            assertSame(currentBinding, retainedBinding(controller))
+            assertSame(currentJob, installedDeadline(controller))
+            assertTrue(controller.effectiveLocalSelection() is PilotLocalSelectionProjection.Selected)
+            clock.now = 15_000L
+            advanceTimeBy(5_000L)
+            runCurrent()
+            assertEquals(PilotModeState.OfflineDefault, controller.pilotModeState.value)
+            assertNoSelection()
+            assertNoAddedTraffic(before)
+        }
+    }
+
     @Test fun revokedEpochCompletionReturnsIdleWithoutAcceptedRowsOrReceipt() = runTest {
         withHarness {
             ready()

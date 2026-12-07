@@ -51,6 +51,7 @@ import com.weback.robot.security.OriginProvenanceVerifier
 import com.weback.robot.security.PilotActiveCallRegistry
 import com.weback.robot.security.PilotSanitizedExporter
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -184,7 +185,11 @@ class PilotSessionController(
         sessionCoordinator.registerOnEpochAdvanced { epoch ->
             val authorizationWindow = synchronized(stateLock) {
                 val binding = localSelectionSession
-                if (binding != null && binding.authenticated.epoch != epoch) {
+                // Notifications run after commitLock releases and can arrive out of order.
+                // Only a current, strictly newer epoch may invalidate this exact binding.
+                if (binding != null && epoch > binding.authenticated.epoch &&
+                    epoch == sessionCoordinator.currentEpoch()
+                ) {
                     clearLocalSelectionLocked()
                     Triple(binding.controllerEpoch, binding.generation, binding.context.observationDeadlineElapsedMs)
                 } else {
@@ -1277,7 +1282,8 @@ class PilotSessionController(
         deadlineElapsedMs: Long,
         selectionSession: LocalSelectionSession? = null
     ) {
-        val job = scope.launch(dispatchers.default) {
+        // A rejected arm must never run before its installation identity is checked.
+        val job = scope.launch(dispatchers.default, start = CoroutineStart.LAZY) {
             while (true) {
                 val stillActive = synchronized(stateLock) {
                     expectedEpoch == pilotEpoch &&
@@ -1310,14 +1316,33 @@ class PilotSessionController(
                 }
             }
         }
-        synchronized(stateLock) {
-            if (expectedEpoch == pilotEpoch && expectedGeneration == gate.currentGeneration() && gate.isAuthorized) {
+        val installed = synchronized(stateLock) {
+            var current = false
+            if (expectedEpoch == pilotEpoch && expectedGeneration == activeAuthorizedGeneration &&
+                selectionSession === localSelectionSession
+            ) {
+                gate.withCurrentAuthorization(expectedGeneration) { context ->
+                    if (context.observationDeadlineElapsedMs == deadlineElapsedMs) {
+                        if (selectionSession == null) {
+                            // An authorization-only arm cannot displace a bound token deadline.
+                            current = true
+                        } else if (selectionSession.context === context) {
+                            sessionCoordinator.withCurrentSelectionSession(selectionSession.authenticated.epoch) { authenticated ->
+                                (authenticated.session === selectionSession.authenticated.session).also { current = it }
+                            }
+                        }
+                    }
+                }
+            }
+            if (current) {
                 deadlineJob?.cancel()
                 deadlineJob = job
+                true
             } else {
-                job.cancel()
+                false
             }
         }
+        if (installed) job.start() else job.cancel()
     }
 
     private fun scheduleCountdownTicker(
