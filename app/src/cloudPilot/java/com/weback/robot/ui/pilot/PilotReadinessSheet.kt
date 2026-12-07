@@ -63,6 +63,7 @@ import com.weback.robot.domain.pilot.FilterRemainingPercent
 import com.weback.robot.domain.pilot.ObservedOriginSummary
 import com.weback.robot.domain.pilot.PilotAbortReason
 import com.weback.robot.domain.pilot.PilotEmergencyDisconnectResult
+import com.weback.robot.domain.pilot.PilotLocalSelectionProjection
 import com.weback.robot.domain.pilot.PilotTelemetrySource
 import com.weback.robot.domain.pilot.PilotModeState
 import com.weback.robot.domain.pilot.TargetInventorySummary
@@ -179,11 +180,17 @@ fun PilotReadinessSheet(
     onCancelLiveAuthReview: (() -> Unit)? = null,
     onRefreshProvisionedAuth: (() -> Unit)? = null,
     onActivateLivePilot: ((String) -> Unit)? = null,
-    onFetchTargetInventory: (() -> Unit)? = null
+    onFetchTargetInventory: (() -> Unit)? = null,
+    onRequestLocalSelection: (() -> Boolean)? = null,
+    readLocalSelection: (() -> PilotLocalSelectionProjection)? = null
 ) {
     var regionInput by remember { mutableStateOf("") }
     var accountInput by remember { mutableStateOf("") }
     var bufferVersion by remember { mutableIntStateOf(0) }
+    // A notification requests a fresh guarded read; neither the click result nor a previously
+    // rendered projection is retained as selection authority. The container also re-renders on
+    // the controller's revision/lifecycle notifications.
+    var localSelectionRequestRevision by remember { mutableIntStateOf(0) }
 
     fun canSubmitCredentials() = !state.isLiveOperationInFlight && regionInput.isNotBlank() &&
         accountInput.isNotBlank() && passwordBuffer.length > 0
@@ -628,7 +635,10 @@ fun PilotReadinessSheet(
                         label = {
                             Text(
                                 if (state.isLiveWorkflowActive) {
-                                    stringResource(R.string.pilot_review_account)
+                                    stringResource(
+                                        if (readLocalSelection != null) R.string.pilot_local_selection_account
+                                        else R.string.pilot_review_account
+                                    )
                                 } else {
                                     stringResource(R.string.pilot_mock_account)
                                 }
@@ -794,6 +804,58 @@ fun PilotReadinessSheet(
                         stringResource(R.string.pilot_review_cleaning_unavailable),
                         style = MaterialTheme.typography.bodySmall
                     )
+                }
+            }
+        }
+
+        if (state.isLivePilotSupported && state.isLiveWorkflowActive && readLocalSelection != null) {
+            @Suppress("UNUSED_EXPRESSION")
+            localSelectionRequestRevision
+            val projection = readLocalSelection()
+            val selected = projection is PilotLocalSelectionProjection.Selected
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                modifier = Modifier.fillMaxWidth().testTag("pilot_local_selection_panel")
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(stringResource(R.string.pilot_local_selection_title), fontWeight = FontWeight.Bold)
+                    Column(
+                        modifier = Modifier.testTag("pilot_local_selection_status").semantics(mergeDescendants = true) {},
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(stringResource(if (selected) R.string.pilot_local_selection_auth_current else R.string.pilot_local_selection_auth_unconfirmed))
+                        Text(stringResource(if (selected) R.string.pilot_local_selection_authority_current else R.string.pilot_local_selection_authority_unconfirmed))
+                        Text(stringResource(if (selected) R.string.pilot_local_selection_inventory_current else R.string.pilot_local_selection_inventory_unconfirmed))
+                        Text(
+                            stringResource(if (selected) R.string.pilot_local_selection_selected else R.string.pilot_local_selection_not_selected),
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(stringResource(R.string.pilot_local_selection_connectivity))
+                    }
+                    if (projection is PilotLocalSelectionProjection.Selected) {
+                        Text(
+                            stringResource(R.string.pilot_local_selection_target, projection.targetSummary.thingNameRedacted),
+                            modifier = Modifier.testTag("pilot_local_selection_target")
+                        )
+                    }
+                    Text(stringResource(R.string.pilot_local_selection_limits), style = MaterialTheme.typography.bodySmall)
+                    Button(
+                        onClick = {
+                            // The controller validates again at the explicit action; a stale
+                            // rendered button or a successful prior click cannot grant authority.
+                            onRequestLocalSelection?.invoke()
+                            localSelectionRequestRevision++
+                        },
+                        enabled = onRequestLocalSelection != null &&
+                            state.modeState is PilotModeState.InventoryVerified &&
+                            !state.isLiveOperationInFlight && state.lastDisconnectResult?.storageCleared != false,
+                        modifier = Modifier.fillMaxWidth().testTag("btn_pilot_select_local_target")
+                    ) {
+                        Text(stringResource(R.string.pilot_local_selection_action))
+                    }
                 }
             }
         }

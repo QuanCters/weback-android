@@ -43,4 +43,18 @@
     <string name="pilot_review_unresolved_back">Active or unresolved live pilot session cannot be hidden with Back; use Emergency Disconnect &amp; Wipe or Close.</string>
     <string name="pilot_review_cleanup_failed">Live storage cleanup failed; resolve cleanup before dismissing.</string>
     <string name="pilot_review_unresolved_mock">Cannot switch to offline mock pilot while live session or cleanup is unresolved.</string>
+    <string name="pilot_local_selection_title">Local target selection</string>
+    <string name="pilot_local_selection_account">Externally authorized account</string>
+    <string name="pilot_local_selection_auth_current">Authentication: current for local selection</string>
+    <string name="pilot_local_selection_auth_unconfirmed">Authentication: not confirmed by local selection</string>
+    <string name="pilot_local_selection_authority_current">Authorization: current for local selection</string>
+    <string name="pilot_local_selection_authority_unconfirmed">Authorization: not confirmed by local selection</string>
+    <string name="pilot_local_selection_inventory_current">Inventory: current authorized target</string>
+    <string name="pilot_local_selection_inventory_unconfirmed">Inventory: snapshot only; current target not confirmed</string>
+    <string name="pilot_local_selection_selected">Local selection: selected</string>
+    <string name="pilot_local_selection_target">Locally selected target: %1$s</string>
+    <string name="pilot_local_selection_not_selected">Local selection: not selected</string>
+    <string name="pilot_local_selection_connectivity">Physical connectivity: NOT_ESTABLISHED</string>
+    <string name="pilot_local_selection_limits">Selection stays in this app process and is checked again against the current session, authorization and inventory. It does not connect to or control the robot.</string>
+    <string name="pilot_local_selection_action">Select this target locally</string>
 </resources>
