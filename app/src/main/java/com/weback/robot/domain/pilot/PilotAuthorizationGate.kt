@@ -120,6 +120,30 @@ class PilotAuthorizationGate(
         }
     }
 
+    /**
+     * Pins the admitted selection scope and generation while the fixed internal selection
+     * continuation acquires the repository/session guards. The continuation must check both
+     * lifetimes with AuthMonotonicClock at the innermost commit; this guard alone is not selection.
+     * No I/O, suspension, storage, transport, waits or observable publication is permitted here.
+     */
+    internal fun <R : Any> withOwnerSelectionAuthorization(
+        expectedGeneration: Long,
+        use: (PilotAuthorizationContext) -> R?
+    ): R? = synchronized(lock) {
+        if (expectedGeneration != pilotGeneration) return@synchronized null
+        val context = activeContext ?: return@synchronized null
+        if (context.permittedOperations != setOf(PilotOperation.LOGIN, PilotOperation.USER_THING_LIST_GET) ||
+            !context.isStrictAuthAndInventoryOnly() || context.budgets.maxInventoryRequests != 1
+        ) return@synchronized null
+        val selectionScopeValid = when (context.accountScope.scopeType) {
+            PilotAccountScopeType.DEDICATED_ISOLATED_TEST_ACCOUNT -> context.ownerAccountSelectionScope == null
+            PilotAccountScopeType.PERSONAL_OR_PRODUCTION ->
+                context.ownerAccountSelectionScope?.purpose == PilotOwnerAccountSelectionPurpose.AUTH_INVENTORY_LOCAL_SELECTION
+        }
+        if (!selectionScopeValid) return@synchronized null
+        use(context)
+    }
+
     fun hasInFlightOrIncompleteCleanup(): Boolean = synchronized(lock) {
         cleanupInFlight || incompleteCleanupPending
     }
@@ -734,13 +758,41 @@ class PilotAuthorizationGate(
                     "Runtime application identity mismatch"
             }
         }
-        if (context.accountScope.scopeType != PilotAccountScopeType.DEDICATED_ISOLATED_TEST_ACCOUNT ||
-            !CALLING_CODE_REGEX.matches(PilotAccountScope.normalizeCallingCode(context.accountScope.regionCallingCode)) ||
+        if (!CALLING_CODE_REGEX.matches(PilotAccountScope.normalizeCallingCode(context.accountScope.regionCallingCode)) ||
             context.accountScope.authorizedAccountAlias.isBlank() ||
             PilotAccountScope.normalizeAccount(context.accountScope.authorizedAccountIdentifier).isBlank()
         ) {
             return PilotAbortReason.AuthorizationExpiredOrInvalid to
-                "Dedicated isolated test account scope and exact identifier are required"
+                "Exact account identifier, alias and region calling code are required"
+        }
+        val ownerScope = context.ownerAccountSelectionScope
+        when (context.accountScope.scopeType) {
+            PilotAccountScopeType.DEDICATED_ISOLATED_TEST_ACCOUNT -> {
+                if (ownerScope != null) {
+                    return PilotAbortReason.AuthorizationExpiredOrInvalid to
+                        "Isolated account scope cannot carry an owner-account selection exception"
+                }
+            }
+            PilotAccountScopeType.PERSONAL_OR_PRODUCTION -> {
+                if (ownerScope == null ||
+                    ownerScope.purpose != PilotOwnerAccountSelectionPurpose.AUTH_INVENTORY_LOCAL_SELECTION ||
+                    isPlaceholderOrMockToken(ownerScope.identityEvidenceRef) ||
+                    ownerScope.identityEvidenceRef.trim().equals("UI_CONFIRMED", ignoreCase = true) ||
+                    !HEX_64_REGEX.matches(ownerScope.identityEvidenceSha256) ||
+                    ownerScope.identityEvidenceSha256 == ZERO_64_HEX
+                ) {
+                    return PilotAbortReason.AuthorizationExpiredOrInvalid to
+                        "Owner-account selection requires its exact purpose and external identity evidence binding"
+                }
+                if (context.permittedOperations != setOf(PilotOperation.LOGIN, PilotOperation.USER_THING_LIST_GET) ||
+                    context.budgets.maxInventoryRequests != 1 ||
+                    context.budgets.maxInitialWsConnections != 0 ||
+                    context.budgets.maxWsReconnectAttempts != 0
+                ) {
+                    return PilotAbortReason.AuthorizationExpiredOrInvalid to
+                        "Owner-account selection requires one login and one inventory request with zero WebSocket activity"
+                }
+            }
         }
         if (context.targetDevice.expectedSubTypeFamily != REQUIRED_SUB_TYPE_FAMILY ||
             context.targetDevice.expectedTargetThingName.isBlank() ||
