@@ -37,6 +37,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.key
+import androidx.compose.runtime.referentialEqualityPolicy
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -192,6 +194,22 @@ fun PilotReadinessSheet(
     // the controller's revision/lifecycle notifications.
     var localSelectionRequestRevision by remember { mutableIntStateOf(0) }
 
+    val targetSummary = (state.modeState as? PilotModeState.InventoryVerified)?.targetSummary
+        ?: state.targetInventorySummary
+    val detailsAreVerified = state.modeState is PilotModeState.InventoryVerified
+    // Presentation withdrawal only: this marker never establishes authority or freshness.
+    var detailsSnapshot by remember { mutableStateOf(targetSummary, referentialEqualityPolicy()) }
+    var detailsWereVerified by remember { mutableStateOf(detailsAreVerified) }
+    var detailsWithdrawn by remember { mutableStateOf(false) }
+    var detailsGeneration by remember { mutableIntStateOf(0) }
+    if (detailsSnapshot !== targetSummary || (detailsAreVerified && !detailsWereVerified)) {
+        detailsSnapshot = targetSummary
+        detailsWithdrawn = false
+        detailsGeneration++
+    }
+    detailsWereVerified = detailsAreVerified
+
+
     fun canSubmitCredentials() = !state.isLiveOperationInFlight && regionInput.isNotBlank() &&
         accountInput.isNotBlank() && passwordBuffer.length > 0
 
@@ -272,6 +290,7 @@ fun PilotReadinessSheet(
                 onClick = {
                     passwordBuffer.wipe()
                     bufferVersion++
+                    detailsWithdrawn = true
                     onDismissSheet()
                 },
                 modifier = Modifier.testTag("btn_pilot_close_sheet")
@@ -760,8 +779,6 @@ fun PilotReadinessSheet(
         }
 
         // Authorized Target Robot Minimum Read-Only Inventory Result (Zero WebSocket)
-        val targetSummary = (state.modeState as? PilotModeState.InventoryVerified)?.targetSummary
-            ?: state.targetInventorySummary
         if (state.isLiveWorkflowActive && targetSummary != null) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -981,13 +998,18 @@ fun PilotReadinessSheet(
         }
         }
 
-        if (state.isLiveWorkflowActive && targetSummary != null) {
-            DeviceInformation(
-                targetSummary.thingNameRedacted, targetSummary.normalizedSubType,
-                stringResource(R.string.pilot_details_cloud_source),
-                historicalNotice = if (state.modeState is PilotModeState.InventoryVerified) null
-                else stringResource(R.string.pilot_review_historical)
-            )
+        val hasExpiredDetails = state.modeState is PilotModeState.OfflineDefault &&
+            state.lastAbortReason == PilotAbortReason.ObservationWindowExpired
+        if (state.isLiveWorkflowActive && targetSummary != null && !detailsWithdrawn &&
+            (detailsAreVerified || hasExpiredDetails)) {
+            key(detailsGeneration) {
+                DeviceInformation(
+                    targetSummary.thingNameRedacted, targetSummary.normalizedSubType,
+                    stringResource(R.string.pilot_details_cloud_source),
+                    historicalNotice = if (detailsAreVerified) null
+                    else stringResource(R.string.pilot_review_historical)
+                )
+            }
         }
         if (!state.isLiveWorkflowActive && state.modeState is PilotModeState.Observing) {
             state.modeState.selectedSnapshot?.let { selected ->
@@ -1014,6 +1036,7 @@ fun PilotReadinessSheet(
                 accountInput = ""
                 clearLiveAuthInputs()
                 bufferVersion++
+                detailsWithdrawn = true
                 onEmergencyDisconnect()
             },
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),

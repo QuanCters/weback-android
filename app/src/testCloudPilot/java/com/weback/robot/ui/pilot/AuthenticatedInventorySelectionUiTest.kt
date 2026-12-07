@@ -1,6 +1,13 @@
 package com.weback.robot.ui.pilot
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.referentialEqualityPolicy
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -259,6 +266,151 @@ class AuthenticatedInventorySelectionUiTest {
             .assertTextContains("Inventory: snapshot only; current target not confirmed")
             .assertTextContains("Physical connectivity: NOT_ESTABLISHED")
         ui.onNodeWithText("Local selection: selected").assertDoesNotExist()
+    }
+
+    // Supplemental Sheet-boundary oracles: callbacks intentionally leave the displayed
+    // expired model unchanged, as an AlreadyClean result may do. No controller-intent claim.
+    @Composable
+    private fun detailsLifecycleSheet(
+        displayed: PilotSheetUiState,
+        controller: PilotSessionController,
+        close: () -> Unit = {},
+        emergency: () -> Unit = {}
+    ) {
+        PilotReadinessSheet(
+            state = displayed,
+            onSubmitCredentials = { error("unexpected login") },
+            onCancelCredentialEntry = { error("unexpected credential action") },
+            onRefreshInventory = { error("unexpected refresh") },
+            onSelectDevice = { error("information must not select a device") },
+            onEmergencyDisconnect = emergency,
+            onDismissSheet = close,
+            onRequestLocalSelection = { error("information must not request selection") },
+            readLocalSelection = { controller.effectiveLocalSelection() }
+        )
+    }
+
+    private fun sheetExitAction(tag: String): () -> Boolean = requireNotNull(
+        ui.onNodeWithTag(tag).performScrollTo().fetchSemanticsNode()
+            .config[SemanticsActions.OnClick].action
+    )
+
+    private fun openHistoricalDetails() {
+        ui.onNodeWithText("Device information").performScrollTo().performClick()
+        ui.onAllNodes(isDialog()).assertCountEquals(1)
+        ui.onNode(hasAnyAncestor(isDialog()) and hasText(
+            "Historical cloud inventory snapshot · Device update time unknown"
+        )).assertIsDisplayed()
+    }
+
+    @Test fun detailsAutomaticExpiryRemainsReadOnlyAndDialogDoneIsNotWorkflowExit() = runTest {
+        withHarness {
+            ready()
+            val expired = state(controller).copy(
+                modeState = PilotModeState.OfflineDefault,
+                lastAbortReason = PilotAbortReason.ObservationWindowExpired
+            )
+            gate.revoke(PilotAbortReason.ObservationWindowExpired)
+            val baseline = traffic()
+            ui.setContent { detailsLifecycleSheet(expired, controller) }
+            openHistoricalDetails()
+            ui.onNode(hasAnyAncestor(isDialog()) and hasClickAction()).performClick()
+            ui.onAllNodes(isDialog()).assertCountEquals(0)
+            ui.onNodeWithText("Device information").performScrollTo().assertIsDisplayed()
+            assertEquals(PilotLocalSelectionProjection.NotSelected, controller.effectiveLocalSelection())
+            assertFalse(controller.requestLocalSelection())
+            ui.onNodeWithText("Local selection: selected").assertDoesNotExist()
+            assertEquals(baseline, traffic())
+        }
+    }
+
+    @Test fun detailsSheetCloseAlreadyCleanWithdrawsOpenDialogAcrossRecomposition() = runTest {
+        withHarness {
+            ready()
+            var displayed by mutableStateOf(state(controller).copy(
+                modeState = PilotModeState.OfflineDefault,
+                lastAbortReason = PilotAbortReason.ObservationWindowExpired
+            ))
+            gate.revoke(PilotAbortReason.ObservationWindowExpired)
+            var closes = 0
+            val baseline = traffic()
+            ui.setContent { detailsLifecycleSheet(displayed, controller, close = { closes++ }) }
+            // Capture the actual Sheet action before the modal opens; invoke that same
+            // semantics callback to verify dialog withdrawal, not physical modal clickability.
+            val exit = sheetExitAction("btn_pilot_close_sheet")
+            openHistoricalDetails()
+            ui.runOnIdle { assertTrue(exit()) }
+            ui.onAllNodes(isDialog()).assertCountEquals(0)
+            ui.onNodeWithText("Device information").assertDoesNotExist()
+            ui.runOnIdle { displayed = displayed.copy(remainingObservationMs = 4_000L, observationNowMs = 11_000L) }
+            ui.onAllNodes(isDialog()).assertCountEquals(0)
+            ui.onNodeWithText("Device information").assertDoesNotExist()
+            assertEquals(1, closes)
+            assertEquals(PilotLocalSelectionProjection.NotSelected, controller.effectiveLocalSelection())
+            assertEquals(baseline, traffic())
+        }
+    }
+
+    @Test fun detailsEmergencyAlreadyCleanWithdrawsOpenDialogAcrossRecomposition() = runTest {
+        withHarness {
+            ready()
+            var displayed by mutableStateOf(state(controller).copy(
+                modeState = PilotModeState.OfflineDefault,
+                lastAbortReason = PilotAbortReason.ObservationWindowExpired
+            ))
+            gate.revoke(PilotAbortReason.ObservationWindowExpired)
+            var emergencies = 0
+            val baseline = traffic()
+            ui.setContent { detailsLifecycleSheet(displayed, controller, emergency = { emergencies++ }) }
+            val exit = sheetExitAction("btn_pilot_emergency_disconnect")
+            openHistoricalDetails()
+            ui.runOnIdle { assertTrue(exit()) }
+            ui.onAllNodes(isDialog()).assertCountEquals(0)
+            ui.onNodeWithText("Device information").assertDoesNotExist()
+            ui.runOnIdle { displayed = displayed.copy(remainingObservationMs = 3_000L, observationNowMs = 12_000L) }
+            ui.onAllNodes(isDialog()).assertCountEquals(0)
+            ui.onNodeWithText("Device information").assertDoesNotExist()
+            assertEquals(1, emergencies)
+            assertEquals(PilotLocalSelectionProjection.NotSelected, controller.effectiveLocalSelection())
+            assertEquals(baseline, traffic())
+        }
+    }
+
+    @Test fun detailsNewVerifiedRunAndSnapshotReplacementResetPresentationOnly() = runTest {
+        withHarness {
+            ready()
+            val verified = state(controller)
+            val summary = requireNotNull(verified.targetInventorySummary)
+            val expired = verified.copy(modeState = PilotModeState.OfflineDefault,
+                lastAbortReason = PilotAbortReason.ObservationWindowExpired)
+            var displayed by mutableStateOf(expired, referentialEqualityPolicy())
+            gate.revoke(PilotAbortReason.ObservationWindowExpired)
+            val baseline = traffic()
+            ui.setContent { detailsLifecycleSheet(displayed, controller) }
+            val exit = sheetExitAction("btn_pilot_close_sheet")
+            openHistoricalDetails()
+            ui.runOnIdle { assertTrue(exit()) }
+            ui.onNodeWithText("Device information").assertDoesNotExist()
+            ui.runOnIdle { displayed = verified }
+            ui.onAllNodes(isDialog()).assertCountEquals(0)
+            ui.onNodeWithText("Device information").performScrollTo().performClick()
+            ui.onAllNodes(isDialog()).assertCountEquals(1)
+            assertEquals(PilotLocalSelectionProjection.NotSelected, controller.effectiveLocalSelection())
+            val replacement = summary.copy()
+            assertEquals(summary, replacement)
+            assertNotSame(summary, replacement)
+            ui.runOnIdle { displayed = expired.copy(targetInventorySummary = replacement) }
+            ui.onAllNodes(isDialog()).assertCountEquals(0)
+            openHistoricalDetails()
+            ui.runOnIdle { displayed = expired.copy(targetInventorySummary = null) }
+            ui.onAllNodes(isDialog()).assertCountEquals(0)
+            ui.onNodeWithText("Device information").assertDoesNotExist()
+            ui.runOnIdle { displayed = expired }
+            ui.onNodeWithText("Device information").performScrollTo().assertIsDisplayed()
+            ui.onAllNodes(isDialog()).assertCountEquals(0)
+            assertEquals(PilotLocalSelectionProjection.NotSelected, controller.effectiveLocalSelection())
+            assertEquals(baseline, traffic())
+        }
     }
 
     @Test fun p02ExplicitSelectionSeparatesAllFiveDimensionsAndNeverUsesGenericSelection() = runTest {
