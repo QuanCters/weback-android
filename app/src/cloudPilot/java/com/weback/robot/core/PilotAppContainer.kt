@@ -817,6 +817,7 @@ internal class PilotCapabilityBridgeImpl(
         val lastDisconnect by activeController.lastDisconnectResult.collectAsStateWithLifecycle()
         val lastObservedOrigins by activeController.lastObservedOrigins.collectAsStateWithLifecycle()
         val lastTargetInventory by activeController.lastTargetInventory.collectAsStateWithLifecycle()
+        val localSelectionRevision by activeController.localSelectionRevision.collectAsStateWithLifecycle()
 
         val passwordBuffer = remember { EphemeralPasswordBuffer() }
         val coroutineScope = rememberCoroutineScope()
@@ -1062,7 +1063,18 @@ internal class PilotCapabilityBridgeImpl(
                                 }
                             } else {
                                 null
-                            }
+                            },
+                            onRequestLocalSelection = if (isLivePilotSupported && activeWorkflow == PilotUiWorkflow.LIVE) {
+                                { activeController.requestLocalSelection() }
+                            } else null,
+                            readLocalSelection = if (isLivePilotSupported && activeWorkflow == PilotUiWorkflow.LIVE) {
+                                {
+                                    // Observe revocation and selection notifications, then reacquire authority.
+                                    @Suppress("UNUSED_EXPRESSION")
+                                    localSelectionRevision
+                                    activeController.effectiveLocalSelection()
+                                }
+                            } else null
                         )
                     }
                 }
