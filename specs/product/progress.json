@@ -6031,6 +6031,65 @@
           "protected_report": "sessions/e910cfa5-a928-41e3-9b04-b745bafa1821/joined-fed94f1-run/joined-fed94f1/report.json",
           "matrix": "sessions/e910cfa5-a928-41e3-9b04-b745bafa1821/joined-fed94f1-qualification.json",
           "result": "FAIL (14/15 PASS; android-lint FAIL strictly on 53 WB-033 MissingTranslation; T4 persisted seal/baseline sync incomplete)"
+        },
+        "stage2-pr44-postmerge-e05e0d8": {
+          "candidate_sha": "e05e0d8cb11b6462a22b0f332ae779d98926416c",
+          "tree": "4f73c8c59cacddaa786461f3a3c30a65af1ffc6b",
+          "parent": "bdd073dcc6fbeb15c9e81ef78fab14fdababb5ba",
+          "pr": 44,
+          "source": "sessions/01a2375f-8dfa-79d3-aa63-763432e93cef/bounded-verification-remediation-aab0bc0-20261204/stage2-g6-protected-adoption-landing-91052d5-20261206/completion-report.json",
+          "postmerge_evidence": {
+            "run_id": 47650943533,
+            "attempt": 1,
+            "job_id": 146086616229,
+            "result": "PASS_ALL_15",
+            "report": "sessions/01a2375f-8dfa-79d3-aa63-763432e93cef/bounded-verification-remediation-aab0bc0-20261204/stage2-g6-protected-adoption-landing-91052d5-20261206/postmerge-artifact/ci-47650943533-1/report.json",
+            "manifest": "sessions/01a2375f-8dfa-79d3-aa63-763432e93cef/bounded-verification-remediation-aab0bc0-20261204/stage2-g6-protected-adoption-landing-91052d5-20261206/final-evidence-manifest.json",
+            "manifest_sha256": "c8b6684e052ad0379d4e66eb1e16ddb4da071ab40725546be49ce74bca780d43",
+            "cleanup": "PASS_WITH_SCOPED_EVIDENCE_LIMIT",
+            "independent_terminal_acceptance": {
+              "P0_P1_and_mandatory_nonacceptance": "none recorded",
+              "manifest_files_verified": 239,
+              "manifest_sha256": "5be7232e3e003118582a91bb132bbe3226a1fb18c8caf9364b23d2a9665e7c35",
+              "report_sha256": "bf5063329120f12def26d67e9aec7827dceaf2cda2c20e900c1b2986f0d01d7d",
+              "review_seconds": 866,
+              "reviewer": "/root/stage2_terminal_audit",
+              "verdict": "PASS"
+            },
+            "check_ids": [
+              "spec-hygiene",
+              "harness-selftests",
+              "gradle-wrapper-validation",
+              "android-lint",
+              "android-unit-tests",
+              "android-build",
+              "apk-validation",
+              "pilot-android-lint",
+              "pilot-android-unit-tests",
+              "pilot-android-build",
+              "pilot-apk-validation",
+              "local-android-lint",
+              "local-android-unit-tests",
+              "local-android-build",
+              "local-apk-validation"
+            ],
+            "adopted_TU01_records": {
+              "prewarm": 105,
+              "candidate": 105,
+              "whole_suite_identity_set_equality_claim": false
+            }
+          },
+          "WB035_criteria_correspondence": {
+            "WB-035-REQ-01": "NO_FULL_PARITY_CLAIM; the machine-readable progress matrix retains blocked/incomplete features.",
+            "WB-035-REQ-02": "PASS_FOR_THIS_EXACT_LANDING_ONLY; canonical report and fifteen checks bind the exact landed commit/tree/parent.",
+            "WB-035-REQ-03": "DEFERRED; remaining assurance obligations are preserved; historical T4 retirement grants no qualification credit.",
+            "WB-035-REQ-04": "NOT_RUN; this evidence does not authorize or establish final HIL/release qualification."
+          },
+          "WB035_terminal_assurance": "FAIL_RETAINED",
+          "activation": "NOT_AUTHORIZED",
+          "release_readiness": "NOT_AUTHORIZED",
+          "whole_suite_observed_identity_set_equality_claim": false,
+          "scope_limit": "Candidate-bound main/PR #44 qualification evidence only; not WB-035 completion or release qualification."
         }
       }
     }
