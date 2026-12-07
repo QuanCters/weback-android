@@ -5,6 +5,7 @@ import com.weback.robot.app.session.SessionCoordinator
 import com.weback.robot.core.AuthMonotonicClock
 import com.weback.robot.core.DefaultDispatcherProvider
 import com.weback.robot.core.DispatcherProvider
+import com.weback.robot.domain.auth.TokenExpiryPolicy
 import com.weback.robot.domain.model.AuthCredentials
 import com.weback.robot.domain.model.AuthFailureReason
 import com.weback.robot.domain.model.AuthResult
@@ -27,6 +28,7 @@ import com.weback.robot.domain.pilot.PilotAuthorizationContext
 import com.weback.robot.domain.pilot.PilotAuthorizationGate
 import com.weback.robot.domain.pilot.PilotEmergencyDisconnectResult
 import com.weback.robot.domain.pilot.PilotFieldObservation
+import com.weback.robot.domain.pilot.PilotLocalSelectionProjection
 import com.weback.robot.domain.pilot.PilotModeState
 import com.weback.robot.domain.pilot.PilotOperation
 import com.weback.robot.domain.pilot.PilotTelemetrySource
@@ -56,6 +58,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -103,6 +106,30 @@ class PilotSessionController(
     private var lastSensitiveThingName: String? = null
     private var lastSensitiveAlias: String? = null
     private var lastSensitiveAccountIdentifier: String? = null
+
+    // These values are private intent/associations, never selection authority. Every consumer
+    // re-enters the gate -> receipt -> authenticated-session guards before using them.
+    private class LocalSelectionSession(
+        val controllerEpoch: Long,
+        val generation: Long,
+        val context: PilotAuthorizationContext,
+        val authenticated: SessionState.Authenticated,
+        var lastObservedElapsedMs: Long,
+        var invalidReason: PilotAbortReason? = null
+    )
+
+    private class LocalInventoryReceipt(
+        val session: LocalSelectionSession,
+        val key: DeviceInventoryRepository.LocalSelectionReceiptKey,
+        val summary: TargetInventorySummary
+    )
+
+    private var localSelectionSession: LocalSelectionSession? = null
+    private var localInventoryReceipt: LocalInventoryReceipt? = null
+    private var localSelectionIntent: LocalInventoryReceipt? = null
+    private val _localSelectionRevision = MutableStateFlow(0L)
+    /** Notification only; retaining a revision or projection never retains authority. */
+    val localSelectionRevision: StateFlow<Long> = _localSelectionRevision.asStateFlow()
 
     private val _pilotModeState = MutableStateFlow<PilotModeState>(PilotModeState.OfflineDefault)
     val pilotModeState: StateFlow<PilotModeState> = _pilotModeState.asStateFlow()
@@ -154,6 +181,23 @@ class PilotSessionController(
     val simulatorRobotState: StateFlow<RobotState> = simulatorTransport.robotState
 
     init {
+        sessionCoordinator.registerOnEpochAdvanced { epoch ->
+            val authorizationWindow = synchronized(stateLock) {
+                val binding = localSelectionSession
+                if (binding != null && binding.authenticated.epoch != epoch) {
+                    clearLocalSelectionLocked()
+                    Triple(binding.controllerEpoch, binding.generation, binding.context.observationDeadlineElapsedMs)
+                } else {
+                    null
+                }
+            }
+            if (authorizationWindow != null) {
+                notifyLocalSelectionChanged()
+                // Release the canceled job's old session reference while retaining the original
+                // authorization deadline. An epoch advance cannot extend either lifetime.
+                scheduleObservationDeadline(authorizationWindow.first, authorizationWindow.second, authorizationWindow.third)
+            }
+        }
         gate.attachOnWindowExpiredListener { revokedGen ->
             handleGateWindowExpired(revokedGen)
         }
@@ -263,6 +307,7 @@ class PilotSessionController(
             lastSensitiveThingName = context.targetDevice.expectedTargetThingName
             lastSensitiveAlias = context.accountScope.authorizedAccountAlias
             lastSensitiveAccountIdentifier = context.accountScope.authorizedAccountIdentifier
+            clearLocalSelectionLocked()
             _lastAbortReason.value = null
             _lastDisconnectResult.value = null
             _lastObservedOrigins.value = null
@@ -272,6 +317,7 @@ class PilotSessionController(
             pilotEpoch
         }
 
+        notifyLocalSelectionChanged()
         scheduleObservationDeadline(epoch, generation, context.observationDeadlineElapsedMs)
         if (enableUiCountdownTicker) {
             scheduleCountdownTicker(epoch, generation, context.observationDeadlineElapsedMs)
@@ -447,6 +493,14 @@ class PilotSessionController(
                 }
             }
         }
+        val selectionSession = bindLocalSelectionSession(
+            capturedEpoch, capturedGeneration, checkNotNull(completion.attemptEpoch), session
+        )
+        if (selectionSession != null) {
+            scheduleObservationDeadline(
+                capturedEpoch, capturedGeneration, activeCtx.observationDeadlineElapsedMs, selectionSession
+            )
+        }
         return authResult
     }
 
@@ -489,6 +543,8 @@ class PilotSessionController(
             capturedEpoch = pilotEpoch
             capturedGeneration = gate.currentGeneration()
             if (expectedGeneration != null && capturedGeneration != expectedGeneration) return null
+            localInventoryReceipt = null
+            localSelectionIntent = null
             val check = gate.authorizeOperation(PilotOperation.USER_THING_LIST_GET, authClock.elapsedRealtimeMs())
             when {
                 check is GateCheckResult.Denied -> abortNow = check.reason
@@ -511,6 +567,7 @@ class PilotSessionController(
                 }
             }
         }
+        notifyLocalSelectionChanged()
         if (abortNow != null) {
             emergencyDisconnectAndWipe(abortNow!!, expectedGeneration = capturedGeneration)
             return null
@@ -555,7 +612,8 @@ class PilotSessionController(
         if (activeCtx == null) {
             return null
         }
-        val response = refreshReadOnlyInventory(capturedGeneration)?.accepted
+        val refresh = refreshReadOnlyInventory(capturedGeneration)
+        val response = refresh?.accepted
         if (response == null) {
             // refreshReadOnlyInventory already triggers emergencyDisconnectAndWipe on budget/gate failure,
             // ensure non-budget fetch errors (e.g. HTTP error/malformed response) also terminate safely.
@@ -637,7 +695,188 @@ class PilotSessionController(
         if (expired) {
             emergencyDisconnectAndWipe(PilotAbortReason.ObservationWindowExpired, expectedGeneration = capturedGeneration)
         }
+        if (published) {
+            val key = refresh?.localSelectionReceipt
+            val loaded = refresh?.state as? InventoryState.Loaded
+            if (key != null && loaded != null) {
+                retainLocalInventoryReceipt(capturedEpoch, capturedGeneration, loaded.epoch, key, summary)
+            }
+        }
         return if (published) summary else null
+    }
+
+    /** Explicit local intent only: no generic selection, admission, transport or persistence. */
+    internal fun requestLocalSelection(): Boolean =
+        guardedLocalSelection(select = true) is PilotLocalSelectionProjection.Selected
+
+    /** The sole authority-bearing local-selection read; cached UI state is never sufficient. */
+    internal fun effectiveLocalSelection(): PilotLocalSelectionProjection = guardedLocalSelection(select = false)
+
+    private fun guardedLocalSelection(select: Boolean): PilotLocalSelectionProjection {
+        var expired: LocalSelectionSession? = null
+        var changed = false
+        val projection = synchronized(stateLock) {
+            val receipt = localInventoryReceipt ?: return@synchronized PilotLocalSelectionProjection.NotSelected
+            val binding = receipt.session
+            if (binding !== localSelectionSession || binding.controllerEpoch != pilotEpoch) {
+                return@synchronized PilotLocalSelectionProjection.NotSelected
+            }
+            gate.withOwnerSelectionAuthorization(binding.generation) { context ->
+                inventoryRepository.withCurrentLocalSelectionReceipt(
+                    receipt.key, context.targetDevice.expectedTargetThingName
+                ) { target ->
+                    sessionCoordinator.withCurrentSelectionSession(binding.authenticated.epoch) { authenticated ->
+                        if (!matchesLocalAssociation(binding, context, authenticated, target)) {
+                            return@withCurrentSelectionSession null
+                        }
+                        val remaining = localSelectionRemainingLocked(binding, context, authenticated)
+                        if (remaining <= 0L) {
+                            expired = binding
+                            changed = localSelectionIntent != null
+                            localSelectionIntent = null
+                            PilotLocalSelectionProjection.NotSelected
+                        } else {
+                            if (select && localSelectionIntent !== receipt) {
+                                localSelectionIntent = receipt
+                                changed = true
+                            }
+                            if (localSelectionIntent === receipt) {
+                                PilotLocalSelectionProjection.Selected(receipt.summary)
+                            } else {
+                                PilotLocalSelectionProjection.NotSelected
+                            }
+                        }
+                    }
+                }
+            } ?: PilotLocalSelectionProjection.NotSelected
+        }
+        // No notification, cancellation, storage or cleanup occurs inside selection guards.
+        if (changed) notifyLocalSelectionChanged()
+        expired?.let(::revokeExpiredLocalSession)
+        return projection
+    }
+
+    private fun bindLocalSelectionSession(
+        controllerEpoch: Long,
+        generation: Long,
+        sessionEpoch: Long,
+        session: com.weback.robot.domain.model.SessionCredentials
+    ): LocalSelectionSession? = synchronized(stateLock) {
+        if (controllerEpoch != pilotEpoch || generation != activeAuthorizedGeneration) return@synchronized null
+        var bound: LocalSelectionSession? = null
+        gate.withCurrentAuthorization(generation) { context ->
+            if (context.isStrictAuthAndInventoryOnly()) {
+                sessionCoordinator.withCurrentSelectionSession(sessionEpoch) { authenticated ->
+                    if (authenticated.session !== session) return@withCurrentSelectionSession null
+                    val binding = LocalSelectionSession(controllerEpoch, generation, context, authenticated, 0L)
+                    localSelectionSession = binding
+                    localSelectionRemainingLocked(binding, context, authenticated)
+                    bound = binding
+                    binding
+                }
+            }
+        }
+        bound
+    }
+
+    private fun retainLocalInventoryReceipt(
+        controllerEpoch: Long,
+        generation: Long,
+        sessionEpoch: Long,
+        key: DeviceInventoryRepository.LocalSelectionReceiptKey,
+        summary: TargetInventorySummary
+    ) {
+        var expired: LocalSelectionSession? = null
+        synchronized(stateLock) {
+            val binding = localSelectionSession ?: return@synchronized
+            if (controllerEpoch != pilotEpoch || binding.controllerEpoch != controllerEpoch ||
+                binding.generation != generation || binding.authenticated.epoch != sessionEpoch
+            ) return@synchronized
+            gate.withOwnerSelectionAuthorization(generation) { context ->
+                inventoryRepository.withCurrentLocalSelectionReceipt(key, context.targetDevice.expectedTargetThingName) { target ->
+                    sessionCoordinator.withCurrentSelectionSession(sessionEpoch) { authenticated ->
+                        if (!matchesLocalAssociation(binding, context, authenticated, target)) {
+                            return@withCurrentSelectionSession null
+                        }
+                        if (localSelectionRemainingLocked(binding, context, authenticated) <= 0L) {
+                            expired = binding
+                            return@withCurrentSelectionSession null
+                        }
+                        val received = summary.receivedAtElapsedMs
+                        if (received != null && (received < context.authorizedAtElapsedMs || received > binding.lastObservedElapsedMs)) {
+                            binding.invalidReason = PilotAbortReason.ObservationWindowExpired
+                            expired = binding
+                            return@withCurrentSelectionSession null
+                        }
+                        // Use the repository's private accepted row, not mutable response/cache aliases.
+                        val acceptedSummary = summary.copy(
+                            nickname = if (target.nickname == target.thingName) context.targetDevice.redactedTag else target.nickname,
+                            normalizedSubType = target.capability.normalizedSubType,
+                            isAdmin = target.isAdmin,
+                            compatibility = target.capability.compatibility,
+                            batteryPercentage = target.observation?.batteryPercentage,
+                            mode = target.observation?.mode,
+                            errorCode = target.observation?.errorCode
+                        )
+                        localInventoryReceipt = LocalInventoryReceipt(binding, key, acceptedSummary)
+                        true
+                    }
+                }
+            }
+        }
+        notifyLocalSelectionChanged()
+        expired?.let(::revokeExpiredLocalSession)
+    }
+
+    private fun matchesLocalAssociation(
+        binding: LocalSelectionSession,
+        context: PilotAuthorizationContext,
+        authenticated: SessionState.Authenticated,
+        target: DeviceInventoryItem
+    ): Boolean = binding === localSelectionSession && binding.controllerEpoch == pilotEpoch &&
+        binding.generation == activeAuthorizedGeneration && binding.context === context &&
+        binding.authenticated.epoch == authenticated.epoch && binding.authenticated.session === authenticated.session &&
+        target.thingName == context.targetDevice.expectedTargetThingName &&
+        context.targetDevice.expectedSubTypeFamily == "LaserSlam" &&
+        target.capability.category == com.weback.robot.domain.model.DeviceCapabilityCategory.LASER_SLAM &&
+        target.canObservePilotTelemetry
+
+    /** Called only at the innermost authenticated-session guard, using the approved monotonic clock. */
+    private fun localSelectionRemainingLocked(
+        binding: LocalSelectionSession,
+        context: PilotAuthorizationContext,
+        authenticated: SessionState.Authenticated
+    ): Long {
+        if (binding.invalidReason != null) return 0L
+        val now = authClock.elapsedRealtimeMs()
+        val tokenRemaining = TokenExpiryPolicy.remainingLifetimeMs(authenticated.session, now)
+        val authorizationRemaining = TokenExpiryPolicy.checkedSub(context.observationDeadlineElapsedMs, now)
+        val remaining = if (authorizationRemaining == null) 0L else minOf(tokenRemaining, authorizationRemaining)
+        if (now < 0L || now < context.authorizedAtElapsedMs || now < binding.lastObservedElapsedMs ||
+            remaining <= 0L || TokenExpiryPolicy.checkedAdd(now, remaining) == null
+        ) {
+            binding.invalidReason = PilotAbortReason.ObservationWindowExpired
+            return 0L
+        }
+        binding.lastObservedElapsedMs = now
+        return remaining
+    }
+
+    private fun revokeExpiredLocalSession(binding: LocalSelectionSession) {
+        revokeSynchronouslyAndLaunchCleanup(
+            binding.invalidReason ?: PilotAbortReason.ObservationWindowExpired,
+            binding.generation, binding.controllerEpoch, binding.authenticated.epoch
+        )
+    }
+
+    private fun clearLocalSelectionLocked() {
+        localSelectionIntent = null
+        localInventoryReceipt = null
+        localSelectionSession = null
+    }
+
+    private fun notifyLocalSelectionChanged() {
+        _localSelectionRevision.update { it + 1L }
     }
 
     fun selectAndObserveDevice(thingName: String): Boolean {
@@ -774,6 +1013,7 @@ class PilotSessionController(
             countdownJob?.cancel()
             countdownJob = null
             pendingInitialWsTicket = null
+            clearLocalSelectionLocked()
             _isOperationInFlight.value = false
             _lastAbortReason.value = reason
             _remainingObservationMs.value = 0L
@@ -795,6 +1035,7 @@ class PilotSessionController(
             return cleanupAction.result
         }
         val run = cleanupAction as CleanupAction.Run
+        notifyLocalSelectionChanged()
         return finishCleanupRun(reason, run.cleanupToken, run.revokedGeneration, run.sessionEpoch)
     }
 
@@ -887,8 +1128,10 @@ class PilotSessionController(
             countdownJob?.cancel()
             countdownJob = null
             pendingInitialWsTicket = null
+            clearLocalSelectionLocked()
             g
         }
+        notifyLocalSelectionChanged()
         activeCallRegistry?.revokeAndCancelAll(gen)
         pilotTelemetryTransport.close()
         if (ownsScope) {
@@ -902,6 +1145,22 @@ class PilotSessionController(
      * (including across device deep sleep) (`B-SEC-03`).
      */
     suspend fun enforceDeadlineIfExpired(): Boolean {
+        val binding = synchronized(stateLock) { localSelectionSession }
+        if (binding != null) {
+            val remaining = currentLocalSessionRemaining(binding)
+            if (remaining == null) return false
+            if (remaining > 0L) return false
+            val run = claimRevocation(
+                binding.invalidReason ?: PilotAbortReason.ObservationWindowExpired,
+                binding.generation, binding.controllerEpoch, binding.authenticated.epoch
+            ) ?: return false
+            notifyLocalSelectionChanged()
+            finishCleanupRun(
+                binding.invalidReason ?: PilotAbortReason.ObservationWindowExpired,
+                run.cleanupToken, run.revokedGeneration, run.sessionEpoch
+            )
+            return true
+        }
         val expiredGen = synchronized(stateLock) {
             val ctx = gate.currentContext ?: return false
             val nowMs = authClock.elapsedRealtimeMs()
@@ -932,12 +1191,14 @@ class PilotSessionController(
             countdownJob?.cancel()
             countdownJob = null
             pendingInitialWsTicket = null
+            clearLocalSelectionLocked()
             _isOperationInFlight.value = false
             _lastAbortReason.value = PilotAbortReason.ObservationWindowExpired
             _remainingObservationMs.value = 0L
             _pilotModeState.value = PilotModeState.OfflineDefault
             CleanupAction.Run(claim.token, claim.generation, sessionEpoch)
         }
+        notifyLocalSelectionChanged()
         activeCallRegistry?.revokeAndCancelAll(run.revokedGeneration)
         trustPolicy.clearConfirmedDynamicOrigins()
         pilotTelemetryTransport.forceDisconnect(ConnectivityError.TokenExpired)
@@ -951,24 +1212,41 @@ class PilotSessionController(
         }
     }
 
-    private fun revokeSynchronouslyAndLaunchCleanup(reason: PilotAbortReason, expectedGeneration: Long? = null) {
-        val run = synchronized(stateLock) {
-            val claim = gate.claimCleanup(reason, expectedGeneration, alreadyCleanThrough = lastCleanedGeneration)
-                ?: return
-            lastCleanedGeneration = claim.generation
-            val sessionEpoch = sessionCoordinator.currentEpoch()
-            pilotEpoch++
-            deadlineJob?.cancel()
-            deadlineJob = null
-            countdownJob?.cancel()
-            countdownJob = null
-            pendingInitialWsTicket = null
-            _isOperationInFlight.value = false
-            _lastAbortReason.value = reason
-            _remainingObservationMs.value = 0L
-            _pilotModeState.value = PilotModeState.OfflineDefault
-            CleanupAction.Run(claim.token, claim.generation, sessionEpoch)
-        }
+    private fun claimRevocation(
+        reason: PilotAbortReason,
+        expectedGeneration: Long?,
+        expectedControllerEpoch: Long? = null,
+        expectedSessionEpoch: Long? = null
+    ): CleanupAction.Run? = synchronized(stateLock) {
+        if (expectedControllerEpoch != null && expectedControllerEpoch != pilotEpoch) return@synchronized null
+        if (expectedSessionEpoch != null && expectedSessionEpoch != sessionCoordinator.currentEpoch()) return@synchronized null
+        val claim = gate.claimCleanup(reason, expectedGeneration, alreadyCleanThrough = lastCleanedGeneration)
+            ?: return@synchronized null
+        lastCleanedGeneration = claim.generation
+        // A queued expiry must never adopt a replacement session's storage-cleanup epoch.
+        val sessionEpoch = expectedSessionEpoch ?: sessionCoordinator.currentEpoch()
+        pilotEpoch++
+        deadlineJob?.cancel()
+        deadlineJob = null
+        countdownJob?.cancel()
+        countdownJob = null
+        pendingInitialWsTicket = null
+        clearLocalSelectionLocked()
+        _isOperationInFlight.value = false
+        _lastAbortReason.value = reason
+        _remainingObservationMs.value = 0L
+        _pilotModeState.value = PilotModeState.OfflineDefault
+        CleanupAction.Run(claim.token, claim.generation, sessionEpoch)
+    }
+
+    private fun revokeSynchronouslyAndLaunchCleanup(
+        reason: PilotAbortReason,
+        expectedGeneration: Long? = null,
+        expectedControllerEpoch: Long? = null,
+        expectedSessionEpoch: Long? = null
+    ) {
+        val run = claimRevocation(reason, expectedGeneration, expectedControllerEpoch, expectedSessionEpoch) ?: return
+        notifyLocalSelectionChanged()
         activeCallRegistry?.revokeAndCancelAll(run.revokedGeneration)
         trustPolicy.clearConfirmedDynamicOrigins()
         pilotTelemetryTransport.forceDisconnect(ConnectivityError.Unauthenticated)
@@ -977,7 +1255,28 @@ class PilotSessionController(
         }
     }
 
-    private fun scheduleObservationDeadline(expectedEpoch: Long, expectedGeneration: Long, deadlineElapsedMs: Long) {
+    private fun currentLocalSessionRemaining(binding: LocalSelectionSession): Long? = synchronized(stateLock) {
+        if (binding !== localSelectionSession || binding.controllerEpoch != pilotEpoch ||
+            binding.generation != activeAuthorizedGeneration
+        ) return@synchronized null
+        var remaining: Long? = null
+        gate.withCurrentAuthorization(binding.generation) { context ->
+            if (binding.context === context) {
+                sessionCoordinator.withCurrentSelectionSession(binding.authenticated.epoch) { authenticated ->
+                    if (authenticated.session !== binding.authenticated.session) return@withCurrentSelectionSession null
+                    localSelectionRemainingLocked(binding, context, authenticated).also { remaining = it }
+                }
+            }
+        }
+        remaining
+    }
+
+    private fun scheduleObservationDeadline(
+        expectedEpoch: Long,
+        expectedGeneration: Long,
+        deadlineElapsedMs: Long,
+        selectionSession: LocalSelectionSession? = null
+    ) {
         val job = scope.launch(dispatchers.default) {
             while (true) {
                 val stillActive = synchronized(stateLock) {
@@ -986,7 +1285,12 @@ class PilotSessionController(
                         gate.isAuthorized
                 }
                 if (!stillActive) return@launch
-                val remainingMs = deadlineElapsedMs - authClock.elapsedRealtimeMs()
+                val remainingMs = if (selectionSession != null) {
+                    currentLocalSessionRemaining(selectionSession) ?: return@launch
+                } else {
+                    val now = authClock.elapsedRealtimeMs()
+                    if (now < 0L) 0L else TokenExpiryPolicy.checkedSub(deadlineElapsedMs, now) ?: 0L
+                }
                 if (remainingMs <= 0L) break
                 delay(remainingMs.coerceAtLeast(1L))
             }
@@ -996,10 +1300,14 @@ class PilotSessionController(
                     gate.isAuthorized
             }
             if (shouldExpire) {
-                emergencyDisconnectAndWipe(
-                    PilotAbortReason.ObservationWindowExpired,
-                    expectedGeneration = expectedGeneration
-                )
+                if (selectionSession != null) {
+                    revokeExpiredLocalSession(selectionSession)
+                } else {
+                    emergencyDisconnectAndWipe(
+                        PilotAbortReason.ObservationWindowExpired,
+                        expectedGeneration = expectedGeneration
+                    )
+                }
             }
         }
         synchronized(stateLock) {
@@ -1070,6 +1378,7 @@ class PilotSessionController(
         countdownJob?.cancel()
         countdownJob = null
         pendingInitialWsTicket = null
+        clearLocalSelectionLocked()
         _isOperationInFlight.value = false
         _lastAbortReason.value = reason
         _remainingObservationMs.value = 0L
