@@ -40,6 +40,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardOpenOption
 
 /**
  * One host-only differential oracle. A/ A-middle use the actual production MapScreen with
@@ -216,6 +218,59 @@ class SnapshotIdInputRegressionTest {
         originalFailure?.let { throw it }
     }
 
+    @Test
+    fun preservesPendingSnapshotEditsAndReconcilesAcknowledgedExternalResets() {
+        val parentValue = mutableStateOf("A")
+        val callbacks = mutableListOf<String>()
+        compose.setContent {
+            MapScreen(
+                uiState = directUiState(parentValue.value),
+                onPlayOrResume = {},
+                onPauseReplay = {},
+                onRestartReplay = {},
+                onNavigateBack = {},
+                onSaveSnapshotIdChanged = { callbacks += it },
+                onToggleSaveConsent = {},
+                onSaveCurrentSnapshot = {},
+                onLoadSavedSnapshot = {},
+                onDeleteSavedSnapshot = {},
+                onRefreshSavedSnapshots = {},
+                onClearImportedSnapshot = {}
+            )
+        }
+
+        val editor = compose.onNodeWithTag("input_saved_snapshot_id").performScrollTo()
+        editor.performClick()
+        editor.performTextInputSelection(TextRange(1, 1))
+        val editCallbackStart = callbacks.size
+        editor.performTextInput("D")
+        assertEditor("AD", 2, observe(editor))
+        assertEquals(listOf("AD"), callbacks.drop(editCallbackStart))
+
+        val callbacksBeforeStaleReset = callbacks.size
+        compose.runOnIdle { parentValue.value = "" }
+        compose.waitForIdle()
+        assertEditor("AD", 2, observe(editor))
+        assertEquals(callbacksBeforeStaleReset, callbacks.size)
+
+        val callbacksBeforeAcknowledgedEcho = callbacks.size
+        compose.runOnIdle { parentValue.value = "AD" }
+        compose.waitForIdle()
+        assertEditor("AD", 2, observe(editor))
+        assertEquals(callbacksBeforeAcknowledgedEcho, callbacks.size)
+
+        val selectionCallbackStart = callbacks.size
+        editor.performTextInputSelection(TextRange(1, 1))
+        assertEditor("AD", 1, observe(editor))
+        assertEquals(listOf("AD"), callbacks.drop(selectionCallbackStart))
+
+        val callbacksBeforeExternalReset = callbacks.size
+        compose.runOnIdle { parentValue.value = "" }
+        compose.waitForIdle()
+        assertEditor("", 0, observe(editor))
+        assertEquals(callbacksBeforeExternalReset, callbacks.size)
+    }
+
     @Composable
     private fun ScenarioScreen(scenario: Scenario, trace: DiagnosticTrace) {
         val fixture = scenario.fixture
@@ -371,11 +426,46 @@ class SnapshotIdInputRegressionTest {
         }
 
         fun writeFresh() {
-            val path = System.getenv("WB023_SNAPSHOT_TRACE_PATH") ?: return
-            check(path == TRACE_PATH) { "Unapproved snapshot diagnostic path" }
+            val target = traceTarget() ?: return
             val content = rows.joinToString("\n", postfix = "\n")
-            check(content.toByteArray(Charsets.UTF_8).size <= 131_072) { "Diagnostic byte limit exceeded" }
-            File(path).writeText(content, Charsets.UTF_8) // Parent is provisioned by the S0 runtime caller.
+            val bytes = content.toByteArray(Charsets.UTF_8)
+            check(bytes.size <= 131_072) { "Diagnostic byte limit exceeded" }
+            Files.newOutputStream(
+                target.toPath(),
+                StandardOpenOption.WRITE,
+                StandardOpenOption.CREATE_NEW
+            ).use { output -> output.write(bytes) }
+        }
+
+        private fun traceTarget(): File? {
+            val rawTrace = System.getenv("WB023_SNAPSHOT_TRACE_PATH") ?: return null
+            check(rawTrace.isNotBlank()) { "Blank snapshot diagnostic path" }
+            val rawRoot = System.getenv("ALPHA_EVIDENCE_ROOT")
+            check(!rawRoot.isNullOrBlank()) { "Missing approved evidence root" }
+            fun hasTraversal(path: String): Boolean = path.replace('\\', '/').split('/').any { it == ".." }
+
+            check(!hasTraversal(rawRoot)) { "Traversal in approved evidence root" }
+            check(!hasTraversal(rawTrace)) { "Traversal in snapshot diagnostic path" }
+            val sessionsRoot = File("/home/quan/workspace/project/weback-android/sessions")
+                .toPath().toAbsolutePath().normalize()
+            val sessionsRootResolved = sessionsRoot.toRealPath()
+            val rootPath = File(rawRoot).toPath()
+            check(rootPath.isAbsolute) { "Relative approved evidence root" }
+            val normalizedRoot = rootPath.toAbsolutePath().normalize()
+            check(normalizedRoot.startsWith(sessionsRoot)) { "Approved evidence root outside sessions root" }
+            check(normalizedRoot.toFile().isDirectory) { "Approved evidence root is not an existing directory" }
+            val resolvedRoot = normalizedRoot.toRealPath()
+            check(resolvedRoot.startsWith(sessionsRootResolved)) { "Resolved evidence root outside sessions root" }
+
+            val tracePath = File(rawTrace).toPath()
+            check(tracePath.isAbsolute) { "Relative snapshot diagnostic path" }
+            val normalizedTrace = tracePath.toAbsolutePath().normalize()
+            check(normalizedTrace.fileName?.toString() == "snapshot-input-trace.jsonl") {
+                "Wrong snapshot diagnostic filename"
+            }
+            val traceParent = requireNotNull(normalizedTrace.parent) { "Snapshot diagnostic path has no parent" }
+            check(traceParent.toRealPath() == resolvedRoot) { "Snapshot diagnostic path is outside current evidence root" }
+            return normalizedTrace.toFile()
         }
 
         private fun quote(value: String): String = buildString {
@@ -401,7 +491,4 @@ class SnapshotIdInputRegressionTest {
         }
     }
 
-    companion object {
-        private const val TRACE_PATH = "/home/quan/workspace/project/weback-android/sessions/01a25465-2fd9-77f3-87ac-8a21530c0917/wb023-snapshot-id-oracle-correction-002/snapshot-input-trace.jsonl"
-    }
 }
