@@ -36,7 +36,7 @@ Migration validation first exposed a read-only Java-home lock failure before UI 
 
 `scripts/doctor.py` is read-only and prints JSON to stdout. It records HEAD, tree, branch, dirty paths, SHA-256 of the wrapper, policy, adapter, skill and chosen test source, required check IDs, Java version, SDK 35, cached Gradle distribution, dependency-cache presence, cached Robolectric Android jars, and `bwrap` availability. It never starts Gradle, opens the app, contacts a service, repairs files, acquires the build slot, or writes a report.
 
-`READY_FOR_OFFLINE_CANARY` means these prerequisites were found. Cache presence cannot prove complete dependency resolution. `PREREQUISITE_MISSING` and a nonzero exit identify the unmet prerequisite; retain that output and report the failed precondition. Capture doctor output with the execution evidence when running a suite.
+`READY_FOR_OFFLINE_CANARY` means these prerequisites were found. The runtime jar prerequisite uses `~/.m2/repository/org/robolectric/android-all-instrumented`, the same location the launcher supports. Jars present only in Gradle's dependency cache do not satisfy that prerequisite. Cache presence cannot prove complete dependency resolution. `PREREQUISITE_MISSING` and a nonzero exit identify the unmet prerequisite; retain that output and report the failed precondition. Capture doctor output with the execution evidence when running a suite.
 
 ## Drive
 
@@ -80,3 +80,12 @@ Confirm `completion.json` records terminal PASS after sealing, `result.json` pro
 - `python3 -B .agents/skills/verify-weback-android/scripts/run_offline.py --repo "$VERIFY_REPO" --class "$VERIFY_CLASS" --evidence "$VERIFY_EVIDENCE" --timeout-seconds 900 --slot "$VERIFY_SLOT"` executes one selected suite and retains proof.
 
 Update this feature map with `maintain-verification-skill` when documented behavior or test entry points change. Keep the runtime command and proof limits synchronized with the helper.
+
+Run the helper's cache-boundary regression without Gradle:
+
+```bash
+python3 -B .agents/skills/verify-weback-android/scripts/test_doctor.py \
+  --artifacts "$VERIFY_REPO/sessions/${CODEX_THREAD_ID:?}/doctor-regression"
+```
+
+The three cases reject a Gradle-only runtime cache and accept the launcher's Maven runtime location. They use presence fixtures and do not execute jar contents.

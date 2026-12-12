@@ -121,9 +121,8 @@ def main():
     check("cached_gradle_distribution", bool(distributions), "wrapper distribution must be cached for --offline")
     check("dependency_cache", (gradle_home / "caches/modules-2/files-2.1").is_dir(), "cache presence is not proof all required dependencies are cached")
     robolectric = list((Path.home() / ".m2/repository/org/robolectric/android-all-instrumented").glob("*/*.jar"))
-    robolectric += list((gradle_home / "caches/modules-2/files-2.1/org.robolectric/android-all-instrumented").glob("*/*/*.jar"))
     report["robolectric_android_jars"] = [str(path) for path in robolectric]
-    check("cached_robolectric_android", bool(robolectric), "offline Robolectric runtime artifact must be cached")
+    check("cached_robolectric_android", bool(robolectric), "launcher requires runtime jars in ~/.m2/repository/org/robolectric/android-all-instrumented")
     check("bwrap", bool(shutil.which("bwrap")), "launcher requires network namespace isolation")
     ready = all(item["ok"] for item in report["checks"])
     report["status"] = "READY_FOR_OFFLINE_CANARY" if ready else "PREREQUISITE_MISSING"
