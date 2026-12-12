@@ -26,6 +26,7 @@ Continue from [pstack handoff](docs/engineering/pstack-handoff.md). Legacy activ
 
 ```text
 weback-android/
+├── .agents/                                 # Pinned pstack skills and project model configuration
 ├── AGENTS.md                                # Agent execution charter and boundaries
 ├── README.md                                # Project overview and entry point
 ├── .gitignore                               # Git hygiene exclusions

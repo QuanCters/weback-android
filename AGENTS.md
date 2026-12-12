@@ -15,6 +15,8 @@ The user authorized Scenario 7 migration on 2026-12-12, followed by Scenario 5 f
 - The approved specification, design and independent oracle under `specs/changes/`. Detailed REP/OBS/UX contracts take precedence over summaries.
 - [Quality gates](policies/quality-gates.md), [verification integrity](policies/verification-integrity.md) and [risk tiers](policies/risk-tiers.md). Existing constitution and product requirements remain applicable; only orchestration is replaced.
 
+For library, SDK, API or CLI usage, fetch current documentation with ctx7: resolve the library first, then query the relevant concept.
+
 ## Work and evidence
 
 - Use an isolated named branch/worktree for each writer. Preserve unrelated work. Coordinate actual concurrent edits; historical session IDs do not grant exclusive rights to future work.

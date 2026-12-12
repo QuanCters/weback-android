@@ -7,7 +7,7 @@ description: Verify documented WeBack Android dashboard, simulator settings, and
 
 Use the existing Compose tests to drive production composables through clicks and assert observable feedback with synthetic transports. This proves the mapped behavior under Robolectric. Device rendering, physical robot behavior, cloud connectivity, G4, G5, merge, and release remain separate claims.
 
-Validation state: DRAFT until the migration coordinator records an executed canary, its exact Git identity, results, and cleanup evidence. A mapped feature has proof only when its own suite has run at the reported revision.
+Validation state: dashboard canary PASS, 5/5, native exit 0, clean tested commit `22184efd10f25bae8e0002f358fa86f7dbe08de6`, 131.481253495 seconds including evidence sealing; process group gone and slot released. The first run FAIL is preserved. See `docs/engineering/pstack-migration-validation.json` for tested tree and evidence hashes. Simulator settings and sample history remain NOT_RUN. This is scoped Compose/Robolectric proof, not G4/G5 or device acceptance.
 
 Read [the feature index](features/README.md), then the file for the requested behavior. Keep the work within the reverse-engineered and documented product scope. Use the existing test assertions unchanged.
 

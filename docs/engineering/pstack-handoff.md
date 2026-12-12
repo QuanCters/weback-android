@@ -26,3 +26,9 @@ The source remains preserved on `handoff/g4-g5-prep-c7984d6e`. Migration creates
 Reconcile current source and required checks; select existing approved work from `specs/product/progress.json` and the feature index. Preserve blockers and adverse results. Full qualification remains outstanding; migration grants no main merge, release, device/cloud access or live acceptance.
 
 Use `$verify-weback-android` and read `pstack-migration-validation.json` for actual migration proof. Static checks and Compose/Robolectric canary have limited scope. Physical app launch and complete visual/end-to-end acceptance remain unverified.
+
+## Migration validation result
+
+Configuration and source-integrity audit PASS, existing spec hygiene PASS, existing harness selftests 213/213 PASS. The first dashboard canary failed before UI setup because the helper Java home was read-only; that FAIL remains recorded. The repaired helper passed all five dashboard tests on commit 22184efd10f25bae8e0002f358fa86f7dbe08de6 in 131.481 seconds, with native exit0 and successful process/slot cleanup. Both native runs and hashes are summarized in pstack-migration-validation.json.
+
+The final handoff adds workflow/evidence documentation after the tested helper commit. App/test/policy bytes remain identical to the frozen source. No further Gradle run is needed for those documentation updates. Settings/history map entries remain NOT_RUN.

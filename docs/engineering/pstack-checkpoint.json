@@ -30,6 +30,13 @@
       "resource": "UNVERIFIED/NONPASS"
     }
   },
-  "migration_validation": "IN_PROGRESS",
-  "next_action": "Read pstack handoff and actual validation report; continue existing approved scope. Resolve full candidate qualification separately."
+  "migration_validation": "CONFIGURATION_MIGRATED_SCOPED_CANARY_PASS",
+  "next_action": "Open the migration branch in a new Codex turn, read AGENTS/pstack handoff and validation; use Scenario5 only for existing approved RE scope. Full candidate G4/G5 remains outstanding.",
+  "verification_skill": {
+    "dashboard_canary": "PASS",
+    "settings": "NOT_RUN",
+    "history": "NOT_RUN",
+    "tested_commit": "22184efd10f25bae8e0002f358fa86f7dbe08de6",
+    "elapsed_seconds": 131.481253495
+  }
 }
