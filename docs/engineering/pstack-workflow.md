@@ -24,7 +24,7 @@ Upstream setup writes a global model file. This migration explicitly reads proje
 
 ## Verification and resources
 
-Keep `verification/run.py` and `policies/checks.json` as mechanical verification sources. Read the policy on the actual candidate. Source candidate c7984d6e has 15 required checks; an older checkout has a different registry. Static migration checks, harness selftests and targeted UI proof are not full G4, G5 or live acceptance.
+Keep `verification/run.py` and `policies/checks.json` as mechanical verification sources. Read the policy on the actual candidate. The qualified source candidate c1872cabe retains the same 15 required checks as c7984d6e; an older checkout has a different registry. Static migration checks, harness selftests and targeted UI proof are not full G4, G5 or live acceptance.
 
 Use one heavy build at a time: observe actual processes, acquire the shared Gradle slot for the run and retain its resource record. This is a resource constraint, not a session identity gate. For full qualification use the existing candidate runner with exact native statuses/timeouts. A1 allows ordinary required-check failure to finish the lane; exceptions/deadlines still require stop and cleanup evidence. Never reset historical accounting.
 
@@ -43,4 +43,18 @@ The successor is [pstack handoff](pstack-handoff.md) plus `pstack-checkpoint.jso
 
 Migration has its own branch based on the frozen source candidate. It does not imply source qualification or merge. Retain active specs in place and mark obsolete execution clauses superseded, protecting signed pack hashes.
 
-The verification skill seeds existing flows and is proven only to the scope in `pstack-migration-validation.json`. Emulator/device proof, full candidate qualification and 1–2 ordinary product PRs remain separate readiness work. Scenario 6 automation remains disabled.
+The verification skill covers the dashboard, simulator settings and sample-history flows. The initial canary is recorded in `pstack-migration-validation.json`; subsequent full candidate proof and the 35-feature scope matrix are recorded in `pstack-offline-candidate.json` and `pstack-offline-candidate.md`. Emulator/device proof and ordinary product PR readiness remain separate. Scenario 6 automation remains disabled.
+
+## Current offline qualification
+
+The user subsequently authorized continuous work on all feasible approved offline scope. This authorization is separate from the historical unstarted allocation. On exact source candidate c1872cabe, G4-001 remains FAIL due to missing fixture evidence-directory configuration; G4-002 passed all 15 checks after that environment binding was supplied. No product assertion, policy or native timeout changed. The existing supplemental Release suite passed 481/481. PR #45 CI also passed on this source SHA. Review and later documentation subjects are recorded explicitly in the handoff; none grants merge, release or live/device permission.
+
+For a future full local candidate run, use a fresh evidence directory and supply the fixture's required output environment before invoking the unchanged candidate runner:
+
+```bash
+WE_BACK_DETERMINISTIC_EVIDENCE_DIR="$PWD/sessions/${CODEX_THREAD_ID:?}/ui-case-evidence" \
+python3 -B verification/run.py --lane candidate --base-ref BASE_SHA \
+  --run-id UNIQUE_RUN_ID --output-dir "$PWD/sessions/$CODEX_THREAD_ID/verification"
+```
+
+Resolve `BASE_SHA` and `UNIQUE_RUN_ID` for that run. Execute through an independently checked bounded supervisor with isolated loopback, a writable Java user home, offline caches and the shared build slot. Keep its command/environment receipt, native statuses, fresh XML/HTML, APK subjects, process/slot cleanup and final seal. This illustrative command alone does not provide those containment or cleanup guarantees.

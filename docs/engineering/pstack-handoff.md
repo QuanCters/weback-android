@@ -1,34 +1,33 @@
-# pstack migration handoff
+# WeBack offline candidate handoff
 
-## Continue here
+Continue with `$poteto-mode` and `$verify-weback-android`, then read [the checkpoint](pstack-checkpoint.json), [the candidate matrix](pstack-offline-candidate.md), and the existing feature's approved specification. Scenario 7 migration is installed; Scenario 5 operates on approved, documented reverse-engineered scope. A new session needs no custom active-owner or session-ID enrollment.
 
-Use branch `chore/pstack-migration-c7984d6e`. Read AGENTS.md, [workflow](pstack-workflow.md), `pstack-checkpoint.json`, then the feature index and detailed approved contract. In a new Codex turn invoke `$poteto-mode`. Use Scenario 5 for already documented RE scope. No legacy active-owner/session-ID handoff is required.
+## Qualified source and documentation subject
 
-## Source and qualification
+The source tested by the completed offline runs is `c1872cabe9ab373f41dfa2edb48150ff12c528dc`, tree `3dfc1b102ba024766777fecc01972fefa2e4bf42`, against base `e05e0d8cb11b6462a22b0f332ae779d98926416c`. The product parent is `c7984d6eaff5d1eba9947f3b32c409f0eefebf2c`. Candidate and base were observed from Git; future work must resolve them again.
 
-Source parent: `c7984d6eaff5d1eba9947f3b32c409f0eefebf2c`.
-Source tree: `157c4d505aadfd3979efe3f1c3b512f4875f7b3c`.
-Its parent: `5316aa1c773ae7090db7ae79a89f449a0e04c0f0`.
-Recorded comparison base: `e05e0d8cb11b6462a22b0f332ae779d98926416c`.
-The source candidate is 15 commits/28 changed paths against that recorded base. Resolve current base before future qualification; this is not a remote freshness claim.
+PR [#45](https://github.com/QuanCters/weback-android/pull/45) contains the existing candidate and pstack migration. The source branch is `chore/pstack-migration-c7984d6e`; status/ledger corrections are prepared on `chore/pstack-offline-closeout-c1872ca`. The documentation commit has a distinct identity and must obtain its own required candidate evidence. The source proof does not automatically qualify that later HEAD or rename its APKs.
 
-The source remains preserved on `handoff/g4-g5-prep-c7984d6e`. Migration creates a new commit/tree with unchanged app/tests, policies, verification, CI and product specs. Future G4/G5 must bind the exact resulting candidate and entire diff. Complete G4 and full-candidate G5 acceptance are still absent; the old allocation remains NOT_ADMITTED and its 300-minute clock unstarted.
+## Observed offline evidence
 
-## Historical outcomes
+- G4-002: all 15 required checks PASS under unchanged policy `47afc3fff1602ef172bb84ca8791d2b1353e51b6a4c22505d53380ca641967da`. Debug 1,052/1,052; Pilot 762/762; Local 537/537. No failures, errors or skips. Root audit checks all 2,384 manifest entries, exact critical test identities, logs and APK hashes. Native process scope and build slot cleanup are proven.
+- The existing supplemental Release unit suite passed 481/481, including the three common WBMAP codec identities. It provides no Release APK or hardware witness. Local encrypted-store tests remain Local-only.
+- The 105 Debug UI receipts match 105 exact archived JUnit identities. Audit covers state, geometry, transaction ordering and negative controls; the fixture emits JSON rather than screenshots. Actual object references remain assertions in the pinned fixture.
+- GitHub Actions [48970090729](https://github.com/QuanCters/weback-android/actions/runs/48970090729) passed on c1872cabe. Downloaded artifact 16615617215 passed the native authoritative evidence auditor against that candidate, base and policy.
+- Independent whole-candidate source and evidence review accepted G5 for exact c1872cabe with no unresolved P0/P1. Final receipt SHA-256 is `5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c`. This is same-model review, without a cross-vendor claim or GitHub self-approval.
 
-- R8S-030 expired: resource FAIL, no Gradle runtime. Preserve deadline/accounting.
-- R8S-031 technical PASS; resource compliance UNVERIFIED/NONPASS. RED: 3 PASS/1 expected E1 failure; GREEN: 4/4 PASS. Independent acceptance covers only its source and paired evidence.
-- R8 P4 exact-package acceptance and 46/46 synthetic checks; 22/22 hashes rechecked in the prior handoff. This is not G4/G5. Its supervisor pins old owner/Event13 and mismatched admission paths; do not reuse it as a current binding.
-- Prior stable handoff and original owner/transaction/checkpoint/journal evidence remain private in the primary checkout with their original bytes/paths. They are excluded from the migration commit and superseded only as execution routing.
+Native report SHA-256: `3262be6f7f084602ebb9b06dbdb7a6a36bf53120eb5b8243248e869b8fb63393`. The machine-readable candidate record contains APK subjects and additional hashes. Private native reports, XML, HTML, receipts and audits remain under `sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/` in the primary checkout; preserve that directory when transferring the workspace. Do not publish raw session history or captures to Git.
 
-## Next work
+## Scope still requiring external evidence or human action
 
-Reconcile current source and required checks; select existing approved work from `specs/product/progress.json` and the feature index. Preserve blockers and adverse results. Full qualification remains outstanding; migration grants no main merge, release, device/cloud access or live acceptance.
+The matrix covers all 35 catalog features and preserves requirement-specific limits. A passing host lane does not establish complete robot parity. WB-023 device map IDs, revisions, catalog and mutations remain BLOCKED; the app-local encrypted snapshot subset has separate evidence. Hardware-backed Keystore and OS process-death persistence have no host substitute. WB-034 remains research-only. Model capabilities, trajectory encoding, L05/full-wire and live-update raster hashes, WAN/HIL-06 and the remaining final assurance requirements retain their original unknown or unexecuted states.
 
-Use `$verify-weback-android` and read `pstack-migration-validation.json` for actual migration proof. Static checks and Compose/Robolectric canary have limited scope. Physical app launch and complete visual/end-to-end acceptance remain unverified.
+The next human actions are whole-PR assessment, G6 merge authorization and any separately authorized live/device campaign. Release remains human-controlled. Continue offline only when a concrete existing approved defect or unmet offline requirement is identified. Do not invent protocol behavior to remove a documented unknown.
 
-## Migration validation result
+## Historical results remain intact
 
-Configuration and source-integrity audit PASS, existing spec hygiene PASS, existing harness selftests 213/213 PASS. The first dashboard canary failed before UI setup because the helper Java home was read-only; that FAIL remains recorded. The repaired helper passed all five dashboard tests on commit 22184efd10f25bae8e0002f358fa86f7dbe08de6 in 131.481 seconds, with native exit0 and successful process/slot cleanup. Both native runs and hashes are summarized in pstack-migration-validation.json.
+G4-001 remains FAIL: Debug had 105 failures caused by missing `WE_BACK_DETERMINISTIC_EVIDENCE_DIR`; G4-002 supplies that existing fixture environment without changing production code or tests. The first migration canary environment failure is also retained. Historical runner deadlines and old PASS/FAIL reports keep their original subjects.
 
-The final handoff adds workflow/evidence documentation after the tested helper commit. App/test/policy bytes remain identical to the frozen source. No further Gradle run is needed for those documentation updates. Settings/history map entries remain NOT_RUN.
+R8S-030 remains expired/resource FAIL with zero Gradle invocations. R8S-031 remains technical PASS/resource UNVERIFIED/NONPASS; its acceptance covers only its source and paired RED/GREEN evidence. The old 300-minute allocation remains NOT_ADMITTED with its clock unstarted. Subsequent continuous pstack work uses the user's separate authorization.
+
+Legacy execution utility, owner events, transaction receipts, holds, tokens, checkpoint and journal remain historical evidence with their original bytes. The pstack checkpoint records work status and is not an executable permission gate. Main merge, release, policy exceptions and physical/live activation remain human gates. Scenario 6 automation remains disabled.

@@ -12,7 +12,7 @@ This map covers existing documented dashboard, simulator settings, and sample-hi
 
 ## Proof and reporting
 
-Keep the action, resulting semantics/assertions, exact test identities, native exit, JUnit XML/HTML, and cleanup receipt. Record unexecuted map entries as NOT_RUN. The migration dashboard canary does not verify the entire map. These journeys provide simulated UI proof, with no device, ADB, live robot, cloud, APK rendering, or full G4/G5 claim.
+Keep the action, resulting semantics/assertions, exact test identities, native exit, JUnit XML/HTML, and cleanup receipt. Record unexecuted map entries as NOT_RUN. The initial migration dashboard canary did not verify the entire map. The later full candidate lane `pstack-g4-002` on `c1872cabe9ab373f41dfa2edb48150ff12c528dc` includes all 13 exact mapped Debug test identities: dashboard 5, settings 6 and history 2, with terminal PASS and cleanup verified. These journeys provide simulated UI proof, with no device, ADB, live robot, cloud, APK rendering, or full G4/G5 claim.
 
 ## Features
 

@@ -1,24 +1,75 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "execution_scope": "reverse-engineered-documented-features-only",
   "product_expansion": false,
   "automatic_merge": false,
   "automatic_release": false,
   "orchestrator": "pstack",
-  "scenario": 7,
+  "scenario": 5,
   "next_operating_scenario": 5,
   "legacy_owner_gate": "RETIRED",
   "candidate": {
-    "commit": "c7984d6eaff5d1eba9947f3b32c409f0eefebf2c",
-    "tree": "157c4d505aadfd3979efe3f1c3b512f4875f7b3c",
-    "comparison_base": "e05e0d8cb11b6462a22b0f332ae779d98926416c"
+    "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+    "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+    "comparison_base": "e05e0d8cb11b6462a22b0f332ae779d98926416c",
+    "product_parent": "c7984d6eaff5d1eba9947f3b32c409f0eefebf2c"
   },
   "migration_branch": "chore/pstack-migration-c7984d6e",
   "qualification": {
-    "g4": "NOT_RUN",
-    "g5": "NOT_RUN",
-    "resource_admission": "NOT_ADMITTED",
-    "clock_started": false
+    "subject": "exact source candidate c1872cabe; a later documentation commit is a separate subject",
+    "g4": "PASS",
+    "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+    "required_checks": 15,
+    "native_report_sha256": "3262be6f7f084602ebb9b06dbdb7a6a36bf53120eb5b8243248e869b8fb63393",
+    "manifest_entries": 2384,
+    "xml": {
+      "Debug": {
+        "total": 1052,
+        "xml_files": 221
+      },
+      "Pilot": {
+        "total": 762,
+        "xml_files": 168
+      },
+      "Local": {
+        "total": 537,
+        "xml_files": 115
+      }
+    },
+    "apks": [
+      {
+        "path": "apk/debug/app-debug.apk",
+        "sha256": "b7867bee5e7bd8e5fbe60f681e0fd58ffb692b917f31030c5c2a0886848b0dcf",
+        "bytes": 27360047
+      },
+      {
+        "path": "apk/local/app-local.apk",
+        "sha256": "21e2dbc80751df0f9667412d16077307bf544be5b27eeb1ee35a9d9c91f4c752",
+        "bytes": 25612553
+      },
+      {
+        "path": "apk/pilot/app-pilot.apk",
+        "sha256": "1e7027f92062fc8b5af4689d90e7e7a57893d3ae2bb692e7a9795675d3fa04a6",
+        "bytes": 26693952
+      }
+    ],
+    "ci": {
+      "run_id": 48970090729,
+      "url": "https://github.com/QuanCters/weback-android/actions/runs/48970090729",
+      "status": "SUCCESS",
+      "candidate_audit": "PASS"
+    },
+    "supplemental_release": {
+      "status": "PASS",
+      "total": 481,
+      "xml_files": 93,
+      "native_result_sha256": "8be2588bc9770a5a75c38a572f642d5f68320b6c87300b2b5ea81a3de9b48ea1",
+      "completion_sha256": "e75a697dda4e30a08c9ca2db5c9f6108a6e911a4d19843c746bf3533d614025c",
+      "scope": "existing supplemental Release JVM suite; no Release APK or hardware proof"
+    },
+    "first_g4_attempt": "FAIL retained; missing fixture evidence-directory environment; no source/test change",
+    "g5_receipt_sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+    "g5_disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE"
   },
   "historical": {
     "R8S-030": {
@@ -28,15 +79,28 @@
     "R8S-031": {
       "technical": "PASS",
       "resource": "UNVERIFIED/NONPASS"
+    },
+    "old_300_minute_allocation": {
+      "resource_admission": "NOT_ADMITTED",
+      "clock_started": false,
+      "relationship": "separate from subsequent continuous pstack work authorized by user"
     }
   },
   "migration_validation": "CONFIGURATION_MIGRATED_SCOPED_CANARY_PASS",
-  "next_action": "Open the migration branch in a new Codex turn, read AGENTS/pstack handoff and validation; use Scenario5 only for existing approved RE scope. Full candidate G4/G5 remains outstanding.",
+  "next_action": "Assess the documentation/ledger delta and its exact-HEAD CI on PR #45; retain the external final checkpoint under the private session evidence. Human G6 merge, release and live/device acceptance remain.",
   "verification_skill": {
-    "dashboard_canary": "PASS",
-    "settings": "NOT_RUN",
-    "history": "NOT_RUN",
-    "tested_commit": "22184efd10f25bae8e0002f358fa86f7dbe08de6",
-    "elapsed_seconds": 131.481253495
-  }
+    "dashboard": "PASS 5/5",
+    "settings": "PASS 6/6 on Debug",
+    "history": "PASS 2/2",
+    "tested_commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+    "source_identity_audit": "PASS; exact identities in sealed fresh Debug XML",
+    "scope": "production composables with synthetic fixtures under Robolectric; no packaged APK/device rendering"
+  },
+  "migration_scenario": 7,
+  "documentation_branch": "chore/pstack-offline-closeout-c1872ca",
+  "current_authorization": "User authorized continued pstack execution for feasible offline work on approved documented RE scope; no legacy session enrollment required.",
+  "full_parity": false,
+  "release_eligible": false,
+  "offline_source_state": "G4_G5_PASS",
+  "documentation_finalization": "Distinct documentation commit requires exact-HEAD CI and delta review; source evidence is not transferred."
 }

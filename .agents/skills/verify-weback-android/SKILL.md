@@ -7,7 +7,7 @@ description: Verify documented WeBack Android dashboard, simulator settings, and
 
 Use the existing Compose tests to drive production composables through clicks and assert observable feedback with synthetic transports. This proves the mapped behavior under Robolectric. Device rendering, physical robot behavior, cloud connectivity, G4, G5, merge, and release remain separate claims.
 
-Validation state: dashboard canary PASS, 5/5, native exit 0, clean tested commit `22184efd10f25bae8e0002f358fa86f7dbe08de6`, 131.481253495 seconds including evidence sealing; process group gone and slot released. The first run FAIL is preserved. See `docs/engineering/pstack-migration-validation.json` for tested tree and evidence hashes. Simulator settings and sample history remain NOT_RUN. This is scoped Compose/Robolectric proof, not G4/G5 or device acceptance.
+Validation state: the full candidate lane `pstack-g4-002` passed on clean commit `c1872cabe9ab373f41dfa2edb48150ff12c528dc`, tree `3dfc1b102ba024766777fecc01972fefa2e4bf42`. Fresh Debug XML contains all mapped identities: dashboard 5/5, simulator settings 6/6, and sample history 2/2, with native exit 0 and verified process/slot cleanup. See `docs/engineering/pstack-offline-candidate.json` for report and artifact hashes. Historical failed canary and G4-001 attempts remain FAIL. The map describes scoped Compose/Robolectric proof; the broader lane's G4 and independent G5 are recorded separately.
 
 Read [the feature index](features/README.md), then the file for the requested behavior. Keep the work within the reverse-engineered and documented product scope. Use the existing test assertions unchanged.
 
@@ -30,7 +30,7 @@ python3 -B .agents/skills/verify-weback-android/scripts/run_offline.py \
 
 Proceed to the launcher only when doctor exits 0 and the checkout is clean. For another mapped feature, replace `VERIFY_CLASS` with that feature's exact class. Run one suite at a time because all variants share `app/build/` and the host build slot. Readiness of a Compose screen is established by its tests finding the documented semantics nodes; a successful compilation alone does not establish readiness.
 
-Migration validation first exposed a read-only Java-home lock failure before UI setup. Preserve that FAIL. A second bounded run validates the concrete task-local Java-home repair; both runs have a 900-second cap. No unchanged replay or extra mapped suite is authorized by this record. Later requests define further work.
+Migration validation first exposed a read-only Java-home lock failure before UI setup. Preserve that FAIL. A second bounded run validates the concrete task-local Java-home repair; both runs have a 900-second cap. Later continuous offline work was authorized by the user and exercised all three mapped suites within the full candidate lane. This does not reset the original failed run or its budget.
 
 ## Doctor
 
@@ -72,7 +72,7 @@ These suites use real production composables with a synthetic transport or in-me
 
 The launcher owns only the process group and network namespace it creates. On exit or timeout it stops that scope, checks its recorded cleanup result, and releases the shared build slot. Never kill by process name or touch another run's processes, locks, or artifacts. Each mapped test closes its synthetic transport or Activity and cancels its own coroutine scope.
 
-Confirm `completion.json` records terminal PASS and `result.json` records cleanup, `completion.json` records the terminal status after sealing, and the evidence directory, console log, and copied XML/HTML survive teardown. Missing or inconclusive cleanup is an unsuccessful run even when XML tests passed. Preserve evidence from failed attempts. Do not clear caches, remove worktrees, reset Git, or delete historical session records as cleanup.
+Confirm `completion.json` records terminal PASS after sealing, `result.json` proves cleanup, and the evidence directory, console log, and copied XML/HTML survive teardown. Missing or inconclusive cleanup is an unsuccessful run even when XML tests passed. Preserve evidence from failed attempts. Do not clear caches, remove worktrees, reset Git, or delete historical session records as cleanup.
 
 ## Helpers
 
