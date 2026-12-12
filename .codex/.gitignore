@@ -1,0 +1,6 @@
+# Private legacy execution evidence; never stage the directory wholesale.
+/execution.py
+/owner-events/
+/execution-transactions/
+/execution-inhibitions/
+/__pycache__/

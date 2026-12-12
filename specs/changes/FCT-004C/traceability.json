@@ -15,7 +15,7 @@
           "task_id": "Task 1",
           "verification_check_id": "pilot-android-unit-tests",
           "test_oracle": "TEST-PILOT-461",
-          "evidence_ref": "app/src/test/java/com/weback/robot/app/pilot/Fct004CPilotAdmissionTest.kt & Fct004CExternalApprovalTrustBoundaryTest.kt & Fct004CApprovedOperationScopeTest.kt & Fct004CDurableConsumptionFaultTest.kt (PASS)",
+          "evidence_ref": "app/src/testCloudPilot/java/com/weback/robot/app/pilot/Fct004CPilotAdmissionTest.kt & Fct004CExternalApprovalTrustBoundaryTest.kt & Fct004CApprovedOperationScopeTest.kt & Fct004CDurableConsumptionFaultTest.kt (PASS)",
           "status": "VERIFIED"
         },
         {
@@ -24,7 +24,7 @@
           "task_id": "Task 1",
           "verification_check_id": "pilot-android-unit-tests",
           "test_oracle": "TEST-PILOT-461",
-          "evidence_ref": "app/src/test/java/com/weback/robot/app/pilot/Fct004CPilotAdmissionTest.kt & PilotBuildSeparationTest.kt & Fct004CLiveWorkflowActivityTest.kt (PASS)",
+          "evidence_ref": "app/src/testCloudPilot/java/com/weback/robot/app/pilot/Fct004CPilotAdmissionTest.kt & PilotBuildSeparationTest.kt & Fct004CLiveWorkflowActivityTest.kt (PASS)",
           "status": "VERIFIED"
         }
       ]
@@ -179,5 +179,359 @@
         }
       ]
     }
-  ]
+  ],
+  "physical_internal_alpha_01": {
+    "revision": "Revision R: baseline 0c79320528fb5b3cc5496655573d7529a027b41e; B10 SHA-256 0600592b9412b4f4528e8adf10e2d8b8d6cbc86812ea02aeabb725c53feae9f1; final blocker-resolution message msg_0b2ae83c8e0440f6016b1256913ee487d284a2cb2ca0f3a882 in thread 01a23c57-dd2b-7693-91c2-e01b711b7f99.",
+    "product_scope": "APPROVED_BY_PO",
+    "technical_design": "APPROVED_BY_DESIGNATED_LEAD",
+    "independent_verification": "PENDING",
+    "formal_G3": "NOT_GRANTED",
+    "implementation_admission": "NOT_GRANTED",
+    "live_authorization": "NOT_GRANTED",
+    "requirements": [
+      {
+        "requirement_id": "B7-R01",
+        "title": "Countersigned exact owner-scope admission",
+        "acceptance_criterion": "Missing/contradictory owner scope rejects; complete approved synthetic branch accepts only strict bounded operations.",
+        "existing_reusable_oracle": "TEST-PILOT-461 / B10-VAL-01",
+        "missing_verification_coverage": "Changed owner-account/selection behavior is NOT_RUN; independent Verification acceptance PENDING.",
+        "independent_expected_outcome": "Missing/contradictory owner scope rejects; complete approved synthetic branch accepts only strict bounded operations.",
+        "evidence_source": "Revision R and existing FCT-004C/WB contracts; synthetic literals except separately authorized physical evidence.",
+        "test_level": "Domain JVM and loader Robolectric",
+        "classification": "MANDATORY",
+        "remaining_external_dependency": "Owner-account contract and actual independent approval",
+        "result": "NOT_RUN",
+        "oracle_ids": [
+          "B10-VAL-01"
+        ],
+        "planned_case_ids": [
+          "P01",
+          "P02",
+          "N01-N06"
+        ],
+        "planned_test_sources": [
+          "app/src/test/java/com/weback/robot/domain/pilot/OwnerAccountSelectionAdmissionTest.kt",
+          "app/src/testCloudPilot/java/com/weback/robot/app/pilot/AuthenticatedInventorySelectionTest.kt"
+        ],
+        "verification_check_ids": [
+          "android-unit-tests",
+          "pilot-android-unit-tests",
+          "local-android-unit-tests"
+        ],
+        "oracle_definition": "validation.md: Revision R independent oracle completion; literal lifetime/lifecycle and deterministic schedule tables"
+      },
+      {
+        "requirement_id": "B7-R02",
+        "title": "Protocol and endpoint restrictions",
+        "acceptance_criterion": "One bounded login; unknown origins terminate with zero inventory/token persistence; no retry or fallback.",
+        "existing_reusable_oracle": "TEST-PILOT-463/464/465 / B10-VAL-02",
+        "missing_verification_coverage": "Changed owner-account/selection behavior is NOT_RUN; independent Verification acceptance PENDING.",
+        "independent_expected_outcome": "One bounded login; unknown origins terminate with zero inventory/token persistence; no retry or fallback.",
+        "evidence_source": "Revision R and existing FCT-004C/WB contracts; synthetic literals except separately authorized physical evidence.",
+        "test_level": "MockWebServer and static boundaries",
+        "classification": "MANDATORY",
+        "remaining_external_dependency": "Endpoint provenance/current service acceptance",
+        "result": "NOT_RUN",
+        "oracle_ids": [
+          "B10-VAL-02"
+        ],
+        "planned_case_ids": [
+          "P03",
+          "Z01",
+          "TEST-PILOT-463",
+          "TEST-PILOT-464",
+          "TEST-PILOT-465"
+        ],
+        "planned_test_sources": [
+          "app/src/testCloudPilot/java/com/weback/robot/app/pilot/AuthenticatedInventorySelectionTest.kt"
+        ],
+        "verification_check_ids": [
+          "pilot-android-unit-tests"
+        ],
+        "oracle_definition": "validation.md: Revision R independent oracle completion; literal lifetime/lifecycle and deterministic schedule tables"
+      },
+      {
+        "requirement_id": "B7-R03",
+        "title": "Independent exact owned-R8S evidence",
+        "acceptance_criterion": "Missing association prevents verified-R8S claim; fixtures prove gate behavior only.",
+        "existing_reusable_oracle": "WB-006-VAL-01/04 / B10-VAL-03",
+        "missing_verification_coverage": "Changed owner-account/selection behavior is NOT_RUN; independent Verification acceptance PENDING.",
+        "independent_expected_outcome": "Missing association prevents verified-R8S claim; fixtures prove gate behavior only.",
+        "evidence_source": "Revision R and existing FCT-004C/WB contracts; synthetic literals except separately authorized physical evidence.",
+        "test_level": "Evidence review, synthetic negatives, later authorized acceptance",
+        "classification": "MANDATORY",
+        "remaining_external_dependency": "Actual unit/model/account/inventory evidence NOT_ESTABLISHED",
+        "result": "NOT_RUN",
+        "oracle_ids": [
+          "B10-VAL-03"
+        ],
+        "planned_case_ids": [
+          "P02",
+          "N14"
+        ],
+        "planned_test_sources": [
+          "app/src/test/java/com/weback/robot/domain/pilot/OwnerAccountSelectionAdmissionTest.kt",
+          "app/src/testCloudPilot/java/com/weback/robot/app/pilot/AuthenticatedInventorySelectionTest.kt",
+          "app/src/testCloudPilot/java/com/weback/robot/ui/pilot/AuthenticatedInventorySelectionUiTest.kt"
+        ],
+        "verification_check_ids": [
+          "android-unit-tests",
+          "pilot-android-unit-tests",
+          "local-android-unit-tests"
+        ],
+        "oracle_definition": "validation.md: Revision R independent oracle completion; literal lifetime/lifecycle and deterministic schedule tables"
+      },
+      {
+        "requirement_id": "B7-R04",
+        "title": "Current unique receipt",
+        "acceptance_criterion": "Missing/duplicate/mismatched/obsolete target cannot become selected.",
+        "existing_reusable_oracle": "TEST-PILOT-466 / B10-VAL-04",
+        "missing_verification_coverage": "Changed owner-account/selection behavior is NOT_RUN; independent Verification acceptance PENDING.",
+        "independent_expected_outcome": "Missing/duplicate/mismatched/obsolete target cannot become selected.",
+        "evidence_source": "Revision R and existing FCT-004C/WB contracts; synthetic literals except separately authorized physical evidence.",
+        "test_level": "Repository/controller JVM",
+        "classification": "MANDATORY",
+        "remaining_external_dependency": "Approved exact target association",
+        "result": "NOT_RUN",
+        "oracle_ids": [
+          "B10-VAL-04"
+        ],
+        "planned_case_ids": [
+          "P02",
+          "N12",
+          "N13",
+          "N15",
+          "C07"
+        ],
+        "planned_test_sources": [
+          "app/src/testCloudPilot/java/com/weback/robot/app/pilot/AuthenticatedInventorySelectionTest.kt"
+        ],
+        "verification_check_ids": [
+          "pilot-android-unit-tests"
+        ],
+        "oracle_definition": "validation.md: Revision R independent oracle completion; literal lifetime/lifecycle and deterministic schedule tables"
+      },
+      {
+        "requirement_id": "B7-R05",
+        "title": "Separate effective local selection",
+        "acceptance_criterion": "Explicit guarded association only; no generic selection/telemetry route and zero added traffic.",
+        "existing_reusable_oracle": "TEST-PILOT-466 / B10-VAL-05",
+        "missing_verification_coverage": "Changed owner-account/selection behavior is NOT_RUN; independent Verification acceptance PENDING.",
+        "independent_expected_outcome": "Explicit guarded association only; no generic selection/telemetry route and zero added traffic.",
+        "evidence_source": "Revision R and existing FCT-004C/WB contracts; synthetic literals except separately authorized physical evidence.",
+        "test_level": "Controller and Compose integration",
+        "classification": "MANDATORY",
+        "remaining_external_dependency": "Independent verification acceptance",
+        "result": "NOT_RUN",
+        "oracle_ids": [
+          "B10-VAL-05"
+        ],
+        "planned_case_ids": [
+          "P02",
+          "P03",
+          "Z01"
+        ],
+        "planned_test_sources": [
+          "app/src/testCloudPilot/java/com/weback/robot/app/pilot/AuthenticatedInventorySelectionTest.kt",
+          "app/src/testCloudPilot/java/com/weback/robot/ui/pilot/AuthenticatedInventorySelectionUiTest.kt"
+        ],
+        "verification_check_ids": [
+          "pilot-android-unit-tests"
+        ],
+        "oracle_definition": "validation.md: Revision R independent oracle completion; literal lifetime/lifecycle and deterministic schedule tables"
+      },
+      {
+        "requirement_id": "B7-R06",
+        "title": "Invalidation and dual expiry",
+        "acceptance_criterion": "N07-N18/C01-C10 fail closed; exact literal deadline outcomes; no replacement overwrite/revival.",
+        "existing_reusable_oracle": "TEST-PILOT-468 / B10-VAL-06/07",
+        "missing_verification_coverage": "Changed owner-account/selection behavior is NOT_RUN; independent Verification acceptance PENDING.",
+        "independent_expected_outcome": "N07-N18/C01-C10 fail closed; exact literal deadline outcomes; no replacement overwrite/revival.",
+        "evidence_source": "Revision R and existing FCT-004C/WB contracts; synthetic literals except separately authorized physical evidence.",
+        "test_level": "JVM, Compose, later authorized Android",
+        "classification": "MANDATORY",
+        "remaining_external_dependency": "Independent schedules and actual candidate evidence",
+        "result": "NOT_RUN",
+        "oracle_ids": [
+          "B10-VAL-06",
+          "B10-VAL-07"
+        ],
+        "planned_case_ids": [
+          "N07-N11",
+          "N15",
+          "N17",
+          "N18",
+          "T01-T17",
+          "L01-L05",
+          "C01-C10"
+        ],
+        "planned_test_sources": [
+          "app/src/test/java/com/weback/robot/domain/pilot/OwnerAccountSelectionAdmissionTest.kt",
+          "app/src/testCloudPilot/java/com/weback/robot/app/pilot/AuthenticatedInventorySelectionTest.kt",
+          "app/src/testCloudPilot/java/com/weback/robot/ui/pilot/AuthenticatedInventorySelectionUiTest.kt",
+          "app/src/androidTest/java/com/weback/robot/pilot/AuthenticatedInventorySelectionAcceptanceTest.kt"
+        ],
+        "verification_check_ids": [
+          "android-unit-tests",
+          "pilot-android-unit-tests",
+          "local-android-unit-tests"
+        ],
+        "oracle_definition": "validation.md: Revision R independent oracle completion; literal lifetime/lifecycle and deterministic schedule tables",
+        "separate_acceptance": "Owner-authorized Android acceptance, NOT_RUN in CI; historical android-smoke-test label is not an active registered check. No physical or live authorization granted."
+      },
+      {
+        "requirement_id": "B7-R07",
+        "title": "Truthful status dimensions",
+        "acceptance_criterion": "Historical is not active selection; local selection never implies physical connectivity.",
+        "existing_reusable_oracle": "TEST-PILOT-467 / B10-VAL-08",
+        "missing_verification_coverage": "Changed owner-account/selection behavior is NOT_RUN; independent Verification acceptance PENDING.",
+        "independent_expected_outcome": "Historical is not active selection; local selection never implies physical connectivity.",
+        "evidence_source": "Revision R and existing FCT-004C/WB contracts; synthetic literals except separately authorized physical evidence.",
+        "test_level": "Compose semantics",
+        "classification": "MANDATORY",
+        "remaining_external_dependency": "Reviewed EN/VI wording",
+        "result": "NOT_RUN",
+        "oracle_ids": [
+          "B10-VAL-08"
+        ],
+        "planned_case_ids": [
+          "N14",
+          "N16",
+          "N17",
+          "C04",
+          "C09",
+          "C10",
+          "L01",
+          "L02"
+        ],
+        "planned_test_sources": [
+          "app/src/testCloudPilot/java/com/weback/robot/ui/pilot/AuthenticatedInventorySelectionUiTest.kt"
+        ],
+        "verification_check_ids": [
+          "pilot-android-unit-tests"
+        ],
+        "oracle_definition": "validation.md: Revision R independent oracle completion; literal lifetime/lifecycle and deterministic schedule tables"
+      },
+      {
+        "requirement_id": "B7-R08",
+        "title": "Credential and persistence protection",
+        "acceptance_criterion": "No added secret/trust persistence or raw private identity exports; cleanup failure remains visible.",
+        "existing_reusable_oracle": "TEST-PILOT-462/468 / B10-VAL-09",
+        "missing_verification_coverage": "Changed owner-account/selection behavior is NOT_RUN; independent Verification acceptance PENDING.",
+        "independent_expected_outcome": "No added secret/trust persistence or raw private identity exports; cleanup failure remains visible.",
+        "evidence_source": "Revision R and existing FCT-004C/WB contracts; synthetic literals except separately authorized physical evidence.",
+        "test_level": "JVM/Robolectric, later Android",
+        "classification": "MANDATORY",
+        "remaining_external_dependency": "Privileged-access residual risk accepted at G2; live approval separate",
+        "result": "NOT_RUN",
+        "oracle_ids": [
+          "B10-VAL-09"
+        ],
+        "planned_case_ids": [
+          "N17",
+          "N18",
+          "C08",
+          "C10",
+          "L05"
+        ],
+        "planned_test_sources": [
+          "app/src/testCloudPilot/java/com/weback/robot/app/pilot/AuthenticatedInventorySelectionTest.kt",
+          "app/src/testCloudPilot/java/com/weback/robot/ui/pilot/AuthenticatedInventorySelectionUiTest.kt",
+          "app/src/androidTest/java/com/weback/robot/pilot/AuthenticatedInventorySelectionAcceptanceTest.kt"
+        ],
+        "verification_check_ids": [
+          "pilot-android-unit-tests"
+        ],
+        "oracle_definition": "validation.md: Revision R independent oracle completion; literal lifetime/lifecycle and deterministic schedule tables",
+        "separate_acceptance": "Owner-authorized Android acceptance, NOT_RUN in CI; historical android-smoke-test label is not an active registered check. No physical or live authorization granted."
+      },
+      {
+        "requirement_id": "B7-R09",
+        "title": "Variant and zero-traffic boundaries",
+        "acceptance_criterion": "Unauthorized variants cannot activate; independent attached observers see zero unauthorized HTTP/WS/command traffic.",
+        "existing_reusable_oracle": "TEST-PILOT-461/466 / B10-VAL-10",
+        "missing_verification_coverage": "Changed owner-account/selection behavior is NOT_RUN; independent Verification acceptance PENDING.",
+        "independent_expected_outcome": "Unauthorized variants cannot activate; independent attached observers see zero unauthorized HTTP/WS/command traffic.",
+        "evidence_source": "Revision R and existing FCT-004C/WB contracts; synthetic literals except separately authorized physical evidence.",
+        "test_level": "Static/artifact and impacted variant regressions",
+        "classification": "MANDATORY",
+        "remaining_external_dependency": "Execution/resource admission",
+        "result": "NOT_RUN",
+        "oracle_ids": [
+          "B10-VAL-10"
+        ],
+        "planned_case_ids": [
+          "P03",
+          "Z01",
+          "V01"
+        ],
+        "planned_test_sources": [
+          "app/src/test/java/com/weback/robot/domain/pilot/OwnerAccountSelectionAdmissionTest.kt",
+          "app/src/testCloudPilot/java/com/weback/robot/app/pilot/AuthenticatedInventorySelectionTest.kt",
+          "app/src/testCloudPilot/java/com/weback/robot/ui/pilot/AuthenticatedInventorySelectionUiTest.kt"
+        ],
+        "verification_check_ids": [
+          "spec-hygiene",
+          "harness-selftests",
+          "gradle-wrapper-validation",
+          "android-lint",
+          "android-unit-tests",
+          "android-build",
+          "apk-validation",
+          "pilot-android-lint",
+          "pilot-android-unit-tests",
+          "pilot-android-build",
+          "pilot-apk-validation",
+          "local-android-lint",
+          "local-android-unit-tests",
+          "local-android-build",
+          "local-apk-validation"
+        ],
+        "oracle_definition": "validation.md: Revision R independent oracle completion; literal lifetime/lifecycle and deterministic schedule tables"
+      },
+      {
+        "requirement_id": "B7-R10",
+        "title": "Candidate-specific evidence and pre-live acceptance",
+        "acceptance_criterion": "Exact commit/APK required; actual monotonic expiry retained; historical PASS gives no new gate credit.",
+        "existing_reusable_oracle": "TEST-PILOT-469 / B10-VAL-11/12",
+        "missing_verification_coverage": "Changed owner-account/selection behavior is NOT_RUN; independent Verification acceptance PENDING.",
+        "independent_expected_outcome": "Exact commit/APK required; actual monotonic expiry retained; historical PASS gives no new gate credit.",
+        "evidence_source": "Revision R and existing FCT-004C/WB contracts; synthetic literals except separately authorized physical evidence.",
+        "test_level": "Existing integration/review gates and authorized Android",
+        "classification": "MANDATORY",
+        "remaining_external_dependency": "G3, resource/operational/live authorization",
+        "result": "NOT_RUN",
+        "oracle_ids": [
+          "B10-VAL-11",
+          "B10-VAL-12"
+        ],
+        "planned_case_ids": [
+          "E01",
+          "D01",
+          "TEST-PILOT-460",
+          "TEST-PILOT-469"
+        ],
+        "planned_test_sources": [
+          "app/src/test/java/com/weback/robot/domain/pilot/OwnerAccountSelectionAdmissionTest.kt",
+          "app/src/testCloudPilot/java/com/weback/robot/app/pilot/AuthenticatedInventorySelectionTest.kt",
+          "app/src/androidTest/java/com/weback/robot/pilot/AuthenticatedInventorySelectionAcceptanceTest.kt"
+        ],
+        "verification_check_ids": [
+          "spec-hygiene",
+          "apk-validation",
+          "pilot-apk-validation",
+          "local-apk-validation"
+        ],
+        "oracle_definition": "validation.md: Revision R independent oracle completion; literal lifetime/lifecycle and deterministic schedule tables",
+        "separate_acceptance": "Owner-authorized Android acceptance, NOT_RUN in CI; historical android-smoke-test label is not an active registered check. No physical or live authorization granted."
+      }
+    ],
+    "confirmed_reference_correction": "Only the two Fct004CPilotAdmissionTest.kt source prefixes in AC-461.1/461.2 change from test to testCloudPilot. All historical status/PASS fields are retained unchanged.",
+    "independent_oracle_provenance": {
+      "source": "B10_DETAILED_DESIGN_VERIFICATION_PACKAGE.md",
+      "sha256": "0600592b9412b4f4528e8adf10e2d8b8d6cbc86812ea02aeabb725c53feae9f1",
+      "concrete_corrections": "Existing independent Verification reviewer /root/verify_fct004c_revision_r supplied literal edge outcomes and required mapping; expected values independent of production evaluation.",
+      "execution_result": "NOT_RUN"
+    }
+  }
 }

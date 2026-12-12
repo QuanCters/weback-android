@@ -40,3 +40,13 @@
 - Wire the minimal live pilot workflow in `MainActivity` / `PilotReadinessSheet` (isolated `pilot` build only) alongside preserved mock workflows in both APKs, verified by Activity-level Compose integration tests with injected synthetic adapters / `MockWebServer`.
 - Verify generation-fenced deadline expiry, Emergency Disconnect & Wipe, and return to `OFFLINE_DEFAULT`; document the remaining FCT-004B limitation (`NOT_RUN` physical-device monotonic expiry) and establish the mandatory FCT-004C offline physical-device monotonic deadline expiry pre-live checklist.
 - Map to: `REQ-PILOT-467` (`AC-467.1`, `AC-467.2`).
+
+## Physical Internal Alpha 01 — approved G1/G2 delta (revision R)
+
+Revision R: baseline 0c79320528fb5b3cc5496655573d7529a027b41e; B10 SHA-256 0600592b9412b4f4528e8adf10e2d8b8d6cbc86812ea02aeabb725c53feae9f1; final blocker-resolution message msg_0b2ae83c8e0440f6016b1256913ee487d284a2cb2ca0f3a882 in thread 01a23c57-dd2b-7693-91c2-e01b711b7f99.
+
+QuanCters explicitly approved product scope and technical design as Product Owner and designated Lead Maintainer in the decision titled FINAL OWNER AND LEAD MAINTAINER DECISION. This appendix records that decision only. G3 independent Verification acceptance is PENDING; implementation, execution admission, live authorization, merge and distribution are NOT_GRANTED. Historical results above retain their original scope.
+
+Implementation-ready status is NOT_GRANTED. After actual independent G3 acceptance, approved specification commit and scope-specific admission, the bounded vertical slice is: (1) owner-account record/gate model and additive admission negatives; (2) receipt/session/gate memory-only guards and separate effective selection; (3) dual-deadline lifecycle and truthful presentation; (4) targeted regression, independent review and candidate-bound acceptance. Reuse existing components; do not reopen approved direction without contradictory evidence.
+
+The exact source/resource boundary is in the revision-R design appendix. Shared-path allocation, single-writer coordination and the heavy Gradle slot remain with the recorded coordinator. No task here allocates resources or resumes T4. Existing mandatory checks apply at their gates; no automatic deferral or historical PASS inheritance.

@@ -51,6 +51,20 @@ data class PilotExternalApproval(
     val externalRecordRef: String
 )
 
+/**
+ * Purpose-bound evidence association required for normal owner-account local inventory selection.
+ * Its presence is metadata to validate, not proof of human authority or physical ownership.
+ */
+enum class PilotOwnerAccountSelectionPurpose {
+    AUTH_INVENTORY_LOCAL_SELECTION
+}
+
+data class PilotOwnerAccountSelectionScope(
+    val purpose: PilotOwnerAccountSelectionPurpose,
+    val identityEvidenceRef: String,
+    val identityEvidenceSha256: String
+)
+
 data class ExpectedCandidateIdentity(
     val candidateCommitSha: String,
     val applicationId: String,
@@ -149,7 +163,8 @@ data class PilotAuthorizationContext(
     val observationDeadlineElapsedMs: Long,
     val externalApproval: PilotExternalApproval?,
     val uiConsentCheckedOnly: Boolean = false,
-    val environment: PilotEnvironment = PilotEnvironment.LIVE_PILOT
+    val environment: PilotEnvironment = PilotEnvironment.LIVE_PILOT,
+    val ownerAccountSelectionScope: PilotOwnerAccountSelectionScope? = null
 ) {
     fun isStrictAuthAndInventoryOnly(): Boolean =
         PilotOperation.WS_TELEMETRY_OBSERVE !in permittedOperations &&
@@ -160,6 +175,18 @@ data class PilotAuthorizationContext(
         "PilotAuthorizationContext(authorizationId='$authorizationId', environment=$environment, readOnlyMode=$readOnlyMode, " +
             "physicalRobotCommandsPermitted=$physicalRobotCommandsPermitted, targetTag='${targetDevice.redactedTag}', " +
             "authOrigin='${endpointConfig.approvedAuthOrigin}')"
+}
+
+/**
+ * Result of one fresh authority-checked local-selection projection. Callers must request a new
+ * projection for each authoritative read; retaining this value does not retain selection authority.
+ */
+sealed interface PilotLocalSelectionProjection {
+    data object NotSelected : PilotLocalSelectionProjection
+
+    data class Selected(
+        val targetSummary: TargetInventorySummary
+    ) : PilotLocalSelectionProjection
 }
 
 sealed interface PilotAbortReason {

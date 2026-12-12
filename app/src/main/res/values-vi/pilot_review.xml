@@ -43,4 +43,18 @@
     <string name="pilot_review_unresolved_back">Không thể dùng nút Quay lại để ẩn phiên thí điểm thực đang hoạt động hoặc chưa xử lý xong; hãy dùng Ngắt kết nối khẩn cấp và xóa dữ liệu hoặc Đóng.</string>
     <string name="pilot_review_cleanup_failed">Dọn dẹp vùng lưu trữ của phiên thực thất bại; hãy hoàn tất việc dọn dẹp trước khi đóng.</string>
     <string name="pilot_review_unresolved_mock">Không thể chuyển sang chế độ thí điểm mock ngoại tuyến (dữ liệu giả lập) khi phiên thực hoặc việc dọn dẹp chưa được xử lý xong.</string>
+    <string name="pilot_local_selection_title">Chọn thiết bị đích trong ứng dụng</string>
+    <string name="pilot_local_selection_account">Tài khoản được cấp quyền từ bên ngoài</string>
+    <string name="pilot_local_selection_auth_current">Xác thực: hiện còn hiệu lực cho lựa chọn trong ứng dụng</string>
+    <string name="pilot_local_selection_auth_unconfirmed">Xác thực: chưa được xác nhận qua lựa chọn trong ứng dụng</string>
+    <string name="pilot_local_selection_authority_current">Quyền: hiện còn hiệu lực cho lựa chọn trong ứng dụng</string>
+    <string name="pilot_local_selection_authority_unconfirmed">Quyền: chưa được xác nhận qua lựa chọn trong ứng dụng</string>
+    <string name="pilot_local_selection_inventory_current">Danh mục thiết bị: thiết bị đích hiện được cấp quyền</string>
+    <string name="pilot_local_selection_inventory_unconfirmed">Danh mục thiết bị: chỉ là bản chụp; chưa xác nhận thiết bị đích hiện tại</string>
+    <string name="pilot_local_selection_selected">Lựa chọn trong ứng dụng: đã chọn</string>
+    <string name="pilot_local_selection_target">Thiết bị đích đã chọn trong ứng dụng: %1$s</string>
+    <string name="pilot_local_selection_not_selected">Lựa chọn trong ứng dụng: chưa chọn</string>
+    <string name="pilot_local_selection_connectivity">Kết nối vật lý: CHƯA ĐƯỢC XÁC LẬP (NOT_ESTABLISHED)</string>
+    <string name="pilot_local_selection_limits">Lựa chọn chỉ tồn tại trong tiến trình ứng dụng và được kiểm tra lại theo phiên, quyền và danh mục thiết bị hiện tại. Thao tác này không kết nối hay điều khiển rô-bốt.</string>
+    <string name="pilot_local_selection_action">Chọn thiết bị đích này trong ứng dụng</string>
 </resources>

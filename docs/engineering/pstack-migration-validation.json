@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "scope": "WORKFLOW_MIGRATION_AND_SCOPED_SIMULATED_UI_ONLY",
+  "status": "CONFIGURATION_MIGRATED_SCOPED_CANARY_PASS",
+  "source_candidate": "c7984d6eaff5d1eba9947f3b32c409f0eefebf2c",
+  "pstack_source_commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+  "upstream_skills": 60,
+  "spec_hygiene": {
+    "status": "PASS",
+    "markdown_files": 255
+  },
+  "harness_selftests": {
+    "status": "PASS",
+    "total": 213,
+    "passed": 213,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "static_migration_audit": {
+    "status": "PASS",
+    "checks": 30,
+    "scope": "STATIC_MIGRATION_AUDIT_ONLY"
+  },
+  "canary_runs": [
+    {
+      "run": "dashboard-canary-001",
+      "tested_commit": "9cd93e87e42528602bafda05a04d149c4ec7524f",
+      "tested_tree": "6c1e92f0f741fb9a24d0f0a3d4bb16a9f9873f9b",
+      "status": "FAIL",
+      "native_exit": 1,
+      "total_elapsed_seconds": 139.835406362,
+      "test_count": 5,
+      "passed": 0,
+      "failed": 5,
+      "cleanup": {
+        "process_group_gone": true,
+        "slot_released": true
+      },
+      "manifest_sha256": "78d25e55ad05f55c70b0508e6b39a01caf1d282c7fafe6659cc37502881f320b",
+      "completion_sha256": "045e3af95f1f20e053b58f9eb81da85165a46c7b859f377c8e52b071ff6e693a",
+      "artifact_count": 13
+    },
+    {
+      "run": "dashboard-canary-002-java-home-fix",
+      "tested_commit": "22184efd10f25bae8e0002f358fa86f7dbe08de6",
+      "tested_tree": "ef288763d4c98fae06f4f912721070033bc8e3e8",
+      "status": "PASS",
+      "native_exit": 0,
+      "total_elapsed_seconds": 131.481253495,
+      "test_count": 5,
+      "passed": 5,
+      "failed": 0,
+      "cleanup": {
+        "process_group_gone": true,
+        "slot_released": true
+      },
+      "manifest_sha256": "ced28acd51b90a00fafafe6ed24097a7486f4f48f81e66867f2b77dd65d1411f",
+      "completion_sha256": "9c0b774f296acc91030d28c023f4bca92f5c49030bfbfde36d6298acbfe47585",
+      "artifact_count": 15
+    }
+  ],
+  "canary_root_cause_and_fix": "First run failed before UI setup: Robolectric lock under read-only Java user.home. Second run uses run-local writable Java home/XDG data and read-only cached Robolectric jars; all five existing tests passed. No app/test changes.",
+  "feature_map": {
+    "dashboard_commands": "SCOPED_CANARY_PASS",
+    "simulator_settings": "NOT_RUN",
+    "sample_history": "NOT_RUN"
+  },
+  "independent_workflow_review": {
+    "status": "ACCEPT_SCOPED_MIGRATION",
+    "same_model": true,
+    "inherited_context": true,
+    "product_g5": false
+  },
+  "product_qualification": {
+    "g4": "NOT_RUN",
+    "g5": "NOT_RUN",
+    "resource_admission": "NOT_ADMITTED"
+  },
+  "limits": [
+    "Robolectric and synthetic transports; no packaged APK/emulator/physical-device proof",
+    "No full G4/G5, main merge, release or live/cloud acceptance",
+    "Two launch attempts total; first FAIL preserved; no reset of R8S historical accounting",
+    "Upstream skill automations and additional feature-map entries not executed",
+    "Future candidate qualification must bind its exact final SHA/tree"
+  ]
+}

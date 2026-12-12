@@ -81,3 +81,26 @@ The isolated `pilot` build exposes the smallest working live pilot workflow whil
 
 - **AC-467.1:** In the isolated `pilot` build (`com.weback.robot.pilot`), `MainActivity` and `PilotReadinessSheet` preserve the complete offline simulator and offline mock pilot workflows (in both `debug` and `pilot` APKs) while supporting the 11-step live pilot workflow (default `OFFLINE_DEFAULT` startup -> explicit live authorization review -> external approval context validation -> `FLAG_SECURE` credential entry -> single `LOGIN` -> sanitized auth result -> quarantine termination or pre-approved continuation -> single `USER_THING_LIST_GET` -> exact target robot and capability result -> Emergency Disconnect & Wipe -> return to `OFFLINE_DEFAULT`), verified by Activity-level Compose integration tests with injected synthetic adapters / `MockWebServer`.
 - **AC-467.2:** `AuthMonotonicClock` deadline expiry and Emergency Disconnect execute immediate network revocation, generation-fenced cleanup (preventing late results from restoring revoked authorization), explicit storage failure reporting, conservative restart reauthentication, and reset to `OFFLINE_DEFAULT` without claiming remote bearer token revocation. Records the remaining FCT-004B limitation (deterministic JVM expiry verification passed; physical-device monotonic deadline expiry was `NOT_RUN`) and adds actual offline physical-device monotonic deadline expiry (`SystemClock.elapsedRealtime()`, never substituted by cold restart) to the mandatory FCT-004C pre-live acceptance checklist.
+
+## Physical Internal Alpha 01 — approved G1/G2 delta (revision R)
+
+Revision R: baseline 0c79320528fb5b3cc5496655573d7529a027b41e; B10 SHA-256 0600592b9412b4f4528e8adf10e2d8b8d6cbc86812ea02aeabb725c53feae9f1; final blocker-resolution message msg_0b2ae83c8e0440f6016b1256913ee487d284a2cb2ca0f3a882 in thread 01a23c57-dd2b-7693-91c2-e01b711b7f99.
+
+QuanCters explicitly approved product scope and technical design as Product Owner and designated Lead Maintainer in the decision titled FINAL OWNER AND LEAD MAINTAINER DECISION. This appendix records that decision only. G3 independent Verification acceptance is PENDING; implementation, execution admission, live authorization, merge and distribution are NOT_GRANTED. Historical results above retain their original scope.
+
+This feature-specific delta applies only to Real Authentication and Local Authenticated R8S Device Selection on the normal owner account. It does not widen FCT-004A/B or generic telemetry authorization. Reuse WB-006, WB-007, WB-008 and unchanged AC-462 through AC-465.
+
+| Requirement | Acceptance criterion |
+|---|---|
+| B7-R01 | Reject a normal owner account unless the exact countersigned owner-account-selection scope, candidate/APK, account, target and strict budgets are valid. Account type, metadata, digest and authentication success alone do not establish human authority. |
+| B7-R02 | Preserve established wire encoding, endpoint provenance, TLS and quarantine termination. No speculative encoding, retries, refresh, CAPTCHA bypass or origin approval by UI. |
+| B7-R03 | An independently accepted evidence association must connect exact physical unit, R8S model, owner account and inventory identifier before real selection activation. LaserSlam, nickname, IP/MAC, isAdmin and fixtures are insufficient. No discovery exception is granted. |
+| B7-R04 | Require one current, unique, authorized inventory entry. Missing, duplicate, unsupported, mismatched or superseded receipts cannot create effective selection. |
+| B7-R05 | An explicit selection action creates controller-owned process-local intent only; effective selection requires current authorities and receipt. Do not call generic repository selection, WebSocket observation or command paths. Repeated selection performs no network operation. |
+| B7-R06 | Logout, token expiry, authorization expiry, revocation, account/target replacement and obsolete completion make selection ineffective. Old callbacks and jobs cannot overwrite replacement state. No live trust restores after restart. |
+| B7-R07 | Authentication, authorization, inventory, effective local selection and physical connectivity are distinct presentation dimensions. Historical inventory is never active selection; connectivity is NOT_ESTABLISHED throughout this increment. |
+| B7-R08 | Preserve credential protection and existing token cleanup. No added password, selection-trust or raw identity-evidence persistence; storage failures remain visible after logical revocation. |
+| B7-R09 | Preserve variant isolation and zero unauthorized requests, WebSocket connections, refresh/reconnects and robot commands. |
+| B7-R10 | Gate evidence is candidate-specific. Preserve independent acceptance and required checks, including TEST-PILOT-469 and actual Android monotonic expiry before live activity. Historical PASS labels grant no new credit. |
+
+Excluded: telemetry observation, movement, robot Stop, cleaning, docking, provisioning, device ownership/configuration mutations, automatic trust restoration and unsupported protocol assumptions. Scope/design approval does not satisfy physical identity, endpoint or native-runtime prerequisites.

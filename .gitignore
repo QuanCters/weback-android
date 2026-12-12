@@ -41,3 +41,8 @@ google-services.json
 WeBack.apk
 WEBack_*.zip
 __pycache__/
+
+# Private agent runtime artifacts; previously tracked evidence is unaffected.
+sessions/
+.gradle-slot
+.kotlin/

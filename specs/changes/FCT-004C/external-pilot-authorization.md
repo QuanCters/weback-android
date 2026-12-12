@@ -105,3 +105,13 @@
 2. Under no circumstances may real credentials, passwords, or real account identifiers be committed to Git, embedded in source code, or substituted with mock authorizations.
 3. In-app execution requires active human entry of credentials into the `FLAG_SECURE`-protected **Real-Server Authentication** UI; a UI checkbox alone never grants authorization.
 4. Any unapproved dynamic origin returned on login terminates the run after retaining only the sanitized endpoint observation with zero subsequent network requests; any later login requires a fresh external approval record.
+
+## Physical Internal Alpha 01 — approved G1/G2 delta (revision R)
+
+Revision R: baseline 0c79320528fb5b3cc5496655573d7529a027b41e; B10 SHA-256 0600592b9412b4f4528e8adf10e2d8b8d6cbc86812ea02aeabb725c53feae9f1; final blocker-resolution message msg_0b2ae83c8e0440f6016b1256913ee487d284a2cb2ca0f3a882 in thread 01a23c57-dd2b-7693-91c2-e01b711b7f99.
+
+QuanCters explicitly approved product scope and technical design as Product Owner and designated Lead Maintainer in the decision titled FINAL OWNER AND LEAD MAINTAINER DECISION. This appendix records that decision only. G3 independent Verification acceptance is PENDING; implementation, execution admission, live authorization, merge and distribution are NOT_GRANTED. Historical results above retain their original scope.
+
+The earlier isolated-account template remains unchanged and cannot authorize a normal account. For the individually approved owner-account design only, the proposed owner_account_selection_scope has fixed purpose AUTH_INVENTORY_LOCAL_SELECTION, a private identity_evidence_ref and identity_evidence_sha256. Account scope remains PERSONAL_OR_PRODUCTION. Loader and gate validate it independently against all existing bindings and strict zero-WS budgets. Absent/contradictory/incomplete scope rejects. No real account, target identifier or private evidence is included here.
+
+Metadata is a representation; provenance identifies its legitimate source; SHA-256 binds bytes; genuine human approval establishes authority through the existing external decision process. None is interchangeable. The app cannot infer signatures or ownership from a digest. This appendix and its G2 approval are not a live approval record. Do not provision or activate until separate candidate-specific PO/Lead live authorization, identity/endpoint evidence, TEST-PILOT-469 and execution admission all exist.

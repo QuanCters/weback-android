@@ -119,11 +119,20 @@ class OkHttpWebSocketTransport(
     override fun currentGeneration(): Long = synchronized(commitLock) { activeGeneration }
 
     override fun selectDevice(item: DeviceInventoryItem?, epoch: Long) {
-        synchronized(commitLock) {
+        val socketToCancel = synchronized(commitLock) {
             if (isClosed) return
             if (activeEpoch != 0L && epoch < activeEpoch) return
+            var retiredSocket: WebSocket? = null
             if (activeEpoch == 0L || epoch > activeEpoch) {
                 activeEpoch = epoch
+                // Selection cannot transfer the previous session's connection into this epoch.
+                advanceGenerationLocked()
+                cancelJobsLocked()
+                activeSession = null
+                retiredSocket = activeSocket
+                activeSocket = null
+                connectionSelectionGeneration = null
+                _connectionState.value = ConnectionState.Disconnected()
             }
             _pilotObservation.value = null
             selectionGeneration++
@@ -132,7 +141,9 @@ class OkHttpWebSocketTransport(
                 connectionSelectionGeneration = selectionGeneration
             }
             _robotState.value = item?.initialState ?: RobotState()
+            retiredSocket
         }
+        socketToCancel?.cancel()
     }
 
     override fun connect(session: SessionCredentials, epoch: Long) {

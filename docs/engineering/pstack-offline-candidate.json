@@ -1,0 +1,2349 @@
+{
+  "schema_version": 1,
+  "document_kind": "OFFLINE_DEVELOPMENT_CANDIDATE_HANDOFF",
+  "snapshot_status": "G4_G5_PASS_FOR_EXACT_SOURCE_CANDIDATE",
+  "snapshot_observed_utc": "2026-12-12T13:46:26.097017+00:00",
+  "scope": "Existing frozen WB-001..WB-035 approved offline/simulator development only.",
+  "candidate": {
+    "branch": "chore/pstack-migration-c7984d6e",
+    "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+    "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+    "comparison_base": "e05e0d8cb11b6462a22b0f332ae779d98926416c",
+    "comparison_base_freshness": "Recorded comparison only; no remote freshness claim.",
+    "source_clean_before_and_after_g4_001": true,
+    "documentation_branch": "chore/pstack-offline-closeout-c1872ca",
+    "documentation_head_qualification": "NOT_CLAIMED",
+    "identity_rule": "These records bind only the named source commit/tree and exact retained APK subjects. A later documentation commit has a different tree and receives no automatic G4/G5 credit.",
+    "source_clean_before_and_after_g4_002": true
+  },
+  "claims": {
+    "development_candidate": true,
+    "qualified_offline_candidate": true,
+    "full_parity": false,
+    "all_features_done": false,
+    "release_eligible": false,
+    "merge_authorized": false,
+    "live_device_cloud_or_adb_authorized": false,
+    "scenario_6_automation_enabled": false
+  },
+  "matrix_summary": {
+    "feature_count": 35,
+    "requirement_count": 123,
+    "historical_basic_test_pass_count": 32,
+    "historical_basic_assurance_pass_count": 32,
+    "historical_blocked": [
+      "WB-023"
+    ],
+    "historical_research_complete": [
+      "WB-034"
+    ],
+    "historical_implementing": [
+      "WB-035"
+    ],
+    "interpretation": "The exact source candidate passed its 15 required checks. Historical statuses retain their earlier subjects. Current G4 evidence covers existing offline regression scope and does not establish all 123 requirements, live behavior, hardware support or final assurance.",
+    "required_checks_passed": 15,
+    "feature_rows_recorded": 35,
+    "whole_requirement_acceptance_inferred_from_lane": false
+  },
+  "qualification": {
+    "g4": "PASS",
+    "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+    "required_checks": [
+      {
+        "id": "spec-hygiene",
+        "timeout_seconds": 30,
+        "required": true
+      },
+      {
+        "id": "harness-selftests",
+        "timeout_seconds": 60,
+        "required": true
+      },
+      {
+        "id": "gradle-wrapper-validation",
+        "timeout_seconds": 30,
+        "required": true
+      },
+      {
+        "id": "android-lint",
+        "timeout_seconds": 300,
+        "required": true
+      },
+      {
+        "id": "android-unit-tests",
+        "timeout_seconds": 360,
+        "required": true
+      },
+      {
+        "id": "android-build",
+        "timeout_seconds": 300,
+        "required": true
+      },
+      {
+        "id": "apk-validation",
+        "timeout_seconds": 60,
+        "required": true
+      },
+      {
+        "id": "pilot-android-lint",
+        "timeout_seconds": 300,
+        "required": true
+      },
+      {
+        "id": "pilot-android-unit-tests",
+        "timeout_seconds": 360,
+        "required": true
+      },
+      {
+        "id": "pilot-android-build",
+        "timeout_seconds": 300,
+        "required": true
+      },
+      {
+        "id": "pilot-apk-validation",
+        "timeout_seconds": 60,
+        "required": true
+      },
+      {
+        "id": "local-android-lint",
+        "timeout_seconds": 300,
+        "required": true
+      },
+      {
+        "id": "local-android-unit-tests",
+        "timeout_seconds": 360,
+        "required": true
+      },
+      {
+        "id": "local-android-build",
+        "timeout_seconds": 300,
+        "required": true
+      },
+      {
+        "id": "local-apk-validation",
+        "timeout_seconds": 60,
+        "required": true
+      }
+    ],
+    "attempts": [
+      {
+        "attempt": "g4-001",
+        "status": "FAIL",
+        "sealed": true,
+        "native_exit": 1,
+        "required_check_counts": {
+          "PASS": 14,
+          "FAIL": 1
+        },
+        "debug_unit_tests": {
+          "status": "FAIL",
+          "total": 1052,
+          "passed": 947,
+          "failures": 105,
+          "errors": 0,
+          "skipped": 0
+        },
+        "environment_diagnosis": "WE_BACK_DETERMINISTIC_EVIDENCE_DIR was absent. Ninety-two positive cases failed at evidence persistence; thirteen negative controls retained their expected rejection plus a suppressed configuration error. This diagnosis does not convert the failed run to PASS.",
+        "cleanup": {
+          "remaining_process_group_members": [],
+          "process_group_gone": true,
+          "slot_released": true
+        },
+        "elapsed_seconds": 1219.670831012,
+        "report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-001/native/pstack-g4-001/report.json",
+        "manifest": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-001/manifest.json",
+        "result": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-001/result.json"
+      },
+      {
+        "attempt": "g4-002",
+        "status": "PASS",
+        "sealed": true,
+        "native_exit": 0,
+        "started_utc": "2026-12-12T11:40:52.193394+00:00",
+        "finished_utc": "2026-12-12T11:54:25.650607+00:00",
+        "sealed_utc": "2026-12-12T11:54:26.793772+00:00",
+        "elapsed_seconds": 814.793977778,
+        "required_check_counts": {
+          "PASS": 15
+        },
+        "checks": [
+          {
+            "id": "spec-hygiene",
+            "status": "PASS",
+            "exit_code": 0,
+            "duration_seconds": 0.3847,
+            "log_file": "spec-hygiene.log",
+            "log_sha256": "95bf12ff29d2467b587a23b8bdaaa5eb9a6e7a83bd103934893fe629ae485e17"
+          },
+          {
+            "id": "harness-selftests",
+            "status": "PASS",
+            "exit_code": 0,
+            "duration_seconds": 22.65,
+            "log_file": "harness-selftests.log",
+            "log_sha256": "e95a08ad01aa3d8c2c11ee1f687710615c3b75effed3bcaed6e13a3049ccf763",
+            "test_summary": {
+              "total": 213,
+              "passed": 213,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0,
+              "expected_failures": 0,
+              "unexpected_successes": 0
+            }
+          },
+          {
+            "id": "gradle-wrapper-validation",
+            "status": "PASS",
+            "exit_code": 0,
+            "duration_seconds": 0.0786,
+            "log_file": "gradle-wrapper-validation.log",
+            "log_sha256": "df2153fd9f69ee2b7c30f218251ca8b588fcf52067419d645ddd81cffddd6b08"
+          },
+          {
+            "id": "android-lint",
+            "status": "PASS",
+            "exit_code": 0,
+            "duration_seconds": 26.2711,
+            "log_file": "android-lint.log",
+            "log_sha256": "50ced5a1c7c0c10ed246f950f6329a62c114ee6d94896af9e43eef595c712fdc"
+          },
+          {
+            "id": "android-unit-tests",
+            "status": "PASS",
+            "exit_code": 0,
+            "duration_seconds": 277.897,
+            "log_file": "android-unit-tests.log",
+            "log_sha256": "db2185a9c524e2ac6bcababc7dc3a16558f13eb318aa355ec732b72fe45ee401",
+            "test_summary": {
+              "total": 1052,
+              "passed": 1052,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0,
+              "expected_failures": 0,
+              "unexpected_successes": 0
+            }
+          },
+          {
+            "id": "android-build",
+            "status": "PASS",
+            "exit_code": 0,
+            "duration_seconds": 24.7933,
+            "log_file": "android-build.log",
+            "log_sha256": "42a57d874a3751d2bafc3f37915b48ddfee419f7ecdd0de24c798723052c05c5"
+          },
+          {
+            "id": "apk-validation",
+            "status": "PASS",
+            "exit_code": 0,
+            "duration_seconds": 5.6523,
+            "log_file": "apk-validation.log",
+            "log_sha256": "ab26aba3922877368b6b6610a330d128cfb69fdc5f958f0a46f993f9818345f7"
+          },
+          {
+            "id": "pilot-android-lint",
+            "status": "PASS",
+            "exit_code": 0,
+            "duration_seconds": 23.4291,
+            "log_file": "pilot-android-lint.log",
+            "log_sha256": "a510d5131c5b7d3c28005c7d42f4228cbf4c4aac9452fb75cd0e382e54b2dcb7"
+          },
+          {
+            "id": "pilot-android-unit-tests",
+            "status": "PASS",
+            "exit_code": 0,
+            "duration_seconds": 215.1976,
+            "log_file": "pilot-android-unit-tests.log",
+            "log_sha256": "36e1123f10159cbdad34d383ae0673c39614daa906dd35aafa58c7d648c006fb",
+            "test_summary": {
+              "total": 762,
+              "passed": 762,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0,
+              "expected_failures": 0,
+              "unexpected_successes": 0
+            }
+          },
+          {
+            "id": "pilot-android-build",
+            "status": "PASS",
+            "exit_code": 0,
+            "duration_seconds": 19.7488,
+            "log_file": "pilot-android-build.log",
+            "log_sha256": "0d13e58fa9424dfcf9f91453716bbfd0201841ad9c6c1dca33427ea68a79923e"
+          },
+          {
+            "id": "pilot-apk-validation",
+            "status": "PASS",
+            "exit_code": 0,
+            "duration_seconds": 5.1691,
+            "log_file": "pilot-apk-validation.log",
+            "log_sha256": "0fa6b4cd042fe8e83745e8316d123b451a6a672027cc6442a4ab8bc24beec4ba"
+          },
+          {
+            "id": "local-android-lint",
+            "status": "PASS",
+            "exit_code": 0,
+            "duration_seconds": 20.5436,
+            "log_file": "local-android-lint.log",
+            "log_sha256": "a2b69cfcdcf9d5c0273f6b4969272b706ae942dfbfb6876ae177b851da822a14"
+          },
+          {
+            "id": "local-android-unit-tests",
+            "status": "PASS",
+            "exit_code": 0,
+            "duration_seconds": 147.1252,
+            "log_file": "local-android-unit-tests.log",
+            "log_sha256": "caeb981c984bde3973f814d71d1e28c329dcc6df2e8dfd0d474095aae5e43988",
+            "test_summary": {
+              "total": 537,
+              "passed": 537,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0,
+              "expected_failures": 0,
+              "unexpected_successes": 0
+            }
+          },
+          {
+            "id": "local-android-build",
+            "status": "PASS",
+            "exit_code": 0,
+            "duration_seconds": 18.8685,
+            "log_file": "local-android-build.log",
+            "log_sha256": "a07b676e323fcbda99f3e4011ff44411418ab46dd9ce55ef63946ed750649a3d"
+          },
+          {
+            "id": "local-apk-validation",
+            "status": "PASS",
+            "exit_code": 0,
+            "duration_seconds": 5.4311,
+            "log_file": "local-apk-validation.log",
+            "log_sha256": "16d2c3b475431a508cd3be5db1611b2c49224c5414a61224399464564efeff87"
+          }
+        ],
+        "variants": {
+          "Debug": {
+            "total": 1052,
+            "xml_files": 221
+          },
+          "Pilot": {
+            "total": 762,
+            "xml_files": 168
+          },
+          "Local": {
+            "total": 537,
+            "xml_files": 115
+          }
+        },
+        "manifest_entries": 2384,
+        "cleanup": {
+          "remaining_process_group_members": [],
+          "process_group_gone": true,
+          "slot_released": true
+        },
+        "source_clean_before_and_after": true,
+        "environment_repair": "Fresh attempt-local writable WE_BACK_DETERMINISTIC_EVIDENCE_DIR with the binding already used by existing CI. Source, test, policy, required argv and timeout bytes unchanged. Preparation and earlier running observations are superseded by this terminal receipt; G4-001 FAIL is retained.",
+        "report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "native_report_sha256": "3262be6f7f084602ebb9b06dbdb7a6a36bf53120eb5b8243248e869b8fb63393",
+        "manifest": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/manifest.json",
+        "result": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/result.json",
+        "audit": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002-audit.json",
+        "native_evidence_audit": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002-native-audit.json"
+      }
+    ],
+    "apk_subjects_status": "PASS_EXACT_SUBJECTS_AUDITED",
+    "apk_subjects": [
+      {
+        "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/apk/debug/app-debug.apk",
+        "sha256": "b7867bee5e7bd8e5fbe60f681e0fd58ffb692b917f31030c5c2a0886848b0dcf",
+        "bytes": 27360047,
+        "candidate_commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "candidate_tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42"
+      },
+      {
+        "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/apk/local/app-local.apk",
+        "sha256": "21e2dbc80751df0f9667412d16077307bf544be5b27eeb1ee35a9d9c91f4c752",
+        "bytes": 25612553,
+        "candidate_commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "candidate_tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42"
+      },
+      {
+        "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/apk/pilot/app-pilot.apk",
+        "sha256": "1e7027f92062fc8b5af4689d90e7e7a57893d3ae2bb692e7a9795675d3fa04a6",
+        "bytes": 26693952,
+        "candidate_commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "candidate_tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42"
+      }
+    ],
+    "merge_blocker": "Human G6 merge authorization remains required. Later documentation HEAD is a separate subject requiring its own candidate evidence and delta review.",
+    "successful_attempt": "g4-002",
+    "policy_sha256": "47afc3fff1602ef172bb84ca8791d2b1353e51b6a4c22505d53380ca641967da",
+    "policy_modified_from_base": false,
+    "ui_receipt_audit": {
+      "status": "PASS",
+      "observed_utc": "2026-12-12T11:55:30.778937+00:00",
+      "expected_counts": {
+        "total": 105,
+        "layout": 18,
+        "interleaving": 72,
+        "controls": 15,
+        "positive": 92,
+        "negative_controls": 13
+      },
+      "actual_counts": {
+        "receipts": 105,
+        "identities": 105,
+        "receipt_audit_pass": 105,
+        "xml_cases": 105
+      },
+      "sha256": "a52984178bd1770bf89d48df709dddf38cf538439fccfe1ce59f0c390425d333",
+      "audit": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/ui-receipts/audit-final.json",
+      "limits": [
+        "Receipt audit is offline JVM/Compose/Robolectric scope; no device/live acceptance.",
+        "No screenshots are emitted by this fixture; receipt numeric geometry is audited without screenshot claims.",
+        "Receipt JSON has no commit/timestamp; provenance uses fresh attempt-local command, file modification times, exact candidate source, archived XML and sealed manifest.",
+        "Root proxy numbers are labels; actual Activity/controller references and transaction atomicity are fixture assertions, not independently reconstructable references in JSON.",
+        "The auditor reads candidate tests/contracts and evidence, never calls production code to calculate expected results.",
+        "The overall G4 gate still requires the separate complete 15-check/native evidence audit and independent candidate review."
+      ],
+      "independent_auditor_review": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/ui-receipts/independent-auditor-review.md",
+      "review_disclosure": "Same session model with prior fixture exposure; receipt/schema/identity scope only."
+    },
+    "supplemental_release_unit_suite": {
+      "status": "PASS",
+      "scope": "SUPPLEMENTAL_EXISTING_WB023_RELEASE_REQUIREMENT_NOT_G4",
+      "candidate_commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+      "candidate_tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+      "native_exit": 0,
+      "test_summary": {
+        "total": 481,
+        "passed": 481,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      },
+      "native_duration_seconds": 179.26007590900008,
+      "sealed_elapsed_seconds": 181.120896887,
+      "sealed_utc": "2026-12-12T13:37:14.557236+00:00",
+      "source_clean_before_and_after": true,
+      "cleanup": {
+        "remaining_process_group_members": [],
+        "process_group_gone": true,
+        "slot_released": true
+      },
+      "xml_files": 93,
+      "manifest_entries": 2447,
+      "report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/release-001/native/release-result.json",
+      "audit": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/release-001-audit.json",
+      "manifest": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/release-001/manifest.json",
+      "report_sha256": "8be2588bc9770a5a75c38a572f642d5f68320b6c87300b2b5ea81a3de9b48ea1",
+      "release_apk_built": false,
+      "release_eligibility": false,
+      "limitation": "existing supplemental Release JVM suite; no Release APK or hardware proof"
+    },
+    "hosted_ci": {
+      "status": "PASS",
+      "workflow_run_id": 48970090729,
+      "artifact_id": 16615617215,
+      "run_id": "ci-48970090729-1",
+      "tested_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+      "base_sha": "e05e0d8cb11b6462a22b0f332ae779d98926416c",
+      "policy_sha256": "47afc3fff1602ef172bb84ca8791d2b1353e51b6a4c22505d53380ca641967da",
+      "required_check_counts": {
+        "PASS": 15
+      },
+      "report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/ci-48970090729/ci-48970090729-1/report.json",
+      "report_sha256": "e1b48f6f8b982865aaffb963bc42c215972e9cc423f744675ba583001f682b36",
+      "evidence_audit": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/ci-48970090729-audit.json",
+      "audit_exit_code": 0,
+      "scope": "Downloaded hosted candidate artifact; separate from local APK subjects and human merge authorization."
+    }
+  },
+  "independent_review": {
+    "source_review_status": "ACCEPTED_SOURCE_AND_EVIDENCE",
+    "reviewed_base": "e05e0d8cb11b6462a22b0f332ae779d98926416c",
+    "reviewed_commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+    "reviewed_tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+    "changed_path_count": 715,
+    "actionable_p0_p1_reported": 0,
+    "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+    "same_model": true,
+    "inherited_conversation": false,
+    "candidate_authored_or_previously_reviewed": false,
+    "source_review_is_not_g5": false,
+    "evidence": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-source-review.json",
+    "limitation": "Same model; no vendor diversity. Initial fork had no inherited conversation or prior candidate exposure. Evidence continuation retained its completed source-review context.",
+    "native_evidence_audit": {
+      "status": "PASS",
+      "audit_end_utc": "2026-12-12T13:38:13.939794+00:00",
+      "evidence": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/independent-native-evidence-audit.json",
+      "scope": "Exact local source, G4 and supplemental Release native artifacts, APK subjects and mapped ledger identities. Final whole-candidate disposition remains separate."
+    },
+    "final_disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+    "final_receipt": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+    "final_receipt_sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c"
+  },
+  "ledger_reconciliation": {
+    "status": "SUPPORTED_CURRENT_PROOFS_RECONCILED_PRIOR_RECORDS_PRESERVED",
+    "plan": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/ledger/ledger-plan.json",
+    "rules": [
+      "Retain historical FAIL, TIMEOUT, HOLD, NOT_RUN, old source subjects and original artifacts.",
+      "Only exact fresh native case identities and accepted independent evidence review can advance a mapped current result.",
+      "WB-023 app-local storage is a narrower subset; WB-023-REQ-02 and whole-feature BLOCKED remain.",
+      "Host tests use a test AEAD provider; they do not prove AndroidKeyStore hardware or OS process-death persistence.",
+      "Required G4 covers Debug, Pilot and Local. A fresh Release result is separate and cannot be inferred.",
+      "Source presence and a prepared reconciliation plan are not executed regression results."
+    ],
+    "historical_ledger_values_preserved": true,
+    "native_identity_audit": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/independent-native-evidence-audit.json",
+    "ledger_path": "specs/product/progress.json",
+    "formal_whole_feature_acceptance": false,
+    "reconciliation_receipt": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/ledger/reconciliation-final-receipt.json",
+    "reconciled_progress_sha256": "7783e982923964e0ced5f9a1b916f80d72338db8dae4e901e133968c93988395",
+    "active_green_text_receipt": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/ledger/active-green-reconciliation.json"
+  },
+  "historical_accounting": {
+    "old_300_minute_allocation": "NOT_ADMITTED",
+    "old_allocation_clock_started": false,
+    "R8S-030": {
+      "resource": "FAIL",
+      "gradle_invocations": 0
+    },
+    "R8S-031": {
+      "technical": "PASS",
+      "resource": "UNVERIFIED/NONPASS"
+    },
+    "prior_migration_canary": "Scoped historical proof only; no current G4/G5 credit.",
+    "legacy_owner_routing": "Superseded as routing; original evidence and outcomes preserved."
+  },
+  "boundaries": {
+    "receive_only_hoslam_preserved": true,
+    "synthetic_and_loopback_only": true,
+    "variant_isolation_and_truthful_simulator_labels_required": true,
+    "credentials_raw_captures_private_histories_in_git": false,
+    "separate_authority_required": [
+      "Main merge and current base/required CI decision.",
+      "Release/UAT/pilot and applicable final security/privacy/risk review.",
+      "Device, cloud, ADB, physical robot control and live networking.",
+      "Policy, harness, CI, dependency or scope exceptions."
+    ],
+    "existing_unknown_and_unsupported_behavior_not_enabled": true
+  },
+  "deferred_assurance": [
+    {
+      "id": "DA-01",
+      "status": "INCONCLUSIVE",
+      "obligation": "AC-510.2 full bidirectional Android wire, zero outbound bytes and no unexpected destinations",
+      "retained_evidence_and_limit": "INCONCLUSIVE; code/unit receive-only + R2 functional; conntrack incomplete",
+      "closure_trigger": "Suitable authorized full capture or formally approved equivalent methodology; WB-035/Lead",
+      "restriction": "No formal L05 PASS or full-wire claim",
+      "register_snapshot_commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc"
+    },
+    {
+      "id": "DA-02",
+      "status": "INCONCLUSIVE",
+      "obligation": "Two distinct valid Android raster SHA-256 values for live-update claim",
+      "retained_evidence_and_limit": "INCONCLUSIVE; UI frame/dimension changes only",
+      "closure_trigger": "Full valid captured or approved independently attributed raster evidence; WB-035",
+      "restriction": "No formal live-update hash claim",
+      "register_snapshot_commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc"
+    },
+    {
+      "id": "DA-03",
+      "status": "INCONCLUSIVE",
+      "obligation": "AC-508.1 hardware close observation",
+      "retained_evidence_and_limit": "INCONCLUSIVE hardware timing; existing TEST-LOCAL-519 automated socket-close oracle",
+      "closure_trigger": "Risk-based final physical timing if required, distinguish FIN/RST vs app close",
+      "restriction": "No wire timing as app-close proof",
+      "register_snapshot_commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc"
+    },
+    {
+      "id": "DA-04",
+      "status": "UNRESOLVED",
+      "obligation": "R1 and intermittent 3\u20135s owner disconnect cause",
+      "retained_evidence_and_limit": "UNRESOLVED; D2 not reproduced, 64 cycles successful",
+      "closure_trigger": "Preserve terminal state on recurrence; WB-002/004",
+      "restriction": "No reliability SLA or fixed claim",
+      "register_snapshot_commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc"
+    },
+    {
+      "id": "DA-05",
+      "status": "NOT_RUN",
+      "obligation": "U10 / HIL-06 WAN independence",
+      "retained_evidence_and_limit": "NOT_RUN",
+      "closure_trigger": "Separate reversible device-scoped authorization preserving LAN; WB-032",
+      "restriction": "No fully offline robot claim",
+      "register_snapshot_commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc"
+    },
+    {
+      "id": "DA-06",
+      "status": "SYNTHETIC_REPLAY_SCOPE_VERIFIED_HISTORICALLY",
+      "obligation": "R3 replay clock",
+      "retained_evidence_and_limit": "Verified for synthetic replay. The WB-003 RED suite recorded 20 failures. The corrected implementation passed the clock matrix and all 18 mutation controls. Local integration `defdb66` retained the repair, with regression cases verified again at `bde1fbf`. [Defect record and evidence](progress.json)",
+      "closure_trigger": "WB-003 RED/GREEN and scoped approval",
+      "restriction": "No claim fixed until tested",
+      "register_snapshot_commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc"
+    },
+    {
+      "id": "DA-07",
+      "status": "OPEN_AS_APPLICABLE",
+      "obligation": "U01..U11 remaining feature protocol/identity semantics",
+      "retained_evidence_and_limit": "OPEN as applicable",
+      "closure_trigger": "Each feature protocol evidence/approval before real activation",
+      "restriction": "No guessed commands or semantics",
+      "register_snapshot_commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc"
+    },
+    {
+      "id": "DA-08",
+      "status": "DEFERRED",
+      "obligation": "Comprehensive mutation, adversarial review, benchmark and broad HIL",
+      "retained_evidence_and_limit": "DEFERRED proposed; existing gates stay intact",
+      "closure_trigger": "WB-035 final assurance and release risk review",
+      "restriction": "No production release on basic tests alone",
+      "register_snapshot_commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc"
+    },
+    {
+      "id": "DA-09",
+      "status": "PENDING",
+      "obligation": "Candidate identity and full integration regression",
+      "retained_evidence_and_limit": "PENDING for future APK",
+      "closure_trigger": "Run existing required checks on actual integration commit/APK",
+      "restriction": "Old APK evidence cannot be inherited automatically",
+      "register_snapshot_commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+      "current_candidate_evidence": "Exact c1872cabe G4-002 PASS with audited native report, fresh XML and Debug/Pilot/Local APK subjects; supplemental Release JVM PASS.",
+      "closure_status": "PENDING_FINAL_CANDIDATE_SCOPE_RECONCILIATION"
+    },
+    {
+      "id": "DA-10",
+      "status": "OPEN",
+      "obligation": "Repo evidence publishing and privacy exposure",
+      "retained_evidence_and_limit": "OPEN; user prioritizes development",
+      "closure_trigger": "Limit new publication to sanitized artifacts; owner/Lead audit and remediate separately",
+      "restriction": "No new raw captures, secrets or household maps in Git",
+      "register_snapshot_commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc"
+    }
+  ],
+  "features": [
+    {
+      "id": "WB-001",
+      "title": "Device capabilities and feature inventory",
+      "risk": "T2",
+      "requirement_ids": [
+        "WB-001-REQ-01",
+        "WB-001-REQ-02",
+        "WB-001-REQ-03",
+        "WB-001-REQ-04"
+      ],
+      "catalog_baseline": "PARTIAL_EXISTING",
+      "activation_gate": "LOCAL_ONLY",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "4a756bffc605c85946918b8b3aa8fd772e79e029",
+        "integration": "PR_26_CANDIDATE_PASS_AWAITING_OWNER_MERGE",
+        "activation": "NOT_APPLICABLE",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Capability inventory and explicit missing/unknown/excluded model handling.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U01"
+        ],
+        "hardware_or_live_pending": [],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-002",
+      "title": "LAN map session and connection UX",
+      "risk": "T3",
+      "requirement_ids": [
+        "WB-002-REQ-01",
+        "WB-002-REQ-02",
+        "WB-002-REQ-03",
+        "WB-002-REQ-04"
+      ],
+      "catalog_baseline": "IMPLEMENTED_FUNCTIONAL",
+      "activation_gate": "LOCAL_READ_ONLY_EXISTING",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "0bb8d444d91f6022180aa5a548b02b2801de67b1",
+        "integration": "LOCAL_REVIEWED_AT_268bb2d9_STACKED_PR_27",
+        "activation": "EXISTING_READ_ONLY",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Receive-only LAN session implementation and synthetic timeout/EOF/reconnect/raster fixtures; this run opens no live session.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U02"
+        ],
+        "hardware_or_live_pending": [
+          "Authorized physical receive-only session and close timing; no new live operation authorized."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-003",
+      "title": "Synthetic replay clock semantics",
+      "risk": "T2",
+      "requirement_ids": [
+        "WB-003-REQ-01",
+        "WB-003-REQ-02",
+        "WB-003-REQ-03",
+        "WB-003-REQ-04"
+      ],
+      "catalog_baseline": "KNOWN_DEFECT",
+      "activation_gate": "LOCAL_ONLY",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "d99de5fc25a37d6e463ff3da90d906a755845d25",
+        "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0",
+        "activation": "SIMULATOR_ONLY",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Synthetic replay clock, pause/resume/restart and truthful replay labels.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [],
+        "unsupported_scope": [],
+        "unknowns": [],
+        "hardware_or_live_pending": [],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-004",
+      "title": "Local diagnostic inspector",
+      "risk": "T3",
+      "requirement_ids": [
+        "WB-004-REQ-01",
+        "WB-004-REQ-02",
+        "WB-004-REQ-03",
+        "WB-004-REQ-04"
+      ],
+      "catalog_baseline": "MISSING",
+      "activation_gate": "LOCAL_ONLY",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "a02bd9ecbc91200d602a2754d0ec4a416aa1e5a0",
+        "integration": "LOCAL_BATCH_0d4b288",
+        "activation": "NOT_APPLICABLE",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Local diagnostic inspector over existing repository data and explicit unavailable composition.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U02"
+        ],
+        "hardware_or_live_pending": [],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-005",
+      "title": "Map-first screen and accessibility",
+      "risk": "T2",
+      "requirement_ids": [
+        "WB-005-REQ-01",
+        "WB-005-REQ-02",
+        "WB-005-REQ-03",
+        "WB-005-REQ-04"
+      ],
+      "catalog_baseline": "PARTIAL_EXISTING",
+      "activation_gate": "LOCAL_ONLY",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "12d3f8e21d9dae7cd88b7b2db835ddcd29019047",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Map-first Compose screen, consent/security disclosures and accessibility fixtures.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [],
+        "unsupported_scope": [],
+        "unknowns": [],
+        "hardware_or_live_pending": [
+          "Human screenshot/TalkBack acceptance and separately authorized physical HIL."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-006",
+      "title": "Device identity and local transport trust",
+      "risk": "T4",
+      "requirement_ids": [
+        "WB-006-REQ-01",
+        "WB-006-REQ-02",
+        "WB-006-REQ-03",
+        "WB-006-REQ-04"
+      ],
+      "catalog_baseline": "READ_ONLY_TRUST_EXISTING",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "779bcf736e58aac9ee368c1040364ead34c039f8",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": [
+          "MODEL-EVIDENCE"
+        ]
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Synthetic device identity, trust and command-session gating.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U01",
+          "U11"
+        ],
+        "hardware_or_live_pending": [
+          "Model/authenticated identity witness and trusted binding."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-007",
+      "title": "Cloud sign-in and session recovery",
+      "risk": "T4",
+      "requirement_ids": [
+        "WB-007-REQ-01",
+        "WB-007-REQ-02",
+        "WB-007-REQ-03",
+        "WB-007-REQ-04"
+      ],
+      "catalog_baseline": "PILOT_PARTIAL",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "935a782e97a8c5942bee5e7b2d047fbdd7fe19d5",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Offline sign-in/challenge/session recovery using synthetic provider fixtures.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "LIVE_PROVIDER_ACCEPTANCE"
+        ],
+        "hardware_or_live_pending": [
+          "Live provider/account authorization."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-008",
+      "title": "Device list, selection and management",
+      "risk": "T3",
+      "requirement_ids": [
+        "WB-008-REQ-01",
+        "WB-008-REQ-02",
+        "WB-008-REQ-03",
+        "WB-008-REQ-04"
+      ],
+      "catalog_baseline": "PILOT_PARTIAL",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "5a80fd6f7c20cf193613c2dd9bad7ea2ce45c096",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Read-only inventory/selection and explicit unsupported device management.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "DEVICE_MANAGEMENT_CONTRACT"
+        ],
+        "hardware_or_live_pending": [
+          "Real management contract, destructive-operation authority and readback."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-009",
+      "title": "Cloud WebSocket and shadow transport",
+      "risk": "T4",
+      "requirement_ids": [
+        "WB-009-REQ-01",
+        "WB-009-REQ-02",
+        "WB-009-REQ-03",
+        "WB-009-REQ-04"
+      ],
+      "catalog_baseline": "PILOT_READ_ONLY",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "5d799970a2aa75cef6b0e967fd596c052b33e393",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Offline cloud WebSocket/shadow contract fixtures and synthetic readback.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "LIVE_SERVICE_ACCEPTANCE",
+          "MODEL_ROUTING"
+        ],
+        "hardware_or_live_pending": [
+          "Model routing, vendor acceptance and physical readback."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-010",
+      "title": "Robot status and battery telemetry",
+      "risk": "T3",
+      "requirement_ids": [
+        "WB-010-REQ-01",
+        "WB-010-REQ-02",
+        "WB-010-REQ-03",
+        "WB-010-REQ-04"
+      ],
+      "catalog_baseline": "SIMULATOR_ONLY_OR_PARTIAL",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "994dd9899b593e64bc97a40ec51312ec04dda77c",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Selected synthetic inventory, robot status and battery telemetry.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U07"
+        ],
+        "hardware_or_live_pending": [
+          "Model-specific physical status/fault semantics."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-011",
+      "title": "Cleaning duration, area and progress",
+      "risk": "T2",
+      "requirement_ids": [
+        "WB-011-REQ-01",
+        "WB-011-REQ-02",
+        "WB-011-REQ-03"
+      ],
+      "catalog_baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "3c0fdf742df215cd5b0afcb655d99737ad44840c",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Synthetic duration/area/progress and uncalibrated map frame presentation.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U07"
+        ],
+        "hardware_or_live_pending": [
+          "Physical units, source and run identity."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-012",
+      "title": "Command dispatch foundation",
+      "risk": "T4",
+      "requirement_ids": [
+        "WB-012-REQ-01",
+        "WB-012-REQ-02",
+        "WB-012-REQ-03",
+        "WB-012-REQ-04"
+      ],
+      "catalog_baseline": "SIMULATOR_EXISTING",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "c508b94a0cc7bee6bc708753617c3e90fa30dc5f",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Simulator command dispatch, ownership, cancellation and settlement.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U08"
+        ],
+        "hardware_or_live_pending": [
+          "Model command contract, trusted binding and operator authority."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-013",
+      "title": "Start, pause, resume and stop cleaning",
+      "risk": "T4",
+      "requirement_ids": [
+        "WB-013-REQ-01",
+        "WB-013-REQ-02",
+        "WB-013-REQ-03",
+        "WB-013-REQ-04"
+      ],
+      "catalog_baseline": "SIMULATOR_EXISTING",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "ce52d6e893b9fb45dc9452f103169efcf178228d",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "SIMULATOR_ONLY",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Simulator cleaning start/pause/resume/stop semantics.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U08"
+        ],
+        "hardware_or_live_pending": [
+          "Model cleaning/Stop semantics, safe stop method and supervised authority."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-014",
+      "title": "Return to dock",
+      "risk": "T4",
+      "requirement_ids": [
+        "WB-014-REQ-01",
+        "WB-014-REQ-02",
+        "WB-014-REQ-03"
+      ],
+      "catalog_baseline": "SIMULATOR_EXISTING",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "67629159a18de2f754b95cf783bcfb2112b4f688",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "SIMULATOR_ONLY",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Simulator return-to-dock behavior.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U08"
+        ],
+        "hardware_or_live_pending": [
+          "Model docking contract, trusted binding and operator authority."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-015",
+      "title": "Locate robot",
+      "risk": "T4",
+      "requirement_ids": [
+        "WB-015-REQ-01",
+        "WB-015-REQ-02",
+        "WB-015-REQ-03"
+      ],
+      "catalog_baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "dd258a8f356886825619b178d8b1445d61af46fc",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Simulator Locate behavior.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U08"
+        ],
+        "hardware_or_live_pending": [
+          "Model Locate command and outcome evidence."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-016",
+      "title": "Suction power",
+      "risk": "T4",
+      "requirement_ids": [
+        "WB-016-REQ-01",
+        "WB-016-REQ-02",
+        "WB-016-REQ-03"
+      ],
+      "catalog_baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "8c6ab9d308888863a713b21a631d9fd0292187ab",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Simulator suction levels and correlated readback.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U07",
+          "U08"
+        ],
+        "hardware_or_live_pending": [
+          "Physical suction levels and authorized writes."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-017",
+      "title": "Water flow and mop settings",
+      "risk": "T4",
+      "requirement_ids": [
+        "WB-017-REQ-01",
+        "WB-017-REQ-02",
+        "WB-017-REQ-03"
+      ],
+      "catalog_baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "9008e9af8ff5cf18a3c055bccd1edb21168fdcbe",
+        "integration": "defdb6665892d5999d867c7353cf2b8de81b5db0",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Simulator water levels, admission and correlated readback.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U07",
+          "U08"
+        ],
+        "hardware_or_live_pending": [
+          "Physical tank state, water levels and authorized writes."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-018",
+      "title": "Cleaning mode selection",
+      "risk": "T4",
+      "requirement_ids": [
+        "WB-018-REQ-01",
+        "WB-018-REQ-02",
+        "WB-018-REQ-03"
+      ],
+      "catalog_baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "86dfc2d74d15ab9eb9384b7b38b433435453f803",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Simulator cleaning mode selection and settlement.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U08"
+        ],
+        "hardware_or_live_pending": [
+          "Model mode semantics, binding and operator authority."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-019",
+      "title": "Map coordinate calibration and occupancy semantics",
+      "risk": "T3",
+      "requirement_ids": [
+        "WB-019-REQ-01",
+        "WB-019-REQ-02",
+        "WB-019-REQ-03",
+        "WB-019-REQ-04"
+      ],
+      "catalog_baseline": "UNRESOLVED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "b030703bf2d482304fe15235a9fb6c6762df6962",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": [
+          "U03-U06-CALIBRATION"
+        ]
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Synthetic coordinate/calibration/occupancy semantics; live raster remains uncalibrated.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U03",
+          "U06"
+        ],
+        "hardware_or_live_pending": [
+          "Held-out metric landmarks, orientation, units and occupancy labels."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-020",
+      "title": "Trajectory overlay",
+      "risk": "T3",
+      "requirement_ids": [
+        "WB-020-REQ-01",
+        "WB-020-REQ-02",
+        "WB-020-REQ-03"
+      ],
+      "catalog_baseline": "OPAQUE_COUNTS_ONLY",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "dd258a8f356886825619b178d8b1445d61af46fc",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": [
+          "U04-TRAJECTORY"
+        ]
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Synthetic trajectory presentation; Local device trajectory slots remain opaque.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U04"
+        ],
+        "hardware_or_live_pending": [
+          "Time-aligned distinct physical runs establishing trajectory encoding/order."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-021",
+      "title": "Robot position and heading",
+      "risk": "T3",
+      "requirement_ids": [
+        "WB-021-REQ-01",
+        "WB-021-REQ-02",
+        "WB-021-REQ-03"
+      ],
+      "catalog_baseline": "UNRESOLVED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "dd258a8f356886825619b178d8b1445d61af46fc",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Synthetic pose and heading with provenance/coordinate checks.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U03",
+          "U05"
+        ],
+        "hardware_or_live_pending": [
+          "Model pose provenance, coordinates and calibration."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-022",
+      "title": "Cloud map ingestion",
+      "risk": "T3",
+      "requirement_ids": [
+        "WB-022-REQ-01",
+        "WB-022-REQ-02",
+        "WB-022-REQ-03"
+      ],
+      "catalog_baseline": "PARTIAL_OR_UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "1b383cb02b2df57dfedff500b8bd2af253429dd7",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Synthetic cloud map ingestion and source/geometry gating.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "MODEL_GEOMETRY",
+          "DEVICE_BOUND_ACCESS"
+        ],
+        "hardware_or_live_pending": [
+          "Current device-bound cloud access, service acceptance and model geometry."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-023",
+      "title": "Map management and local snapshots",
+      "risk": "T3",
+      "requirement_ids": [
+        "WB-023-REQ-01",
+        "WB-023-REQ-02",
+        "WB-023-REQ-03"
+      ],
+      "catalog_baseline": "UNCONFIRMED",
+      "activation_gate": "LOCAL_ONLY",
+      "historical_ledger": {
+        "implementation": "BLOCKED",
+        "assurance": "NOT_RUN",
+        "candidate_sha": "01bb024bc3caae7da3a8746f20bcec6fbc6d078a",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": [
+          "SNAPSHOT-STORAGE-AND-MAP-IDS (WB-023-REQ-02 robot-side mutations only)"
+        ]
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "App-local opt-in encrypted WBMAP v1 snapshot subset, default memory-only maps, imported offline provenance and local deletion. Robot map operations remain blocked.",
+        "proof_status": "G4_PASS_LOCAL_SUBSET_ROBOT_OPERATIONS_BLOCKED",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "WB-023-REQ-02: device-backed map select/rename/delete and multi-floor operations require verified map IDs/revisions.",
+          "SAF import/export remains unavailable while local-only provider containment is unproven."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "DEVICE_MAP_IDS_REVISIONS"
+        ],
+        "hardware_or_live_pending": [
+          "AndroidKeyStore TEE/StrongBox witness; actual OS process-death persistence; verified robot map IDs/revisions."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-024",
+      "title": "Room selection and room cleaning",
+      "risk": "T4",
+      "requirement_ids": [
+        "WB-024-REQ-01",
+        "WB-024-REQ-02",
+        "WB-024-REQ-03"
+      ],
+      "catalog_baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "7a7da7119b15b60a50d5f4ede66db5fd21f081b7",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Simulator room selection, geometry, cleaning and readback.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U03",
+          "U08"
+        ],
+        "hardware_or_live_pending": [
+          "Model room geometry, command and readback with authority."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-025",
+      "title": "Zone and spot cleaning",
+      "risk": "T4",
+      "requirement_ids": [
+        "WB-025-REQ-01",
+        "WB-025-REQ-02",
+        "WB-025-REQ-03"
+      ],
+      "catalog_baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "a13ba94a4f4a072733e3a1863e77dd2211f9549a",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Simulator zone/spot editor, submission lifetime and independent readback.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U03",
+          "U08"
+        ],
+        "hardware_or_live_pending": [
+          "Model region geometry, coordinates and readback with authority."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-026",
+      "title": "No-go zones and virtual walls",
+      "risk": "T4",
+      "requirement_ids": [
+        "WB-026-REQ-01",
+        "WB-026-REQ-02",
+        "WB-026-REQ-03"
+      ],
+      "catalog_baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "b4984b7e20c17d3e580454a046246baa9d856895",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Simulator no-go zones/virtual walls with geometry/identity/readback gates.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U03",
+          "U08"
+        ],
+        "hardware_or_live_pending": [
+          "Model geometry, target identity, persistence and readback with authority."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-027",
+      "title": "Cleaning schedules",
+      "risk": "T4",
+      "requirement_ids": [
+        "WB-027-REQ-01",
+        "WB-027-REQ-02",
+        "WB-027-REQ-03",
+        "WB-027-REQ-04"
+      ],
+      "catalog_baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "48dbbcb426a31c2f21a22945593146235104deb2",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Simulator schedule timing, revisions, ownership and cancellation.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U08",
+          "DEVICE_TIMEZONE"
+        ],
+        "hardware_or_live_pending": [
+          "Device timezone and schedule mutation/readback."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-028",
+      "title": "Cleaning history",
+      "risk": "T2",
+      "requirement_ids": [
+        "WB-028-REQ-01",
+        "WB-028-REQ-02",
+        "WB-028-REQ-03"
+      ],
+      "catalog_baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "2fa273bd73e775ee29c9c305c6c1970ff9e8089a",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Packaged synthetic history and in-memory removal.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "REAL_HISTORY_CONTRACT"
+        ],
+        "hardware_or_live_pending": [
+          "Real history access and deletion contract/authority."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-029",
+      "title": "Consumables and maintenance",
+      "risk": "T2",
+      "requirement_ids": [
+        "WB-029-REQ-01",
+        "WB-029-REQ-02",
+        "WB-029-REQ-03"
+      ],
+      "catalog_baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "5dc89a5b4cb4fb9481851297886db5cb2ca859b1",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Simulator consumables/counters and maintenance presentation.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U07"
+        ],
+        "hardware_or_live_pending": [
+          "Physical counter units and reset contract."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-030",
+      "title": "Robot settings and device information",
+      "risk": "T3",
+      "requirement_ids": [
+        "WB-030-REQ-01",
+        "WB-030-REQ-02",
+        "WB-030-REQ-03"
+      ],
+      "catalog_baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "456dc2d98b0e7cbab5696e3b1aa8c080352a4dc0",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Simulator settings/device information with identity, consent and readback gates.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U01",
+          "U07"
+        ],
+        "hardware_or_live_pending": [
+          "Verified physical identity, supported settings, authorized writer and correlated readback."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-031",
+      "title": "BLE and SoftAP provisioning",
+      "risk": "T4",
+      "requirement_ids": [
+        "WB-031-REQ-01",
+        "WB-031-REQ-02",
+        "WB-031-REQ-03",
+        "WB-031-REQ-04"
+      ],
+      "catalog_baseline": "UNCONFIRMED",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "44042a85f22bd4354a49ba880bc860ce05dce084",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Synthetic BLE/SoftAP provisioning contracts and negative gates.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U08",
+          "VERIFIED_TRANSPORT_AUTHENTICATION"
+        ],
+        "hardware_or_live_pending": [
+          "Verified transport/authentication/permissions and separate rollback authority."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-032",
+      "title": "WAN-independent operation and transport selection",
+      "risk": "T4",
+      "requirement_ids": [
+        "WB-032-REQ-01",
+        "WB-032-REQ-02",
+        "WB-032-REQ-03",
+        "WB-032-REQ-04"
+      ],
+      "catalog_baseline": "UNKNOWN",
+      "activation_gate": "EVIDENCE_REQUIRED",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "89574140698ecc08fc261d03310a859bfbc68230",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": [
+          "PHYSICAL"
+        ]
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Synthetic transport selection and isolation boundary fixtures.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [
+          "Real behavior blocked until model-scoped evidence, trusted identity where applicable, and separate explicit authority."
+        ],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U10"
+        ],
+        "hardware_or_live_pending": [
+          "Device-scoped phone-only/robot-only WAN isolation and restoration."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-033",
+      "title": "Product dashboard, navigation and integration",
+      "risk": "T2",
+      "requirement_ids": [
+        "WB-033-REQ-01",
+        "WB-033-REQ-02",
+        "WB-033-REQ-03",
+        "WB-033-REQ-04"
+      ],
+      "catalog_baseline": "PARTIAL_EXISTING",
+      "activation_gate": "LOCAL_ONLY",
+      "historical_ledger": {
+        "implementation": "BASIC_TEST_PASS",
+        "assurance": "BASIC_PASS",
+        "candidate_sha": "b9381033f485da67395d9f70afa5ec08c8f8b16b",
+        "integration": "LOCALLY_INTEGRATED",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Offline dashboard/navigation, English safety disclosures and approved Vietnamese localization.",
+        "proof_status": "G4_PASS_OFFLINE_REGRESSION_SCOPE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [],
+        "unsupported_scope": [],
+        "unknowns": [],
+        "hardware_or_live_pending": [],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-034",
+      "title": "Firmware / alternative local agent compatibility assessment",
+      "risk": "T4",
+      "requirement_ids": [
+        "WB-034-REQ-01",
+        "WB-034-REQ-02",
+        "WB-034-REQ-03"
+      ],
+      "catalog_baseline": "OUT_OF_SCOPE_IMPLEMENTATION",
+      "activation_gate": "RESEARCH_ONLY",
+      "historical_ledger": {
+        "implementation": "RESEARCH_COMPLETE",
+        "assurance": "NOT_RUN",
+        "candidate_sha": "24c66b5b617fd379f12c29b48d5e8738bcdb0723",
+        "integration": "LOCAL_RESEARCH_INTEGRATED_90e82e0",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": []
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Read-only compatibility research; firmware/agent implementation is outside the approved scope.",
+        "proof_status": "RESEARCH_ONLY_NO_IMPLEMENTATION_CLAIM",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [],
+        "unsupported_scope": [
+          "Firmware modification, exploitation, flashing, alternative-agent installation and compatibility guarantees."
+        ],
+        "unknowns": [
+          "U01",
+          "U09"
+        ],
+        "hardware_or_live_pending": [
+          "Exact target/board/firmware/ABI and licensing/recovery prerequisites; no install authority."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    },
+    {
+      "id": "WB-035",
+      "title": "Product candidate build and final assurance",
+      "risk": "T4",
+      "requirement_ids": [
+        "WB-035-REQ-01",
+        "WB-035-REQ-02",
+        "WB-035-REQ-03",
+        "WB-035-REQ-04"
+      ],
+      "catalog_baseline": "DEFERRED_ASSURANCE",
+      "activation_gate": "FINAL_ONLY",
+      "historical_ledger": {
+        "implementation": "IMPLEMENTING",
+        "assurance": "FAIL",
+        "candidate_sha": null,
+        "integration": "NOT_RUN",
+        "activation": "NOT_AUTHORIZED",
+        "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
+        "release_readiness": "NOT_AUTHORIZED",
+        "blockers": [
+          "WB035-T4-MAIN-PR-AND-CI-SYNC-PENDING"
+        ]
+      },
+      "current_candidate": {
+        "commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "offline_scope": "Candidate integration reporting and offline assurance; final hardware/release assurance remains incomplete.",
+        "proof_status": "G4_PASS_FINAL_ASSURANCE_INCOMPLETE",
+        "proof_reason": "Exact source candidate passed the required offline lane and independent whole-range review. This does not close hardware, live, unknown protocol, release or requirement-specific final assurance obligations.",
+        "blocked_scope": [],
+        "unsupported_scope": [],
+        "unknowns": [
+          "U02",
+          "U12"
+        ],
+        "hardware_or_live_pending": [
+          "Final HIL, risk-based regression, security/privacy and protected release decisions."
+        ],
+        "release_readiness": "NOT_AUTHORIZED",
+        "required_checks": "PASS",
+        "g4_attempt": "g4-002",
+        "g4_report": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+        "requirement_acceptance": "SCOPED_OFFLINE_REGRESSION_ACCEPTED_WHOLE_REQUIREMENT_LIMITS_RETAINED",
+        "g5": "PASS_FOR_EXACT_REVIEWED_RANGE"
+      }
+    }
+  ],
+  "evidence_inputs": [
+    {
+      "path": "specs/product/feature-index.json",
+      "sha256": "54ec5cef6877c7b82743c71b7269aa209a2080507b7f580860e3272e0c4e9b08",
+      "bytes": 52766,
+      "subject_commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+      "scope": "Frozen source-candidate input; later documentation/ledger edits do not change this historical hash subject."
+    },
+    {
+      "path": "specs/product/progress.json",
+      "sha256": "0a6faaffe80a1cf0d9b4d4b9d1280329084c8b072651c2cf690169f6b3fe9339",
+      "bytes": 406583,
+      "subject_commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+      "scope": "Frozen source-candidate input; later documentation/ledger edits do not change this historical hash subject."
+    },
+    {
+      "path": "specs/product/deferred-assurance.md",
+      "sha256": "15fed58e762c1733ca4d550d98d96a3beb5eacc2006ff5d1d12d3c5ef5110b50",
+      "bytes": 2968,
+      "subject_commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+      "scope": "Frozen source-candidate input; later documentation/ledger edits do not change this historical hash subject."
+    },
+    {
+      "path": "specs/product/features/WB-035/requirements.md",
+      "sha256": "a14fbf8d8d538770bd16dc3c15d19ff2b1d8a97a4f5c2d9c1984f0c7c9c0c20f",
+      "bytes": 2395,
+      "subject_commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+      "scope": "Frozen source-candidate input; later documentation/ledger edits do not change this historical hash subject."
+    },
+    {
+      "path": "policies/checks.json",
+      "sha256": "47afc3fff1602ef172bb84ca8791d2b1353e51b6a4c22505d53380ca641967da",
+      "bytes": 5832,
+      "subject_commit": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+      "scope": "Frozen source-candidate input; later documentation/ledger edits do not change this historical hash subject."
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/diagnosis.json",
+      "sha256": "a4d03e8123363e3a3df54c87ced658ce03341f9d90d0de10a837c5fda2809231",
+      "bytes": 40760
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-source-review.json",
+      "sha256": "b75406eac274c8972de966cc85c53d2d44dfb4ba02457fa6c32971ffcb5e6da9",
+      "bytes": 55244
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/ledger/ledger-plan.json",
+      "sha256": "9ea04748a5f8706ead25dc8feadc5ccca6746a9c1eb611a802d6ba45e3aef882",
+      "bytes": 73363
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-001/native/pstack-g4-001/report.json",
+      "sha256": "01a34760736c113d37016276794d7c921d6241c39a5d5e18617ee47d40ba1108",
+      "bytes": 5353
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-001/result.json",
+      "sha256": "735291c04fbc67e288b66a0f1fcf957a9a1e22d8c5923f5a7506bb2cfd42ed52",
+      "bytes": 989
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-001/completion.json",
+      "sha256": "a5263816bcab226cb96d322517d1f5cb7a6b1acf24a685831768eb2eaec20ff3",
+      "bytes": 160
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-001/manifest.json",
+      "sha256": "d1836ebe052096fa35b838f5c4bfa53d3e98f8d7a17fb59556e66c27f09165b7",
+      "bytes": 241719
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+      "sha256": "3262be6f7f084602ebb9b06dbdb7a6a36bf53120eb5b8243248e869b8fb63393",
+      "bytes": 5347
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/result.json",
+      "sha256": "bea21c7d44bb1dd63515b9866004cebb27db048e553b86131f7071b89810f603",
+      "bytes": 990
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/completion.json",
+      "sha256": "72d72508d6bd7ff51b51a4209867b27bd20de046510d5ec89e4e473c94114467",
+      "bytes": 159
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/manifest.json",
+      "sha256": "49acaee32f5d26e13d2b0afaff81a06d3067982b854176f593aee665038a8944",
+      "bytes": 497485
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002-audit.json",
+      "sha256": "057ec7533d70b8b69bb6dd97d357e2955a4f4316e73d5ba33b721e0dcfdffee2",
+      "bytes": 23060
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002-native-audit.json",
+      "sha256": "b80669a46ff607f47edaea636581af27697dcea8766683becfe5e8240b4fa661",
+      "bytes": 1246
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/ui-receipts/audit-final.json",
+      "sha256": "a52984178bd1770bf89d48df709dddf38cf538439fccfe1ce59f0c390425d333",
+      "bytes": 128983
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/ui-receipts/independent-auditor-review.md",
+      "sha256": "04452c8d007014fe08a7fa518d87eed0aec0f14c6babb1b50168c38638f1daf7",
+      "bytes": 2798
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/release-001/native/release-result.json",
+      "sha256": "8be2588bc9770a5a75c38a572f642d5f68320b6c87300b2b5ea81a3de9b48ea1",
+      "bytes": 784
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/release-001/result.json",
+      "sha256": "921aa2cf299744bd3b5fecfb4cb33d5c8679f955506bcc76bbd20be5411562ed",
+      "bytes": 995
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/release-001/completion.json",
+      "sha256": "e75a697dda4e30a08c9ca2db5c9f6108a6e911a4d19843c746bf3533d614025c",
+      "bytes": 160
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/release-001/manifest.json",
+      "sha256": "d979398420a21c7610803f304b70b3030961aff5c87e07f9b4d78102ca4a74e0",
+      "bytes": 506997
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/release-001-audit.json",
+      "sha256": "799987080a4ed203df0e93b79a07c038b35d131d5158c7e8958e52dc27bb3d86",
+      "bytes": 1288
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/ci-48970090729/ci-48970090729-1/report.json",
+      "sha256": "e1b48f6f8b982865aaffb963bc42c215972e9cc423f744675ba583001f682b36",
+      "bytes": 5334
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/ci-48970090729-audit.json",
+      "sha256": "09609bf55a6c8194552ecd2d3fb2df094f8e7cd8f3789cb36ce7b6f828b7f96a",
+      "bytes": 2341
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/independent-native-evidence-audit.json",
+      "sha256": "6cfc4a9744fff7994bffbd83b8bc1d513fe16a436318ad7d1775cdfaf34cf38b",
+      "bytes": 19081
+    },
+    {
+      "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+      "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+      "role": "final independent whole-source G5 acceptance"
+    }
+  ],
+  "next_action": "Review and qualify the separate documentation/ledger commit on PR #45. Keep source APK identities bound to c1872cabe. Human merge, release and separately authorized live/device acceptance remain."
+}

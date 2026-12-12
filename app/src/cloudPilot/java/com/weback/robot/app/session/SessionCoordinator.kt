@@ -101,6 +101,23 @@ class SessionCoordinator(
 
     fun currentEpoch(): Long = synchronized(commitLock) { activeEpoch }
 
+    /**
+     * Pins the current authenticated epoch for the fixed internal local-selection continuation.
+     * The innermost continuation checks both lifetimes using AuthMonotonicClock, not
+     * authorizeActiveSessionForSend(), whose time provider may read Android Settings.
+     * No I/O, suspension, storage, transport, waits or observable publication is permitted here.
+     */
+    internal fun <R : Any> withCurrentSelectionSession(
+        expectedEpoch: Long,
+        use: (SessionState.Authenticated) -> R?
+    ): R? = synchronized(commitLock) {
+        if (activeEpoch != expectedEpoch) return@synchronized null
+        val authenticated = _sessionState.value as? SessionState.Authenticated
+            ?: return@synchronized null
+        if (authenticated.epoch != expectedEpoch) return@synchronized null
+        use(authenticated)
+    }
+
     fun registerOnEpochAdvanced(listener: (Long) -> Unit) {
         synchronized(commitLock) {
             epochListeners.add(listener)

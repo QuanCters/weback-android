@@ -11,6 +11,8 @@ import com.weback.robot.domain.pilot.PilotEndpointConfig
 import com.weback.robot.domain.pilot.PilotEnvironment
 import com.weback.robot.domain.pilot.PilotExternalApproval
 import com.weback.robot.domain.pilot.PilotOperation
+import com.weback.robot.domain.pilot.PilotOwnerAccountSelectionPurpose
+import com.weback.robot.domain.pilot.PilotOwnerAccountSelectionScope
 import com.weback.robot.domain.pilot.PilotRequestBudgets
 import com.weback.robot.domain.pilot.PilotTargetDevice
 import com.weback.robot.domain.pilot.RuntimeAppIdentity
@@ -377,6 +379,7 @@ object ExternalPilotAuthorizationLoader {
 
     private val hex40Regex = Regex("^[0-9a-fA-F]{40}$")
     private val hex64Regex = Regex("^[0-9a-fA-F]{64}$")
+    private val callingCodeRegex = Regex("^(\\+|00)[0-9]{1,4}$")
     private val forbiddenSecretKeys = setOf(
         "pwd",
         "password",
@@ -400,7 +403,8 @@ object ExternalPilotAuthorizationLoader {
         @SerialName("endpoint_trust_scope") val endpointTrustScope: EndpointTrustScopeJson,
         @SerialName("permitted_operation_set") val permittedOperationSet: PermittedOperationSetJson,
         @SerialName("execution_boundaries") val executionBoundaries: ExecutionBoundariesJson,
-        @SerialName("operating_requirements") val operatingRequirements: OperatingRequirementsJson
+        @SerialName("operating_requirements") val operatingRequirements: OperatingRequirementsJson,
+        @SerialName("owner_account_selection_scope") val ownerAccountSelectionScope: OwnerAccountSelectionScopeJson? = null
     )
 
     @Serializable
@@ -428,6 +432,13 @@ object ExternalPilotAuthorizationLoader {
         @SerialName("authorized_account_alias") val authorizedAccountAlias: String,
         @SerialName("authorized_account_identifier") val authorizedAccountIdentifier: String,
         @SerialName("authorized_region_calling_code") val authorizedRegionCallingCode: String
+    )
+
+    @Serializable
+    private data class OwnerAccountSelectionScopeJson(
+        @SerialName("purpose") val purpose: String,
+        @SerialName("identity_evidence_ref") val identityEvidenceRef: String,
+        @SerialName("identity_evidence_sha256") val identityEvidenceSha256: String
     )
 
     @Serializable
@@ -597,7 +608,14 @@ object ExternalPilotAuthorizationLoader {
                             apkSha256 = rec.artifactIdentity.verifiedPilotApkSha256.trim().lowercase()
                         ),
                         accountScope = PilotAccountScope(
-                            scopeType = PilotAccountScopeType.DEDICATED_ISOLATED_TEST_ACCOUNT,
+                            scopeType = when (rec.targetAccountScope.scopeType.trim()) {
+                                "DEDICATED_ISOLATED_TEST_ACCOUNT" -> PilotAccountScopeType.DEDICATED_ISOLATED_TEST_ACCOUNT
+                                "PERSONAL_OR_PRODUCTION" -> PilotAccountScopeType.PERSONAL_OR_PRODUCTION
+                                else -> return ProvisionedActivationPreparation.Rejected(
+                                    PilotAbortReason.AuthorizationExpiredOrInvalid,
+                                    "Unsupported account scope in authorization record"
+                                )
+                            },
                             regionCallingCode = rec.targetAccountScope.authorizedRegionCallingCode.trim(),
                             authorizedAccountAlias = rec.targetAccountScope.authorizedAccountAlias.trim(),
                             authorizedAccountIdentifier = PilotAccountScope.normalizeAccount(
@@ -633,7 +651,14 @@ object ExternalPilotAuthorizationLoader {
                             externalRecordRef = rec.governanceApproval.externalRecordRef.trim()
                         ),
                         uiConsentCheckedOnly = false,
-                        environment = PilotEnvironment.LIVE_PILOT
+                        environment = PilotEnvironment.LIVE_PILOT,
+                        ownerAccountSelectionScope = rec.ownerAccountSelectionScope?.let { ownerScope ->
+                            PilotOwnerAccountSelectionScope(
+                                purpose = PilotOwnerAccountSelectionPurpose.AUTH_INVENTORY_LOCAL_SELECTION,
+                                identityEvidenceRef = ownerScope.identityEvidenceRef.trim(),
+                                identityEvidenceSha256 = ownerScope.identityEvidenceSha256.trim().lowercase()
+                            )
+                        }
                     )
                     ProvisionedActivationPreparation.Ready(
                         context = ctx,
@@ -764,8 +789,30 @@ object ExternalPilotAuthorizationLoader {
             )
         }
 
-        if (rec.targetAccountScope.scopeType.trim() != "DEDICATED_ISOLATED_TEST_ACCOUNT") {
-            return InternalParseResult.Error("Target account scope must be DEDICATED_ISOLATED_TEST_ACCOUNT")
+        val ownerScope = rec.ownerAccountSelectionScope
+        val ownerAccount = when (rec.targetAccountScope.scopeType.trim()) {
+            "DEDICATED_ISOLATED_TEST_ACCOUNT" -> {
+                if (ownerScope != null) {
+                    return InternalParseResult.Error("Isolated account scope cannot carry an owner-account selection exception")
+                }
+                false
+            }
+            "PERSONAL_OR_PRODUCTION" -> {
+                if (ownerScope == null || ownerScope.purpose != "AUTH_INVENTORY_LOCAL_SELECTION") {
+                    return InternalParseResult.Error("Owner account requires the explicit auth/inventory local-selection purpose")
+                }
+                val evidenceRef = ownerScope.identityEvidenceRef.trim().uppercase()
+                val evidenceSha = ownerScope.identityEvidenceSha256.trim()
+                if (evidenceRef.isEmpty() || evidenceRef.contains("PLACEHOLDER") || evidenceRef.contains("PENDING") ||
+                    evidenceRef == "SYNTHETIC_MOCK_WORKFLOW_ONLY" || evidenceRef == "UI_CONFIRMED" ||
+                    !hex64Regex.matches(evidenceSha) || evidenceSha == "0".repeat(64) ||
+                    !callingCodeRegex.matches(rec.targetAccountScope.authorizedRegionCallingCode.trim())
+                ) {
+                    return InternalParseResult.Error("Owner-account identity evidence binding or region calling code is invalid")
+                }
+                true
+            }
+            else -> return InternalParseResult.Error("Unsupported target account scope")
         }
         if (rec.targetRobotScope.expectedSubTypeFamily.trim() != PilotAuthorizationGate.REQUIRED_SUB_TYPE_FAMILY) {
             return InternalParseResult.Error("Target robot family must be LaserSlam")
@@ -792,6 +839,9 @@ object ExternalPilotAuthorizationLoader {
             "send_to_device" !in prohibitedNorm
         ) {
             return InternalParseResult.Error("Permitted operation set violates FCT-004C zero-WS auth/inventory scope")
+        }
+        if (ownerAccount && permittedNorm != setOf("login", "user_thing_list_get")) {
+            return InternalParseResult.Error("Owner-account selection requires both login and inventory scope")
         }
 
         val b = rec.executionBoundaries
