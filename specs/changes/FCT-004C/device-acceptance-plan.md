@@ -54,3 +54,13 @@
    - **If Independently Pre-Approved Pinned Origins Returned Under Authentication-Only Scope:** Inventory remains disabled (`USER_THING_LIST_GET` absent, `max_inventory_requests = 0`); app shows `Authentication-only authorization complete (inventory not permitted)` and operator taps **Emergency Disconnect & Wipe**.
    - **If Separately Approved Authentication-Plus-Inventory Run (`login` + `user_thing_list_get`, `max_inventory_requests = 1`):** Tap **Fetch Target Inventory (Single Read-Only Request)** (dispatches **at most 1** `POST` `user_thing_list_get`, **0** WebSocket connections) and inspect sanitized target summary (`INVENTORY_VERIFIED_READ_ONLY`).
 5. **Mandatory Teardown:** Tap **Emergency Disconnect & Wipe** immediately after recording sanitized observation; confirm return to `OFFLINE_DEFAULT`, `storageCleared=true`, and zero leaked credentials.
+
+## Physical Internal Alpha 01 — approved G1/G2 delta (revision R)
+
+Revision R: baseline 0c79320528fb5b3cc5496655573d7529a027b41e; B10 SHA-256 0600592b9412b4f4528e8adf10e2d8b8d6cbc86812ea02aeabb725c53feae9f1; final blocker-resolution message msg_0b2ae83c8e0440f6016b1256913ee487d284a2cb2ca0f3a882 in thread 01a23c57-dd2b-7693-91c2-e01b711b7f99.
+
+QuanCters explicitly approved product scope and technical design as Product Owner and designated Lead Maintainer in the decision titled FINAL OWNER AND LEAD MAINTAINER DECISION. This appendix records that decision only. G3 independent Verification acceptance is PENDING; implementation, execution admission, live authorization, merge and distribution are NOT_GRANTED. Historical results above retain their original scope.
+
+Preserve the complete TEST-PILOT-469 pre-live checklist, including actual SystemClock.elapsedRealtime expiry across screen-off/resume; cold restart is not expiry evidence. Any changed candidate needs its own applicable acceptance evidence. Extend separately authorized offline Android acceptance with selection-only projection/UI, token-first and authorization-first expiry, process/Activity recreation, cleanup failure and no network side effects. Instrumented synthetic acceptance is not physical robot identity or live-service acceptance. No physical operation is authorized by this appendix.
+
+Before a later owner-account live attempt, independently accept the exact unit/model/account/inventory association and endpoint provenance, complete candidate-bound prerequisites and separately countersign the private authorization record. Real activation remains blocked; no robot movement, observation, provisioning, ownership or configuration mutation is included.

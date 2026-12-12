@@ -40,6 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,6 +69,8 @@ import androidx.compose.ui.text.font.DeviceFontFamilyName
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
@@ -996,6 +999,25 @@ private fun SavedSnapshotsCard(
     onRefreshSavedSnapshots: () -> Unit,
     onClearImportedSnapshot: () -> Unit
 ) {
+    var snapshotEditor by remember { mutableStateOf(TextFieldValue(uiState.saveSnapshotIdInput)) }
+    var pendingLocalText by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(uiState.saveSnapshotIdInput) {
+        val parentText = uiState.saveSnapshotIdInput
+        when {
+            parentText == snapshotEditor.text -> {
+                if (pendingLocalText == parentText) pendingLocalText = null
+            }
+            pendingLocalText != null -> Unit
+            else -> {
+                snapshotEditor = TextFieldValue(
+                    text = parentText,
+                    selection = TextRange(parentText.length)
+                )
+            }
+        }
+    }
+
     Card(
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -1023,8 +1045,15 @@ private fun SavedSnapshotsCard(
                 )
             }
             OutlinedTextField(
-                value = uiState.saveSnapshotIdInput,
-                onValueChange = onSaveSnapshotIdChanged,
+                value = snapshotEditor,
+                onValueChange = { next ->
+                    val previousText = snapshotEditor.text
+                    snapshotEditor = next
+                    if (next.text != previousText) {
+                        pendingLocalText = if (next.text == uiState.saveSnapshotIdInput) null else next.text
+                    }
+                    onSaveSnapshotIdChanged(next.text)
+                },
                 label = { Text("Snapshot ID (A-Z, a-z, 0-9, _, -)") },
                 singleLine = true,
                 modifier = Modifier

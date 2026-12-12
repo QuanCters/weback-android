@@ -96,3 +96,47 @@ Headers: `token: <jwt_token>`, `region: <region_name>`
 5. Disconnect any transport boundary (`forceDisconnect`) and clear inventory/device selection caches.
 6. Clear persisted tokens via `sessionCoordinator.signOutIfEpoch(sessionEpoch)` (`NonCancellable`), reporting `IncompleteStorageClear` explicitly if storage clear fails (and never claiming remote server-side bearer token revocation).
 7. Preserve sanitized abort reason / sanitized `ObservedOriginSummary` / sanitized disconnect result for UI & export, and reset active mode state to `OFFLINE_DEFAULT`.
+
+## Physical Internal Alpha 01 — approved G1/G2 delta (revision R)
+
+Revision R: baseline 0c79320528fb5b3cc5496655573d7529a027b41e; B10 SHA-256 0600592b9412b4f4528e8adf10e2d8b8d6cbc86812ea02aeabb725c53feae9f1; final blocker-resolution message msg_0b2ae83c8e0440f6016b1256913ee487d284a2cb2ca0f3a882 in thread 01a23c57-dd2b-7693-91c2-e01b711b7f99.
+
+QuanCters explicitly approved product scope and technical design as Product Owner and designated Lead Maintainer in the decision titled FINAL OWNER AND LEAD MAINTAINER DECISION. This appendix records that decision only. G3 independent Verification acceptance is PENDING; implementation, execution admission, live authorization, merge and distribution are NOT_GRANTED. Historical results above retain their original scope.
+
+### Owner-account contract
+
+Extend the existing external record with optional owner_account_selection_scope, absent by default: purpose=AUTH_INVENTORY_LOCAL_SELECTION, identity_evidence_ref, identity_evidence_sha256. Require existing exact account/target/candidate fields and genuine countersigned external approval. Carry the actual account class; never relabel PERSONAL_OR_PRODUCTION as isolated. Both loader and domain gate independently validate the complete owner branch. Dedicated isolated-account semantics and protected negatives remain unchanged.
+
+Permit only {LOGIN} with inventory budget 0 or {LOGIN, USER_THING_LIST_GET} with budget 1; this first full increment uses the latter. One login, zero password retries, refresh, CAPTCHA automation, WS connections/reconnects/outbound messages and robot commands; HTTP timeout <=15,000 ms; authorization window <=900,000 ms. Authentication-only scope never enables selection. No metadata or digest proves authority or physical ownership; out-of-band provenance/human checks remain essential.
+
+### Effective selection and synchronous commit
+
+Preserve PilotModeState; add a separate local-selection value/presentation dimension in PilotModels.kt. Keep repository generic selection and telemetry paths independent. The controller owns only private intent and a notification revision; consumers use a freshly validated projection.
+
+Receipt identity is repository instance + session epoch + refresh generation. Any refresh or epoch advance invalidates the old receipt key, even if values or timestamps compare equal. The repository must expose only purpose-specific synchronous receipt validation, not its lock or generic selection as trust.
+
+Guard order, outermost first: controller stateLock -> gate lock -> repository lock -> session commitLock. Use bounded internal guards with fixed, reviewed continuation bodies. No I/O, Android Settings access, suspension, storage, transport calls, arbitrary callbacks, waiting for jobs, or observable-flow publication inside guards. Do not call authorizeActiveSessionForSend(): it invokes timeProvider.snapshot(), whose production implementation reads Android Settings.
+
+At the innermost commit point, sample the existing AuthMonotonicClock and validate current authenticated session identity/epoch, exact authorization generation/scope, current receipt key, accepted target association and both lifetimes. Store only private controller intent. After all guards release, publish a revision notification. That notification is not authority. Every authoritative consumer obtains a guarded projection; cached intent/booleans cannot establish validity. Owner invalidation immediately makes the projection ineligible, regardless of asynchronous cleanup or Android render latency. Preserve existing lock/callback boundaries; no deadlock-freedom claim is made by documentation approval.
+
+### Expiry and invalidation
+
+Reuse TokenExpiryPolicy.remainingLifetimeMs(session, now), including priorElapsedMs and checked arithmetic. Effective remaining lifetime is the smaller of token remaining time and authorization remaining time. Nonpositive/invalid time, observed clock regression or overflow fails closed. After authentication and relevant authority/session changes, arm the existing controller job for that effective deadline. On wake, revalidate the captured epoch/generation before invalidating; obsolete jobs cannot affect replacements. Every authoritative read checks time. Activity resume revalidates before active presentation. UI countdown and inventory age are not authority. No network refresh extends lifetime; cleanup/session-invalidating side effects occur after guards release.
+
+### Existing component boundaries and state presentation
+
+SessionCoordinator owns authentication/session epoch and token lifetime; Gate owns operational authorization/generation/budgets; Repository owns receipt generation and inventory; Controller owns private selection intent/projection. UI only presents. OFFLINE -> AUTHORIZED_READY -> AUTHENTICATED -> INVENTORY_VALIDATED -> LOCAL_SELECTED are conceptual states, not additional PilotModeState cases. Any invalidation removes effective selection. Cleanup failure remains visible without restored authority. Historical inventory can remain sanitized but cannot imply selected, authenticated or physically connected state.
+
+### Exact production and resource boundary
+
+Required production paths:
+- app/src/main/java/com/weback/robot/domain/pilot/PilotModels.kt
+- app/src/main/java/com/weback/robot/domain/pilot/PilotAuthorizationGate.kt
+- app/src/cloudPilot/java/com/weback/robot/security/ExternalPilotAuthorization.kt
+- app/src/cloudPilot/java/com/weback/robot/app/session/SessionCoordinator.kt
+- app/src/cloudPilot/java/com/weback/robot/app/session/DeviceInventoryRepository.kt
+- app/src/cloudPilot/java/com/weback/robot/app/pilot/PilotSessionController.kt
+- app/src/cloudPilot/java/com/weback/robot/core/PilotAppContainer.kt
+- app/src/cloudPilot/java/com/weback/robot/ui/pilot/PilotReadinessSheet.kt
+
+Preferred label paths are app/src/main/res/values/pilot_review.xml and app/src/main/res/values-vi/pilot_review.xml. Conditional wording/overlay paths are app/src/main/res/values/pilot_workflow.xml, app/src/main/res/values-vi/pilot_workflow.xml and app/src/debug/res/values-vi/pilot_workflow.xml. Existing localization safety/disclosures remain. PilotSanitizedExporter.kt and its additive test are conditional only if new metadata reaches export; expansion otherwise requires path review. No gateway, wire encoding, manifest, dependency, Gradle, harness, CI, LAN parser, generic command or MainActivity selection-routing modification is authorized by this boundary. These are design paths, not implementation admission.

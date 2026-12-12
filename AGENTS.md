@@ -1,56 +1,39 @@
-# Agent Operating Instructions — WeBack Android Project
+# WeBack Android — pstack workflow
 
-## 1. Prime Directive
+## Scope and entry point
 
-Verification-first governance applies until the PO and Lead sign the versioned product batch and its governance amendments take effect. For that approved scope, execute the Feature-First scheduler in `specs/product/agent-runbook.md`. Select the highest-priority ready slice, validate the impacted variant, protect confirmed defects with regression tests, and continue with independent work. Reserve integration, policy changes, hardware activation, merge and release for their named authorities.
-Every code modification must be preceded by an approved specification, an approved technical design, and an independently defined verification test oracle.
-**Never write production application code or modify contracts without prior specification approval.**
+Implement and repair only features already reverse engineered, documented and approved for this project. Use the frozen catalog and existing requirement IDs. Keep unknown or unsupported behavior explicit. New product features are outside the current mandate.
 
-## 2. Reading Order Before Any Action
+Use the project-local `poteto-mode` skill as the single execution orchestrator. Read [pstack workflow](docs/engineering/pstack-workflow.md) and [current handoff](docs/engineering/pstack-handoff.md) first. In Codex invoke `$poteto-mode` and `$verify-weback-android`; skills live in `.agents/skills/`.
 
-Before executing any task, every agent MUST read:
-1. `specs/constitution.md` — Fundamental engineering laws, authority boundaries, and invariant principles.
-2. `specs/tech-stack.md` — Technology choices, architectural conventions, and prohibited dependencies.
-3. `docs/reference/RE_BASELINE.md` — Ground truth reverse engineering reference and known limitations.
-4. For product work read `specs/product/adoption.md`, `approval-register.md`, the product constitution, mission, roadmap, tech stack and agent-runbook in that directory. Consult the single feature index, progress tracker and deferred assurance register. For WB-003/004/005 follow the detailed contracts linked from the feature index.
-5. The active Change Specification in `specs/changes/<CHANGE_ID>/` (or active milestone in `specs/roadmap.md`).
+The user authorized Scenario 7 migration on 2026-12-12, followed by Scenario 5 for existing work. This replaces Superpowers and the execution-routing portions of `specs/product/agent-runbook.md` and `specs/product/recovery-protocol.md`. Legacy `.codex/execution.py`, owner events, session IDs, holds and admission receipts are historical evidence, not enrollment or scheduling requirements for pstack. Preserve their original bytes and outcomes.
 
-## 3. Authority and Role Boundaries
+## Read the relevant contract
 
-| Role | Responsibility | Authority Limits |
-| :--- | :--- | :--- |
-| **Product Owner (Human)** | Product mission, business outcomes, scope approval, acceptance decisions | Sole authority for G0, G1, and final release sign-off. |
-| **Lead Maintainer (Human / Lead)** | Architecture decisions, engineering policy, harness modifications | Owns G2 and G6 merge. Constitution amendments require both PO and Lead. |
-| **Implementation Agent** | Executes assigned vertical slice, creates scoped source & new tests | **CANNOT** alter approved requirements, weaken tests, or approve own PR. |
-| **Verification Agent** | Audits test oracles, executes Verification Harness, measures coverage | **CANNOT** grant waivers, approve test removals, or fudge evidence. |
-| **Review Agent** | Independent review of diffs, security, architecture, and integrity | Read-only by default; reports findings with evidence. |
+- [RE baseline](docs/reference/RE_BASELINE.md) and [technology boundaries](specs/tech-stack.md).
+- `specs/product/feature-index.json`, `approval-register.md`, `progress.json` and `deferred-assurance.md` for product work.
+- The approved specification, design and independent oracle under `specs/changes/`. Detailed REP/OBS/UX contracts take precedence over summaries.
+- [Quality gates](policies/quality-gates.md), [verification integrity](policies/verification-integrity.md) and [risk tiers](policies/risk-tiers.md). Existing constitution and product requirements remain applicable; only orchestration is replaced.
 
-Agents MUST NOT attempt to self-grant authority, bypass quality gates, or approve their own deliverables.
+For library, SDK, API or CLI usage, fetch current documentation with ctx7: resolve the library first, then query the relevant concept.
 
-## 4. Verification Integrity Rules
+## Work and evidence
 
-1. **No Test Weakening:** Never delete, disable, `@Ignore`, or comment out existing regression tests or assertions to achieve a passing build.
-2. **No Golden Tampering:** Never update snapshot or golden fixtures without documented rationale and explicit maintainer approval.
-3. **No Mocking the Oracle:** Test assertions must verify against independent calculations, synthetic schemas, or real invariants, not by re-invoking the code under test.
-4. **Fail-closed verification:** Record each actual result. A required non-pass or dirty candidate blocks its gate. Record approved deferrals separately and validate independent slices.
-5. **Defect-to-Regression Lifecycle:** Any defect identified in code or specifications must follow:
-   $$\text{Detect} \rightarrow \text{Reproduce} \rightarrow \text{Root Cause} \rightarrow \text{RED Test} \rightarrow \text{Fix} \rightarrow \text{GREEN} \rightarrow \text{Generalize} \rightarrow \text{Verify Verifier} \rightarrow \text{Review} \rightarrow \text{Permanent Protection}$$
+- Use an isolated named branch/worktree for each writer. Preserve unrelated work. Coordinate actual concurrent edits; historical session IDs do not grant exclusive rights to future work.
+- Reproduce defects, define independent regression oracles, fix minimally, run impacted checks. Preserve existing assertions, fixtures, goldens and coverage. Record expected RED separately from unexpected failures and compilation errors.
+- Keep policies, verification harness, CI and dependencies unchanged unless the user authorizes that scope. Migration waives no product check.
+- Record exact commit/tree, commands, exit codes, reports, defects and next action. Required SKIP, ERROR, NOT_RUN, TIMEOUT, missing evidence or dirty candidate blocks its gate. Targeted proof has only its declared scope.
+- Use an independent reviewer for correctness, security, architecture and verification integrity. Human approval remains required for main merge, release, policy exceptions and physical/live activation.
+- Keep artifacts under `sessions/<actual-conversation-id>/` and a sanitized project handoff. Query pending operations before repeating them. Avoid force pushes, resets and blanket cleanup.
 
-## 5. Security & Privacy Non-Negotiables
+## Offline and clean-room boundaries
 
-- **Zero Credentials in Git:** Never commit secrets, auth tokens, Wi-Fi credentials, or live test account credentials.
-- **Simulator-First by Default:** All automated tests must execute against synthetic fixtures and local mock servers. No automated connection to physical robots or production AWS/WeBack cloud without separate, explicit authorization.
-- **No Global Cleartext HTTP:** Android Network Security Config must deny cleartext traffic by default.
-- **No Deprecated Storage:** Do not use `EncryptedSharedPreferences`. Use modern Android Keystore primitives with authenticated AES-256-GCM.
+Use synthetic fixtures, offline variants and loopback mocks. Device/cloud access, ADB, physical robot control and live networking need separate explicit authorization. Preserve receive-only HOSLAM, variant isolation and truthful simulator labels. Never invent protocol bytes or capability support.
 
-## 6. Execution Discipline & Stop Conditions
+Keep credentials, device identifiers, raw captures and private session histories out of Git. Preserve TLS and Keystore protection. Do not add deprecated encrypted preferences, vendor binaries, decompiled code or proprietary assets.
 
-Stop the affected slice at these boundaries. After adoption, preserve its evidence, record the blocker and continue independent approved work when possible.
-- A task requires modifying a contract, protocol schema, or architecture boundary not authorized in the spec.
-- An existing regression test fails unexpectedly.
-- A proposed action requires modifying protected policies (`policies/`) or harness scripts (`verification/`).
-- Destructive git operations or dependency upgrades are proposed.
+## Codex adaptation
 
-## 7. Session artifacts
+Read `.agents/pstack-models.md` before upstream model defaults. All roles inherit the session model and reasoning effort; omit overrides. This project file takes precedence over upstream global setup instructions. Use supported task-history tools. Current user instructions, tool permissions and human gates take precedence over bundled autonomy rules. Disclose same-model review and prior exposure; never claim vendor diversity that did not occur.
 
-Keep session artifacts under `sessions/<actual conversation ID>/` in the project. Publish only sanitized summaries to the evidence branch. The hardware owner controls R4 restoration. Each feature has an isolated worktree and an explicit path owner. Serialize heavy builds, shared file edits, progress updates and evidence publication.
+Use `$maintain-verification-skill` when existing documented flows change. Overnight/swarm execution stays disabled until verification has proved reliable through ordinary work.

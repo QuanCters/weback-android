@@ -631,7 +631,7 @@
         "compact_review_red": {
           "sha": "7d65b86b754510278a3194013b618355e685c450",
           "evidence": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-review-7d65b86-failed-xml",
-          "actual": "640×320 raster 144 px; Back 4 lines at 320 dp / double text; consent checkbox has state but no name. Both real Diagnostics activity navigation tests passed."
+          "actual": "640\u00d7320 raster 144 px; Back 4 lines at 320 dp / double text; consent checkbox has state but no name. Both real Diagnostics activity navigation tests passed."
         },
         "compact_actions": {
           "sha": "739fdf70a01b5597215524e5947906fdf2e29fc1",
@@ -669,7 +669,7 @@
           "prior_label_failures": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-appbar-d74cadb-controls-failed-xml",
           "tests_compile_error": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-appbar-6422b14-controls.log",
           "oracle": "Title, action label and target cases pass. Platform focus order fails at line 197 in both inspector configurations.",
-          "owner_decision": "On 2026-11-30 QuanCters approved correcting the compact portrait map bar’s traversal grouping after the two platform focus assertions at Ux001AccessibilityTest.kt line 197 failed on 9690a5c. Rerun those original assertions in both inspector configurations and the complete impacted layout matrix.",
+          "owner_decision": "On 2026-11-30 QuanCters approved correcting the compact portrait map bar\u2019s traversal grouping after the two platform focus assertions at Ux001AccessibilityTest.kt line 197 failed on 9690a5c. Rerun those original assertions in both inspector configurations and the complete impacted layout matrix.",
           "repair": "f3bf2139da924c9de698833013e041c0a37a10ac",
           "repaired_platform_focus": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-traversal-f3bf213-Local.json"
         },
@@ -1448,7 +1448,7 @@
             "pilot"
           ],
           "result": "PASS",
-          "oracle": "After A=17 and B=82, late A=3 leaves B’s visible identity, source and 82% intact. Fresh B=46 updates the sheet. The map separately requires the selected laser and connection generation.",
+          "oracle": "After A=17 and B=82, late A=3 leaves B\u2019s visible identity, source and 82% intact. Fresh B=46 updates the sheet. The map separately requires the selected laser and connection generation.",
           "evidence": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
@@ -1463,7 +1463,7 @@
             "pilot"
           ],
           "result": "PASS",
-          "oracle": "After A=17 and B=82, late A=3 leaves B’s visible identity, source and 82% intact. Fresh B=46 updates the sheet. The map separately requires the selected laser and connection generation.",
+          "oracle": "After A=17 and B=82, late A=3 leaves B\u2019s visible identity, source and 82% intact. Fresh B=46 updates the sheet. The map separately requires the selected laser and connection generation.",
           "evidence": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
@@ -3828,7 +3828,7 @@
       "blockers": [
         "SNAPSHOT-STORAGE-AND-MAP-IDS (WB-023-REQ-02 robot-side mutations only)"
       ],
-      "next_action": "Application-local opt-in AES-256-GCM WBMAP v1 storage integrated (d1253199 <- 01bb024 / 45aae71); run joined offline verification; retain WB-023-REQ-02 BLOCKED and track AndroidKeyStore hardware witness in device/androidTest gate.",
+      "next_action": "Offline WBMAP codec proof now covers Debug, Local, Pilot and supplemental Release. Store/repository, default retention and snapshot input proofs cover Local only. Retain WB-023-REQ-02 device map mutations as BLOCKED and hardware AndroidKeyStore/OS process-death persistence as NOT_RUN. SAF export/import remains unavailable.",
       "integration": "LOCALLY_INTEGRATED",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -3882,7 +3882,148 @@
       "deferred_gates": [
         "WB-023-REQ-02 real robot map catalog/IDs/mutations blocked on SNAPSHOT-STORAGE-AND-MAP-IDS",
         "Hardware-backed AndroidKeyStore OS process-death persistence witness deferred to device/emulator androidTest lane"
-      ]
+      ],
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "WB-023-REQ-01 and WB-023-REQ-03 offline subset. Common codec in four host variants. Local store/repository, default retention and snapshot input in Local only. Top-level BLOCKED and assurance NOT_RUN remain for incomplete full-feature and hardware qualification.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.app.local.storage.WbmapFormatTest",
+            "variant": "Debug",
+            "source": "app/src/test/java/com/weback/robot/app/local/storage/WbmapFormatTest.kt",
+            "source_sha256": "705f1846ccba62f08ba9647d4ccd213b2c1ce71473e562d307d7a65c12c2f05b",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.app.local.storage.WbmapFormatTest.xml",
+              "sha256": "74919127eb146e09a5b426edc3734cbac139a4a784a9d6d03a52a2eb3c997dc2"
+            },
+            "case_names": [
+              "roundTripsRawAndDeflateWithExact60ByteLittleEndianHeader",
+              "acceptsCompressible2048x2048AndRejectsIncompressibleNoiseExceeding2MiB",
+              "rejectsInvalidDimensionsCorruptHeadersZipBombAndOverLimitDecode"
+            ],
+            "native_result": "PASS"
+          },
+          {
+            "classname": "com.weback.robot.app.local.storage.WbmapFormatTest",
+            "variant": "Local",
+            "source": "app/src/test/java/com/weback/robot/app/local/storage/WbmapFormatTest.kt",
+            "source_sha256": "705f1846ccba62f08ba9647d4ccd213b2c1ce71473e562d307d7a65c12c2f05b",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.app.local.storage.WbmapFormatTest.xml",
+              "sha256": "5dca0741cecfae2f8f175271f91d319b7f3fc077d4361927b2f89f7f4d1005ab"
+            },
+            "case_names": [
+              "roundTripsRawAndDeflateWithExact60ByteLittleEndianHeader",
+              "acceptsCompressible2048x2048AndRejectsIncompressibleNoiseExceeding2MiB",
+              "rejectsInvalidDimensionsCorruptHeadersZipBombAndOverLimitDecode"
+            ],
+            "native_result": "PASS"
+          },
+          {
+            "classname": "com.weback.robot.app.local.storage.WbmapFormatTest",
+            "variant": "Pilot",
+            "source": "app/src/test/java/com/weback/robot/app/local/storage/WbmapFormatTest.kt",
+            "source_sha256": "705f1846ccba62f08ba9647d4ccd213b2c1ce71473e562d307d7a65c12c2f05b",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testPilotUnitTest/TEST-com.weback.robot.app.local.storage.WbmapFormatTest.xml",
+              "sha256": "98dd176e369f76787c2ea2177a3547837cc007ae3df56f6a133c66dcd38ba56b"
+            },
+            "case_names": [
+              "roundTripsRawAndDeflateWithExact60ByteLittleEndianHeader",
+              "acceptsCompressible2048x2048AndRejectsIncompressibleNoiseExceeding2MiB",
+              "rejectsInvalidDimensionsCorruptHeadersZipBombAndOverLimitDecode"
+            ],
+            "native_result": "PASS"
+          },
+          {
+            "classname": "com.weback.robot.app.local.storage.WbmapFormatTest",
+            "variant": "Release",
+            "source": "app/src/test/java/com/weback/robot/app/local/storage/WbmapFormatTest.kt",
+            "source_sha256": "705f1846ccba62f08ba9647d4ccd213b2c1ce71473e562d307d7a65c12c2f05b",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/release-001/junit/testReleaseUnitTest/TEST-com.weback.robot.app.local.storage.WbmapFormatTest.xml",
+              "sha256": "c245eb6cf3f836b23c3df72514c7a607e4aca4406bfba08bf868a8cb4e6c617d"
+            },
+            "case_names": [
+              "roundTripsRawAndDeflateWithExact60ByteLittleEndianHeader",
+              "acceptsCompressible2048x2048AndRejectsIncompressibleNoiseExceeding2MiB",
+              "rejectsInvalidDimensionsCorruptHeadersZipBombAndOverLimitDecode"
+            ],
+            "native_result": "PASS"
+          },
+          {
+            "classname": "com.weback.robot.app.local.storage.LocalSnapshotStoreAndRepositoryTest",
+            "variant": "Local",
+            "source": "app/src/testLocal/java/com/weback/robot/app/local/storage/LocalSnapshotStoreAndRepositoryTest.kt",
+            "source_sha256": "313978281b3dbf60e70adddcc8b8390542a9b67406d6085831281fa8d19311da",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.app.local.storage.LocalSnapshotStoreAndRepositoryTest.xml",
+              "sha256": "63719cb09e1c86c0c79b2928df2d986f97588514b945bef58b0c7692b3da817a"
+            },
+            "case_names": [
+              "defaultObservationCreatesZeroSnapshotDirectoriesOrFilesEvenWithStoreWired",
+              "storeEnforcesConsentSanitizationCiphertextIntegrityAndHonestFailures",
+              "simulatedProcessDeathRestoresReadOnlyImportedProvenanceZeroNetworkAndEnforcesViewerCap"
+            ],
+            "native_result": "PASS"
+          },
+          {
+            "classname": "com.weback.robot.core.MapSnapshotRetentionTest",
+            "variant": "Local",
+            "source": "app/src/testLocal/java/com/weback/robot/core/MapSnapshotRetentionTest.kt",
+            "source_sha256": "fa411360249d17480a442acc53cfda2891a60ad893884e0d4262fa909eed4ca1",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.core.MapSnapshotRetentionTest.xml",
+              "sha256": "7d7725c50c960dbe9d84eb6fa75ad41e96c79a37f97ce34d40ad953f2ecc654a"
+            },
+            "case_names": [
+              "leavingDiagnosticsWithARasterWritesNeitherClipboardNorFiles",
+              "localViewerKeepsRasterOnlyUntilStopAndFreshLaunchStartsEmpty"
+            ],
+            "native_result": "PASS"
+          },
+          {
+            "classname": "com.weback.robot.ui.map.SnapshotIdInputRegressionTest",
+            "variant": "Local",
+            "source": "app/src/testLocal/java/com/weback/robot/ui/map/SnapshotIdInputRegressionTest.kt",
+            "source_sha256": "2a185a3baca34044726c0e729526fd08c56a6c92ba00e4b1b5e45658861223ff",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.ui.map.SnapshotIdInputRegressionTest.xml",
+              "sha256": "abbfa05150f95e4df31fc40128853693a09662399a415f502d1a776b41b4dd09"
+            },
+            "case_names": [
+              "preservesSequentialSnapshotIdEditsAcrossStateEchoAndViewModelMapping",
+              "preservesPendingSnapshotEditsAndReconcilesAcknowledgedExternalResets"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "supplemental_release_ref": "/features/34/validation/pstack_c1872cabe_release_001",
+        "historical_aggregate_limit": "The retained /features/22/tests/7 combined codec/store row is historical and overbroad. LocalSnapshotStoreAndRepositoryTest is Local-only. Current per-suite witnesses define the actual variant scope.",
+        "historical_conditional_record": "/features/22/validation/conditional_snapshot_round_trip remains unchanged as pre-storage NOT_RUN evidence. The implemented app-local subset and current native proof supersede its old no-format/no-policy rationale only for this subset.",
+        "remaining_gates": [
+          "WB-023-REQ-02 robot/device map catalog, IDs, revisions and select/rename/delete mutations remain BLOCKED.",
+          "DiskBackedTestAeadProvider host restart is a synthetic witness. Hardware AndroidKeyStore and OS process-death persistence remain NOT_RUN.",
+          "The Android hardware security-level instrumentation test does not perform an OS process restart. Its presence does not close persistence assurance.",
+          "SafLocalOnlyUnavailable remains unavailable by contract. No provider local-only guarantee is inferred."
+        ],
+        "prior_blocker_description": "No opt-in household-map storage policy or device map revision/mutation contract. Memory-only viewing remains the approved subset.",
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        },
+        "reviewed_storage_scope": "Accept app-private explicitly consented WBMAP offline subset and truthful imported-snapshot isolation; keep WB-023-REQ-02 blocked, hardware/OS process-death unverified and SAF unavailable. Preserve overbroad historical aggregate unchanged and append correctly scoped current rows."
+      }
     },
     {
       "id": "WB-024",
@@ -4162,7 +4303,7 @@
             "debug"
           ],
           "result": "PASS",
-          "oracle": "Fixed instants pin weekday midnight, reject DST gaps and ambiguous overlaps, and preserve elapsed countdown time across DST. The zone is the simulator’s `America/New_York`.",
+          "oracle": "Fixed instants pin weekday midnight, reject DST gaps and ambiguous overlaps, and preserve elapsed countdown time across DST. The zone is the simulator\u2019s `America/New_York`.",
           "evidence": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
@@ -4176,7 +4317,7 @@
             "debug"
           ],
           "result": "PASS",
-          "oracle": "Fixed instants pin weekday midnight, reject DST gaps and ambiguous overlaps, and preserve elapsed countdown time across DST. The zone is the simulator’s `America/New_York`.",
+          "oracle": "Fixed instants pin weekday midnight, reject DST gaps and ambiguous overlaps, and preserve elapsed countdown time across DST. The zone is the simulator\u2019s `America/New_York`.",
           "evidence": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
@@ -4190,7 +4331,7 @@
             "debug"
           ],
           "result": "PASS",
-          "oracle": "Fixed instants pin weekday midnight, reject DST gaps and ambiguous overlaps, and preserve elapsed countdown time across DST. The zone is the simulator’s `America/New_York`.",
+          "oracle": "Fixed instants pin weekday midnight, reject DST gaps and ambiguous overlaps, and preserve elapsed countdown time across DST. The zone is the simulator\u2019s `America/New_York`.",
           "evidence": [
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
@@ -5564,7 +5705,44 @@
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-exact-review.md",
           "control": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-c3db9cc-locale-control-failed-xml/TEST-com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.xml",
           "control_sha": "c3db9ccd5f2c0b4dc6cb9841dd5ecb2550a70c9f",
-          "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
+          "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json",
+          "current_candidate_proof": {
+            "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+            "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+            "native_result": "PASS",
+            "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+            "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+            "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+            "cases": [
+              {
+                "classname": "com.weback.robot.ui.screens.LocalizedSimulatorActionsTest",
+                "variant": "Debug",
+                "source": "app/src/testDebug/java/com/weback/robot/ui/screens/LocalizedSimulatorActionsTest.kt",
+                "source_sha256": "57e0c9b9292354a362c689d8e2e6a0a70b6f2dd7634ccf9abbbcca663a02bdc2",
+                "xml": {
+                  "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.xml",
+                  "sha256": "fbf368434f39f16f80fff8a5ae7dd6e9f26903694c7eccadd479bfb20ff4243b"
+                },
+                "case_names": [
+                  "settingsReadbackAndDraftUseTheChosenLanguage",
+                  "choiceAndApplyActionsExposeLocalizedLabels",
+                  "mapEntryUsesTheLanguageSelectedInTheDashboard",
+                  "configuredSpotTextSurvivesCollisionWithAnEnglishChoice"
+                ],
+                "native_result": "PASS"
+              }
+            ],
+            "independent_review": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+              "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+              "reviewer": "/root/full_candidate_review",
+              "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+              "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+              "same_model": true,
+              "cross_vendor_review": false,
+              "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+            }
+          }
         },
         "pilot_navigation_locale": {
           "candidate": "fbbd56576f89a3ec3c6555fe86890e688e4ff07f",
@@ -5579,7 +5757,42 @@
             "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-a2203f3-pilot-nav-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotNavigationTest.xml"
           },
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fbbd565-pilot-nav-review.md",
-          "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
+          "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json",
+          "current_candidate_proof": {
+            "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+            "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+            "native_result": "PASS",
+            "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+            "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+            "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+            "cases": [
+              {
+                "classname": "com.weback.robot.ui.navigation.LocalizedPilotNavigationTest",
+                "variant": "Debug",
+                "source": "app/src/testDebug/java/com/weback/robot/ui/navigation/LocalizedPilotNavigationTest.kt",
+                "source_sha256": "c7f0d7affa2a7f01b3064824af6d74f8310e28f041cf35f3cf0e070d7b4695ea",
+                "xml": {
+                  "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.navigation.LocalizedPilotNavigationTest.xml",
+                  "sha256": "1cb054b865304e2a2731df381891c565067a35f68c78850eee860a141ecc3dd6"
+                },
+                "case_names": [
+                  "dashboardEntryChangesLanguageAndOpensTheOfflineSheet",
+                  "sheetKeepsTheOfflineSourceAndLocalizesItsNavigationActions"
+                ],
+                "native_result": "PASS"
+              }
+            ],
+            "independent_review": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+              "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+              "reviewer": "/root/full_candidate_review",
+              "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+              "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+              "same_model": true,
+              "cross_vendor_review": false,
+              "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+            }
+          }
         },
         "training_navigation_locale": {
           "candidate": "fa67a76887e80e2021c20592a2a184dc9dbba11b",
@@ -5593,7 +5806,42 @@
             "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-ca0587a-training-nav-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedTrainingNavigationTest.xml"
           },
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa67a76-training-review.md",
-          "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
+          "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json",
+          "current_candidate_proof": {
+            "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+            "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+            "native_result": "PASS",
+            "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+            "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+            "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+            "cases": [
+              {
+                "classname": "com.weback.robot.ui.navigation.LocalizedTrainingNavigationTest",
+                "variant": "Debug",
+                "source": "app/src/testDebug/java/com/weback/robot/ui/navigation/LocalizedTrainingNavigationTest.kt",
+                "source_sha256": "fac9340a8969eae09151b58983697eb1490e33a9578290e87490641d4a77a5cf",
+                "xml": {
+                  "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.navigation.LocalizedTrainingNavigationTest.xml",
+                  "sha256": "bbdd5d76a5d63c4463b7589d9898230ef773ecf5bc3ae95760ff7888d03c776d"
+                },
+                "case_names": [
+                  "cancellingTranslatedFilterConfirmationPreservesTheFixtureCounter",
+                  "trainingSetupDisclosesSimulationAndNamesEachRequestedPermission"
+                ],
+                "native_result": "PASS"
+              }
+            ],
+            "independent_review": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+              "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+              "reviewer": "/root/full_candidate_review",
+              "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+              "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+              "same_model": true,
+              "cross_vendor_review": false,
+              "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+            }
+          }
         },
         "device_details_locale": {
           "candidate": "d088149c64d45128f785a46d3c18c8c122609e28",
@@ -5614,6 +5862,40 @@
             "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-4146515-detail-readback-control-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotDetailsTest.xml",
             "rejected": "63% substituted for 64%",
             "neighbor_passes": 2
+          },
+          "current_candidate_proof": {
+            "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+            "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+            "native_result": "PASS",
+            "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+            "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+            "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+            "cases": [
+              {
+                "classname": "com.weback.robot.ui.navigation.LocalizedPilotDetailsTest",
+                "variant": "Debug",
+                "source": "app/src/testDebug/java/com/weback/robot/ui/navigation/LocalizedPilotDetailsTest.kt",
+                "source_sha256": "fedd3bfee5bc41d1f0beef8256b6647628ef61a97c105e50dfc746e547c34800",
+                "xml": {
+                  "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.navigation.LocalizedPilotDetailsTest.xml",
+                  "sha256": "b32dadc4f9d40d7acf432a93c43239d65564f93383a141bd4f4c27e576f76f46"
+                },
+                "case_names": [
+                  "selectedFixtureShowsLocalizedReadOnlyDetailsAndReturnsToItsEntry"
+                ],
+                "native_result": "PASS"
+              }
+            ],
+            "independent_review": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+              "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+              "reviewer": "/root/full_candidate_review",
+              "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+              "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+              "same_model": true,
+              "cross_vendor_review": false,
+              "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+            }
           }
         },
         "region_locale": {
@@ -5628,7 +5910,42 @@
             "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-44c3bf8-region-red-failed-xml/TEST-com.weback.robot.map.fixture.LocalizedRegionControlsTest.xml"
           },
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f9bc3b6-region-review.md",
-          "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
+          "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json",
+          "current_candidate_proof": {
+            "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+            "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+            "native_result": "PASS",
+            "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+            "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+            "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+            "cases": [
+              {
+                "classname": "com.weback.robot.map.fixture.LocalizedRegionControlsTest",
+                "variant": "Debug",
+                "source": "app/src/testDebug/java/com/weback/robot/map/fixture/LocalizedRegionControlsTest.kt",
+                "source_sha256": "c9a7b0745953cda5b116a4a723a82a1348d38f77b75c7b2cf73aa61a06165d6a",
+                "xml": {
+                  "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.map.fixture.LocalizedRegionControlsTest.xml",
+                  "sha256": "999bfe7eb2ff509ff3b28e470cbc9aeb31d99b4c96ac7405ad166aab5acd0e8b"
+                },
+                "case_names": [
+                  "switchedMapNamesItsTargetAndBlocksUncalibratedConfirmation",
+                  "spokenGridActionsPreviewCoordinatesAndOnlyConfirmationSubmits"
+                ],
+                "native_result": "PASS"
+              }
+            ],
+            "independent_review": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+              "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+              "reviewer": "/root/full_candidate_review",
+              "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+              "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+              "same_model": true,
+              "cross_vendor_review": false,
+              "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+            }
+          }
         },
         "matrix_8f29fe4": {
           "candidate": "8f29fe448712aefa73ea4476bdf77d9d7a0a3bcf",
@@ -5669,12 +5986,66 @@
             "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-weekday-first-red-failed-xml/TEST-com.weback.robot.schedule.LocalizedScheduleWeekdayTest.xml"
           },
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-5375bef-weekday-review.md",
-          "joined_validation": "PENDING",
+          "joined_validation": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
           "deadline_control": {
             "revision": "8d11afaa23ee93bc7597a8b23e92e3d3b199a060",
             "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-8d11afa-weekday-expiry-control-failed-xml/TEST-com.weback.robot.schedule.LocalizedScheduleWeekdayTest.xml",
             "red_test_blob": "6b46eeb92f98043d2ace17bf49932244e23def04",
             "reviewed_test_blob": "a13a4470a249ef623107f60298d2f561dbc7347c"
+          },
+          "current_candidate_proof": {
+            "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+            "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+            "native_result": "PASS",
+            "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+            "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+            "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+            "cases": [
+              {
+                "classname": "com.weback.robot.schedule.LocalizedScheduleWeekdayTest",
+                "variant": "Debug",
+                "source": "app/src/testDebug/java/com/weback/robot/schedule/LocalizedScheduleWeekdayTest.kt",
+                "source_sha256": "ea5a6e72ff5862fc5b7618ad33976b1daf295e86117a87c114efb7899857f5f1",
+                "xml": {
+                  "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.schedule.LocalizedScheduleWeekdayTest.xml",
+                  "sha256": "2f26e51ec2f4affa8a64b1d61c44d449579b4ff8f7c8c2f22790ecd1457490c6"
+                },
+                "case_names": [
+                  "weekdayMenuReviewAndReadbackFollowTheDashboardLanguage"
+                ],
+                "native_result": "PASS"
+              }
+            ],
+            "independent_review": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+              "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+              "reviewer": "/root/full_candidate_review",
+              "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+              "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+              "same_model": true,
+              "cross_vendor_review": false,
+              "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+            }
+          },
+          "prior_record": {
+            "candidate": "5375bef12a1327a4a9bdc99a38c7e4ea5c40e6b9",
+            "landing": "2daf781f3981a74cead7d3d997819b5af34810fc",
+            "focused": {
+              "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-5375bef-weekday-focused.json"
+            },
+            "red": {
+              "candidate": "cff349fb81e540efde725760780ff5ae977c4ed9",
+              "failed": 1,
+              "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-weekday-first-red-failed-xml/TEST-com.weback.robot.schedule.LocalizedScheduleWeekdayTest.xml"
+            },
+            "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-5375bef-weekday-review.md",
+            "joined_validation": "PENDING",
+            "deadline_control": {
+              "revision": "8d11afaa23ee93bc7597a8b23e92e3d3b199a060",
+              "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-8d11afa-weekday-expiry-control-failed-xml/TEST-com.weback.robot.schedule.LocalizedScheduleWeekdayTest.xml",
+              "red_test_blob": "6b46eeb92f98043d2ace17bf49932244e23def04",
+              "reviewed_test_blob": "a13a4470a249ef623107f60298d2f561dbc7347c"
+            }
           }
         },
         "boundary_locale": {
@@ -5689,7 +6060,55 @@
             "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-72e15ac-boundary-red-failed-xml/TEST-com.weback.robot.map.fixture.LocalizedBoundaryControlsTest.xml"
           },
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-95bc0fa-boundary-review.md",
-          "joined_validation": "PENDING"
+          "joined_validation": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+          "current_candidate_proof": {
+            "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+            "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+            "native_result": "PASS",
+            "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+            "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+            "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+            "cases": [
+              {
+                "classname": "com.weback.robot.map.fixture.LocalizedBoundaryControlsTest",
+                "variant": "Debug",
+                "source": "app/src/testDebug/java/com/weback/robot/map/fixture/LocalizedBoundaryControlsTest.kt",
+                "source_sha256": "224ab4e11aae9a68b81a72fe8f9f858f5c46abc4b67ae9d5b1fe78e860f41a19",
+                "xml": {
+                  "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.map.fixture.LocalizedBoundaryControlsTest.xml",
+                  "sha256": "a3281ff71ea0aa9a53cb0d130fcc0d20348c1ac7e4c362aeb9a573ee4cb747f3"
+                },
+                "case_names": [
+                  "boundaryReviewAndReadbackNameTheChangeShapeAndTarget"
+                ],
+                "native_result": "PASS"
+              }
+            ],
+            "independent_review": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+              "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+              "reviewer": "/root/full_candidate_review",
+              "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+              "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+              "same_model": true,
+              "cross_vendor_review": false,
+              "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+            }
+          },
+          "prior_record": {
+            "candidate": "95bc0faef75b43fded3f4eed34c64a67352e6c05",
+            "landing": "7d19e90e2d0d41be9bcef3ca9e909ace1d27ce3c",
+            "focused": {
+              "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-95bc0fa-boundary-focused.json"
+            },
+            "red": {
+              "candidate": "72e15ac8ca6efd1b00b061ef6d6afb8a55abc4cb",
+              "failed": 1,
+              "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-72e15ac-boundary-red-failed-xml/TEST-com.weback.robot.map.fixture.LocalizedBoundaryControlsTest.xml"
+            },
+            "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-95bc0fa-boundary-review.md",
+            "joined_validation": "PENDING"
+          }
         },
         "version_locale": {
           "candidate": "cae383783bf21f1b468ab71e5f3e333fe2b2e6d6",
@@ -5703,7 +6122,55 @@
             "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-aa4fbd8-version-red-failed-xml/TEST-com.weback.robot.ui.screens.LocalizedDashboardVersionTest.xml"
           },
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cae3837-version-review.md",
-          "joined_validation": "PENDING"
+          "joined_validation": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+          "current_candidate_proof": {
+            "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+            "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+            "native_result": "PASS",
+            "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+            "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+            "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+            "cases": [
+              {
+                "classname": "com.weback.robot.ui.screens.LocalizedDashboardVersionTest",
+                "variant": "Debug",
+                "source": "app/src/testDebug/java/com/weback/robot/ui/screens/LocalizedDashboardVersionTest.kt",
+                "source_sha256": "cd5020ec8150cc3879e60e94de7d974e7f1dff61c134d74410ee4abb75f74883",
+                "xml": {
+                  "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.screens.LocalizedDashboardVersionTest.xml",
+                  "sha256": "d9a691df97751a628348287b87cf73641e3468e19d64ed748bc1b8d272be9cf3"
+                },
+                "case_names": [
+                  "switchingLanguageRefreshesTheDisplayedMilestone"
+                ],
+                "native_result": "PASS"
+              }
+            ],
+            "independent_review": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+              "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+              "reviewer": "/root/full_candidate_review",
+              "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+              "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+              "same_model": true,
+              "cross_vendor_review": false,
+              "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+            }
+          },
+          "prior_record": {
+            "candidate": "cae383783bf21f1b468ab71e5f3e333fe2b2e6d6",
+            "landing": "f8edf050661a58336a0d67b36d8a61af14e089f6",
+            "focused": {
+              "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cae3837-version-focused.json"
+            },
+            "red": {
+              "candidate": "aa4fbd88a9bc150914d4c99a559bea7b5a0a8892",
+              "failed": 1,
+              "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-aa4fbd8-version-red-failed-xml/TEST-com.weback.robot.ui.screens.LocalizedDashboardVersionTest.xml"
+            },
+            "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cae3837-version-review.md",
+            "joined_validation": "PENDING"
+          }
         },
         "mock_workflow_locale": {
           "candidate": "fa7afc82fb8e4094853ebfc8aaedb089f5a3afb0",
@@ -5718,7 +6185,57 @@
             "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-49311fe-workflow-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotWorkflowTest.xml"
           },
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa7afc8-workflow-review.md",
-          "joined_validation": "PENDING"
+          "joined_validation": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+          "current_candidate_proof": {
+            "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+            "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+            "native_result": "PASS",
+            "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+            "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+            "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+            "cases": [
+              {
+                "classname": "com.weback.robot.ui.navigation.LocalizedPilotWorkflowTest",
+                "variant": "Debug",
+                "source": "app/src/testDebug/java/com/weback/robot/ui/navigation/LocalizedPilotWorkflowTest.kt",
+                "source_sha256": "d92325052a9f9ad1710231fc8f933d017076b5a26dd97b9e80d36c8e2ea4d857",
+                "xml": {
+                  "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.navigation.LocalizedPilotWorkflowTest.xml",
+                  "sha256": "3c9f7d8a2f3fe9f1c98caaeecdeb9431feb3186cd8b5228bdea7f93967df9b98"
+                },
+                "case_names": [
+                  "mockSignInNamesTheFixtureAndAllCredentialActions",
+                  "inventoryActionsAndReportedFieldsStayWithTheSelectedMockSource"
+                ],
+                "native_result": "PASS"
+              }
+            ],
+            "independent_review": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+              "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+              "reviewer": "/root/full_candidate_review",
+              "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+              "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+              "same_model": true,
+              "cross_vendor_review": false,
+              "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+            }
+          },
+          "prior_record": {
+            "candidate": "fa7afc82fb8e4094853ebfc8aaedb089f5a3afb0",
+            "landing": "4667baecfc87d81db8c202cf88fb17303d97a2ad",
+            "focused": {
+              "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa7afc8-workflow-Debug.json",
+              "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa7afc8-workflow-Pilot.json"
+            },
+            "red": {
+              "candidate": "49311fe8dfcc4f5187b5a36891d5a6bcda0ed420",
+              "failed": 2,
+              "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-49311fe-workflow-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotWorkflowTest.xml"
+            },
+            "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa7afc8-workflow-review.md",
+            "joined_validation": "PENDING"
+          }
         },
         "local_guidance_locale": {
           "candidate": "f34eec45254cd252543935be337dc0e37fec0809",
@@ -5732,7 +6249,56 @@
             "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f863144-local-guidance-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalMapGuidanceResourcesTest.xml"
           },
           "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f34eec4-guidance-review.md",
-          "joined_validation": "PENDING"
+          "joined_validation": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+          "current_candidate_proof": {
+            "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+            "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+            "native_result": "PASS",
+            "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+            "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+            "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+            "cases": [
+              {
+                "classname": "com.weback.robot.ui.navigation.LocalMapGuidanceResourcesTest",
+                "variant": "Local",
+                "source": "app/src/testLocal/java/com/weback/robot/ui/navigation/LocalMapGuidanceResourcesTest.kt",
+                "source_sha256": "288283118abf04d471e99dc900b91777b27a00751354b4da81c3109b387bcb9e",
+                "xml": {
+                  "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.ui.navigation.LocalMapGuidanceResourcesTest.xml",
+                  "sha256": "3c117b0f2668550111fde7017d4e171e8758855c05b4bb771220badd1ccf5990"
+                },
+                "case_names": [
+                  "localViewerResolvesGuidanceForAnUnavailableCloudAndInvalidTarget",
+                  "mapPresentationKeepsGuidanceProseInResources"
+                ],
+                "native_result": "PASS"
+              }
+            ],
+            "independent_review": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+              "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+              "reviewer": "/root/full_candidate_review",
+              "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+              "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+              "same_model": true,
+              "cross_vendor_review": false,
+              "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+            }
+          },
+          "prior_record": {
+            "candidate": "f34eec45254cd252543935be337dc0e37fec0809",
+            "landing": "e47429482244525be5d547e9ac6ced348d21aeca",
+            "focused": {
+              "Local": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f34eec4-local-guidance-focused.json"
+            },
+            "red": {
+              "candidate": "f863144766075096359f288e9533eea3677fbc7f",
+              "failed": 2,
+              "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f863144-local-guidance-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalMapGuidanceResourcesTest.xml"
+            },
+            "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f34eec4-guidance-review.md",
+            "joined_validation": "PENDING"
+          }
         },
         "recovered_d942755": {
           "candidate": "d9427550eecb45a0435f67e3714f58f46225f0cb",
@@ -5869,12 +6435,12 @@
       "implementation": "IMPLEMENTING",
       "assurance": "FAIL",
       "activation": "NOT_AUTHORIZED",
-      "candidate_sha": null,
+      "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
       "tests": [],
       "blockers": [
         "WB035-T4-MAIN-PR-AND-CI-SYNC-PENDING"
       ],
-      "next_action": "WB-033 production localization integrated; executing full 15/15 candidate qualification and 4-variant matrix on product/integration and preparing fresh candidate-bound T4 authorization package.",
+      "next_action": "Offline G4 and independent G5 are accepted for exact c1872cabe source and evidence. Review this ledger-only delta and obtain human merge authorization. Retain deferred model, hardware, L05, HIL-06, WAN and release obligations. Full parity and release remain unclaimed.",
       "integration": "NOT_RUN",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
@@ -6031,6 +6597,339 @@
           "protected_report": "sessions/e910cfa5-a928-41e3-9b04-b745bafa1821/joined-fed94f1-run/joined-fed94f1/report.json",
           "matrix": "sessions/e910cfa5-a928-41e3-9b04-b745bafa1821/joined-fed94f1-qualification.json",
           "result": "FAIL (14/15 PASS; android-lint FAIL strictly on 53 WB-033 MissingTranslation; T4 persisted seal/baseline sync incomplete)"
+        },
+        "stage2-pr44-postmerge-e05e0d8": {
+          "candidate_sha": "e05e0d8cb11b6462a22b0f332ae779d98926416c",
+          "tree": "4f73c8c59cacddaa786461f3a3c30a65af1ffc6b",
+          "parent": "bdd073dcc6fbeb15c9e81ef78fab14fdababb5ba",
+          "pr": 44,
+          "source": "sessions/01a2375f-8dfa-79d3-aa63-763432e93cef/bounded-verification-remediation-aab0bc0-20261204/stage2-g6-protected-adoption-landing-91052d5-20261206/completion-report.json",
+          "postmerge_evidence": {
+            "run_id": 47650943533,
+            "attempt": 1,
+            "job_id": 146086616229,
+            "result": "PASS_ALL_15",
+            "report": "sessions/01a2375f-8dfa-79d3-aa63-763432e93cef/bounded-verification-remediation-aab0bc0-20261204/stage2-g6-protected-adoption-landing-91052d5-20261206/postmerge-artifact/ci-47650943533-1/report.json",
+            "manifest": "sessions/01a2375f-8dfa-79d3-aa63-763432e93cef/bounded-verification-remediation-aab0bc0-20261204/stage2-g6-protected-adoption-landing-91052d5-20261206/final-evidence-manifest.json",
+            "manifest_sha256": "c8b6684e052ad0379d4e66eb1e16ddb4da071ab40725546be49ce74bca780d43",
+            "cleanup": "PASS_WITH_SCOPED_EVIDENCE_LIMIT",
+            "independent_terminal_acceptance": {
+              "P0_P1_and_mandatory_nonacceptance": "none recorded",
+              "manifest_files_verified": 239,
+              "manifest_sha256": "5be7232e3e003118582a91bb132bbe3226a1fb18c8caf9364b23d2a9665e7c35",
+              "report_sha256": "bf5063329120f12def26d67e9aec7827dceaf2cda2c20e900c1b2986f0d01d7d",
+              "review_seconds": 866,
+              "reviewer": "/root/stage2_terminal_audit",
+              "verdict": "PASS"
+            },
+            "check_ids": [
+              "spec-hygiene",
+              "harness-selftests",
+              "gradle-wrapper-validation",
+              "android-lint",
+              "android-unit-tests",
+              "android-build",
+              "apk-validation",
+              "pilot-android-lint",
+              "pilot-android-unit-tests",
+              "pilot-android-build",
+              "pilot-apk-validation",
+              "local-android-lint",
+              "local-android-unit-tests",
+              "local-android-build",
+              "local-apk-validation"
+            ],
+            "adopted_TU01_records": {
+              "prewarm": 105,
+              "candidate": 105,
+              "whole_suite_identity_set_equality_claim": false
+            }
+          },
+          "WB035_criteria_correspondence": {
+            "WB-035-REQ-01": "NO_FULL_PARITY_CLAIM; the machine-readable progress matrix retains blocked/incomplete features.",
+            "WB-035-REQ-02": "PASS_FOR_THIS_EXACT_LANDING_ONLY; canonical report and fifteen checks bind the exact landed commit/tree/parent.",
+            "WB-035-REQ-03": "DEFERRED; remaining assurance obligations are preserved; historical T4 retirement grants no qualification credit.",
+            "WB-035-REQ-04": "NOT_RUN; this evidence does not authorize or establish final HIL/release qualification."
+          },
+          "WB035_terminal_assurance": "FAIL_RETAINED",
+          "activation": "NOT_AUTHORIZED",
+          "release_readiness": "NOT_AUTHORIZED",
+          "whole_suite_observed_identity_set_equality_claim": false,
+          "scope_limit": "Candidate-bound main/PR #44 qualification evidence only; not WB-035 completion or release qualification."
+        },
+        "pstack_c1872cabe_g4_001": {
+          "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+          "result": "FAIL",
+          "native_exit": 1,
+          "report": {
+            "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-001/native/pstack-g4-001/report.json",
+            "sha256": "01a34760736c113d37016276794d7c921d6241c39a5d5e18617ee47d40ba1108"
+          },
+          "completion": {
+            "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-001/completion.json",
+            "sha256": "a5263816bcab226cb96d322517d1f5cb7a6b1acf24a685831768eb2eaec20ff3"
+          },
+          "reason": "Debug deterministic UI evidence required a configured writable WE_BACK_DETERMINISTIC_EVIDENCE_DIR. This attempt remains FAIL. The environment-only correction is recorded separately.",
+          "environment_amendment": {
+            "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002-environment-amendment.json",
+            "sha256": "d8912f8b7674df3111149bf71c6f3a9699906fedee07539bebacec83f92a69ff"
+          }
+        },
+        "pstack_c1872cabe_g4_002": {
+          "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+          "base": "e05e0d8cb11b6462a22b0f332ae779d98926416c",
+          "result": "PASS",
+          "native_exit": 0,
+          "clean_before_and_after": true,
+          "report": {
+            "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+            "sha256": "3262be6f7f084602ebb9b06dbdb7a6a36bf53120eb5b8243248e869b8fb63393"
+          },
+          "completion": {
+            "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/completion.json",
+            "sha256": "72d72508d6bd7ff51b51a4209867b27bd20de046510d5ec89e4e473c94114467"
+          },
+          "result_receipt": {
+            "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/result.json",
+            "sha256": "bea21c7d44bb1dd63515b9866004cebb27db048e553b86131f7071b89810f603"
+          },
+          "manifest": {
+            "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/manifest.json",
+            "sha256": "49acaee32f5d26e13d2b0afaff81a06d3067982b854176f593aee665038a8944"
+          },
+          "native_evidence_audit": {
+            "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002-native-audit.json",
+            "sha256": "b80669a46ff607f47edaea636581af27697dcea8766683becfe5e8240b4fa661"
+          },
+          "manifest_and_xml_audit": {
+            "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002-audit.json",
+            "sha256": "057ec7533d70b8b69bb6dd97d357e2955a4f4316e73d5ba33b721e0dcfdffee2"
+          },
+          "checks": [
+            {
+              "id": "spec-hygiene",
+              "status": "PASS",
+              "exit_code": 0
+            },
+            {
+              "id": "harness-selftests",
+              "status": "PASS",
+              "exit_code": 0,
+              "test_summary": {
+                "total": 213,
+                "passed": 213,
+                "failures": 0,
+                "errors": 0,
+                "skipped": 0,
+                "expected_failures": 0,
+                "unexpected_successes": 0
+              }
+            },
+            {
+              "id": "gradle-wrapper-validation",
+              "status": "PASS",
+              "exit_code": 0
+            },
+            {
+              "id": "android-lint",
+              "status": "PASS",
+              "exit_code": 0
+            },
+            {
+              "id": "android-unit-tests",
+              "status": "PASS",
+              "exit_code": 0,
+              "test_summary": {
+                "total": 1052,
+                "passed": 1052,
+                "failures": 0,
+                "errors": 0,
+                "skipped": 0,
+                "expected_failures": 0,
+                "unexpected_successes": 0
+              }
+            },
+            {
+              "id": "android-build",
+              "status": "PASS",
+              "exit_code": 0
+            },
+            {
+              "id": "apk-validation",
+              "status": "PASS",
+              "exit_code": 0
+            },
+            {
+              "id": "pilot-android-lint",
+              "status": "PASS",
+              "exit_code": 0
+            },
+            {
+              "id": "pilot-android-unit-tests",
+              "status": "PASS",
+              "exit_code": 0,
+              "test_summary": {
+                "total": 762,
+                "passed": 762,
+                "failures": 0,
+                "errors": 0,
+                "skipped": 0,
+                "expected_failures": 0,
+                "unexpected_successes": 0
+              }
+            },
+            {
+              "id": "pilot-android-build",
+              "status": "PASS",
+              "exit_code": 0
+            },
+            {
+              "id": "pilot-apk-validation",
+              "status": "PASS",
+              "exit_code": 0
+            },
+            {
+              "id": "local-android-lint",
+              "status": "PASS",
+              "exit_code": 0
+            },
+            {
+              "id": "local-android-unit-tests",
+              "status": "PASS",
+              "exit_code": 0,
+              "test_summary": {
+                "total": 537,
+                "passed": 537,
+                "failures": 0,
+                "errors": 0,
+                "skipped": 0,
+                "expected_failures": 0,
+                "unexpected_successes": 0
+              }
+            },
+            {
+              "id": "local-android-build",
+              "status": "PASS",
+              "exit_code": 0
+            },
+            {
+              "id": "local-apk-validation",
+              "status": "PASS",
+              "exit_code": 0
+            }
+          ],
+          "host_variants": {
+            "Debug": {
+              "total": 1052,
+              "xml_files": 221
+            },
+            "Pilot": {
+              "total": 762,
+              "xml_files": 168
+            },
+            "Local": {
+              "total": 537,
+              "xml_files": 115
+            }
+          },
+          "apk_subjects": [
+            {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/apk/debug/app-debug.apk",
+              "sha256": "b7867bee5e7bd8e5fbe60f681e0fd58ffb692b917f31030c5c2a0886848b0dcf",
+              "bytes": 27360047
+            },
+            {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/apk/local/app-local.apk",
+              "sha256": "21e2dbc80751df0f9667412d16077307bf544be5b27eeb1ee35a9d9c91f4c752",
+              "bytes": 25612553
+            },
+            {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/apk/pilot/app-pilot.apk",
+              "sha256": "1e7027f92062fc8b5af4689d90e7e7a57893d3ae2bb692e7a9795675d3fa04a6",
+              "bytes": 26693952
+            }
+          ],
+          "cleanup": {
+            "remaining_process_group_members": [],
+            "process_group_gone": true,
+            "slot_released": true
+          },
+          "deterministic_ui_audit": {
+            "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/ui-receipts/audit-final.json",
+            "sha256": "a52984178bd1770bf89d48df709dddf38cf538439fccfe1ce59f0c390425d333",
+            "native_identities_and_receipts": 105,
+            "result": "PASS",
+            "scope": "18 layout, 72 interleaving and 15 controls. No physical/device acceptance."
+          },
+          "g5": "PASS_FOR_EXACT_REVIEWED_C1872CABE_RANGE",
+          "review_disclosure": "Same-model independent reviewer. No vendor-diversity claim.",
+          "criteria": {
+            "WB-035-REQ-01": "PARTIAL_OFFLINE_CANDIDATE_ONLY; blocked features prevent FULL_PARITY.",
+            "WB-035-REQ-02": "PASS_FOR_EXACT_C1872CABE_G4_ONLY; source, fifteen required checks and APK subjects retained.",
+            "WB-035-REQ-03": "DEFERRED obligations and their original closure criteria remain recorded.",
+            "WB-035-REQ-04": "NOT_RUN; no final hardware, live activation, release or merge authorization."
+          },
+          "full_parity": false,
+          "release_eligible": false,
+          "scope_limit": "Qualification binds c1872cabe and its retained binaries. This later ledger-only change has a different tree and is not retested by the earlier run.",
+          "prior_unit_deadline_blocker_description": "QuanCters selected this offline runner. Protected Debug, Pilot and Local timed out on 69be8e3. Protected Debug timed out again on 8f29fe4. Each timed-out check blocks candidate assurance. Qualification requires a passing protected check on the actual candidate.",
+          "independent_review": {
+            "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+            "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+            "reviewer": "/root/full_candidate_review",
+            "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+            "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+            "same_model": true,
+            "cross_vendor_review": false,
+            "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+          },
+          "independent_native_evidence_audit": {
+            "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/independent-native-evidence-audit.json",
+            "sha256": "6cfc4a9744fff7994bffbd83b8bc1d513fe16a436318ad7d1775cdfaf34cf38b"
+          },
+          "independent_ui_receipt_readback": {
+            "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/independent-ui-receipt-readback.json",
+            "sha256": "bdfccf5da0c3c92c4e1e0efe8cb216dd3a332de2dfa761a7ddf78c583aca35f7"
+          }
+        },
+        "pstack_c1872cabe_release_001": {
+          "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+          "result": "PASS",
+          "native_exit": 0,
+          "result_receipt": {
+            "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/release-001/result.json",
+            "sha256": "921aa2cf299744bd3b5fecfb4cb33d5c8679f955506bcc76bbd20be5411562ed"
+          },
+          "native_result": {
+            "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/release-001/native/release-result.json",
+            "sha256": "8be2588bc9770a5a75c38a572f642d5f68320b6c87300b2b5ea81a3de9b48ea1"
+          },
+          "completion": {
+            "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/release-001/completion.json",
+            "sha256": "e75a697dda4e30a08c9ca2db5c9f6108a6e911a4d19843c746bf3533d614025c"
+          },
+          "manifest": {
+            "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/release-001/manifest.json",
+            "sha256": "d979398420a21c7610803f304b70b3030961aff5c87e07f9b4d78102ca4a74e0"
+          },
+          "audit": {
+            "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/release-001-audit.json",
+            "sha256": "799987080a4ed203df0e93b79a07c038b35d131d5158c7e8958e52dc27bb3d86"
+          },
+          "tests": 481,
+          "xml_files": 93,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cleanup": {
+            "remaining_process_group_members": [],
+            "process_group_gone": true,
+            "slot_released": true
+          },
+          "scope": "Supplemental Release JVM unit suite only. No Release APK, hardware, activation or release authorization."
         }
       }
     }
@@ -6373,44 +7272,280 @@
       "id": "WB-028-DEF-01",
       "feature": "WB-028",
       "requirement": "WB-028-REQ-01",
-      "status": "RED_CONFIRMED",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
       "symptom": "History draft fails the domain dependency guard.",
       "root_cause": "CleaningHistory holds a coroutine StateFlow inside the domain package.",
       "regression": "DomainPurityTest",
       "red": "wb028-domain-purity-red.xml",
-      "green": "Pending Android verification."
+      "green": "Exact current-candidate offline regressions PASS in g4-002 and are independently accepted for c1872cabe. See current_candidate_proof for source, variant, case identities and native XML. Historical pending text is retained in prior_record; hardware/live and human merge remain separate.",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.domain.DomainPurityTest",
+            "variant": "Debug",
+            "source": "app/src/test/java/com/weback/robot/domain/DomainPurityTest.kt",
+            "source_sha256": "2bcf90b5586ce45ff084971cc6d4ad694b89fb840645bb053fe444a83418aeba",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.domain.DomainPurityTest.xml",
+              "sha256": "b65eae96bedf668225d2b8be3ef59f789e8f8e1e5a8b268304591206e9ad4929"
+            },
+            "case_names": [
+              "testDomainPackageHasZeroFrameworkOrNetworkImports"
+            ],
+            "native_result": "PASS"
+          },
+          {
+            "classname": "com.weback.robot.domain.DomainPurityTest",
+            "variant": "Local",
+            "source": "app/src/test/java/com/weback/robot/domain/DomainPurityTest.kt",
+            "source_sha256": "2bcf90b5586ce45ff084971cc6d4ad694b89fb840645bb053fe444a83418aeba",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.domain.DomainPurityTest.xml",
+              "sha256": "9cdaf2c24949a9c813781e827a909b750ae059775ce9425f25b902a18e97222f"
+            },
+            "case_names": [
+              "testDomainPackageHasZeroFrameworkOrNetworkImports"
+            ],
+            "native_result": "PASS"
+          },
+          {
+            "classname": "com.weback.robot.domain.DomainPurityTest",
+            "variant": "Pilot",
+            "source": "app/src/test/java/com/weback/robot/domain/DomainPurityTest.kt",
+            "source_sha256": "2bcf90b5586ce45ff084971cc6d4ad694b89fb840645bb053fe444a83418aeba",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testPilotUnitTest/TEST-com.weback.robot.domain.DomainPurityTest.xml",
+              "sha256": "963c0a707148bbb73a970988b2cef1954ae6b1d7f0e2de36f9c290405fe2e259"
+            },
+            "case_names": [
+              "testDomainPackageHasZeroFrameworkOrNetworkImports"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        },
+        "reviewed_repair_basis": "Current checked-in repair logic plus behavioral regression assertions and exact fresh native results; not ancestry of historical fix commit.",
+        "production_refs": [
+          {
+            "file": "app/src/main/java/com/weback/robot/domain/history/CleaningHistory.kt",
+            "sha256": "899ebe21a19c9d3c9642207b3ae5842fc7305c79f9668ec06feabc0f763587f7"
+          }
+        ]
+      },
+      "prior_record": {
+        "id": "WB-028-DEF-01",
+        "feature": "WB-028",
+        "requirement": "WB-028-REQ-01",
+        "status": "RED_CONFIRMED",
+        "symptom": "History draft fails the domain dependency guard.",
+        "root_cause": "CleaningHistory holds a coroutine StateFlow inside the domain package.",
+        "regression": "DomainPurityTest",
+        "red": "wb028-domain-purity-red.xml",
+        "green": "Pending Android verification."
+      }
     },
     {
       "id": "WB-027-DEF-01",
       "feature": "WB-027",
       "requirement": "WB-027-REQ-01",
-      "status": "FIX_IN_VERIFICATION",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
       "symptom": "Ambiguous weekly time can pass during the fall-back overlap.",
       "root_cause": "Rollover compared local clock time even when a second physical occurrence remained.",
       "red": "wb-027/sessions/01a22a7f-97a7-7fb1-99aa-a358cf88b1be/overlap-red.log",
-      "green": "Cached fixture checks passed, production transport Gradle check pending."
+      "green": "Exact current-candidate offline regressions PASS in g4-002 and are independently accepted for c1872cabe. See current_candidate_proof for source, variant, case identities and native XML. Historical pending text is retained in prior_record; hardware/live and human merge remain separate.",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.schedule.SimulatorScheduleTest",
+            "variant": "Debug",
+            "source": "app/src/testDebug/java/com/weback/robot/schedule/SimulatorScheduleTest.kt",
+            "source_sha256": "5f10437f3866b453ef03410a248773ca387f99864598fd8cf9067c4f48bbcbb2",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.schedule.SimulatorScheduleTest.xml",
+              "sha256": "453b7dd368abd866213184b1da633673f94481070ccdb64aaacd324d9a5382b6"
+            },
+            "case_names": [
+              "overlapStillRequiresRejectionBetweenOccurrences"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        },
+        "reviewed_repair_basis": "Current checked-in repair logic plus behavioral regression assertions and exact fresh native results; not ancestry of historical fix commit.",
+        "production_refs": [
+          {
+            "file": "app/src/debug/java/com/weback/robot/schedule/SimulatorSchedules.kt",
+            "sha256": "85ed47d35e8c5799d7be30e4f8bdad076d93b902223e0a90bebdf7295c0cd22e"
+          }
+        ]
+      },
+      "prior_record": {
+        "id": "WB-027-DEF-01",
+        "feature": "WB-027",
+        "requirement": "WB-027-REQ-01",
+        "status": "FIX_IN_VERIFICATION",
+        "symptom": "Ambiguous weekly time can pass during the fall-back overlap.",
+        "root_cause": "Rollover compared local clock time even when a second physical occurrence remained.",
+        "red": "wb-027/sessions/01a22a7f-97a7-7fb1-99aa-a358cf88b1be/overlap-red.log",
+        "green": "Cached fixture checks passed, production transport Gradle check pending."
+      }
     },
     {
       "id": "WB-027-DEF-02",
       "feature": "WB-027",
       "requirement": "WB-027-REQ-02",
-      "status": "FIX_IN_VERIFICATION",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
       "symptom": "Closed simulator still admits a retained schedule confirmation.",
       "root_cause": "Editor and in-memory schedule model outlived simulator authority.",
       "red": "wb-027/sessions/01a22a7f-97a7-7fb1-99aa-a358cf88b1be/close-red.log",
-      "green": "Cached fixture checks passed, production transport Gradle check pending.",
-      "other_requirement": "WB-027-REQ-03"
+      "green": "Exact current-candidate offline regressions PASS in g4-002 and are independently accepted for c1872cabe. See current_candidate_proof for source, variant, case identities and native XML. Historical pending text is retained in prior_record; hardware/live and human merge remain separate.",
+      "other_requirement": "WB-027-REQ-03",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.schedule.ScheduleOwnershipTest",
+            "variant": "Debug",
+            "source": "app/src/testDebug/java/com/weback/robot/schedule/ScheduleOwnershipTest.kt",
+            "source_sha256": "e8f480eb7b2d7b364e25332fb7a5c7ebb9878d10ddd8930ab75051777d405ec8",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.schedule.ScheduleOwnershipTest.xml",
+              "sha256": "bf5ad882438da28d5fb9d1287d35ed124a5c0c1f1086937a33dd9026a1d67a49"
+            },
+            "case_names": [
+              "closingInvalidatesRetainedReviewAndReplacementStartsEmpty",
+              "closeAfterAcceptanceDiscardsLateObservation"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        },
+        "reviewed_repair_basis": "Current checked-in repair logic plus behavioral regression assertions and exact fresh native results; not ancestry of historical fix commit.",
+        "production_refs": [
+          {
+            "file": "app/src/debug/java/com/weback/robot/schedule/SimulatorSchedules.kt",
+            "sha256": "85ed47d35e8c5799d7be30e4f8bdad076d93b902223e0a90bebdf7295c0cd22e"
+          }
+        ]
+      },
+      "prior_record": {
+        "id": "WB-027-DEF-02",
+        "feature": "WB-027",
+        "requirement": "WB-027-REQ-02",
+        "status": "FIX_IN_VERIFICATION",
+        "symptom": "Closed simulator still admits a retained schedule confirmation.",
+        "root_cause": "Editor and in-memory schedule model outlived simulator authority.",
+        "red": "wb-027/sessions/01a22a7f-97a7-7fb1-99aa-a358cf88b1be/close-red.log",
+        "green": "Cached fixture checks passed, production transport Gradle check pending.",
+        "other_requirement": "WB-027-REQ-03"
+      }
     },
     {
       "id": "WB-027-DEF-03",
       "feature": "WB-027",
       "requirement": "WB-027-REQ-03",
-      "status": "FIX_IN_VERIFICATION",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
       "symptom": "A stale toggle overwrote competing timing and revision after divergent edit readback.",
       "root_cause": "Admission checked the displayed row alone and ignored the differing fixture row.",
       "regression": "SimulatorScheduleTest.staleToggleCannotOverwriteCompetingTimingOrRevision",
       "red": "wb027-stale-toggle-red.log: expected 2 requests, observed 3.",
-      "green": "wb027-stale-toggle-green.log: 13/13 focused tests. Android and independent delta review pending."
+      "green": "Exact current-candidate offline regressions PASS in g4-002 and are independently accepted for c1872cabe. See current_candidate_proof for source, variant, case identities and native XML. Historical pending text is retained in prior_record; hardware/live and human merge remain separate.",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.schedule.SimulatorScheduleTest",
+            "variant": "Debug",
+            "source": "app/src/testDebug/java/com/weback/robot/schedule/SimulatorScheduleTest.kt",
+            "source_sha256": "5f10437f3866b453ef03410a248773ca387f99864598fd8cf9067c4f48bbcbb2",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.schedule.SimulatorScheduleTest.xml",
+              "sha256": "453b7dd368abd866213184b1da633673f94481070ccdb64aaacd324d9a5382b6"
+            },
+            "case_names": [
+              "staleToggleCannotOverwriteCompetingTimingOrRevision"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        },
+        "reviewed_repair_basis": "Current checked-in repair logic plus behavioral regression assertions and exact fresh native results; not ancestry of historical fix commit.",
+        "production_refs": [
+          {
+            "file": "app/src/debug/java/com/weback/robot/schedule/SimulatorSchedules.kt",
+            "sha256": "85ed47d35e8c5799d7be30e4f8bdad076d93b902223e0a90bebdf7295c0cd22e"
+          }
+        ]
+      },
+      "prior_record": {
+        "id": "WB-027-DEF-03",
+        "feature": "WB-027",
+        "requirement": "WB-027-REQ-03",
+        "status": "FIX_IN_VERIFICATION",
+        "symptom": "A stale toggle overwrote competing timing and revision after divergent edit readback.",
+        "root_cause": "Admission checked the displayed row alone and ignored the differing fixture row.",
+        "regression": "SimulatorScheduleTest.staleToggleCannotOverwriteCompetingTimingOrRevision",
+        "red": "wb027-stale-toggle-red.log: expected 2 requests, observed 3.",
+        "green": "wb027-stale-toggle-green.log: 13/13 focused tests. Android and independent delta review pending."
+      }
     },
     {
       "id": "WB-003-DEF-TIMESTAMP",
@@ -6421,7 +7556,87 @@
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-full-before/TEST-com.weback.robot.ui.map.LocalMapTruthfulnessUiTest.xml",
       "fix": "e5329b7",
       "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-repaired.log",
-      "status": "GREEN_AWAITING_REVIEW"
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.ui.map.LocalMapTruthfulnessUiTest",
+            "variant": "Debug",
+            "source": "app/src/test/java/com/weback/robot/ui/map/LocalMapTruthfulnessUiTest.kt",
+            "source_sha256": "3592fe05a4cd03e2295b716369a1583f6dd0526392383265aa97c7f97e749716",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.map.LocalMapTruthfulnessUiTest.xml",
+              "sha256": "28b195e69cc4a78c4dc8cbaec2e04fbd0eb5a2a59a8f657c7c44f2753498794a"
+            },
+            "case_names": [
+              "syntheticReplaySourceAndFreshnessStayTruthfulAcrossPausedStaleEofErrorAndClockJump"
+            ],
+            "native_result": "PASS"
+          },
+          {
+            "classname": "com.weback.robot.ui.map.LocalMapTruthfulnessUiTest",
+            "variant": "Local",
+            "source": "app/src/test/java/com/weback/robot/ui/map/LocalMapTruthfulnessUiTest.kt",
+            "source_sha256": "3592fe05a4cd03e2295b716369a1583f6dd0526392383265aa97c7f97e749716",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.ui.map.LocalMapTruthfulnessUiTest.xml",
+              "sha256": "6c88b19b4b01be55f2f55341bb1214df4bc9b31df689841c5201857ef603ee09"
+            },
+            "case_names": [
+              "syntheticReplaySourceAndFreshnessStayTruthfulAcrossPausedStaleEofErrorAndClockJump"
+            ],
+            "native_result": "PASS"
+          },
+          {
+            "classname": "com.weback.robot.ui.map.LocalMapTruthfulnessUiTest",
+            "variant": "Pilot",
+            "source": "app/src/test/java/com/weback/robot/ui/map/LocalMapTruthfulnessUiTest.kt",
+            "source_sha256": "3592fe05a4cd03e2295b716369a1583f6dd0526392383265aa97c7f97e749716",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testPilotUnitTest/TEST-com.weback.robot.ui.map.LocalMapTruthfulnessUiTest.xml",
+              "sha256": "8d243647854e1e36ac6d0a41ab1a12f05a9da52c6117b63f663d2fa73db0f70c"
+            },
+            "case_names": [
+              "syntheticReplaySourceAndFreshnessStayTruthfulAcrossPausedStaleEofErrorAndClockJump"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        },
+        "reviewed_repair_basis": "Current checked-in repair logic plus behavioral regression assertions and exact fresh native results; not ancestry of historical fix commit.",
+        "production_refs": [
+          {
+            "file": "app/src/main/java/com/weback/robot/app/local/LocalMapRepository.kt",
+            "sha256": "a89966955aedf95c413a891708b7f73c33a9882e0ea12c5087dae563d35af5c6"
+          }
+        ]
+      },
+      "prior_record": {
+        "id": "WB-003-DEF-TIMESTAMP",
+        "feature": "WB-003",
+        "description": "Recovered candidate published playback offset in lastValidMapElapsedMs.",
+        "root_cause": "Public observation and playback freshness shared the same timestamp.",
+        "regression": "LocalMapTruthfulnessUiTest.syntheticReplaySourceAndFreshnessStayTruthfulAcrossPausedStaleEofErrorAndClockJump",
+        "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-full-before/TEST-com.weback.robot.ui.map.LocalMapTruthfulnessUiTest.xml",
+        "fix": "e5329b7",
+        "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/replay-repaired.log",
+        "status": "GREEN_AWAITING_REVIEW"
+      }
     },
     {
       "id": "WB-003-DEF-CURSOR",
@@ -6623,7 +7838,88 @@
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-security-layout-a4e6041-failed-xml",
       "fix": "35e397a6aa86156f10d69ecd693c291fd9eac5d2",
       "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-dock-group-35e397a.json",
-      "status": "FIXED_BRANCH_REVIEWED_NOT_INTEGRATED"
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.ui.map.Ux001LayoutTest",
+            "variant": "Debug",
+            "source": "app/src/test/java/com/weback/robot/ui/map/Ux001LayoutTest.kt",
+            "source_sha256": "1a57d305469d4ac1436085d73124f7e4ac7170bf3b6cd335419de0404a700070",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.map.Ux001LayoutTest.xml",
+              "sha256": "fc94b0f2d58f90cbc500fa494903c0d208bb4aa9670de8f22073be08ee203de0"
+            },
+            "case_names": [
+              "enlargedDockKeepsBothSecurityFactsPinnedAboveBothPanes",
+              "portraitDockKeepsEveryFactLegibleAtTheReferenceScales"
+            ],
+            "native_result": "PASS"
+          },
+          {
+            "classname": "com.weback.robot.ui.map.Ux001LayoutTest",
+            "variant": "Local",
+            "source": "app/src/test/java/com/weback/robot/ui/map/Ux001LayoutTest.kt",
+            "source_sha256": "1a57d305469d4ac1436085d73124f7e4ac7170bf3b6cd335419de0404a700070",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.ui.map.Ux001LayoutTest.xml",
+              "sha256": "842d642868d641c32c67218c7b17f7f1c29292dd8d7e6667124d2e1017001285"
+            },
+            "case_names": [
+              "enlargedDockKeepsBothSecurityFactsPinnedAboveBothPanes",
+              "portraitDockKeepsEveryFactLegibleAtTheReferenceScales"
+            ],
+            "native_result": "PASS"
+          },
+          {
+            "classname": "com.weback.robot.ui.map.Ux001LayoutTest",
+            "variant": "Pilot",
+            "source": "app/src/test/java/com/weback/robot/ui/map/Ux001LayoutTest.kt",
+            "source_sha256": "1a57d305469d4ac1436085d73124f7e4ac7170bf3b6cd335419de0404a700070",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testPilotUnitTest/TEST-com.weback.robot.ui.map.Ux001LayoutTest.xml",
+              "sha256": "2596b6ad02946e30c5e6e4105a855101f749a55a0a3fd3886aa8472e40655ba1"
+            },
+            "case_names": [
+              "enlargedDockKeepsBothSecurityFactsPinnedAboveBothPanes",
+              "portraitDockKeepsEveryFactLegibleAtTheReferenceScales"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        },
+        "reviewed_repair_basis": "Current checked-in repair logic plus behavioral regression assertions and exact fresh native results; not ancestry of historical fix commit.",
+        "production_refs": [
+          {
+            "file": "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt",
+            "sha256": "c7bc154cfc3df50d4cf36dda188498e9bd18b90b2a307d415a306a2156922720"
+          }
+        ]
+      },
+      "prior_record": {
+        "id": "WB-005-DEF-DOCK-DISCLOSURE",
+        "feature": "WB-005",
+        "root_cause": "Adding the second disclosure beside age and Stop wrapped the connection label and grew the reference dock.",
+        "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-security-layout-a4e6041-failed-xml",
+        "fix": "35e397a6aa86156f10d69ecd693c291fd9eac5d2",
+        "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-dock-group-35e397a.json",
+        "status": "FIXED_BRANCH_REVIEWED_NOT_INTEGRATED"
+      }
     },
     {
       "id": "WB-005-DEF-BUTTON-PIXEL",
@@ -6632,7 +7928,85 @@
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-conformance-oracles-4a2e013-failed-xml",
       "fix": "a9d9e9d64d39fe3074c06b1ad4f22d1e5ee00d25",
       "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-control-bounds-a9d9e9d.json",
-      "status": "FIXED_BRANCH_REVIEWED_NOT_INTEGRATED"
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.ui.map.Ux001LayoutTest",
+            "variant": "Debug",
+            "source": "app/src/test/java/com/weback/robot/ui/map/Ux001LayoutTest.kt",
+            "source_sha256": "1a57d305469d4ac1436085d73124f7e4ac7170bf3b6cd335419de0404a700070",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.map.Ux001LayoutTest.xml",
+              "sha256": "fc94b0f2d58f90cbc500fa494903c0d208bb4aa9670de8f22073be08ee203de0"
+            },
+            "case_names": [
+              "oddSparePixelDoesNotWrapTheControlLabel"
+            ],
+            "native_result": "PASS"
+          },
+          {
+            "classname": "com.weback.robot.ui.map.Ux001LayoutTest",
+            "variant": "Local",
+            "source": "app/src/test/java/com/weback/robot/ui/map/Ux001LayoutTest.kt",
+            "source_sha256": "1a57d305469d4ac1436085d73124f7e4ac7170bf3b6cd335419de0404a700070",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.ui.map.Ux001LayoutTest.xml",
+              "sha256": "842d642868d641c32c67218c7b17f7f1c29292dd8d7e6667124d2e1017001285"
+            },
+            "case_names": [
+              "oddSparePixelDoesNotWrapTheControlLabel"
+            ],
+            "native_result": "PASS"
+          },
+          {
+            "classname": "com.weback.robot.ui.map.Ux001LayoutTest",
+            "variant": "Pilot",
+            "source": "app/src/test/java/com/weback/robot/ui/map/Ux001LayoutTest.kt",
+            "source_sha256": "1a57d305469d4ac1436085d73124f7e4ac7170bf3b6cd335419de0404a700070",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testPilotUnitTest/TEST-com.weback.robot.ui.map.Ux001LayoutTest.xml",
+              "sha256": "2596b6ad02946e30c5e6e4105a855101f749a55a0a3fd3886aa8472e40655ba1"
+            },
+            "case_names": [
+              "oddSparePixelDoesNotWrapTheControlLabel"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        },
+        "reviewed_repair_basis": "Current checked-in repair logic plus behavioral regression assertions and exact fresh native results; not ancestry of historical fix commit.",
+        "production_refs": [
+          {
+            "file": "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt",
+            "sha256": "c7bc154cfc3df50d4cf36dda188498e9bd18b90b2a307d415a306a2156922720"
+          }
+        ]
+      },
+      "prior_record": {
+        "id": "WB-005-DEF-BUTTON-PIXEL",
+        "feature": "WB-005",
+        "root_cause": "Rounding two half-pixel edges upward took one pixel from the label.",
+        "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-conformance-oracles-4a2e013-failed-xml",
+        "fix": "a9d9e9d64d39fe3074c06b1ad4f22d1e5ee00d25",
+        "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-control-bounds-a9d9e9d.json",
+        "status": "FIXED_BRANCH_REVIEWED_NOT_INTEGRATED"
+      }
     },
     {
       "id": "WB-005-DEF-CONSENT-SIZE",
@@ -6641,21 +8015,182 @@
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-conformance-oracles-4a2e013-failed-xml",
       "fix": "a9d9e9d64d39fe3074c06b1ad4f22d1e5ee00d25",
       "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-control-bounds-a9d9e9d.json",
-      "status": "FIXED_BRANCH_REVIEWED_NOT_INTEGRATED"
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.ui.map.Ux001AccessibilityTest",
+            "variant": "Debug",
+            "source": "app/src/test/java/com/weback/robot/ui/map/Ux001AccessibilityTest.kt",
+            "source_sha256": "3bf94a526bf03338d9637f90b4551bb4ebd1e1635540a6286be36ead007dea70",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.map.Ux001AccessibilityTest.xml",
+              "sha256": "dbd7b863ad05ee8b5c15263466cfb9b6adf07dccb50d7f72604d77207021dc8c"
+            },
+            "case_names": [
+              "everyMapControlHasBothMinimumTouchDimensions"
+            ],
+            "native_result": "PASS"
+          },
+          {
+            "classname": "com.weback.robot.ui.map.Ux001AccessibilityTest",
+            "variant": "Local",
+            "source": "app/src/test/java/com/weback/robot/ui/map/Ux001AccessibilityTest.kt",
+            "source_sha256": "3bf94a526bf03338d9637f90b4551bb4ebd1e1635540a6286be36ead007dea70",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.ui.map.Ux001AccessibilityTest.xml",
+              "sha256": "04de391faa69044775a48a0b075f12c1047dc9ef06fdc802ddce806df8790c27"
+            },
+            "case_names": [
+              "everyMapControlHasBothMinimumTouchDimensions"
+            ],
+            "native_result": "PASS"
+          },
+          {
+            "classname": "com.weback.robot.ui.map.Ux001AccessibilityTest",
+            "variant": "Pilot",
+            "source": "app/src/test/java/com/weback/robot/ui/map/Ux001AccessibilityTest.kt",
+            "source_sha256": "3bf94a526bf03338d9637f90b4551bb4ebd1e1635540a6286be36ead007dea70",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testPilotUnitTest/TEST-com.weback.robot.ui.map.Ux001AccessibilityTest.xml",
+              "sha256": "6fa0140c6c4abc05d60b113f3dd3b4b149e471744f189e4252740b57d0edaf49"
+            },
+            "case_names": [
+              "everyMapControlHasBothMinimumTouchDimensions"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        },
+        "reviewed_repair_basis": "Current checked-in repair logic plus behavioral regression assertions and exact fresh native results; not ancestry of historical fix commit.",
+        "production_refs": [
+          {
+            "file": "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt",
+            "sha256": "c7bc154cfc3df50d4cf36dda188498e9bd18b90b2a307d415a306a2156922720"
+          }
+        ]
+      },
+      "prior_record": {
+        "id": "WB-005-DEF-CONSENT-SIZE",
+        "feature": "WB-005",
+        "root_cause": "The clickable consent checkbox exposed only the 24 dp checkbox bounds.",
+        "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-conformance-oracles-4a2e013-failed-xml",
+        "fix": "a9d9e9d64d39fe3074c06b1ad4f22d1e5ee00d25",
+        "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-control-bounds-a9d9e9d.json",
+        "status": "FIXED_BRANCH_REVIEWED_NOT_INTEGRATED"
+      }
     },
     {
       "id": "WB-005-DEF-COMPACT-DOUBLE-RASTER",
       "feature": "WB-005",
       "severity": "P1",
       "requirement": "TEST-UX-506, WM-05",
-      "root_cause": "In the 640 × 320 dp enlarged landscape window, the two dock rows wrapped to 138 dp and left only 126 dp of visible raster.",
+      "root_cause": "In the 640 \u00d7 320 dp enlarged landscape window, the two dock rows wrapped to 138 dp and left only 126 dp of visible raster.",
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-double-480f00f-red-failed-xml",
       "regression": "Ux001LayoutTest.compactLandscapeAtDoubleScaleKeepsRasterAndDockFullyVisible",
       "fix": "c60182a816d1af7bce46bf543753a8f75cc39d03",
       "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-double-c60182a.json",
-      "status": "RED_CONFIRMED",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
       "retained_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-retained-433cd04-red-failed-xml",
-      "retained_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-c60182a-review.md"
+      "retained_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-c60182a-review.md",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.ui.map.Ux001LayoutTest",
+            "variant": "Debug",
+            "source": "app/src/test/java/com/weback/robot/ui/map/Ux001LayoutTest.kt",
+            "source_sha256": "1a57d305469d4ac1436085d73124f7e4ac7170bf3b6cd335419de0404a700070",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.map.Ux001LayoutTest.xml",
+              "sha256": "fc94b0f2d58f90cbc500fa494903c0d208bb4aa9670de8f22073be08ee203de0"
+            },
+            "case_names": [
+              "compactLandscapeAtDoubleScaleKeepsRasterAndDockFullyVisible"
+            ],
+            "native_result": "PASS"
+          },
+          {
+            "classname": "com.weback.robot.ui.map.Ux001LayoutTest",
+            "variant": "Local",
+            "source": "app/src/test/java/com/weback/robot/ui/map/Ux001LayoutTest.kt",
+            "source_sha256": "1a57d305469d4ac1436085d73124f7e4ac7170bf3b6cd335419de0404a700070",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.ui.map.Ux001LayoutTest.xml",
+              "sha256": "842d642868d641c32c67218c7b17f7f1c29292dd8d7e6667124d2e1017001285"
+            },
+            "case_names": [
+              "compactLandscapeAtDoubleScaleKeepsRasterAndDockFullyVisible"
+            ],
+            "native_result": "PASS"
+          },
+          {
+            "classname": "com.weback.robot.ui.map.Ux001LayoutTest",
+            "variant": "Pilot",
+            "source": "app/src/test/java/com/weback/robot/ui/map/Ux001LayoutTest.kt",
+            "source_sha256": "1a57d305469d4ac1436085d73124f7e4ac7170bf3b6cd335419de0404a700070",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testPilotUnitTest/TEST-com.weback.robot.ui.map.Ux001LayoutTest.xml",
+              "sha256": "2596b6ad02946e30c5e6e4105a855101f749a55a0a3fd3886aa8472e40655ba1"
+            },
+            "case_names": [
+              "compactLandscapeAtDoubleScaleKeepsRasterAndDockFullyVisible"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        },
+        "reviewed_repair_basis": "Current checked-in repair logic plus behavioral regression assertions and exact fresh native results; not ancestry of historical fix commit.",
+        "production_refs": [
+          {
+            "file": "app/src/main/java/com/weback/robot/ui/map/MapScreen.kt",
+            "sha256": "c7bc154cfc3df50d4cf36dda188498e9bd18b90b2a307d415a306a2156922720"
+          }
+        ]
+      },
+      "prior_record": {
+        "id": "WB-005-DEF-COMPACT-DOUBLE-RASTER",
+        "feature": "WB-005",
+        "severity": "P1",
+        "requirement": "TEST-UX-506, WM-05",
+        "root_cause": "In the 640 \u00d7 320 dp enlarged landscape window, the two dock rows wrapped to 138 dp and left only 126 dp of visible raster.",
+        "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-double-480f00f-red-failed-xml",
+        "regression": "Ux001LayoutTest.compactLandscapeAtDoubleScaleKeepsRasterAndDockFullyVisible",
+        "fix": "c60182a816d1af7bce46bf543753a8f75cc39d03",
+        "green": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-double-c60182a.json",
+        "status": "RED_CONFIRMED",
+        "retained_red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/ux-compact-retained-433cd04-red-failed-xml",
+        "retained_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb005-c60182a-review.md"
+      }
     },
     {
       "id": "WB-010-DEF-EXTREME-ZERO",
@@ -6731,7 +8266,71 @@
       "root_cause": "The mode banner is inside the sheet scroll container. The selected telemetry source is shown only in a scrolling detail card.",
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-navigation-e3eb985-red-failed-xml",
       "regression": "PilotProductNavigationTest.selectedFixtureSourceRemainsVisibleWhileScrollingAndClearsOnDisconnect",
-      "status": "RED_CONFIRMED"
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.ui.navigation.PilotProductNavigationTest",
+            "variant": "Debug",
+            "source": "app/src/testCloudPilot/java/com/weback/robot/ui/navigation/PilotProductNavigationTest.kt",
+            "source_sha256": "7a4f3be68f7c70ca0c9957c4d547250bba139749bf480d89a1e1c70923b232ac",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.navigation.PilotProductNavigationTest.xml",
+              "sha256": "d4f11f59dd89588061f67c32d9854d15d2b34c3166cec42e657d380b24a9cbf7"
+            },
+            "case_names": [
+              "selectedFixtureSourceRemainsVisibleWhileScrollingAndClearsOnDisconnect"
+            ],
+            "native_result": "PASS"
+          },
+          {
+            "classname": "com.weback.robot.ui.navigation.PilotProductNavigationTest",
+            "variant": "Pilot",
+            "source": "app/src/testCloudPilot/java/com/weback/robot/ui/navigation/PilotProductNavigationTest.kt",
+            "source_sha256": "7a4f3be68f7c70ca0c9957c4d547250bba139749bf480d89a1e1c70923b232ac",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testPilotUnitTest/TEST-com.weback.robot.ui.navigation.PilotProductNavigationTest.xml",
+              "sha256": "a5df212d4f441cf602e7cc0a00637a097322cac6e05565aa68c1256f3a7d4fbe"
+            },
+            "case_names": [
+              "selectedFixtureSourceRemainsVisibleWhileScrollingAndClearsOnDisconnect"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        },
+        "reviewed_repair_basis": "Current checked-in repair logic plus behavioral regression assertions and exact fresh native results; not ancestry of historical fix commit.",
+        "production_refs": [
+          {
+            "file": "app/src/cloudPilot/java/com/weback/robot/ui/pilot/PilotReadinessSheet.kt",
+            "sha256": "e7c521c5d9cbe8c0ccad6da90676160c70e61cf91e3fbe76e004ba67e4d5cb53"
+          }
+        ]
+      },
+      "prior_record": {
+        "id": "WB-033-DEF-SOURCE-SCROLL",
+        "feature": "WB-033",
+        "requirement": "WB-033-VAL-01",
+        "root_cause": "The mode banner is inside the sheet scroll container. The selected telemetry source is shown only in a scrolling detail card.",
+        "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-navigation-e3eb985-red-failed-xml",
+        "regression": "PilotProductNavigationTest.selectedFixtureSourceRemainsVisibleWhileScrollingAndClearsOnDisconnect",
+        "status": "RED_CONFIRMED"
+      }
     },
     {
       "id": "WB-006-DEF-CONSTRUCTION",
@@ -6742,9 +8341,63 @@
       "regression": "SimulatorDeviceCommandSessionTest.disconnectDuringConstructionPreventsSend",
       "test_commit": "fef3562b41c47a873a4ac22212e95b98dc036961",
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-779bcf7-review.md",
-      "status": "REVIEWED_PENDING_INTEGRATION",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-dispatch-fef3562-red-failed-xml",
-      "fix": "779bcf736e58aac9ee368c1040364ead34c039f8"
+      "fix": "779bcf736e58aac9ee368c1040364ead34c039f8",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.protocol.fixture.SimulatorDeviceCommandSessionTest",
+            "variant": "Debug",
+            "source": "app/src/testDebug/java/com/weback/robot/protocol/fixture/SimulatorDeviceCommandSessionTest.kt",
+            "source_sha256": "4722fbaea9afa795fff22f2a7e3878ce5c6743822637a0e4e34479c6bba85a5d",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.protocol.fixture.SimulatorDeviceCommandSessionTest.xml",
+              "sha256": "3f2e5d146a2bc0ee0c1c67e1113a8052bd8eaf53aee3d2c1e48ed2579b540c0e"
+            },
+            "case_names": [
+              "disconnectDuringConstructionPreventsSend"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        },
+        "reviewed_repair_basis": "Current checked-in repair logic plus behavioral regression assertions and exact fresh native results; not ancestry of historical fix commit.",
+        "production_refs": [
+          {
+            "file": "app/src/debug/java/com/weback/robot/protocol/fixture/SimulatorDeviceCommandSession.kt",
+            "sha256": "f73a86bd7850aeab75d0bad9e47a6cc51933d8014feb628b01ae263b2bacfdbd"
+          }
+        ]
+      },
+      "prior_record": {
+        "id": "WB-006-DEF-CONSTRUCTION",
+        "feature": "WB-006",
+        "requirement": "WB-006-VAL-02",
+        "candidate": "54264b6adeddf783cca32b3b8cb40b98a4d2c74f",
+        "root_cause": "Writer construction or pending publication can revoke a fixture binding before send.",
+        "regression": "SimulatorDeviceCommandSessionTest.disconnectDuringConstructionPreventsSend",
+        "test_commit": "fef3562b41c47a873a4ac22212e95b98dc036961",
+        "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-779bcf7-review.md",
+        "status": "REVIEWED_PENDING_INTEGRATION",
+        "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb006-dispatch-fef3562-red-failed-xml",
+        "fix": "779bcf736e58aac9ee368c1040364ead34c039f8"
+      }
     },
     {
       "id": "WB-007-DEF-WAITER-FAILURE",
@@ -6785,7 +8438,59 @@
       "regression": "SyntheticCalibrationTest.shiftedPixelCannotReuseATrainingWorldLandmarkWithinTolerance",
       "test_commit": "1a77ccabf00b494b25cd7724ba9251c66ccbd6f0",
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-22a21a0-review.md",
-      "status": "REVIEW_FINDING"
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.map.fixture.SyntheticCalibrationTest",
+            "variant": "Debug",
+            "source": "app/src/testDebug/java/com/weback/robot/map/fixture/SyntheticCalibrationTest.kt",
+            "source_sha256": "d1cbf240882d48313ce766a9df58ba4713780316650d409da041eb6e910a9932",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.map.fixture.SyntheticCalibrationTest.xml",
+              "sha256": "56236a483a7dc73b72ed5142c0fbc083962c5d4df23cc67b8f43ab4203dc0bf5"
+            },
+            "case_names": [
+              "shiftedPixelCannotReuseATrainingWorldLandmarkWithinTolerance"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        },
+        "reviewed_repair_basis": "Current checked-in repair logic plus behavioral regression assertions and exact fresh native results; not ancestry of historical fix commit.",
+        "production_refs": [
+          {
+            "file": "app/src/debug/java/com/weback/robot/map/fixture/SyntheticCalibration.kt",
+            "sha256": "deedd93632442f8bba67ce7470f0f7c98f1c47ff88046be949e1f00777448527"
+          }
+        ]
+      },
+      "prior_record": {
+        "id": "WB-019-DEF-REUSED-WORLD",
+        "feature": "WB-019",
+        "requirement": "WB-019-VAL-02",
+        "candidate": "22a21a05d3707493c857a065cef0a1104fec346d",
+        "root_cause": "An independent raster coordinate can reuse the world reference of a training anchor.",
+        "regression": "SyntheticCalibrationTest.shiftedPixelCannotReuseATrainingWorldLandmarkWithinTolerance",
+        "test_commit": "1a77ccabf00b494b25cd7724ba9251c66ccbd6f0",
+        "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb019-22a21a0-review.md",
+        "status": "REVIEW_FINDING"
+      }
     },
     {
       "id": "WB-018-DEF-UNWRITTEN-MODE",
@@ -6812,7 +8517,66 @@
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-marker-0d0d838-red-failed-xml",
       "test_commit": "0d0d8383877ecd540b8c1174b70c982a36aa832a",
       "fix": "bb661fc866ca0638182c09bf2d451899282e61b5",
-      "status": "GREEN_PENDING_REVIEW"
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.map.fixture.SyntheticPoseTest",
+            "variant": "Debug",
+            "source": "app/src/testDebug/java/com/weback/robot/map/fixture/SyntheticPoseTest.kt",
+            "source_sha256": "903f8e7efe43abf15c774726fd64f4878d80906754f4c08c4adb6a6e1de0e4f7",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.map.fixture.SyntheticPoseTest.xml",
+              "sha256": "37a3a648f4182f80f83161dca819cf9bf954d055ee972d84aa09dbc961a6a4c9"
+            },
+            "case_names": [
+              "fractionalCenterMustFallInsideBothRenderedAxes",
+              "drawsTheCenterAndClockwiseHeadingInsideTheFittedRaster"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        },
+        "reviewed_repair_basis": "Current checked-in repair logic plus behavioral regression assertions and exact fresh native results; not ancestry of historical fix commit.",
+        "production_refs": [
+          {
+            "file": "app/src/debug/java/com/weback/robot/map/fixture/SyntheticPose.kt",
+            "sha256": "ee50fea095bd545d1525de6b8cf099aeaf8d85420613c9c8f8f50eb202eac397"
+          },
+          {
+            "file": "app/src/debug/java/com/weback/robot/map/fixture/SyntheticPoseMarker.kt",
+            "sha256": "39c63aab4569c1c3c779c76168c5d3af323219ca20d9ec62bb9488faab555368"
+          }
+        ]
+      },
+      "prior_record": {
+        "id": "WB-021-DEF-MARKER-BOUNDS",
+        "feature": "WB-021",
+        "requirement": "WB-021-VAL-03",
+        "candidate": "9e959b78dedd71c16936895698c5feda1b1df018",
+        "root_cause": "Projection admits centers beyond the final half cell and marker paint crosses the fitted raster boundary.",
+        "regression": "SyntheticPoseTest.fractionalCenterMustFallInsideBothRenderedAxes and drawsTheCenterAndClockwiseHeadingInsideTheFittedRaster",
+        "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-9e959b7-review.md",
+        "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb021-marker-0d0d838-red-failed-xml",
+        "test_commit": "0d0d8383877ecd540b8c1174b70c982a36aa832a",
+        "fix": "bb661fc866ca0638182c09bf2d451899282e61b5",
+        "status": "GREEN_PENDING_REVIEW"
+      }
     },
     {
       "id": "WB020-FIXTURE-DECIMAL-GRAMMAR",
@@ -6839,8 +8603,75 @@
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-review-3d59c50-red-failed-xml",
       "test_commit": "3d59c50",
       "candidate": "aaf641c",
-      "status": "REPAIR_VALIDATION_INCOMPLETE",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md"
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.map.fixture.SyntheticRegionEditorTest",
+            "variant": "Debug",
+            "source": "app/src/testDebug/java/com/weback/robot/map/fixture/SyntheticRegionEditorTest.kt",
+            "source_sha256": "fae35425bae236b562776363a845d0ebbf74b7de5ac4b5dc94a07b25582aac0c",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.map.fixture.SyntheticRegionEditorTest.xml",
+              "sha256": "d6816882d8453581aec47e2bb0311915a64b8996a0cc22334af51579dcabb440"
+            },
+            "case_names": [
+              "retiredSimulatorLifetimeCannotPublishALateRegionReport",
+              "retiringAfterDispatchKeepsAnUncertainOutcomeAcrossRepeatedCloseAndLateReadback"
+            ],
+            "native_result": "PASS"
+          },
+          {
+            "classname": "com.weback.robot.map.fixture.SimulatorMapEditorUiTest",
+            "variant": "Debug",
+            "source": "app/src/testDebug/java/com/weback/robot/map/fixture/SimulatorMapEditorUiTest.kt",
+            "source_sha256": "9a9f1482624d966572e3a31f95cdeea582f58e3a223f743d142e9b32ee6e4a67",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.map.fixture.SimulatorMapEditorUiTest.xml",
+              "sha256": "f2f3dfb914236dce149cc25e52e625def8dfbe666bc4ece09614bf4edcf5fa41"
+            },
+            "case_names": [
+              "reopenRetainsTheSameSubmittedWriteAndItsIndependentReport"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        },
+        "reviewed_repair_basis": "Current checked-in repair logic plus behavioral regression assertions and exact fresh native results; not ancestry of historical fix commit.",
+        "production_refs": [
+          {
+            "file": "app/src/debug/java/com/weback/robot/map/fixture/SyntheticRegionEditor.kt",
+            "sha256": "366843e15406b3aada77ed5f88cde82cfdeb30177391c991b9a6069c88df3f0d"
+          }
+        ]
+      },
+      "prior_record": {
+        "id": "WB025-REGION-LIFETIME",
+        "feature": "WB-025",
+        "requirement": "WB-025-REQ-01/02/03",
+        "root_cause": "UI-owned pending region and timed report could be released on dismissal or survive simulator closure.",
+        "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-review-3d59c50-red-failed-xml",
+        "test_commit": "3d59c50",
+        "candidate": "aaf641c",
+        "status": "REPAIR_VALIDATION_INCOMPLETE",
+        "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md"
+      }
     },
     {
       "id": "WB025-REGION-PREVIEW",
@@ -6850,8 +8681,60 @@
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-review-3d59c50-red-failed-xml",
       "test_commit": "3d59c50",
       "candidate": "aaf641c",
-      "status": "REPAIR_VALIDATION_INCOMPLETE",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md"
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.map.fixture.SimulatorMapEditorUiTest",
+            "variant": "Debug",
+            "source": "app/src/testDebug/java/com/weback/robot/map/fixture/SimulatorMapEditorUiTest.kt",
+            "source_sha256": "9a9f1482624d966572e3a31f95cdeea582f58e3a223f743d142e9b32ee6e4a67",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.map.fixture.SimulatorMapEditorUiTest.xml",
+              "sha256": "f2f3dfb914236dce149cc25e52e625def8dfbe666bc4ece09614bf4edcf5fa41"
+            },
+            "case_names": [
+              "retainedConfirmationCannotSubmitAReplacementPreview"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        },
+        "reviewed_repair_basis": "Current checked-in repair logic plus behavioral regression assertions and exact fresh native results; not ancestry of historical fix commit.",
+        "production_refs": [
+          {
+            "file": "app/src/debug/java/com/weback/robot/map/fixture/SyntheticRegionEditor.kt",
+            "sha256": "366843e15406b3aada77ed5f88cde82cfdeb30177391c991b9a6069c88df3f0d"
+          }
+        ]
+      },
+      "prior_record": {
+        "id": "WB025-REGION-PREVIEW",
+        "feature": "WB-025",
+        "requirement": "WB-025-REQ-01/02/03",
+        "root_cause": "Retained Confirm resolved the current draft in place of the reviewed geometry.",
+        "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-review-3d59c50-red-failed-xml",
+        "test_commit": "3d59c50",
+        "candidate": "aaf641c",
+        "status": "REPAIR_VALIDATION_INCOMPLETE",
+        "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md"
+      }
     },
     {
       "id": "WB025-REGION-REENTRANT",
@@ -6861,8 +8744,60 @@
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-review-3d59c50-red-failed-xml",
       "test_commit": "3d59c50",
       "candidate": "aaf641c",
-      "status": "REPAIR_VALIDATION_INCOMPLETE",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md"
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.map.fixture.SyntheticRegionEditorTest",
+            "variant": "Debug",
+            "source": "app/src/testDebug/java/com/weback/robot/map/fixture/SyntheticRegionEditorTest.kt",
+            "source_sha256": "fae35425bae236b562776363a845d0ebbf74b7de5ac4b5dc94a07b25582aac0c",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.map.fixture.SyntheticRegionEditorTest.xml",
+              "sha256": "d6816882d8453581aec47e2bb0311915a64b8996a0cc22334af51579dcabb440"
+            },
+            "case_names": [
+              "reentrantRetirementInFinalEligibilityCannotWrite"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        },
+        "reviewed_repair_basis": "Current checked-in repair logic plus behavioral regression assertions and exact fresh native results; not ancestry of historical fix commit.",
+        "production_refs": [
+          {
+            "file": "app/src/debug/java/com/weback/robot/map/fixture/SyntheticRegionEditor.kt",
+            "sha256": "366843e15406b3aada77ed5f88cde82cfdeb30177391c991b9a6069c88df3f0d"
+          }
+        ]
+      },
+      "prior_record": {
+        "id": "WB025-REGION-REENTRANT",
+        "feature": "WB-025",
+        "requirement": "WB-025-REQ-01/02/03",
+        "root_cause": "Reentrant target change during final eligibility could retire ownership before a write.",
+        "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-review-3d59c50-red-failed-xml",
+        "test_commit": "3d59c50",
+        "candidate": "aaf641c",
+        "status": "REPAIR_VALIDATION_INCOMPLETE",
+        "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md"
+      }
     },
     {
       "id": "WB025-REGION-BUSY",
@@ -6872,8 +8807,60 @@
       "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-review-3d59c50-red-failed-xml",
       "test_commit": "3d59c50",
       "candidate": "aaf641c",
-      "status": "REPAIR_VALIDATION_INCOMPLETE",
-      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md"
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
+      "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.map.fixture.SimulatorMapEditorUiTest",
+            "variant": "Debug",
+            "source": "app/src/testDebug/java/com/weback/robot/map/fixture/SimulatorMapEditorUiTest.kt",
+            "source_sha256": "9a9f1482624d966572e3a31f95cdeea582f58e3a223f743d142e9b32ee6e4a67",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.map.fixture.SimulatorMapEditorUiTest.xml",
+              "sha256": "f2f3dfb914236dce149cc25e52e625def8dfbe666bc4ece09614bf4edcf5fa41"
+            },
+            "case_names": [
+              "occupiedAndUnreconciledAdmissionDisableConfirmWithoutWriting"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        },
+        "reviewed_repair_basis": "Current checked-in repair logic plus behavioral regression assertions and exact fresh native results; not ancestry of historical fix commit.",
+        "production_refs": [
+          {
+            "file": "app/src/debug/java/com/weback/robot/map/fixture/SyntheticRegionEditor.kt",
+            "sha256": "366843e15406b3aada77ed5f88cde82cfdeb30177391c991b9a6069c88df3f0d"
+          }
+        ]
+      },
+      "prior_record": {
+        "id": "WB025-REGION-BUSY",
+        "feature": "WB-025",
+        "requirement": "WB-025-REQ-01/02/03",
+        "root_cause": "Confirm presentation omitted in-flight and unresolved command admission.",
+        "red": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-review-3d59c50-red-failed-xml",
+        "test_commit": "3d59c50",
+        "candidate": "aaf641c",
+        "status": "REPAIR_VALIDATION_INCOMPLETE",
+        "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb025-6480330-review.md"
+      }
     },
     {
       "id": "WB-007-DEF-REGISTRATION-ADMISSION",
@@ -7332,7 +9319,7 @@
       "feature": "WB-033",
       "requirement": "WB-033-VAL-04",
       "status": "FOCUSED_REGRESSION_VERIFIED",
-      "root_cause": "Backdrop capture omitted a sibling glyph that could replace the selected label’s missing descender.",
+      "root_cause": "Backdrop capture omitted a sibling glyph that could replace the selected label\u2019s missing descender.",
       "regression": [
         "com.weback.robot.ui.navigation.WorkspaceAccessibilityTest.siblingGlyphCannotReplaceTheSelectedLabelsDescender"
       ],
@@ -7590,7 +9577,7 @@
       "id": "WB033-LOCALIZED-ACTIONS",
       "feature": "WB-033",
       "requirement": "WB-033-REQ-04 / WB-033-VAL-04",
-      "status": "FIXED_REGRESSION_PROTECTED",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
       "candidate": "cf27269bda33ad18e9962fa767ca557466081363",
       "root_cause": "The simulator settings panel renders fixture display strings and interpolated English UI text. The map entry bypasses the existing translated Diagnostics resource.",
       "regression": [
@@ -7615,14 +9602,82 @@
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-exact-review.md",
       "control": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-c3db9cc-locale-control-failed-xml/TEST-com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.xml",
       "control_sha": "c3db9ccd5f2c0b4dc6cb9841dd5ecb2550a70c9f",
-      "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
+      "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.ui.screens.LocalizedSimulatorActionsTest",
+            "variant": "Debug",
+            "source": "app/src/testDebug/java/com/weback/robot/ui/screens/LocalizedSimulatorActionsTest.kt",
+            "source_sha256": "57e0c9b9292354a362c689d8e2e6a0a70b6f2dd7634ccf9abbbcca663a02bdc2",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.xml",
+              "sha256": "fbf368434f39f16f80fff8a5ae7dd6e9f26903694c7eccadd479bfb20ff4243b"
+            },
+            "case_names": [
+              "settingsReadbackAndDraftUseTheChosenLanguage",
+              "choiceAndApplyActionsExposeLocalizedLabels",
+              "mapEntryUsesTheLanguageSelectedInTheDashboard",
+              "configuredSpotTextSurvivesCollisionWithAnEnglishChoice"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        }
+      },
+      "prior_record": {
+        "id": "WB033-LOCALIZED-ACTIONS",
+        "feature": "WB-033",
+        "requirement": "WB-033-REQ-04 / WB-033-VAL-04",
+        "status": "FIXED_REGRESSION_PROTECTED",
+        "candidate": "cf27269bda33ad18e9962fa767ca557466081363",
+        "root_cause": "The simulator settings panel renders fixture display strings and interpolated English UI text. The map entry bypasses the existing translated Diagnostics resource.",
+        "regression": [
+          "com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.settingsReadbackAndDraftUseTheChosenLanguage",
+          "com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.choiceAndApplyActionsExposeLocalizedLabels",
+          "com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.mapEntryUsesTheLanguageSelectedInTheDashboard",
+          "com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.configuredSpotTextSurvivesCollisionWithAnEnglishChoice"
+        ],
+        "red": {
+          "candidate": "e4aa158401d88933708c54b87b7aa37e51db194b",
+          "failed": 4,
+          "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-e4aa158-localization-red-failed-xml/TEST-com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.xml"
+        },
+        "catalog_review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-69be8e3-catalog-review.md",
+        "landing": "4f78cb18afe2be6bc773d494e4656347f1729807",
+        "focused": {
+          "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-localization-green.json",
+          "Local": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-localization-Local.json",
+          "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-localization-Pilot.json",
+          "Release": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-localization-Release.json"
+        },
+        "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cf27269-exact-review.md",
+        "control": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-c3db9cc-locale-control-failed-xml/TEST-com.weback.robot.ui.screens.LocalizedSimulatorActionsTest.xml",
+        "control_sha": "c3db9ccd5f2c0b4dc6cb9841dd5ecb2550a70c9f",
+        "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
+      }
     },
     {
       "id": "WB033-PILOT-NAVIGATION-LOCALE",
       "feature": "WB-033",
       "requirement": "WB-033-REQ-04",
       "root_cause": "The mock Pilot entry, source badge and navigation actions used English literals outside the scoped app language resources.",
-      "status": "FIXED_REGRESSION_PROTECTED",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
       "regression": [
         "com.weback.robot.ui.navigation.LocalizedPilotNavigationTest.dashboardEntryChangesLanguageAndOpensTheOfflineSheet",
         "com.weback.robot.ui.navigation.LocalizedPilotNavigationTest.sheetKeepsTheOfflineSourceAndLocalizesItsNavigationActions"
@@ -7639,14 +9694,73 @@
         "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-a2203f3-pilot-nav-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotNavigationTest.xml"
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fbbd565-pilot-nav-review.md",
-      "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
+      "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.ui.navigation.LocalizedPilotNavigationTest",
+            "variant": "Debug",
+            "source": "app/src/testDebug/java/com/weback/robot/ui/navigation/LocalizedPilotNavigationTest.kt",
+            "source_sha256": "c7f0d7affa2a7f01b3064824af6d74f8310e28f041cf35f3cf0e070d7b4695ea",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.navigation.LocalizedPilotNavigationTest.xml",
+              "sha256": "1cb054b865304e2a2731df381891c565067a35f68c78850eee860a141ecc3dd6"
+            },
+            "case_names": [
+              "dashboardEntryChangesLanguageAndOpensTheOfflineSheet",
+              "sheetKeepsTheOfflineSourceAndLocalizesItsNavigationActions"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        }
+      },
+      "prior_record": {
+        "id": "WB033-PILOT-NAVIGATION-LOCALE",
+        "feature": "WB-033",
+        "requirement": "WB-033-REQ-04",
+        "root_cause": "The mock Pilot entry, source badge and navigation actions used English literals outside the scoped app language resources.",
+        "status": "FIXED_REGRESSION_PROTECTED",
+        "regression": [
+          "com.weback.robot.ui.navigation.LocalizedPilotNavigationTest.dashboardEntryChangesLanguageAndOpensTheOfflineSheet",
+          "com.weback.robot.ui.navigation.LocalizedPilotNavigationTest.sheetKeepsTheOfflineSourceAndLocalizesItsNavigationActions"
+        ],
+        "candidate": "fbbd56576f89a3ec3c6555fe86890e688e4ff07f",
+        "landing": "21df7e936c7c350230dea37b42381288dac9b8f7",
+        "focused": {
+          "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fbbd565-pilot-nav-green.json",
+          "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fbbd565-pilot-nav-Pilot.json"
+        },
+        "red": {
+          "candidate": "a2203f330c98526dbf9cdab16ba3e2d7e8fded36",
+          "failed": 2,
+          "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-a2203f3-pilot-nav-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotNavigationTest.xml"
+        },
+        "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fbbd565-pilot-nav-review.md",
+        "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
+      }
     },
     {
       "id": "WB033-TRAINING-NAVIGATION-LOCALE",
       "feature": "WB-033",
       "requirement": "WB-033-REQ-04",
       "root_cause": "The Debug provisioning and filter-reset entries and dialog labels bypassed the scoped app language resources.",
-      "status": "FIXED_REGRESSION_PROTECTED",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
       "regression": [
         "com.weback.robot.ui.navigation.LocalizedTrainingNavigationTest.cancellingTranslatedFilterConfirmationPreservesTheFixtureCounter",
         "com.weback.robot.ui.navigation.LocalizedTrainingNavigationTest.trainingSetupDisclosesSimulationAndNamesEachRequestedPermission"
@@ -7662,14 +9776,72 @@
         "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-ca0587a-training-nav-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedTrainingNavigationTest.xml"
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa67a76-training-review.md",
-      "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
+      "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.ui.navigation.LocalizedTrainingNavigationTest",
+            "variant": "Debug",
+            "source": "app/src/testDebug/java/com/weback/robot/ui/navigation/LocalizedTrainingNavigationTest.kt",
+            "source_sha256": "fac9340a8969eae09151b58983697eb1490e33a9578290e87490641d4a77a5cf",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.navigation.LocalizedTrainingNavigationTest.xml",
+              "sha256": "bbdd5d76a5d63c4463b7589d9898230ef773ecf5bc3ae95760ff7888d03c776d"
+            },
+            "case_names": [
+              "cancellingTranslatedFilterConfirmationPreservesTheFixtureCounter",
+              "trainingSetupDisclosesSimulationAndNamesEachRequestedPermission"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        }
+      },
+      "prior_record": {
+        "id": "WB033-TRAINING-NAVIGATION-LOCALE",
+        "feature": "WB-033",
+        "requirement": "WB-033-REQ-04",
+        "root_cause": "The Debug provisioning and filter-reset entries and dialog labels bypassed the scoped app language resources.",
+        "status": "FIXED_REGRESSION_PROTECTED",
+        "regression": [
+          "com.weback.robot.ui.navigation.LocalizedTrainingNavigationTest.cancellingTranslatedFilterConfirmationPreservesTheFixtureCounter",
+          "com.weback.robot.ui.navigation.LocalizedTrainingNavigationTest.trainingSetupDisclosesSimulationAndNamesEachRequestedPermission"
+        ],
+        "candidate": "fa67a76887e80e2021c20592a2a184dc9dbba11b",
+        "landing": "cc84c338038fd8283162a69b6da12d67f5577c3b",
+        "focused": {
+          "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa67a76-training-nav-green.json"
+        },
+        "red": {
+          "candidate": "ca0587acc7bc2239354ca2e26ec67beb8d300084",
+          "failed": 2,
+          "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-ca0587a-training-nav-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedTrainingNavigationTest.xml"
+        },
+        "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa67a76-training-review.md",
+        "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
+      }
     },
     {
       "id": "WB033-DEVICE-DETAILS-LOCALE",
       "feature": "WB-033",
       "requirement": "WB-033-REQ-04",
       "root_cause": "The device dialog bypassed the app locale for its navigation actions, inventory provenance and device facts.",
-      "status": "FIXED_REGRESSION_PROTECTED",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
       "regression": [
         "com.weback.robot.ui.navigation.LocalizedPilotDetailsTest.selectedFixtureShowsLocalizedReadOnlyDetailsAndReturnsToItsEntry"
       ],
@@ -7691,6 +9863,69 @@
         "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-4146515-detail-readback-control-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotDetailsTest.xml",
         "rejected": "63% substituted for 64%",
         "neighbor_passes": 2
+      },
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.ui.navigation.LocalizedPilotDetailsTest",
+            "variant": "Debug",
+            "source": "app/src/testDebug/java/com/weback/robot/ui/navigation/LocalizedPilotDetailsTest.kt",
+            "source_sha256": "fedd3bfee5bc41d1f0beef8256b6647628ef61a97c105e50dfc746e547c34800",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.navigation.LocalizedPilotDetailsTest.xml",
+              "sha256": "b32dadc4f9d40d7acf432a93c43239d65564f93383a141bd4f4c27e576f76f46"
+            },
+            "case_names": [
+              "selectedFixtureShowsLocalizedReadOnlyDetailsAndReturnsToItsEntry"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        }
+      },
+      "prior_record": {
+        "id": "WB033-DEVICE-DETAILS-LOCALE",
+        "feature": "WB-033",
+        "requirement": "WB-033-REQ-04",
+        "root_cause": "The device dialog bypassed the app locale for its navigation actions, inventory provenance and device facts.",
+        "status": "FIXED_REGRESSION_PROTECTED",
+        "regression": [
+          "com.weback.robot.ui.navigation.LocalizedPilotDetailsTest.selectedFixtureShowsLocalizedReadOnlyDetailsAndReturnsToItsEntry"
+        ],
+        "candidate": "d088149c64d45128f785a46d3c18c8c122609e28",
+        "landing": "1a55062c8a3ae9bcea593bb0091217fa468e0c4f",
+        "focused": {
+          "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-d088149-details-Debug.json",
+          "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-d088149-details-Pilot.json"
+        },
+        "red": {
+          "candidate": "fc5c0013a19009a53340d1b09b3fe431a2cb6ed7",
+          "failed": 1,
+          "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fc5c001-device-details-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotDetailsTest.xml"
+        },
+        "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-d088149-details-review-recovered.md",
+        "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json",
+        "negative_control": {
+          "candidate": "4146515ac341e22ca2859f03a2854283a4cf7724",
+          "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-4146515-detail-readback-control-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotDetailsTest.xml",
+          "rejected": "63% substituted for 64%",
+          "neighbor_passes": 2
+        }
       }
     },
     {
@@ -7698,7 +9933,7 @@
       "feature": "WB-033",
       "requirement": "WB-033-REQ-04",
       "root_cause": "The Debug region editor rendered its action, preview, readback and spoken grid text from fixed English literals.",
-      "status": "FIXED_REGRESSION_PROTECTED",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
       "regression": [
         "com.weback.robot.map.fixture.LocalizedRegionControlsTest.switchedMapNamesItsTargetAndBlocksUncalibratedConfirmation",
         "com.weback.robot.map.fixture.LocalizedRegionControlsTest.spokenGridActionsPreviewCoordinatesAndOnlyConfirmationSubmits"
@@ -7714,14 +9949,72 @@
         "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-44c3bf8-region-red-failed-xml/TEST-com.weback.robot.map.fixture.LocalizedRegionControlsTest.xml"
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f9bc3b6-region-review.md",
-      "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
+      "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.map.fixture.LocalizedRegionControlsTest",
+            "variant": "Debug",
+            "source": "app/src/testDebug/java/com/weback/robot/map/fixture/LocalizedRegionControlsTest.kt",
+            "source_sha256": "c9a7b0745953cda5b116a4a723a82a1348d38f77b75c7b2cf73aa61a06165d6a",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.map.fixture.LocalizedRegionControlsTest.xml",
+              "sha256": "999bfe7eb2ff509ff3b28e470cbc9aeb31d99b4c96ac7405ad166aab5acd0e8b"
+            },
+            "case_names": [
+              "switchedMapNamesItsTargetAndBlocksUncalibratedConfirmation",
+              "spokenGridActionsPreviewCoordinatesAndOnlyConfirmationSubmits"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        }
+      },
+      "prior_record": {
+        "id": "WB033-REGION-LOCALE",
+        "feature": "WB-033",
+        "requirement": "WB-033-REQ-04",
+        "root_cause": "The Debug region editor rendered its action, preview, readback and spoken grid text from fixed English literals.",
+        "status": "FIXED_REGRESSION_PROTECTED",
+        "regression": [
+          "com.weback.robot.map.fixture.LocalizedRegionControlsTest.switchedMapNamesItsTargetAndBlocksUncalibratedConfirmation",
+          "com.weback.robot.map.fixture.LocalizedRegionControlsTest.spokenGridActionsPreviewCoordinatesAndOnlyConfirmationSubmits"
+        ],
+        "candidate": "f9bc3b66e3b6ebd1fd8208d9ac22cd209ab3286e",
+        "landing": "74dac72cc97760c70f33e5e0d86cebf1f49f32d6",
+        "focused": {
+          "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f9bc3b6-region-focused.json"
+        },
+        "red": {
+          "candidate": "44c3bf8623f9c2ec3da76b287181a2170ce2b408",
+          "failed": 2,
+          "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-44c3bf8-region-red-failed-xml/TEST-com.weback.robot.map.fixture.LocalizedRegionControlsTest.xml"
+        },
+        "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f9bc3b6-region-review.md",
+        "joined_validation": "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-8f29fe4.json"
+      }
     },
     {
       "id": "WB033-WEEKDAY-LOCALE",
       "feature": "WB-033",
       "requirement": "WB-033-REQ-04",
       "root_cause": "The schedule editor and readback displayed DayOfWeek enum names after a language switch. The original host test also used wall time across the weekly expiry boundary.",
-      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
       "regression": [
         "com.weback.robot.schedule.LocalizedScheduleWeekdayTest.weekdayMenuReviewAndReadbackFollowTheDashboardLanguage"
       ],
@@ -7736,12 +10029,74 @@
         "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-weekday-first-red-failed-xml/TEST-com.weback.robot.schedule.LocalizedScheduleWeekdayTest.xml"
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-5375bef-weekday-review.md",
-      "joined_validation": "PENDING",
+      "joined_validation": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
       "deadline_control": {
         "revision": "8d11afaa23ee93bc7597a8b23e92e3d3b199a060",
         "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-8d11afa-weekday-expiry-control-failed-xml/TEST-com.weback.robot.schedule.LocalizedScheduleWeekdayTest.xml",
         "red_test_blob": "6b46eeb92f98043d2ace17bf49932244e23def04",
         "reviewed_test_blob": "a13a4470a249ef623107f60298d2f561dbc7347c"
+      },
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.schedule.LocalizedScheduleWeekdayTest",
+            "variant": "Debug",
+            "source": "app/src/testDebug/java/com/weback/robot/schedule/LocalizedScheduleWeekdayTest.kt",
+            "source_sha256": "ea5a6e72ff5862fc5b7618ad33976b1daf295e86117a87c114efb7899857f5f1",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.schedule.LocalizedScheduleWeekdayTest.xml",
+              "sha256": "2f26e51ec2f4affa8a64b1d61c44d449579b4ff8f7c8c2f22790ecd1457490c6"
+            },
+            "case_names": [
+              "weekdayMenuReviewAndReadbackFollowTheDashboardLanguage"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        }
+      },
+      "prior_record": {
+        "id": "WB033-WEEKDAY-LOCALE",
+        "feature": "WB-033",
+        "requirement": "WB-033-REQ-04",
+        "root_cause": "The schedule editor and readback displayed DayOfWeek enum names after a language switch. The original host test also used wall time across the weekly expiry boundary.",
+        "status": "FOCUSED_REGRESSION_VERIFIED",
+        "regression": [
+          "com.weback.robot.schedule.LocalizedScheduleWeekdayTest.weekdayMenuReviewAndReadbackFollowTheDashboardLanguage"
+        ],
+        "candidate": "5375bef12a1327a4a9bdc99a38c7e4ea5c40e6b9",
+        "landing": "2daf781f3981a74cead7d3d997819b5af34810fc",
+        "focused": {
+          "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-5375bef-weekday-focused.json"
+        },
+        "red": {
+          "candidate": "cff349fb81e540efde725760780ff5ae977c4ed9",
+          "failed": 1,
+          "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-weekday-first-red-failed-xml/TEST-com.weback.robot.schedule.LocalizedScheduleWeekdayTest.xml"
+        },
+        "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-5375bef-weekday-review.md",
+        "joined_validation": "PENDING",
+        "deadline_control": {
+          "revision": "8d11afaa23ee93bc7597a8b23e92e3d3b199a060",
+          "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-8d11afa-weekday-expiry-control-failed-xml/TEST-com.weback.robot.schedule.LocalizedScheduleWeekdayTest.xml",
+          "red_test_blob": "6b46eeb92f98043d2ace17bf49932244e23def04",
+          "reviewed_test_blob": "a13a4470a249ef623107f60298d2f561dbc7347c"
+        }
       }
     },
     {
@@ -7749,7 +10104,7 @@
       "feature": "WB-033",
       "requirement": "WB-033-REQ-04",
       "root_cause": "The training editor interpolated English shape, change and readback names into translated sentences.",
-      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
       "regression": [
         "com.weback.robot.map.fixture.LocalizedBoundaryControlsTest.boundaryReviewAndReadbackNameTheChangeShapeAndTarget"
       ],
@@ -7764,14 +10119,70 @@
         "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-72e15ac-boundary-red-failed-xml/TEST-com.weback.robot.map.fixture.LocalizedBoundaryControlsTest.xml"
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-95bc0fa-boundary-review.md",
-      "joined_validation": "PENDING"
+      "joined_validation": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.map.fixture.LocalizedBoundaryControlsTest",
+            "variant": "Debug",
+            "source": "app/src/testDebug/java/com/weback/robot/map/fixture/LocalizedBoundaryControlsTest.kt",
+            "source_sha256": "224ab4e11aae9a68b81a72fe8f9f858f5c46abc4b67ae9d5b1fe78e860f41a19",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.map.fixture.LocalizedBoundaryControlsTest.xml",
+              "sha256": "a3281ff71ea0aa9a53cb0d130fcc0d20348c1ac7e4c362aeb9a573ee4cb747f3"
+            },
+            "case_names": [
+              "boundaryReviewAndReadbackNameTheChangeShapeAndTarget"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        }
+      },
+      "prior_record": {
+        "id": "WB033-BOUNDARY-LOCALE",
+        "feature": "WB-033",
+        "requirement": "WB-033-REQ-04",
+        "root_cause": "The training editor interpolated English shape, change and readback names into translated sentences.",
+        "status": "FOCUSED_REGRESSION_VERIFIED",
+        "regression": [
+          "com.weback.robot.map.fixture.LocalizedBoundaryControlsTest.boundaryReviewAndReadbackNameTheChangeShapeAndTarget"
+        ],
+        "candidate": "95bc0faef75b43fded3f4eed34c64a67352e6c05",
+        "landing": "7d19e90e2d0d41be9bcef3ca9e909ace1d27ce3c",
+        "focused": {
+          "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-95bc0fa-boundary-focused.json"
+        },
+        "red": {
+          "candidate": "72e15ac8ca6efd1b00b061ef6d6afb8a55abc4cb",
+          "failed": 1,
+          "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-72e15ac-boundary-red-failed-xml/TEST-com.weback.robot.map.fixture.LocalizedBoundaryControlsTest.xml"
+        },
+        "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-95bc0fa-boundary-review.md",
+        "joined_validation": "PENDING"
+      }
     },
     {
       "id": "WB033-VERSION-LOCALE",
       "feature": "WB-033",
       "requirement": "WB-033-REQ-04",
       "root_cause": "The retained dashboard ViewModel captured a localized version caption from the preceding activity configuration.",
-      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
       "regression": [
         "com.weback.robot.ui.screens.LocalizedDashboardVersionTest.switchingLanguageRefreshesTheDisplayedMilestone"
       ],
@@ -7786,14 +10197,70 @@
         "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-aa4fbd8-version-red-failed-xml/TEST-com.weback.robot.ui.screens.LocalizedDashboardVersionTest.xml"
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cae3837-version-review.md",
-      "joined_validation": "PENDING"
+      "joined_validation": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.ui.screens.LocalizedDashboardVersionTest",
+            "variant": "Debug",
+            "source": "app/src/testDebug/java/com/weback/robot/ui/screens/LocalizedDashboardVersionTest.kt",
+            "source_sha256": "cd5020ec8150cc3879e60e94de7d974e7f1dff61c134d74410ee4abb75f74883",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.screens.LocalizedDashboardVersionTest.xml",
+              "sha256": "d9a691df97751a628348287b87cf73641e3468e19d64ed748bc1b8d272be9cf3"
+            },
+            "case_names": [
+              "switchingLanguageRefreshesTheDisplayedMilestone"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        }
+      },
+      "prior_record": {
+        "id": "WB033-VERSION-LOCALE",
+        "feature": "WB-033",
+        "requirement": "WB-033-REQ-04",
+        "root_cause": "The retained dashboard ViewModel captured a localized version caption from the preceding activity configuration.",
+        "status": "FOCUSED_REGRESSION_VERIFIED",
+        "regression": [
+          "com.weback.robot.ui.screens.LocalizedDashboardVersionTest.switchingLanguageRefreshesTheDisplayedMilestone"
+        ],
+        "candidate": "cae383783bf21f1b468ab71e5f3e333fe2b2e6d6",
+        "landing": "f8edf050661a58336a0d67b36d8a61af14e089f6",
+        "focused": {
+          "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cae3837-version-focused.json"
+        },
+        "red": {
+          "candidate": "aa4fbd88a9bc150914d4c99a559bea7b5a0a8892",
+          "failed": 1,
+          "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-aa4fbd8-version-red-failed-xml/TEST-com.weback.robot.ui.screens.LocalizedDashboardVersionTest.xml"
+        },
+        "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-cae3837-version-review.md",
+        "joined_validation": "PENDING"
+      }
     },
     {
       "id": "WB033-MOCK-WORKFLOW-LOCALE",
       "feature": "WB-033",
       "requirement": "WB-033-REQ-04",
       "root_cause": "After the Debug language switch, the shared pilot form, inventory and selected telemetry formatted their workflow prose directly in English.",
-      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
       "regression": [
         "com.weback.robot.ui.navigation.LocalizedPilotWorkflowTest.mockSignInNamesTheFixtureAndAllCredentialActions",
         "com.weback.robot.ui.navigation.LocalizedPilotWorkflowTest.inventoryActionsAndReportedFieldsStayWithTheSelectedMockSource"
@@ -7810,14 +10277,73 @@
         "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-49311fe-workflow-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotWorkflowTest.xml"
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa7afc8-workflow-review.md",
-      "joined_validation": "PENDING"
+      "joined_validation": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.ui.navigation.LocalizedPilotWorkflowTest",
+            "variant": "Debug",
+            "source": "app/src/testDebug/java/com/weback/robot/ui/navigation/LocalizedPilotWorkflowTest.kt",
+            "source_sha256": "d92325052a9f9ad1710231fc8f933d017076b5a26dd97b9e80d36c8e2ea4d857",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.navigation.LocalizedPilotWorkflowTest.xml",
+              "sha256": "3c9f7d8a2f3fe9f1c98caaeecdeb9431feb3186cd8b5228bdea7f93967df9b98"
+            },
+            "case_names": [
+              "mockSignInNamesTheFixtureAndAllCredentialActions",
+              "inventoryActionsAndReportedFieldsStayWithTheSelectedMockSource"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        }
+      },
+      "prior_record": {
+        "id": "WB033-MOCK-WORKFLOW-LOCALE",
+        "feature": "WB-033",
+        "requirement": "WB-033-REQ-04",
+        "root_cause": "After the Debug language switch, the shared pilot form, inventory and selected telemetry formatted their workflow prose directly in English.",
+        "status": "FOCUSED_REGRESSION_VERIFIED",
+        "regression": [
+          "com.weback.robot.ui.navigation.LocalizedPilotWorkflowTest.mockSignInNamesTheFixtureAndAllCredentialActions",
+          "com.weback.robot.ui.navigation.LocalizedPilotWorkflowTest.inventoryActionsAndReportedFieldsStayWithTheSelectedMockSource"
+        ],
+        "candidate": "fa7afc82fb8e4094853ebfc8aaedb089f5a3afb0",
+        "landing": "4667baecfc87d81db8c202cf88fb17303d97a2ad",
+        "focused": {
+          "Debug": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa7afc8-workflow-Debug.json",
+          "Pilot": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa7afc8-workflow-Pilot.json"
+        },
+        "red": {
+          "candidate": "49311fe8dfcc4f5187b5a36891d5a6bcda0ed420",
+          "failed": 2,
+          "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-49311fe-workflow-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalizedPilotWorkflowTest.xml"
+        },
+        "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-fa7afc8-workflow-review.md",
+        "joined_validation": "PENDING"
+      }
     },
     {
       "id": "WB033-LOCAL-GUIDANCE-LOCALE",
       "feature": "WB-033",
       "requirement": "WB-033-REQ-04",
       "root_cause": "The live map card embedded its cloud-unavailable sentence and formatted LAN target guidance in the composable, outside the packaged message table.",
-      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "status": "INTEGRATED_REGRESSION_VERIFIED",
       "regression": [
         "com.weback.robot.ui.navigation.LocalMapGuidanceResourcesTest.localViewerResolvesGuidanceForAnUnavailableCloudAndInvalidTarget",
         "com.weback.robot.ui.navigation.LocalMapGuidanceResourcesTest.mapPresentationKeepsGuidanceProseInResources"
@@ -7833,7 +10359,65 @@
         "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f863144-local-guidance-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalMapGuidanceResourcesTest.xml"
       },
       "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f34eec4-guidance-review.md",
-      "joined_validation": "PENDING"
+      "joined_validation": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+      "current_candidate_proof": {
+        "candidate": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+        "tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42",
+        "native_result": "PASS",
+        "qualification_ref": "/features/34/validation/pstack_c1872cabe_g4_002",
+        "review_status": "ACCEPTED_FOR_EXACT_C1872CABE_OFFLINE_SCOPE",
+        "scope": "Integrated repair in exact current source with the listed fresh native offline regressions. No physical/device activation or historical fix-commit ancestry claim.",
+        "cases": [
+          {
+            "classname": "com.weback.robot.ui.navigation.LocalMapGuidanceResourcesTest",
+            "variant": "Local",
+            "source": "app/src/testLocal/java/com/weback/robot/ui/navigation/LocalMapGuidanceResourcesTest.kt",
+            "source_sha256": "288283118abf04d471e99dc900b91777b27a00751354b4da81c3109b387bcb9e",
+            "xml": {
+              "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.ui.navigation.LocalMapGuidanceResourcesTest.xml",
+              "sha256": "3c117b0f2668550111fde7017d4e171e8758855c05b4bb771220badd1ccf5990"
+            },
+            "case_names": [
+              "localViewerResolvesGuidanceForAnUnavailableCloudAndInvalidTarget",
+              "mapPresentationKeepsGuidanceProseInResources"
+            ],
+            "native_result": "PASS"
+          }
+        ],
+        "independent_review": {
+          "path": "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/review/full-candidate-g5-evidence-review.json",
+          "sha256": "5bd3ea5e58903ef34633aa1d844f5d509939c9f774cae9b39000dfe31d40e57c",
+          "reviewer": "/root/full_candidate_review",
+          "disposition": "ACCEPT_G5_FOR_EXACT_OFFLINE_CANDIDATE",
+          "g5": "PASS_FOR_EXACT_REVIEWED_RANGE",
+          "same_model": true,
+          "cross_vendor_review": false,
+          "scope": "Exact c1872cabe source range and retained offline evidence. Later ledger wording remains a documentation delta."
+        }
+      },
+      "prior_record": {
+        "id": "WB033-LOCAL-GUIDANCE-LOCALE",
+        "feature": "WB-033",
+        "requirement": "WB-033-REQ-04",
+        "root_cause": "The live map card embedded its cloud-unavailable sentence and formatted LAN target guidance in the composable, outside the packaged message table.",
+        "status": "FOCUSED_REGRESSION_VERIFIED",
+        "regression": [
+          "com.weback.robot.ui.navigation.LocalMapGuidanceResourcesTest.localViewerResolvesGuidanceForAnUnavailableCloudAndInvalidTarget",
+          "com.weback.robot.ui.navigation.LocalMapGuidanceResourcesTest.mapPresentationKeepsGuidanceProseInResources"
+        ],
+        "candidate": "f34eec45254cd252543935be337dc0e37fec0809",
+        "landing": "e47429482244525be5d547e9ac6ced348d21aeca",
+        "focused": {
+          "Local": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f34eec4-local-guidance-focused.json"
+        },
+        "red": {
+          "candidate": "f863144766075096359f288e9533eea3677fbc7f",
+          "failed": 2,
+          "xml": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f863144-local-guidance-red-failed-xml/TEST-com.weback.robot.ui.navigation.LocalMapGuidanceResourcesTest.xml"
+        },
+        "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f34eec4-guidance-review.md",
+        "joined_validation": "PENDING"
+      }
     }
   ],
   "approval_register": "approval-register.md",
@@ -7845,9 +10429,9 @@
     "U03-U06-CALIBRATION": "No externally labelled metric landmarks, units, orientation or occupancy labels for the observed R8S LAN raster. Require held-out evidence before physical interpretation.",
     "U04-TRAJECTORY": "Opaque eight-byte slots have no confirmed coordinate encoding or order. Require time-aligned observations from distinct runs.",
     "REPLAY-PAUSE-TEST-TIMING": "Owner-approved single-scenario clock injection at ddb2f50 passed all four focused host variants. The 80 ms source steps and all original UI assertions remain. See WB003-REPLAY-PAUSE-TEST-TIMING.",
-    "SNAPSHOT-STORAGE-AND-MAP-IDS": "No opt-in household-map storage policy or device map revision/mutation contract. Memory-only viewing remains the approved subset.",
+    "SNAPSHOT-STORAGE-AND-MAP-IDS": "Application-local explicit opt-in encrypted WBMAP v1 storage is approved and implemented. Default observation remains memory-only. WB-023-REQ-02 device-backed map catalog, IDs, revisions and select/rename/delete mutations remain BLOCKED without a verified model contract. Hardware AndroidKeyStore and OS process-death persistence remain separately unverified.",
     "WB007-PROTECTED-FIX405": "RESOLVED on candidate 89e936e. The delayed fixture read the port while shutdown held the server monitor. Owner-approved port capture. Both Debug and Pilot passed fix405.",
-    "WB035-PROTECTED-UNIT-DEADLINE": "QuanCters selected this offline runner. Protected Debug, Pilot and Local timed out on 69be8e3. Protected Debug timed out again on 8f29fe4. Each timed-out check blocks candidate assurance. Qualification requires a passing protected check on the actual candidate."
+    "WB035-PROTECTED-UNIT-DEADLINE": "Historical protected unit timeouts on 69be8e3 and 8f29fe4 retain their original deadlines, cleanup outcomes and blocking classifications for those candidates. The exact current c1872cabe candidate passed all fifteen required G4 checks under its unchanged policy, with native XML, cleanup and independent G5 acceptance retained at WB-035 validation/pstack_c1872cabe_g4_002. Human merge authorization, hardware and release gates remain separate."
   },
   "status_dimensions": "Approved specifications are identified by approved_package and approval_register; tests and assurance describe this batch, and baseline_assessment records historical reuse separately. Extended obligations use deferred-assurance.md.",
   "landings": {
