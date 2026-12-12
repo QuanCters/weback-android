@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "execution_scope": "reverse-engineered-documented-features-only",
+  "product_expansion": false,
+  "automatic_merge": false,
+  "automatic_release": false,
+  "orchestrator": "pstack",
+  "scenario": 7,
+  "next_operating_scenario": 5,
+  "legacy_owner_gate": "RETIRED",
+  "candidate": {
+    "commit": "c7984d6eaff5d1eba9947f3b32c409f0eefebf2c",
+    "tree": "157c4d505aadfd3979efe3f1c3b512f4875f7b3c",
+    "comparison_base": "e05e0d8cb11b6462a22b0f332ae779d98926416c"
+  },
+  "migration_branch": "chore/pstack-migration-c7984d6e",
+  "qualification": {
+    "g4": "NOT_RUN",
+    "g5": "NOT_RUN",
+    "resource_admission": "NOT_ADMITTED",
+    "clock_started": false
+  },
+  "historical": {
+    "R8S-030": {
+      "resource": "FAIL",
+      "gradle_invocations": 0
+    },
+    "R8S-031": {
+      "technical": "PASS",
+      "resource": "UNVERIFIED/NONPASS"
+    }
+  },
+  "migration_validation": "IN_PROGRESS",
+  "next_action": "Read pstack handoff and actual validation report; continue existing approved scope. Resolve full candidate qualification separately."
+}

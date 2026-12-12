@@ -12,18 +12,15 @@
 
 WeBack Android is a modern, high-performance, and secure Android application designed to control Laser SLAM robotic vacuum cleaners. The project is engineered clean-room from the verified technical baseline established by the reverse engineering of WeBack 6.1.7 (`com.yugong.Backome`), eliminating legacy architectural flaws, unencrypted communication pathways, and bloated dependency trees.
 
-## 2. Engineering Methodology
+## 2. Engineering workflow
 
-This project strictly adheres to **Verification-First Spec-Driven Development (SDD) 2.0**:
-- **Simulator-First:** 100% of core workflows, protocol serializers, state machines, and map rendering engines are verified against deterministic offline simulators before physical hardware testing.
-- **Evidence-Based Quality Gates:** Code transitions through formal gates (G0 through G8) backed by verifiable execution evidence.
-- **Zero-Bypass Verification Integrity:** Verification policies are fail-closed; test weakening or assertion removal is strictly prevented.
+Use [pstack workflow](docs/engineering/pstack-workflow.md): Scenario 7 migration, then Scenario 5 for already reverse-engineered and documented features. The source, independent oracles, simulator-first boundaries and quality gates remain in force. See [AGENTS.md](AGENTS.md) for the concise execution contract.
 
-## 3. Current Project State
+## 3. Current project state
 
-- **Milestone:** `INIT-001 — Repository Bootstrap & Engineering Constitution` (Baseline Preparation & Review Phase).
-- **Branch:** `main` (Local baseline awaiting Product Owner formal sign-off).
-- **Production Code Status:** Pre-implementation (No production Kotlin or Gradle modules have been authored).
+The application and Android verification harness exist. The source candidate preserved for migration is `c7984d6eaff5d1eba9947f3b32c409f0eefebf2c`; its app/test bytes are retained on branch `chore/pstack-migration-c7984d6e`. Full candidate G4/G5 remain unqualified and the former allocation remains NOT_ADMITTED. Targeted R8S-031 technical PASS retains its resource UNVERIFIED/NONPASS classification.
+
+Continue from [pstack handoff](docs/engineering/pstack-handoff.md). Legacy active-owner/session-ID hooks are retired; historical checkpoints and receipts remain evidence. Migration grants no main merge, release or live/device approval.
 
 ## 4. Repository Structure
 
@@ -52,11 +49,12 @@ weback-android/
     └── verification-integrity.md            # Defect-to-regression & anti-tampering policy
 ```
 
-## 5. Getting Started (For Contributors & Maintainers)
+## 5. Getting started
 
-1. **Read the Constitution:** Review [specs/constitution.md](specs/constitution.md) and [AGENTS.md](AGENTS.md).
-2. **Review the RE Reference:** Review [docs/reference/RE_BASELINE.md](docs/reference/RE_BASELINE.md).
-3. **Verify Toolchain:** See [docs/engineering/INIT-001_TOOLCHAIN_READINESS.md](docs/engineering/INIT-001_TOOLCHAIN_READINESS.md) for required JDK and Android SDK setup.
+1. Read [AGENTS.md](AGENTS.md), the [pstack handoff](docs/engineering/pstack-handoff.md), [RE baseline](docs/reference/RE_BASELINE.md), and the applicable approved product contract.
+2. Open a new Codex turn in this branch/worktree so `.agents/skills/` is discovered. Invoke `$poteto-mode`; model roles inherit the current session through `.agents/pstack-models.md`.
+3. Use `$verify-weback-android` for scoped offline proof and its feature map. Keep simulator, full qualification and hardware evidence distinct.
+4. Review the actual validation report before continuing. Use the existing feature index and progress tracker; do not expand product scope.
 
 ## 6. License & Legal Notice
 
