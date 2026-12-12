@@ -28,7 +28,7 @@ Keep `verification/run.py` and `policies/checks.json` as mechanical verification
 
 Use one heavy build at a time: observe actual processes, acquire the shared Gradle slot for the run and retain its resource record. This is a resource constraint, not a session identity gate. For full qualification use the existing candidate runner with exact native statuses/timeouts. A1 allows ordinary required-check failure to finish the lane; exceptions/deadlines still require stop and cleanup evidence. Never reset historical accounting.
 
-The previous 300-minute G4/G5 allocation remains NOT_ADMITTED. Migration validation is separate: integrity/static checks plus at most one existing Debug Compose/Robolectric class, maximum 15 minutes for that invocation, synthetic dependencies and isolated networking. It starts no old allocation clock. No retry without a concrete diagnosis.
+The previous 300-minute G4/G5 allocation remains NOT_ADMITTED. Migration validation is separate: integrity/static checks plus the existing Debug dashboard Compose/Robolectric class, maximum 15 minutes per invocation, synthetic dependencies and isolated networking. The first invocation exposed a helper Java-home lock failure before UI setup; one additional invocation validates the concrete environment repair. Preserve both outcomes. It starts no old allocation clock. No retry without a concrete diagnosis.
 
 ## Retired routing and retained history
 

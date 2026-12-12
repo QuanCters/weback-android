@@ -95,11 +95,25 @@ def main():
         fcntl.flock(slot, fcntl.LOCK_EX | fcntl.LOCK_NB)
         acquired = True
         result["slot_acquired"] = stamp()
+        java_user_dir = evidence / "java-user"
         writable = [repo / "app/build", repo / "build", repo / ".gradle", repo / ".kotlin",
-                    evidence, evidence / "android-user", gradle_cache]
+                    evidence, evidence / "android-user", java_user_dir, gradle_cache]
         for path in writable:
             path.mkdir(parents=True, exist_ok=True)
+        maven_repo = Path.home() / ".m2/repository"
+        (java_user_dir / ".m2").mkdir()
+        (java_user_dir / ".m2/repository").symlink_to(maven_repo, target_is_directory=True)
+        java_options = os.environ.get("JAVA_TOOL_OPTIONS", "")
+        java_options += f" -Duser.home={java_user_dir} -Dmaven.repo.local={maven_repo} -Drobolectric.offline=true -Drobolectric.dependency.dir={evidence / 'robolectric-jars'}"
+        cached_android_jars = list((maven_repo / "org/robolectric/android-all-instrumented").glob("*/*.jar"))
+        if not cached_android_jars:
+            raise RuntimeError("cached Robolectric Android jars missing")
+        (evidence / "robolectric-jars").mkdir()
+        for jar in cached_android_jars:
+            (evidence / "robolectric-jars" / jar.name).symlink_to(jar)
         env = dict(os.environ, ANDROID_HOME=str(sdk), ANDROID_USER_HOME=str(evidence / "android-user"),
+                   GRADLE_USER_HOME=str(gradle_cache), JAVA_TOOL_OPTIONS=java_options.strip(),
+                   XDG_DATA_HOME=str(java_user_dir / ".local/share"),
                    PYTHONDONTWRITEBYTECODE="1", PYTHONUNBUFFERED="1",
                    DBUS_SESSION_BUS_ADDRESS="unix:path=/tmp/weback-pstack/no-bus",
                    DBUS_SYSTEM_BUS_ADDRESS="unix:path=/tmp/weback-pstack/no-bus")

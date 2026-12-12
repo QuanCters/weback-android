@@ -30,7 +30,7 @@ python3 -B .agents/skills/verify-weback-android/scripts/run_offline.py \
 
 Proceed to the launcher only when doctor exits 0 and the checkout is clean. For another mapped feature, replace `VERIFY_CLASS` with that feature's exact class. Run one suite at a time because all variants share `app/build/` and the host build slot. Readiness of a Compose screen is established by its tests finding the documented semantics nodes; a successful compilation alone does not establish readiness.
 
-The initial migration canary permits exactly the dashboard class, once, with a 900-second cap and no retry. Later requests determine which mapped suite may run; this skill does not authorize extra runs.
+Migration validation first exposed a read-only Java-home lock failure before UI setup. Preserve that FAIL. A second bounded run validates the concrete task-local Java-home repair; both runs have a 900-second cap. No unchanged replay or extra mapped suite is authorized by this record. Later requests define further work.
 
 ## Doctor
 
@@ -46,7 +46,7 @@ The launcher delegates execution and fresh XML parsing to the existing `verifica
 ./gradlew :app:testDebugUnitTest --tests FQCN --offline --no-daemon --max-workers=2 --rerun-tasks
 ```
 
-`FQCN` is selected from the feature map and supplied through `--class`; do not run this illustrative argv directly outside the launcher. The adapter removes old `TEST-*.xml` before the invocation and preserves the actual Gradle exit status. The launcher supplies the isolation, timeout, slot, and retained evidence around it.
+`FQCN` is selected from the feature map and supplied through `--class`; do not run this illustrative argv directly outside the launcher. The adapter removes old `TEST-*.xml` before the invocation and preserves the actual Gradle exit status. The launcher supplies isolation, timeout, slot and retained evidence. Java user.home is a writable run-local directory, with a read-only cached Maven repository; the existing Gradle cache remains writable for build metadata. The shell HOME is unchanged.
 
 | Feature | Exact suite | Expected tests |
 | --- | --- | ---: |
