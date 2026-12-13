@@ -22,13 +22,13 @@ Native report SHA-256: `3262be6f7f084602ebb9b06dbdb7a6a36bf53120eb5b8243248e869b
 
 ## Scope still requiring external evidence or human action
 
-The [requirement evidence matrix](requirement-evidence-matrix.json) has one row for each of the 123 approved requirements. It separates progress-ledger records, exact-candidate G4 XML matches, research-only evidence, blocked work, physical tests that did not run, and full acceptance. It claims full acceptance for zero requirements. The audit found 115 requirements with a standalone ID mapping in `progress.json`, four with composite-only labels, and four without a test row. The WB-035 criteria are recorded separately. The ledger has 217 test rows: 216 scoped results are recorded as PASS, none are missing a result, and one physical plan remains not run.
+The [requirement evidence matrix](requirement-evidence-matrix.json) maps 119 of 123 requirements to individual IDs in `progress.json`. The other four have separate WB-035 criteria. All 224 ledger rows have a status. Of these, 223 record scoped passes and one records an unexecuted physical WAN check. Several requirements share a test execution. No requirement has full acceptance.
 
 The older per-feature `traceability.json` files remain proposal templates. All 35 say `PROPOSED`, all 123 rows say `NOT_RUN`, and 122 rows have no test case. The new matrix records that mismatch. It does not rewrite the historical templates or promote their result fields.
 
 The offline candidate matrix covers all 35 catalog features and preserves requirement-specific limits. A passing host lane does not establish complete robot parity. WB-023 device map IDs, revisions, catalog and mutations remain BLOCKED; the app-local encrypted snapshot subset has separate evidence. Hardware-backed Keystore and OS process-death persistence have no host substitute. WB-034 remains research-only. Model capabilities, trajectory encoding, L05/full-wire and live-update raster hashes, WAN/HIL-06 and the remaining final assurance requirements retain their original unknown or unexecuted states.
 
-The PR assessment and G6 merge are complete. Offline work can continue against a concrete approved defect or evidence gap. Physical robot, live/cloud, and release work still needs its applicable separate approval. Do not infer protocol behavior to close an unknown.
+PR #45 has completed G6. The next offline priority is WB-002-REQ-03. Check whether a late map, EOF or error from a previous LAN session can change the current map or trigger an automatic reconnect. Use a synthetic source and count opens before and after explicit reconnect. Physical robot, live/cloud and release work still needs its applicable separate approval.
 
 ## Historical results remain intact
 

@@ -111,7 +111,7 @@
     }
   },
   "migration_validation": "CONFIGURATION_MIGRATED_SCOPED_CANARY_PASS",
-  "next_action": "Use the 123-row requirement evidence matrix for offline follow-up. Resolve only concrete approved requirement gaps or defects. Physical, live/cloud and release work remains under separate gates.",
+  "next_action": "WB-002-REQ-03 offline. Verify manual reconnect and rejection of late map, EOF and error events from a previous LAN session using a synthetic source. Keep physical, live/cloud and release work under separate gates.",
   "verification_skill": {
     "dashboard": "PASS 5/5",
     "settings": "PASS 6/6 on Debug",

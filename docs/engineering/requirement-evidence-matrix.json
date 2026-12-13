@@ -13,17 +13,17 @@
     "indexed_requirements": 123,
     "progress_rows_with_missing_result": 0,
     "progress_test_row_results": {
-      "PASS": 216,
+      "PASS": 223,
       "PLAN_REVIEWED_PHYSICAL_NOT_RUN": 1
     },
-    "progress_test_rows": 217,
+    "progress_test_rows": 224,
     "progress_test_rows_in_g4_xml": {
       "CLASS_SUITE_PASS": 12,
-      "EXACT_METHOD_PASS": 198,
+      "EXACT_METHOD_PASS": 205,
       "NO_JUNIT_CLASS_IN_CASE": 7
     },
-    "requirements_with_composite_only_progress_mapping": 4,
-    "requirements_with_exact_progress_id_mapping": 115,
+    "requirements_with_composite_only_progress_mapping": 0,
+    "requirements_with_exact_progress_id_mapping": 119,
     "requirements_without_progress_test_rows": 4,
     "traceability_feature_status_counts": {
       "PROPOSED": 35
@@ -46,7 +46,7 @@
     "candidate_g4_report_sha256": "3262be6f7f084602ebb9b06dbdb7a6a36bf53120eb5b8243248e869b8fb63393",
     "feature_index_sha256": "54ec5cef6877c7b82743c71b7269aa209a2080507b7f580860e3272e0c4e9b08",
     "post_merge_ci_report_sha256": "2d1a91518e0caf0ccd8eaac1c723cdbaf8574a18a7ea104dec4465f26cda50fe",
-    "progress_sha256": "6d216c4587178708dc5318ca60d7947ccd00483f493f6eae2def514cb16dbeea",
+    "progress_sha256": "ee318c2d147e9fbc319cfb32575bb1ff97ced05ea47828da9cee5ec2f6f24c0c",
     "required_policy_sha256": "47afc3fff1602ef172bb84ca8791d2b1353e51b6a4c22505d53380ca641967da",
     "requirement_files": {
       "WB-001": "4d6b4a2d41735d7c1d596f3c90abe2db3a05b1fca7f743d51c81f80865e09105",
@@ -1283,9 +1283,9 @@
           "variant": "local"
         }
       ],
-      "criterion_note": "Composite progress.json requirement label lacks a standalone row for this requirement.",
+      "criterion_note": null,
       "current_status_note": null,
-      "evidence_disposition": "COMPOSITE_MAPPING_NEEDS_PER_REQUIREMENT_RECORD",
+      "evidence_disposition": "SCOPED_OFFLINE_PASS",
       "feature_id": "WB-006",
       "feature_ledger_snapshot": {
         "activation": "NOT_AUTHORIZED",
@@ -1297,8 +1297,51 @@
         "implementation": "BASIC_TEST_PASS"
       },
       "full_requirement_acceptance": "NOT_CLAIMED",
-      "ledger_mapping": "COMPOSITE_ONLY",
-      "progress_records": [],
+      "ledger_mapping": "EXACT_ID",
+      "progress_records": [
+        {
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "case": "com.weback.robot.protocol.fixture.SimulatorDeviceCommandSessionTest.identityEndpointAuthorizationCapabilityAndClockGateWriterConstruction",
+          "g4_xml_coverage": {
+            "matched_variants": [
+              "Debug"
+            ],
+            "status": "EXACT_METHOD_PASS"
+          },
+          "oracle": "A binding for identity B at the same endpoint as A fails before writer creation or command submission. The valid simulator control sends once.",
+          "progress_row_index": 4,
+          "requirement": "WB-006-REQ-01",
+          "result": "PASS",
+          "scope": "Debug synthetic binding only. Physical device authentication remains unverified.",
+          "validation_id": "WB-006-VAL-01",
+          "variants": [
+            "debug"
+          ]
+        },
+        {
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "case": "com.weback.robot.ui.map.LocalMapTruthfulnessUiTest.confirmingSameLanEndpointEnablesObservationOnly",
+          "g4_xml_coverage": {
+            "matched_variants": [
+              "Debug",
+              "Local",
+              "Pilot"
+            ],
+            "status": "EXACT_METHOD_PASS"
+          },
+          "oracle": "Confirming the same IP enables Connect for observation only. The identity warning is visible and all five physical actions stay disabled.",
+          "progress_row_index": 5,
+          "requirement": "WB-006-REQ-01",
+          "result": "PASS",
+          "scope": "Compose with a controlled read-only source. Operator consent does not authenticate the device.",
+          "validation_id": "WB-006-VAL-01",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ]
+        }
+      ],
       "requirement_file": "specs/product/features/WB-006/requirements.md#WB-006-REQ-01",
       "requirement_id": "WB-006-REQ-01",
       "traceability_snapshot": {
@@ -1437,9 +1480,9 @@
           "variant": "local"
         }
       ],
-      "criterion_note": "Composite progress.json requirement label lacks a standalone row for this requirement.",
+      "criterion_note": null,
       "current_status_note": null,
-      "evidence_disposition": "COMPOSITE_MAPPING_NEEDS_PER_REQUIREMENT_RECORD",
+      "evidence_disposition": "SCOPED_OFFLINE_PASS",
       "feature_id": "WB-006",
       "feature_ledger_snapshot": {
         "activation": "NOT_AUTHORIZED",
@@ -1451,8 +1494,74 @@
         "implementation": "BASIC_TEST_PASS"
       },
       "full_requirement_acceptance": "NOT_CLAIMED",
-      "ledger_mapping": "COMPOSITE_ONLY",
-      "progress_records": [],
+      "ledger_mapping": "EXACT_ID",
+      "progress_records": [
+        {
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "case": "com.weback.robot.domain.DeviceCapabilityRegistryTest.modelEvidenceIsScopedToTheSelectedSource",
+          "g4_xml_coverage": {
+            "matched_variants": [
+              "Debug",
+              "Local",
+              "Pilot"
+            ],
+            "status": "EXACT_METHOD_PASS"
+          },
+          "oracle": "The local R8S profile permits map reads and rejects Pilot telemetry. The Pilot profile cannot read a local map.",
+          "progress_row_index": 6,
+          "requirement": "WB-006-REQ-04",
+          "result": "PASS",
+          "scope": "Registry fixture only. Physical model compatibility remains unverified.",
+          "validation_id": "WB-006-VAL-04",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ]
+        },
+        {
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "case": "com.weback.robot.domain.DeviceCapabilityRegistryTest.simulatorControlsDoNotGrantPhysicalControl",
+          "g4_xml_coverage": {
+            "matched_variants": [
+              "Debug",
+              "Local",
+              "Pilot"
+            ],
+            "status": "EXACT_METHOD_PASS"
+          },
+          "oracle": "Simulator cleaning is supported. Local and Pilot R8S profiles both reject cleaning control.",
+          "progress_row_index": 7,
+          "requirement": "WB-006-REQ-04",
+          "result": "PASS",
+          "scope": "Registry fixture only. No physical control was attempted.",
+          "validation_id": "WB-006-VAL-04",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ]
+        },
+        {
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "case": "com.weback.robot.protocol.fixture.SimulatorDeviceCommandSessionTest.identityEndpointAuthorizationCapabilityAndClockGateWriterConstruction",
+          "g4_xml_coverage": {
+            "matched_variants": [
+              "Debug"
+            ],
+            "status": "EXACT_METHOD_PASS"
+          },
+          "oracle": "The local read-only profile rejects a command even with a valid fixture binding. The writer and command lists remain empty through the rejected submissions.",
+          "progress_row_index": 8,
+          "requirement": "WB-006-REQ-04",
+          "result": "PASS",
+          "scope": "Debug simulator dispatch gate only. No physical writer was exercised.",
+          "validation_id": "WB-006-VAL-04",
+          "variants": [
+            "debug"
+          ]
+        }
+      ],
       "requirement_file": "specs/product/features/WB-006/requirements.md#WB-006-REQ-04",
       "requirement_id": "WB-006-REQ-04",
       "traceability_snapshot": {
@@ -6625,9 +6734,9 @@
           "variant": "local"
         }
       ],
-      "criterion_note": "Composite progress.json requirement label lacks a standalone row for this requirement.",
+      "criterion_note": null,
       "current_status_note": null,
-      "evidence_disposition": "COMPOSITE_MAPPING_NEEDS_PER_REQUIREMENT_RECORD",
+      "evidence_disposition": "SCOPED_OFFLINE_PASS",
       "feature_id": "WB-032",
       "feature_ledger_snapshot": {
         "activation": "NOT_AUTHORIZED",
@@ -6639,8 +6748,28 @@
         "implementation": "BASIC_TEST_PASS"
       },
       "full_requirement_acceptance": "NOT_CLAIMED",
-      "ledger_mapping": "COMPOSITE_ONLY",
-      "progress_records": [],
+      "ledger_mapping": "EXACT_ID",
+      "progress_records": [
+        {
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "case": "com.weback.robot.core.WanUnavailableManualMapTest.manualMapWithoutWanShowsExactRasterAndDisablesCommandsWithoutFallback",
+          "g4_xml_coverage": {
+            "matched_variants": [
+              "Local"
+            ],
+            "status": "EXACT_METHOD_PASS"
+          },
+          "oracle": "With no active Android network, the repository receives the exact 3 by 2 raster after one confirmed local open. The viewer shows the map canvas and cloud unavailability. No cloud dependency resolves and no command is sent.",
+          "progress_row_index": 3,
+          "requirement": "WB-032-REQ-02",
+          "result": "PASS",
+          "scope": "Local Robolectric with synthetic HOSLAM input. Physical WAN isolation and restoration remain untested.",
+          "validation_id": "WB-032-VAL-02",
+          "variants": [
+            "local"
+          ]
+        }
+      ],
       "requirement_file": "specs/product/features/WB-032/requirements.md#WB-032-REQ-02",
       "requirement_id": "WB-032-REQ-02",
       "traceability_snapshot": {
@@ -6705,9 +6834,9 @@
           "variant": "local"
         }
       ],
-      "criterion_note": "Composite progress.json requirement label lacks a standalone row for this requirement.",
+      "criterion_note": null,
       "current_status_note": null,
-      "evidence_disposition": "COMPOSITE_MAPPING_NEEDS_PER_REQUIREMENT_RECORD",
+      "evidence_disposition": "SCOPED_OFFLINE_PASS",
       "feature_id": "WB-032",
       "feature_ledger_snapshot": {
         "activation": "NOT_AUTHORIZED",
@@ -6719,8 +6848,28 @@
         "implementation": "BASIC_TEST_PASS"
       },
       "full_requirement_acceptance": "NOT_CLAIMED",
-      "ledger_mapping": "COMPOSITE_ONLY",
-      "progress_records": [],
+      "ledger_mapping": "EXACT_ID",
+      "progress_records": [
+        {
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "case": "com.weback.robot.core.WanUnavailableManualMapTest.manualMapWithoutWanShowsExactRasterAndDisablesCommandsWithoutFallback",
+          "g4_xml_coverage": {
+            "matched_variants": [
+              "Local"
+            ],
+            "status": "EXACT_METHOD_PASS"
+          },
+          "oracle": "The viewer shows the HOSLAM map canvas with the LOCAL READ-ONLY label. Clean, pause, resume, dock and locate stay disabled. The command count stays zero.",
+          "progress_row_index": 4,
+          "requirement": "WB-032-REQ-04",
+          "result": "PASS",
+          "scope": "Local synthetic viewer with no active Android network. Shares one test execution with WB-032-VAL-02. No hardware control or WAN independence claim.",
+          "validation_id": "WB-032-VAL-04",
+          "variants": [
+            "local"
+          ]
+        }
+      ],
       "requirement_file": "specs/product/features/WB-032/requirements.md#WB-032-REQ-04",
       "requirement_id": "WB-032-REQ-04",
       "traceability_snapshot": {

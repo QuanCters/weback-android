@@ -24,7 +24,7 @@ The offline scope column describes implemented or documented scope. The current 
 
 PR [#45](https://github.com/QuanCters/weback-android/pull/45) merged as `6fe44e1bc4a5832dbf26e6ce39fed8bfcca194c3`, tree `9ba1ecc54ed3d497420063e35692e2cd38484a6b`. Post-merge CI run [48997912742](https://github.com/QuanCters/weback-android/actions/runs/48997912742) passed all 15 required checks on the merge commit. This CI confirms the merged tree. G4 and G5 remain bound to `c1872cabe9ab373f41dfa2edb48150ff12c528dc` and do not transfer to this or a later documentation tree.
 
-The [post-merge requirement audit](requirement-evidence-audit.md) records the mapping and evidence status for all 123 approved requirement IDs. Its machine-readable [requirement matrix](requirement-evidence-matrix.json) preserves incomplete mappings, resultless ledger rows, stale proposal traceability, blocked feature scope, physical validations that did not run, and the separate WB-035 criteria. Full acceptance is not claimed for any requirement.
+The [post-merge requirement audit](requirement-evidence-audit.md) covers all 123 approved requirements. In the [requirement matrix](requirement-evidence-matrix.json), 119 have individual test mappings and four have separate WB-035 criteria. Every test row has a recorded status. The physical WAN check remains unexecuted. No requirement has full acceptance.
 
 | ID | Feature | Historical implementation / assurance | Offline scope and limits | Current evidence |
 | --- | --- | --- | --- | --- |

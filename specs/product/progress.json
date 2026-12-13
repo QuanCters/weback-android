@@ -1007,6 +1007,93 @@
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/integrated-ef73014.json",
             "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb035-validation-criteria-crosscheck.md"
           ]
+        },
+        {
+          "requirement": "WB-006-REQ-01",
+          "validation_id": "WB-006-VAL-01",
+          "case": "com.weback.robot.protocol.fixture.SimulatorDeviceCommandSessionTest.identityEndpointAuthorizationCapabilityAndClockGateWriterConstruction",
+          "oracle": "A binding for identity B at the same endpoint as A fails before writer creation or command submission. The valid simulator control sends once.",
+          "variants": [
+            "debug"
+          ],
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "result": "PASS",
+          "scope": "Debug synthetic binding only. Physical device authentication remains unverified.",
+          "evidence": [
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.protocol.fixture.SimulatorDeviceCommandSessionTest.xml"
+          ]
+        },
+        {
+          "requirement": "WB-006-REQ-01",
+          "validation_id": "WB-006-VAL-01",
+          "case": "com.weback.robot.ui.map.LocalMapTruthfulnessUiTest.confirmingSameLanEndpointEnablesObservationOnly",
+          "oracle": "Confirming the same IP enables Connect for observation only. The identity warning is visible and all five physical actions stay disabled.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ],
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "result": "PASS",
+          "scope": "Compose with a controlled read-only source. Operator consent does not authenticate the device.",
+          "evidence": [
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.map.LocalMapTruthfulnessUiTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.ui.map.LocalMapTruthfulnessUiTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testPilotUnitTest/TEST-com.weback.robot.ui.map.LocalMapTruthfulnessUiTest.xml"
+          ]
+        },
+        {
+          "requirement": "WB-006-REQ-04",
+          "validation_id": "WB-006-VAL-04",
+          "case": "com.weback.robot.domain.DeviceCapabilityRegistryTest.modelEvidenceIsScopedToTheSelectedSource",
+          "oracle": "The local R8S profile permits map reads and rejects Pilot telemetry. The Pilot profile cannot read a local map.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ],
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "result": "PASS",
+          "scope": "Registry fixture only. Physical model compatibility remains unverified.",
+          "evidence": [
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.domain.DeviceCapabilityRegistryTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.domain.DeviceCapabilityRegistryTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testPilotUnitTest/TEST-com.weback.robot.domain.DeviceCapabilityRegistryTest.xml"
+          ]
+        },
+        {
+          "requirement": "WB-006-REQ-04",
+          "validation_id": "WB-006-VAL-04",
+          "case": "com.weback.robot.domain.DeviceCapabilityRegistryTest.simulatorControlsDoNotGrantPhysicalControl",
+          "oracle": "Simulator cleaning is supported. Local and Pilot R8S profiles both reject cleaning control.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ],
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "result": "PASS",
+          "scope": "Registry fixture only. No physical control was attempted.",
+          "evidence": [
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.domain.DeviceCapabilityRegistryTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.domain.DeviceCapabilityRegistryTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testPilotUnitTest/TEST-com.weback.robot.domain.DeviceCapabilityRegistryTest.xml"
+          ]
+        },
+        {
+          "requirement": "WB-006-REQ-04",
+          "validation_id": "WB-006-VAL-04",
+          "case": "com.weback.robot.protocol.fixture.SimulatorDeviceCommandSessionTest.identityEndpointAuthorizationCapabilityAndClockGateWriterConstruction",
+          "oracle": "The local read-only profile rejects a command even with a valid fixture binding. The writer and command lists remain empty through the rejected submissions.",
+          "variants": [
+            "debug"
+          ],
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "result": "PASS",
+          "scope": "Debug simulator dispatch gate only. No physical writer was exercised.",
+          "evidence": [
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.protocol.fixture.SimulatorDeviceCommandSessionTest.xml"
+          ]
         }
       ],
       "blockers": [
@@ -5177,6 +5264,36 @@
           "requirement": "WB-032-REQ-03",
           "case": "features/WB-032/wan-acceptance.md",
           "result": "PLAN_REVIEWED_PHYSICAL_NOT_RUN"
+        },
+        {
+          "requirement": "WB-032-REQ-02",
+          "validation_id": "WB-032-VAL-02",
+          "case": "com.weback.robot.core.WanUnavailableManualMapTest.manualMapWithoutWanShowsExactRasterAndDisablesCommandsWithoutFallback",
+          "oracle": "With no active Android network, the repository receives the exact 3 by 2 raster after one confirmed local open. The viewer shows the map canvas and cloud unavailability. No cloud dependency resolves and no command is sent.",
+          "variants": [
+            "local"
+          ],
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "result": "PASS",
+          "scope": "Local Robolectric with synthetic HOSLAM input. Physical WAN isolation and restoration remain untested.",
+          "evidence": [
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.core.WanUnavailableManualMapTest.xml"
+          ]
+        },
+        {
+          "requirement": "WB-032-REQ-04",
+          "validation_id": "WB-032-VAL-04",
+          "case": "com.weback.robot.core.WanUnavailableManualMapTest.manualMapWithoutWanShowsExactRasterAndDisablesCommandsWithoutFallback",
+          "oracle": "The viewer shows the HOSLAM map canvas with the LOCAL READ-ONLY label. Clean, pause, resume, dock and locate stay disabled. The command count stays zero.",
+          "variants": [
+            "local"
+          ],
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "result": "PASS",
+          "scope": "Local synthetic viewer with no active Android network. Shares one test execution with WB-032-VAL-02. No hardware control or WAN independence claim.",
+          "evidence": [
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.core.WanUnavailableManualMapTest.xml"
+          ]
         }
       ],
       "blockers": [

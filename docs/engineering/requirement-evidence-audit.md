@@ -10,18 +10,24 @@ G4-002 and G5 remain bound to source candidate `c1872cabe9ab373f41dfa2edb48150ff
 
 ## Requirement-level findings
 
-The catalog and approved requirement files contain 35 features and 123 unique requirement IDs. `progress.json` has 217 test rows: 216 are recorded as `PASS`, none are missing a result, and one remains `PLAN_REVIEWED_PHYSICAL_NOT_RUN`.
+The catalog and approved requirement files contain 35 features and 123 unique requirement IDs. All 224 test rows in `progress.json` have a status. Of these, 223 record a scoped `PASS` and one remains `PLAN_REVIEWED_PHYSICAL_NOT_RUN`.
 
-The ledger has standalone mappings for 115 requirements. Four more appear only in combined labels: WB-006-REQ-01/04 and WB-032-REQ-02/04. Four WB-035 requirements have no `tests` row; the exact G4 record gives their separate dispositions. All four remain visible in the requirement matrix.
+The ledger has standalone mappings for 119 requirements. The other four are WB-035 criteria with separate dispositions in the G4 record. The matrix retains the original combined labels for WB-006 and WB-032 beside the individual mappings. Seven new links reuse five test methods from G4-002. Row counts measure links to evidence and can include the same execution more than once.
 
-The candidate's 2,384-entry evidence manifest and three JUnit XML sets match 198 ledger rows to exact test methods and 12 rows to passing test classes without pinning one method. Seven test rows have no JUnit class name, so the matrix does not treat them as XML-confirmed. Aggregate G4 remains a separate candidate-level result. The reconciled progress ledger adds scoped outcomes for the previously unscored rows using the retained G4-002 XML and two targeted host-Python tests. A fingerprint-bound `product_matrix` probe records 35 unique feature entries and keeps WB-032 classification `UNKNOWN` and physical compatibility `NOT_EVALUATED_FOR_BATCH`.
+The candidate's 2,384-entry manifest and three JUnit XML sets match 205 ledger rows to exact test methods and 12 rows to passing test classes without identifying a method. Seven rows have no JUnit class name. These include two Python tests, one `product_matrix` check, a physical test plan and three research records. The Python check confirms 35 unique feature entries and keeps WB-032 classification `UNKNOWN` and physical compatibility `NOT_EVALUATED_FOR_BATCH`.
+
+| Requirement | What the archived tests establish | Limit |
+| --- | --- | --- |
+| WB-006-REQ-01 | A different identity at the same endpoint blocks the simulated command before writer creation. Confirming the IP enables Connect for observation only. | The operator's confirmation cannot authenticate a robot. |
+| WB-006-REQ-04 | The local R8S registry allows map reads and rejects Pilot telemetry and cleaning. The Debug fixture constructs no writer for the read-only profile. | Registry and simulator evidence only. |
+| WB-032-REQ-02 | With no active Android network, the repository receives the exact 3 by 2 raster from one synthetic local open. The viewer shows the map canvas and reports cloud unavailability. It resolves no cloud dependency and sends no command. | Physical WAN independence remains unverified. |
+| WB-032-REQ-04 | The same Local run shows a read-only label and map canvas. All five physical controls stay disabled and the command count stays zero. | The fixture supplies HOSLAM bytes. It does not exercise a physical robot. |
 
 The retained per-feature `traceability.json` files still say `PROPOSED`. Their 123 requirement rows still say `NOT_RUN`; 122 rows have no `test_case`. These values conflict with the feature progress ledger and candidate evidence. This audit leaves those original files intact and records the conflict in the matrix.
 
 The matrix reports these scoped dispositions:
 
-- 108 requirement rows have scoped offline PASS evidence. These results do not constitute full requirement acceptance.
-- 4 have only a composite progress label.
+- 112 requirement rows have scoped offline PASS evidence. These results do not constitute full requirement acceptance.
 - 3 belong to blocked WB-023, with local fixture evidence retained and device-side map operations still blocked.
 - 4 use the recorded WB-035 criterion dispositions.
 - 3 are research-only WB-034 records.
