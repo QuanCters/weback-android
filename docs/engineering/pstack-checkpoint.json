@@ -14,6 +14,30 @@
     "comparison_base": "e05e0d8cb11b6462a22b0f332ae779d98926416c",
     "product_parent": "c7984d6eaff5d1eba9947f3b32c409f0eefebf2c"
   },
+  "current_integration": {
+    "commit": "6fe44e1bc4a5832dbf26e6ce39fed8bfcca194c3",
+    "tree": "9ba1ecc54ed3d497420063e35692e2cd38484a6b",
+    "base": "e05e0d8cb11b6462a22b0f332ae779d98926416c",
+    "pr": 45,
+    "merged": true
+  },
+  "post_merge_confirmation": {
+    "ci_run_id": 48997912742,
+    "status": "PASS",
+    "required_checks": 15,
+    "all_required_pass": true,
+    "report_sha256": "526e13bc47e022659839c9c979ceb034f0276cbaa1d35c1a849525d36f6eb706",
+    "artifact_manifest_sha256": "d7c13acf276e3fcf688c9574a99e9b90e45dbb843f757c8602ea01ecf4f51af0",
+    "evidence_audit_sha256": "2d1a91518e0caf0ccd8eaac1c723cdbaf8574a18a7ea104dec4465f26cda50fe",
+    "source_g4_g5_credit": false
+  },
+  "requirement_evidence_review": {
+    "report": "docs/engineering/requirement-evidence-matrix.json",
+    "features": 35,
+    "requirements": 123,
+    "full_requirement_acceptance_claimed": 0,
+    "scope": "Scoped test and candidate evidence only. Physical, live, research-only and deferred outcomes remain separate."
+  },
   "migration_branch": "chore/pstack-migration-c7984d6e",
   "qualification": {
     "subject": "exact source candidate c1872cabe; a later documentation commit is a separate subject",
@@ -87,7 +111,7 @@
     }
   },
   "migration_validation": "CONFIGURATION_MIGRATED_SCOPED_CANARY_PASS",
-  "next_action": "Assess the documentation/ledger delta and its exact-HEAD CI on PR #45; retain the external final checkpoint under the private session evidence. Human G6 merge, release and live/device acceptance remain.",
+  "next_action": "Use the 123-row requirement evidence matrix for offline follow-up. Resolve only concrete approved requirement gaps or defects. Physical, live/cloud and release work remains under separate gates.",
   "verification_skill": {
     "dashboard": "PASS 5/5",
     "settings": "PASS 6/6 on Debug",
@@ -102,5 +126,6 @@
   "full_parity": false,
   "release_eligible": false,
   "offline_source_state": "G4_G5_PASS",
-  "documentation_finalization": "Distinct documentation commit requires exact-HEAD CI and delta review; source evidence is not transferred."
+  "documentation_finalization": "PR #45 is merged and post-merge CI passed on the exact merge commit. The exact c1872cabe G4/G5 evidence remains bound to that source only. This handoff update is a new documentation delta with no inherited G4/G5 credit.",
+  "post_merge_reconciliation_branch": "docs/post-merge-requirement-evidence"
 }

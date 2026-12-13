@@ -16,13 +16,31 @@
     "identity_rule": "These records bind only the named source commit/tree and exact retained APK subjects. A later documentation commit has a different tree and receives no automatic G4/G5 credit.",
     "source_clean_before_and_after_g4_002": true
   },
+  "current_integration": {
+    "pr": 45,
+    "commit": "6fe44e1bc4a5832dbf26e6ce39fed8bfcca194c3",
+    "tree": "9ba1ecc54ed3d497420063e35692e2cd38484a6b",
+    "base": "e05e0d8cb11b6462a22b0f332ae779d98926416c",
+    "merged": true,
+    "post_merge_ci": {
+      "run_id": 48997912742,
+      "status": "PASS",
+      "required_checks": 15,
+      "all_required_pass": true,
+      "report_sha256": "526e13bc47e022659839c9c979ceb034f0276cbaa1d35c1a849525d36f6eb706",
+      "artifact_manifest_sha256": "d7c13acf276e3fcf688c9574a99e9b90e45dbb843f757c8602ea01ecf4f51af0",
+      "evidence_audit_sha256": "2d1a91518e0caf0ccd8eaac1c723cdbaf8574a18a7ea104dec4465f26cda50fe",
+      "source_g4_g5_credit": false
+    },
+    "note": "Post-merge CI confirms the merge subject. The G4/G5 evidence remains bound to the separate source candidate above."
+  },
   "claims": {
     "development_candidate": true,
     "qualified_offline_candidate": true,
     "full_parity": false,
     "all_features_done": false,
     "release_eligible": false,
-    "merge_authorized": false,
+    "merge_authorized": true,
     "live_device_cloud_or_adb_authorized": false,
     "scenario_6_automation_enabled": false
   },
@@ -378,7 +396,7 @@
         "candidate_tree": "3dfc1b102ba024766777fecc01972fefa2e4bf42"
       }
     ],
-    "merge_blocker": "Human G6 merge authorization remains required. Later documentation HEAD is a separate subject requiring its own candidate evidence and delta review.",
+    "merge_blocker": null,
     "successful_attempt": "g4-002",
     "policy_sha256": "47afc3fff1602ef172bb84ca8791d2b1353e51b6a4c22505d53380ca641967da",
     "policy_modified_from_base": false,
@@ -2345,5 +2363,13 @@
       "role": "final independent whole-source G5 acceptance"
     }
   ],
-  "next_action": "Review and qualify the separate documentation/ledger commit on PR #45. Keep source APK identities bound to c1872cabe. Human merge, release and separately authorized live/device acceptance remain."
+  "requirement_evidence_audit": {
+    "report": "docs/engineering/requirement-evidence-matrix.json",
+    "explanation": "docs/engineering/requirement-evidence-audit.md",
+    "features": 35,
+    "requirements": 123,
+    "full_requirement_acceptance_claimed": 0,
+    "scope": "Requirement-level offline test and evidence mapping only. It does not claim device acceptance, full feature parity, or release readiness."
+  },
+  "next_action": "Use the requirement evidence audit to select a concrete approved offline gap or reproduced defect. Keep source G4/G5, post-merge CI, physical/live evidence, and release decisions bound to their exact subjects and original scopes."
 }

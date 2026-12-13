@@ -6437,11 +6437,9 @@
       "activation": "NOT_AUTHORIZED",
       "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
       "tests": [],
-      "blockers": [
-        "WB035-T4-MAIN-PR-AND-CI-SYNC-PENDING"
-      ],
-      "next_action": "Offline G4 and independent G5 are accepted for exact c1872cabe source and evidence. Review this ledger-only delta and obtain human merge authorization. Retain deferred model, hardware, L05, HIL-06, WAN and release obligations. Full parity and release remain unclaimed.",
-      "integration": "NOT_RUN",
+      "blockers": [],
+      "next_action": "PR #45 is merged and post-merge CI passed on 6fe44e1. Use docs/engineering/requirement-evidence-matrix.json for scoped requirement evidence. Preserve deferred model, hardware, L05, HIL-06, WAN and release obligations. Full parity and release remain unclaimed.",
+      "integration": "POST_MERGE_CI_PASS",
       "physical_compatibility": "NOT_EVALUATED_FOR_BATCH",
       "release_readiness": "NOT_AUTHORIZED",
       "validation": {
@@ -6930,6 +6928,21 @@
             "slot_released": true
           },
           "scope": "Supplemental Release JVM unit suite only. No Release APK, hardware, activation or release authorization."
+        },
+        "post_merge_confirmation": {
+          "pr": 45,
+          "merge_commit": "6fe44e1bc4a5832dbf26e6ce39fed8bfcca194c3",
+          "tree": "9ba1ecc54ed3d497420063e35692e2cd38484a6b",
+          "base": "e05e0d8cb11b6462a22b0f332ae779d98926416c",
+          "ci_run_id": 48997912742,
+          "ci_status": "PASS",
+          "required_checks": 15,
+          "all_required_pass": true,
+          "report_sha256": "526e13bc47e022659839c9c979ceb034f0276cbaa1d35c1a849525d36f6eb706",
+          "artifact_manifest_sha256": "d7c13acf276e3fcf688c9574a99e9b90e45dbb843f757c8602ea01ecf4f51af0",
+          "evidence_audit_sha256": "2d1a91518e0caf0ccd8eaac1c723cdbaf8574a18a7ea104dec4465f26cda50fe",
+          "source_g4_g5_credit": false,
+          "scope": "Post-merge confirmation only. It does not transfer c1872cabe G4/G5 credit to the merge commit."
         }
       }
     }
@@ -10431,7 +10444,7 @@
     "REPLAY-PAUSE-TEST-TIMING": "Owner-approved single-scenario clock injection at ddb2f50 passed all four focused host variants. The 80 ms source steps and all original UI assertions remain. See WB003-REPLAY-PAUSE-TEST-TIMING.",
     "SNAPSHOT-STORAGE-AND-MAP-IDS": "Application-local explicit opt-in encrypted WBMAP v1 storage is approved and implemented. Default observation remains memory-only. WB-023-REQ-02 device-backed map catalog, IDs, revisions and select/rename/delete mutations remain BLOCKED without a verified model contract. Hardware AndroidKeyStore and OS process-death persistence remain separately unverified.",
     "WB007-PROTECTED-FIX405": "RESOLVED on candidate 89e936e. The delayed fixture read the port while shutdown held the server monitor. Owner-approved port capture. Both Debug and Pilot passed fix405.",
-    "WB035-PROTECTED-UNIT-DEADLINE": "Historical protected unit timeouts on 69be8e3 and 8f29fe4 retain their original deadlines, cleanup outcomes and blocking classifications for those candidates. The exact current c1872cabe candidate passed all fifteen required G4 checks under its unchanged policy, with native XML, cleanup and independent G5 acceptance retained at WB-035 validation/pstack_c1872cabe_g4_002. Human merge authorization, hardware and release gates remain separate."
+    "WB035-PROTECTED-UNIT-DEADLINE": "Historical protected unit timeouts on 69be8e3 and 8f29fe4 retain their original deadlines, cleanup outcomes and blocking classifications for those candidates. The exact c1872cabe source candidate passed all fifteen required G4 checks under its unchanged policy, with native XML, cleanup and independent G5 acceptance retained at WB-035 validation/pstack_c1872cabe_g4_002. PR #45 is merged and its exact merge commit passed post-merge CI. Hardware/live and release gates remain separate."
   },
   "status_dimensions": "Approved specifications are identified by approved_package and approval_register; tests and assurance describe this batch, and baseline_assessment records historical reuse separately. Extended obligations use deferred-assurance.md.",
   "landings": {
