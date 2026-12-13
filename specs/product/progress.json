@@ -14,22 +14,91 @@
           "requirement": "WB-001-REQ-01",
           "case": "test_new_removed_and_reclassified_entries_stay_visible",
           "path": "specs/product/tools/test_catalog_diff.py",
-          "oracle": "Literal UNREVIEWED, MISSING_FROM_SOURCE and CATEGORY_CHANGED expected rows. Frozen crosswalk has no differences."
+          "oracle": "Literal UNREVIEWED, MISSING_FROM_SOURCE and CATEGORY_CHANGED expected rows. Frozen crosswalk has no differences.",
+          "validation_id": "WB-001-VAL-01",
+          "candidate_sha": "525b3971baa34d780008754df64a40f66cdebf33",
+          "result": "PASS",
+          "scope": "Host Python fixture test only; checks literal UNREVIEWED, MISSING_FROM_SOURCE, and CATEGORY_CHANGED outputs.",
+          "evidence": [
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/post-merge-requirement-evidence/catalog-diff-targeted-attempt-2.json",
+            "docs/engineering/post-merge-evidence-audit.tsv"
+          ]
         },
         {
           "requirement": "WB-001-REQ-02",
           "case": "DeviceCapabilityRegistryTest.missingUnknownAndExcludedModelsAreNeverEnabled",
-          "oracle": "Explicit missing, unknown, peripheral and simulator inputs. Only selected software paths are supported."
+          "oracle": "Explicit missing, unknown, peripheral and simulator inputs. Only selected software paths are supported.",
+          "validation_id": "WB-001-VAL-02",
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "result": "PASS",
+          "scope": "G4-002 exact method only in Debug, Local, and Pilot.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ],
+          "evidence": [
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.domain.DeviceCapabilityRegistryTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.domain.DeviceCapabilityRegistryTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testPilotUnitTest/TEST-com.weback.robot.domain.DeviceCapabilityRegistryTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/manifest.json"
+          ]
         },
         {
           "requirement": "WB-001-REQ-03",
-          "case": "InventorySelectionRefreshTest, TelemetryOwnershipTest, DeviceCapabilityRegistryTest.modelEvidenceIsScopedToTheSelectedSource",
-          "oracle": "Older or ambiguous inventory cannot restore capabilities; unavailable source stays unavailable."
+          "case": "DeviceCapabilityRegistryTest.modelEvidenceIsScopedToTheSelectedSource",
+          "oracle": "Older or ambiguous inventory cannot restore capabilities; unavailable source stays unavailable.",
+          "validation_id": "WB-001-VAL-03",
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "result": "PASS",
+          "scope": "G4-002 exact method only in Debug, Local, and Pilot.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ],
+          "evidence": [
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.domain.DeviceCapabilityRegistryTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.domain.DeviceCapabilityRegistryTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testPilotUnitTest/TEST-com.weback.robot.domain.DeviceCapabilityRegistryTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/manifest.json"
+          ]
         },
         {
           "requirement": "WB-001-REQ-04",
-          "case": "test_matrix_keeps_physical_and_assurance_separate; descriptorsContainOnlySanitizedModelScopeAndEvidence",
-          "oracle": "Allowlisted columns exclude private IDs; unsupported and deferred survive unchanged."
+          "case": "test_matrix_keeps_physical_and_assurance_separate",
+          "oracle": "Allowlisted columns exclude private IDs; unsupported and deferred states remain separate.",
+          "validation_id": "WB-001-VAL-04",
+          "candidate_sha": "525b3971baa34d780008754df64a40f66cdebf33",
+          "result": "PASS",
+          "scope": "Synthetic host Python fixture only; verifies separation of classification, implementation, assurance, physical compatibility, and private-field exclusion.",
+          "evidence": [
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/post-merge-requirement-evidence/catalog-diff-targeted-attempt-2.json",
+            "docs/engineering/post-merge-evidence-audit.tsv"
+          ]
+        },
+        {
+          "requirement": "WB-001-REQ-04",
+          "case": "DeviceCapabilityRegistryTest.descriptorsContainOnlySanitizedModelScopeAndEvidence",
+          "oracle": "Only allowlisted model scope and evidence appear in descriptors; private identifiers stay excluded.",
+          "validation_id": "WB-001-VAL-04",
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "result": "PASS",
+          "scope": "G4-002 exact method in Debug, Local, and Pilot; no physical model compatibility claim.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ],
+          "evidence": [
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.domain.DeviceCapabilityRegistryTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.domain.DeviceCapabilityRegistryTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testPilotUnitTest/TEST-com.weback.robot.domain.DeviceCapabilityRegistryTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/manifest.json"
+          ]
         }
       ],
       "blockers": [],
@@ -65,22 +134,76 @@
         {
           "requirement": "WB-002-REQ-01",
           "case": "ReceiveOnlyTcpBoundaryTest, LocalLifecycleTeardownTest",
-          "oracle": "Manual consent and target invalidation, no outbound stream."
+          "oracle": "Manual consent and target invalidation, no outbound stream.",
+          "validation_id": "WB-002-VAL-01",
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "result": "PASS",
+          "scope": "G4-002 Local class suites only; receive-only boundary and lifecycle teardown.",
+          "variants": [
+            "local"
+          ],
+          "evidence": [
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.protocol.local.ReceiveOnlyTcpBoundaryTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.app.local.LocalLifecycleTeardownTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/manifest.json"
+          ]
         },
         {
           "requirement": "WB-002-REQ-02",
           "case": "LocalTimeoutAndEofTest",
-          "oracle": "Absolute deadline boundaries and stale/AUX behavior."
+          "oracle": "Absolute deadline boundaries and stale/AUX behavior.",
+          "validation_id": "WB-002-VAL-02",
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "result": "PASS",
+          "scope": "G4-002 Local class suite only; timeout and EOF behavior.",
+          "variants": [
+            "local"
+          ],
+          "evidence": [
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.app.local.LocalTimeoutAndEofTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/manifest.json"
+          ]
         },
         {
           "requirement": "WB-002-REQ-03",
           "case": "LocalTimeoutAndEofTest, LocalLifecycleTeardownTest",
-          "oracle": "Typed EOF/error, cancellation and manual reconnect."
+          "oracle": "Typed EOF/error, cancellation and manual reconnect.",
+          "validation_id": "WB-002-VAL-03",
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "result": "PASS",
+          "scope": "G4-002 Local class suites only; timeout, EOF, and lifecycle behavior.",
+          "variants": [
+            "local"
+          ],
+          "evidence": [
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.app.local.LocalTimeoutAndEofTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.app.local.LocalLifecycleTeardownTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/manifest.json"
+          ]
         },
         {
           "requirement": "WB-002-REQ-04",
           "case": "LanRasterCycleTest.sixtyFourSplitMapsKeepTheLastVerifiedRasterOnTruncatedEof",
-          "oracle": "All 64 snapshots match independently generated pixel arrays and SHA-256 values; incomplete final frame retains the accepted prefix."
+          "oracle": "All 64 snapshots match independently generated pixel arrays and SHA-256 values; incomplete final frame retains the accepted prefix.",
+          "validation_id": "WB-002-VAL-04",
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "result": "PASS",
+          "scope": "G4-002 exact method only in Debug, Local, and Pilot.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ],
+          "evidence": [
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.app.local.LanRasterCycleTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.app.local.LanRasterCycleTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testPilotUnitTest/TEST-com.weback.robot.app.local.LanRasterCycleTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/manifest.json"
+          ]
         }
       ],
       "blockers": [],
@@ -3794,8 +3917,22 @@
         },
         {
           "requirement": "WB-023-REQ-02",
-          "case": "TrainingMapVariantBoundaryTest.localViewerDoesNotExposeTrainingMapMutations (Local, Pilot, Release)",
-          "oracle": "Actual viewer transitions to SYNTHETIC_REPLAY; three named English training UI nodes absent. Prior Debug Browse/row/cancel test is positive control. No inference about unrendered controls or real device mutations."
+          "case": "TrainingMapVariantBoundaryTest.localViewerDoesNotExposeTrainingMapMutations",
+          "oracle": "Actual viewer transitions to SYNTHETIC_REPLAY; three named English training UI nodes absent. Prior Debug Browse/row/cancel test is positive control. No inference about unrendered controls or real device mutations.",
+          "validation_id": "WB-023-VAL-02",
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "result": "PASS",
+          "scope": "G4-002 exact Local and Pilot UI-boundary method only; device-side map mutations remain blocked.",
+          "variants": [
+            "local",
+            "pilot"
+          ],
+          "evidence": [
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.ui.map.TrainingMapVariantBoundaryTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testPilotUnitTest/TEST-com.weback.robot.ui.map.TrainingMapVariantBoundaryTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/manifest.json"
+          ]
         },
         {
           "requirement": "WB-023-REQ-01",
@@ -5019,7 +5156,15 @@
         {
           "requirement": "WB-032-REQ-01",
           "case": "catalog_diff.product_matrix",
-          "oracle": "35 source classifications in WB-001 canonical matrix. Ordinary LAN and fixture evidence cannot prove physical offline support."
+          "oracle": "35 source classifications in WB-001 canonical matrix. Ordinary LAN and fixture evidence cannot prove physical offline support.",
+          "validation_id": "WB-032-VAL-01",
+          "candidate_sha": "525b3971baa34d780008754df64a40f66cdebf33",
+          "result": "PASS",
+          "scope": "Pure Python product_matrix function only; verifies 35 unique feature entries, WB-032 classification UNKNOWN, and physical_compatibility NOT_EVALUATED_FOR_BATCH. Evidence records the tracked input fingerprints; no physical or WAN-independence claim.",
+          "evidence": [
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/post-merge-requirement-evidence/catalog-product-matrix-final.json",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/post-merge-requirement-evidence/catalog-product-matrix-check.py"
+          ]
         },
         {
           "requirement": "WB-032-REQ-02/04",
@@ -5502,12 +5647,54 @@
         {
           "requirement": "WB-033-REQ-04",
           "case": "MapPresentationResourcesTest; LocalMapTruthfulnessUiTest; Ux001AccessibilityTest; Ux001GestureTest; Ux001CompatibilityTest",
-          "oracle": "Signed English and raster semantics remain exact; resource and source checks; 4 focused and 29 neighboring Local cases passed."
+          "oracle": "Signed English and raster semantics remain exact; resource and source checks; 4 focused and 29 neighboring Local cases passed.",
+          "validation_id": "WB-033-VAL-04",
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "result": "PASS",
+          "scope": "G4-002 class suites in Debug, Local, and Pilot only; scoped UI, resource, and accessibility evidence.",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ],
+          "evidence": [
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.map.MapPresentationResourcesTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.map.LocalMapTruthfulnessUiTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.map.Ux001AccessibilityTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.map.Ux001GestureTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.map.Ux001CompatibilityTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.ui.map.MapPresentationResourcesTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.ui.map.LocalMapTruthfulnessUiTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.ui.map.Ux001AccessibilityTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.ui.map.Ux001GestureTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testLocalUnitTest/TEST-com.weback.robot.ui.map.Ux001CompatibilityTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testPilotUnitTest/TEST-com.weback.robot.ui.map.MapPresentationResourcesTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testPilotUnitTest/TEST-com.weback.robot.ui.map.LocalMapTruthfulnessUiTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testPilotUnitTest/TEST-com.weback.robot.ui.map.Ux001AccessibilityTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testPilotUnitTest/TEST-com.weback.robot.ui.map.Ux001GestureTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testPilotUnitTest/TEST-com.weback.robot.ui.map.Ux001CompatibilityTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/manifest.json"
+          ]
         },
         {
           "requirement": "WB-033-REQ-02",
           "case": "PilotInventoryStatePresentationTest.mockInventoryStatesRenderWithoutStartingActions",
-          "oracle": "Offline mock injectable Idle, Loading, Empty and safe Error text; rendering does not invoke callbacks. Loaded selection has separate coverage."
+          "oracle": "Offline mock injectable Idle, Loading, Empty and safe Error text; rendering does not invoke callbacks. Loaded selection has separate coverage.",
+          "validation_id": "WB-033-VAL-02",
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "result": "PASS",
+          "scope": "G4-002 exact Debug and Pilot method only; no Local claim.",
+          "variants": [
+            "debug",
+            "pilot"
+          ],
+          "evidence": [
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testDebugUnitTest/TEST-com.weback.robot.ui.pilot.PilotInventoryStatePresentationTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/junit/testPilotUnitTest/TEST-com.weback.robot.ui.pilot.PilotInventoryStatePresentationTest.xml",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/native/pstack-g4-002/report.json",
+            "sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/g4-002/manifest.json"
+          ]
         }
       ],
       "blockers": [],

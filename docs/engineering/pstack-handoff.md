@@ -22,7 +22,7 @@ Native report SHA-256: `3262be6f7f084602ebb9b06dbdb7a6a36bf53120eb5b8243248e869b
 
 ## Scope still requiring external evidence or human action
 
-The [requirement evidence matrix](requirement-evidence-matrix.json) has one row for each of the 123 approved requirements. It separates progress-ledger records, exact-candidate G4 XML matches, research-only evidence, blocked work, physical tests that did not run, and full acceptance. It claims full acceptance for zero requirements. The audit found 115 requirements with a standalone ID mapping in `progress.json`, four with composite-only labels, and four without a test row. The WB-035 criteria are recorded separately. The ledger has 216 test rows, including 203 reported PASS, 12 without a recorded result, and one physical plan marked not run.
+The [requirement evidence matrix](requirement-evidence-matrix.json) has one row for each of the 123 approved requirements. It separates progress-ledger records, exact-candidate G4 XML matches, research-only evidence, blocked work, physical tests that did not run, and full acceptance. It claims full acceptance for zero requirements. The audit found 115 requirements with a standalone ID mapping in `progress.json`, four with composite-only labels, and four without a test row. The WB-035 criteria are recorded separately. The ledger has 217 test rows: 216 scoped results are recorded as PASS, none are missing a result, and one physical plan remains not run.
 
 The older per-feature `traceability.json` files remain proposal templates. All 35 say `PROPOSED`, all 123 rows say `NOT_RUN`, and 122 rows have no test case. The new matrix records that mismatch. It does not rewrite the historical templates or promote their result fields.
 

@@ -11,16 +11,15 @@
     "fully_accepted_requirements_claimed": 0,
     "indexed_features": 35,
     "indexed_requirements": 123,
-    "progress_rows_with_missing_result": 12,
+    "progress_rows_with_missing_result": 0,
     "progress_test_row_results": {
-      "MISSING": 12,
-      "PASS": 203,
+      "PASS": 216,
       "PLAN_REVIEWED_PHYSICAL_NOT_RUN": 1
     },
-    "progress_test_rows": 216,
+    "progress_test_rows": 217,
     "progress_test_rows_in_g4_xml": {
       "CLASS_SUITE_PASS": 12,
-      "EXACT_METHOD_PASS": 197,
+      "EXACT_METHOD_PASS": 198,
       "NO_JUNIT_CLASS_IN_CASE": 7
     },
     "requirements_with_composite_only_progress_mapping": 4,
@@ -47,7 +46,7 @@
     "candidate_g4_report_sha256": "3262be6f7f084602ebb9b06dbdb7a6a36bf53120eb5b8243248e869b8fb63393",
     "feature_index_sha256": "54ec5cef6877c7b82743c71b7269aa209a2080507b7f580860e3272e0c4e9b08",
     "post_merge_ci_report_sha256": "2d1a91518e0caf0ccd8eaac1c723cdbaf8574a18a7ea104dec4465f26cda50fe",
-    "progress_sha256": "43defb828b6f9e2286a86a7058b4e2091372e86d8e9f51c2d6bd79f44cf5ff64",
+    "progress_sha256": "6d216c4587178708dc5318ca60d7947ccd00483f493f6eae2def514cb16dbeea",
     "required_policy_sha256": "47afc3fff1602ef172bb84ca8791d2b1353e51b6a4c22505d53380ca641967da",
     "requirement_files": {
       "WB-001": "4d6b4a2d41735d7c1d596f3c90abe2db3a05b1fca7f743d51c81f80865e09105",
@@ -220,7 +219,7 @@
       "composite_progress_records": [],
       "criterion_note": null,
       "current_status_note": null,
-      "evidence_disposition": "EVIDENCE_ROW_HAS_NO_RESULT",
+      "evidence_disposition": "SCOPED_OFFLINE_PASS",
       "feature_id": "WB-001",
       "feature_ledger_snapshot": {
         "activation": "NOT_APPLICABLE",
@@ -233,6 +232,7 @@
       "ledger_mapping": "EXACT_ID",
       "progress_records": [
         {
+          "candidate_sha": "525b3971baa34d780008754df64a40f66cdebf33",
           "case": "test_new_removed_and_reclassified_entries_stay_visible",
           "g4_xml_coverage": {
             "matched_variants": [],
@@ -240,7 +240,10 @@
           },
           "oracle": "Literal UNREVIEWED, MISSING_FROM_SOURCE and CATEGORY_CHANGED expected rows. Frozen crosswalk has no differences.",
           "progress_row_index": 0,
-          "requirement": "WB-001-REQ-01"
+          "requirement": "WB-001-REQ-01",
+          "result": "PASS",
+          "scope": "Host Python fixture test only; checks literal UNREVIEWED, MISSING_FROM_SOURCE, and CATEGORY_CHANGED outputs.",
+          "validation_id": "WB-001-VAL-01"
         }
       ],
       "requirement_file": "specs/product/features/WB-001/requirements.md#WB-001-REQ-01",
@@ -256,7 +259,7 @@
       "composite_progress_records": [],
       "criterion_note": null,
       "current_status_note": null,
-      "evidence_disposition": "PASS_EVIDENCE_WITH_UNRECORDED_SIBLING_ROW",
+      "evidence_disposition": "SCOPED_OFFLINE_PASS",
       "feature_id": "WB-001",
       "feature_ledger_snapshot": {
         "activation": "NOT_APPLICABLE",
@@ -269,6 +272,7 @@
       "ledger_mapping": "EXACT_ID",
       "progress_records": [
         {
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
           "case": "DeviceCapabilityRegistryTest.missingUnknownAndExcludedModelsAreNeverEnabled",
           "g4_xml_coverage": {
             "matched_variants": [
@@ -280,7 +284,15 @@
           },
           "oracle": "Explicit missing, unknown, peripheral and simulator inputs. Only selected software paths are supported.",
           "progress_row_index": 1,
-          "requirement": "WB-001-REQ-02"
+          "requirement": "WB-001-REQ-02",
+          "result": "PASS",
+          "scope": "G4-002 exact method only in Debug, Local, and Pilot.",
+          "validation_id": "WB-001-VAL-02",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ]
         }
       ],
       "requirement_file": "specs/product/features/WB-001/requirements.md#WB-001-REQ-02",
@@ -296,7 +308,7 @@
       "composite_progress_records": [],
       "criterion_note": null,
       "current_status_note": null,
-      "evidence_disposition": "PASS_EVIDENCE_WITH_UNRECORDED_SIBLING_ROW",
+      "evidence_disposition": "SCOPED_OFFLINE_PASS",
       "feature_id": "WB-001",
       "feature_ledger_snapshot": {
         "activation": "NOT_APPLICABLE",
@@ -309,7 +321,8 @@
       "ledger_mapping": "EXACT_ID",
       "progress_records": [
         {
-          "case": "InventorySelectionRefreshTest, TelemetryOwnershipTest, DeviceCapabilityRegistryTest.modelEvidenceIsScopedToTheSelectedSource",
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "case": "DeviceCapabilityRegistryTest.modelEvidenceIsScopedToTheSelectedSource",
           "g4_xml_coverage": {
             "matched_variants": [
               "Debug",
@@ -320,7 +333,15 @@
           },
           "oracle": "Older or ambiguous inventory cannot restore capabilities; unavailable source stays unavailable.",
           "progress_row_index": 2,
-          "requirement": "WB-001-REQ-03"
+          "requirement": "WB-001-REQ-03",
+          "result": "PASS",
+          "scope": "G4-002 exact method only in Debug, Local, and Pilot.",
+          "validation_id": "WB-001-VAL-03",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ]
         }
       ],
       "requirement_file": "specs/product/features/WB-001/requirements.md#WB-001-REQ-03",
@@ -336,7 +357,7 @@
       "composite_progress_records": [],
       "criterion_note": null,
       "current_status_note": null,
-      "evidence_disposition": "EVIDENCE_ROW_HAS_NO_RESULT",
+      "evidence_disposition": "SCOPED_OFFLINE_PASS",
       "feature_id": "WB-001",
       "feature_ledger_snapshot": {
         "activation": "NOT_APPLICABLE",
@@ -349,14 +370,41 @@
       "ledger_mapping": "EXACT_ID",
       "progress_records": [
         {
-          "case": "test_matrix_keeps_physical_and_assurance_separate; descriptorsContainOnlySanitizedModelScopeAndEvidence",
+          "candidate_sha": "525b3971baa34d780008754df64a40f66cdebf33",
+          "case": "test_matrix_keeps_physical_and_assurance_separate",
           "g4_xml_coverage": {
             "matched_variants": [],
             "status": "NO_JUNIT_CLASS_IN_CASE"
           },
-          "oracle": "Allowlisted columns exclude private IDs; unsupported and deferred survive unchanged.",
+          "oracle": "Allowlisted columns exclude private IDs; unsupported and deferred states remain separate.",
           "progress_row_index": 3,
-          "requirement": "WB-001-REQ-04"
+          "requirement": "WB-001-REQ-04",
+          "result": "PASS",
+          "scope": "Synthetic host Python fixture only; verifies separation of classification, implementation, assurance, physical compatibility, and private-field exclusion.",
+          "validation_id": "WB-001-VAL-04"
+        },
+        {
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "case": "DeviceCapabilityRegistryTest.descriptorsContainOnlySanitizedModelScopeAndEvidence",
+          "g4_xml_coverage": {
+            "matched_variants": [
+              "Debug",
+              "Local",
+              "Pilot"
+            ],
+            "status": "EXACT_METHOD_PASS"
+          },
+          "oracle": "Only allowlisted model scope and evidence appear in descriptors; private identifiers stay excluded.",
+          "progress_row_index": 4,
+          "requirement": "WB-001-REQ-04",
+          "result": "PASS",
+          "scope": "G4-002 exact method in Debug, Local, and Pilot; no physical model compatibility claim.",
+          "validation_id": "WB-001-VAL-04",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ]
         }
       ],
       "requirement_file": "specs/product/features/WB-001/requirements.md#WB-001-REQ-04",
@@ -372,7 +420,7 @@
       "composite_progress_records": [],
       "criterion_note": null,
       "current_status_note": null,
-      "evidence_disposition": "PASS_EVIDENCE_WITH_UNRECORDED_SIBLING_ROW",
+      "evidence_disposition": "SCOPED_OFFLINE_PASS",
       "feature_id": "WB-002",
       "feature_ledger_snapshot": {
         "activation": "EXISTING_READ_ONLY",
@@ -385,6 +433,7 @@
       "ledger_mapping": "EXACT_ID",
       "progress_records": [
         {
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
           "case": "ReceiveOnlyTcpBoundaryTest, LocalLifecycleTeardownTest",
           "g4_xml_coverage": {
             "matched_variants": [
@@ -394,7 +443,13 @@
           },
           "oracle": "Manual consent and target invalidation, no outbound stream.",
           "progress_row_index": 0,
-          "requirement": "WB-002-REQ-01"
+          "requirement": "WB-002-REQ-01",
+          "result": "PASS",
+          "scope": "G4-002 Local class suites only; receive-only boundary and lifecycle teardown.",
+          "validation_id": "WB-002-VAL-01",
+          "variants": [
+            "local"
+          ]
         }
       ],
       "requirement_file": "specs/product/features/WB-002/requirements.md#WB-002-REQ-01",
@@ -410,7 +465,7 @@
       "composite_progress_records": [],
       "criterion_note": null,
       "current_status_note": null,
-      "evidence_disposition": "PASS_EVIDENCE_WITH_UNRECORDED_SIBLING_ROW",
+      "evidence_disposition": "SCOPED_OFFLINE_PASS",
       "feature_id": "WB-002",
       "feature_ledger_snapshot": {
         "activation": "EXISTING_READ_ONLY",
@@ -423,6 +478,7 @@
       "ledger_mapping": "EXACT_ID",
       "progress_records": [
         {
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
           "case": "LocalTimeoutAndEofTest",
           "g4_xml_coverage": {
             "matched_variants": [
@@ -432,7 +488,13 @@
           },
           "oracle": "Absolute deadline boundaries and stale/AUX behavior.",
           "progress_row_index": 1,
-          "requirement": "WB-002-REQ-02"
+          "requirement": "WB-002-REQ-02",
+          "result": "PASS",
+          "scope": "G4-002 Local class suite only; timeout and EOF behavior.",
+          "validation_id": "WB-002-VAL-02",
+          "variants": [
+            "local"
+          ]
         }
       ],
       "requirement_file": "specs/product/features/WB-002/requirements.md#WB-002-REQ-02",
@@ -448,7 +510,7 @@
       "composite_progress_records": [],
       "criterion_note": null,
       "current_status_note": null,
-      "evidence_disposition": "PASS_EVIDENCE_WITH_UNRECORDED_SIBLING_ROW",
+      "evidence_disposition": "SCOPED_OFFLINE_PASS",
       "feature_id": "WB-002",
       "feature_ledger_snapshot": {
         "activation": "EXISTING_READ_ONLY",
@@ -461,6 +523,7 @@
       "ledger_mapping": "EXACT_ID",
       "progress_records": [
         {
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
           "case": "LocalTimeoutAndEofTest, LocalLifecycleTeardownTest",
           "g4_xml_coverage": {
             "matched_variants": [
@@ -470,7 +533,13 @@
           },
           "oracle": "Typed EOF/error, cancellation and manual reconnect.",
           "progress_row_index": 2,
-          "requirement": "WB-002-REQ-03"
+          "requirement": "WB-002-REQ-03",
+          "result": "PASS",
+          "scope": "G4-002 Local class suites only; timeout, EOF, and lifecycle behavior.",
+          "validation_id": "WB-002-VAL-03",
+          "variants": [
+            "local"
+          ]
         }
       ],
       "requirement_file": "specs/product/features/WB-002/requirements.md#WB-002-REQ-03",
@@ -486,7 +555,7 @@
       "composite_progress_records": [],
       "criterion_note": null,
       "current_status_note": null,
-      "evidence_disposition": "PASS_EVIDENCE_WITH_UNRECORDED_SIBLING_ROW",
+      "evidence_disposition": "SCOPED_OFFLINE_PASS",
       "feature_id": "WB-002",
       "feature_ledger_snapshot": {
         "activation": "EXISTING_READ_ONLY",
@@ -499,6 +568,7 @@
       "ledger_mapping": "EXACT_ID",
       "progress_records": [
         {
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
           "case": "LanRasterCycleTest.sixtyFourSplitMapsKeepTheLastVerifiedRasterOnTruncatedEof",
           "g4_xml_coverage": {
             "matched_variants": [
@@ -510,7 +580,15 @@
           },
           "oracle": "All 64 snapshots match independently generated pixel arrays and SHA-256 values; incomplete final frame retains the accepted prefix.",
           "progress_row_index": 3,
-          "requirement": "WB-002-REQ-04"
+          "requirement": "WB-002-REQ-04",
+          "result": "PASS",
+          "scope": "G4-002 exact method only in Debug, Local, and Pilot.",
+          "validation_id": "WB-002-VAL-04",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ]
         }
       ],
       "requirement_file": "specs/product/features/WB-002/requirements.md#WB-002-REQ-04",
@@ -4912,7 +4990,8 @@
           ]
         },
         {
-          "case": "TrainingMapVariantBoundaryTest.localViewerDoesNotExposeTrainingMapMutations (Local, Pilot, Release)",
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
+          "case": "TrainingMapVariantBoundaryTest.localViewerDoesNotExposeTrainingMapMutations",
           "g4_xml_coverage": {
             "matched_variants": [
               "Local",
@@ -4922,7 +5001,14 @@
           },
           "oracle": "Actual viewer transitions to SYNTHETIC_REPLAY; three named English training UI nodes absent. Prior Debug Browse/row/cancel test is positive control. No inference about unrendered controls or real device mutations.",
           "progress_row_index": 5,
-          "requirement": "WB-023-REQ-02"
+          "requirement": "WB-023-REQ-02",
+          "result": "PASS",
+          "scope": "G4-002 exact Local and Pilot UI-boundary method only; device-side map mutations remain blocked.",
+          "validation_id": "WB-023-VAL-02",
+          "variants": [
+            "local",
+            "pilot"
+          ]
         }
       ],
       "requirement_file": "specs/product/features/WB-023/requirements.md#WB-023-REQ-02",
@@ -6484,7 +6570,7 @@
       "composite_progress_records": [],
       "criterion_note": null,
       "current_status_note": null,
-      "evidence_disposition": "EVIDENCE_ROW_HAS_NO_RESULT",
+      "evidence_disposition": "SCOPED_OFFLINE_PASS",
       "feature_id": "WB-032",
       "feature_ledger_snapshot": {
         "activation": "NOT_AUTHORIZED",
@@ -6499,6 +6585,7 @@
       "ledger_mapping": "EXACT_ID",
       "progress_records": [
         {
+          "candidate_sha": "525b3971baa34d780008754df64a40f66cdebf33",
           "case": "catalog_diff.product_matrix",
           "g4_xml_coverage": {
             "matched_variants": [],
@@ -6506,7 +6593,10 @@
           },
           "oracle": "35 source classifications in WB-001 canonical matrix. Ordinary LAN and fixture evidence cannot prove physical offline support.",
           "progress_row_index": 0,
-          "requirement": "WB-032-REQ-01"
+          "requirement": "WB-032-REQ-01",
+          "result": "PASS",
+          "scope": "Pure Python product_matrix function only; verifies 35 unique feature entries, WB-032 classification UNKNOWN, and physical_compatibility NOT_EVALUATED_FOR_BATCH. Evidence records the tracked input fingerprints; no physical or WAN-independence claim.",
+          "validation_id": "WB-032-VAL-01"
         }
       ],
       "requirement_file": "specs/product/features/WB-032/requirements.md#WB-032-REQ-01",
@@ -6711,7 +6801,7 @@
       "composite_progress_records": [],
       "criterion_note": null,
       "current_status_note": null,
-      "evidence_disposition": "PASS_EVIDENCE_WITH_UNRECORDED_SIBLING_ROW",
+      "evidence_disposition": "SCOPED_OFFLINE_PASS",
       "feature_id": "WB-033",
       "feature_ledger_snapshot": {
         "activation": "NOT_AUTHORIZED",
@@ -6746,6 +6836,7 @@
           ]
         },
         {
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
           "case": "PilotInventoryStatePresentationTest.mockInventoryStatesRenderWithoutStartingActions",
           "g4_xml_coverage": {
             "matched_variants": [
@@ -6756,7 +6847,14 @@
           },
           "oracle": "Offline mock injectable Idle, Loading, Empty and safe Error text; rendering does not invoke callbacks. Loaded selection has separate coverage.",
           "progress_row_index": 32,
-          "requirement": "WB-033-REQ-02"
+          "requirement": "WB-033-REQ-02",
+          "result": "PASS",
+          "scope": "G4-002 exact Debug and Pilot method only; no Local claim.",
+          "validation_id": "WB-033-VAL-02",
+          "variants": [
+            "debug",
+            "pilot"
+          ]
         }
       ],
       "requirement_file": "specs/product/features/WB-033/requirements.md#WB-033-REQ-02",
@@ -6832,7 +6930,7 @@
       "composite_progress_records": [],
       "criterion_note": null,
       "current_status_note": null,
-      "evidence_disposition": "PASS_EVIDENCE_WITH_UNRECORDED_SIBLING_ROW",
+      "evidence_disposition": "SCOPED_OFFLINE_PASS",
       "feature_id": "WB-033",
       "feature_ledger_snapshot": {
         "activation": "NOT_AUTHORIZED",
@@ -7301,6 +7399,7 @@
           ]
         },
         {
+          "candidate_sha": "c1872cabe9ab373f41dfa2edb48150ff12c528dc",
           "case": "MapPresentationResourcesTest; LocalMapTruthfulnessUiTest; Ux001AccessibilityTest; Ux001GestureTest; Ux001CompatibilityTest",
           "g4_xml_coverage": {
             "matched_variants": [
@@ -7312,7 +7411,15 @@
           },
           "oracle": "Signed English and raster semantics remain exact; resource and source checks; 4 focused and 29 neighboring Local cases passed.",
           "progress_row_index": 31,
-          "requirement": "WB-033-REQ-04"
+          "requirement": "WB-033-REQ-04",
+          "result": "PASS",
+          "scope": "G4-002 class suites in Debug, Local, and Pilot only; scoped UI, resource, and accessibility evidence.",
+          "validation_id": "WB-033-VAL-04",
+          "variants": [
+            "debug",
+            "local",
+            "pilot"
+          ]
         }
       ],
       "requirement_file": "specs/product/features/WB-033/requirements.md#WB-033-REQ-04",
