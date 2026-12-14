@@ -51,6 +51,16 @@ android {
             buildConfigField("boolean", "LOCAL_LAN_CAPABLE", "true")
             buildConfigField("String", "APP_CONNECTIVITY_MODE", "\"LOCAL_READ_ONLY\"")
         }
+        create("control") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".control"
+            matchingFallbacks += listOf("debug")
+            isDebuggable = false
+            val pin = providers.gradleProperty("controlProfileSha256").orNull.orEmpty()
+            require(pin.isEmpty() || pin.matches(Regex("[a-f0-9]{64}")))
+            buildConfigField("String", "CONTROL_PROFILE_SHA256", "\"$pin\"")
+            buildConfigField("String", "APP_CONNECTIVITY_MODE", "\"CONTROL\"")
+        }
     }
 
     // Target androidTest instrumentation APK against com.weback.robot.pilot for TEST-PILOT-460 Keystore verification
@@ -59,6 +69,7 @@ android {
     sourceSets {
         getByName("debug").java.srcDir("src/cloudPilot/java")
         getByName("pilot").java.srcDir("src/cloudPilot/java")
+        getByName("control").java.srcDirs("src/cloudPilot/java", "src/release/java")
         getByName("testDebug").java.srcDir("src/testCloudPilot/java")
         getByName("testPilot").java.srcDir("src/testCloudPilot/java")
     }

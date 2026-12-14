@@ -1,0 +1,346 @@
+package com.weback.robot.control
+
+import android.os.Bundle
+import android.os.Parcel
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.Density
+import androidx.lifecycle.Lifecycle
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.weback.robot.domain.model.AuthCredentials
+import com.weback.robot.ui.theme.WeBackTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLog
+
+@RunWith(AndroidJUnit4::class)
+class ControlScreenTest {
+    @get:Rule val ui = createAndroidComposeRule<ComponentActivity>()
+
+    private val ready = ControlState(
+        phase = ControlPhase.READY,
+        profileAvailable = true,
+        deviceLabel = "Living room",
+        firmware = "1.2.3",
+        battery = 64,
+        mode = R8sMode.STANDBY,
+        available = setOf(R8sAction.START, R8sAction.DOCK)
+    )
+    private var state by mutableStateOf(ControlState())
+    private var signIns = 0
+    private var selections = 0
+    private var cancellations = 0
+    private var disconnections = 0
+    private val reviews = mutableListOf<R8sAction>()
+    private val confirmations = mutableListOf<CommandReview>()
+
+    private fun show(
+        initial: ControlState = ControlState(),
+        fontScale: Float = 1f,
+        checkLogin: (AuthCredentials) -> Unit = {}
+    ) {
+        state = initial
+        ui.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+                WeBackTheme(dynamicColor = false) {
+                    ControlScreen(
+                        state = state,
+                        onLogin = { credentials ->
+                            signIns++
+                            try {
+                                checkLogin(credentials)
+                            } finally {
+                                credentials.wipeSecret()
+                            }
+                        },
+                        onSelect = { selections++ },
+                        onReview = { reviews.add(it) },
+                        onConfirm = { confirmations.add(it) },
+                        onCancel = { cancellations++ },
+                        onDisconnect = { disconnections++ }
+                    )
+                }
+            }
+        }
+    }
+
+    private fun input(tag: String, value: String) =
+        ui.onNodeWithTag(tag).performScrollTo().performTextInput(value)
+
+    private fun assertBlankForm() {
+        for (tag in listOf("control_region", "control_account", "control_password")) {
+            val field = ui.onNodeWithTag(tag).fetchSemanticsNode()
+            assertTrue(field.config[SemanticsProperties.EditableText].text.isEmpty())
+        }
+    }
+
+    @Test fun signInCheckRequiresExplicitInputAndMasksTheSecret() {
+        val password = "sample P@ss 84"
+        show { credentials ->
+            assertEquals("+84", credentials.regionCallingCode)
+            assertEquals("fixture@example.invalid", credentials.account)
+            val chars = credentials.copySecretChars()
+            try {
+                assertTrue(password.toCharArray().contentEquals(chars))
+            } finally {
+                chars.fill('\u0000')
+            }
+        }
+        ui.onNodeWithText("WeBack Control").assertIsDisplayed()
+        ui.onNodeWithText("Link your R8S in WeBack.", substring = true).assertExists()
+        ui.onNodeWithText("an approved device profile", substring = true).assertExists()
+        ui.onNodeWithText("does not save your password", substring = true).assertExists()
+        ui.onNodeWithText("Close session").assertDoesNotExist()
+        val check = ui.onNodeWithText("Check sign-in")
+        check.assertIsNotEnabled()
+        input("control_region", "bad")
+        input("control_account", "fixture@example.invalid")
+        input("control_password", password)
+        check.assertIsNotEnabled()
+        ui.onNodeWithTag("control_region").performScrollTo().performTextReplacement("+84")
+        ui.onNodeWithTag("control_password")
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password))
+        val nodes = ui.onAllNodes(SemanticsMatcher("all nodes") { true }, useUnmergedTree = true)
+            .fetchSemanticsNodes()
+        assertFalse(nodes.any { password in it.config.toString() })
+        assertEquals(0, signIns)
+        check.performScrollTo().assertIsEnabled().performClick()
+        check.assertIsNotEnabled()
+        assertBlankForm()
+        assertEquals(1, signIns)
+        assertFalse(ShadowLog.getLogs().any { password in it.msg.orEmpty() })
+    }
+
+    @Test fun credentialsStayOutOfSavedStateAndClearOnBackground() {
+        show(ControlState(profileAvailable = true))
+        val values = listOf("0086", "fixture@example.invalid", "sample-secret")
+        fun fillForm() {
+            input("control_region", values[0])
+            input("control_account", values[1])
+            input("control_password", values[2])
+            ui.onNodeWithText("Sign in").assertIsEnabled()
+        }
+        fillForm()
+        ui.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        ui.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        assertBlankForm()
+        ui.onNodeWithText("Sign in").assertIsNotEnabled()
+        fillForm()
+        val bytes = ui.runOnIdle {
+            val bundle = Bundle()
+            InstrumentationRegistry.getInstrumentation().callActivityOnSaveInstanceState(ui.activity, bundle)
+            bundle.putString("oracle", "positive-control")
+            val parcel = Parcel.obtain()
+            try {
+                parcel.writeBundle(bundle)
+                parcel.marshall()
+            } finally {
+                parcel.recycle()
+            }
+        }
+        val decoded = listOf(Charsets.UTF_8, Charsets.UTF_16LE, Charsets.UTF_16BE).map { bytes.toString(it) }
+        assertTrue(decoded.any { "positive-control" in it })
+        values.forEach { value -> assertFalse(decoded.any { value in it }) }
+        assertEquals(0, signIns)
+    }
+
+    @Test fun quarantineAndSignInFailuresOnlyAllowClosingTheSession() {
+        val origin = "https://fixture.invalid"
+        show(ControlState(phase = ControlPhase.UNVERIFIED_ORIGINS, origins = origin))
+        ui.onNodeWithText("Unverified servers").assertExists()
+        ui.onNodeWithText(origin).performScrollTo().assertIsDisplayed()
+        ui.onAllNodes(hasClickAction()).assertCountEquals(1)
+        val statuses = mapOf(
+            ControlPhase.SIGNING_IN to "Signing in…",
+            ControlPhase.AUTH_FAILED to "Sign-in failed",
+            ControlPhase.CHALLENGE to "Verification required",
+            ControlPhase.INVENTORY_FAILED to "Could not load devices",
+            ControlPhase.EMPTY to "No devices linked",
+            ControlPhase.TARGET_MISSING to "No verified R8S",
+            ControlPhase.DISCONNECTED to "Disconnected",
+            ControlPhase.EXPIRED to "Session expired"
+        )
+        for ((phase, status) in statuses) {
+            state = ready.copy(phase = phase, origins = origin)
+            ui.onNodeWithText(status).performScrollTo().assertIsDisplayed()
+            ui.onNodeWithText(origin).assertDoesNotExist()
+            ui.onNodeWithText("Living room").assertDoesNotExist()
+            ui.onNodeWithTag("control_password").assertDoesNotExist()
+            ui.onAllNodes(hasClickAction()).assertCountEquals(1)
+            ui.onNodeWithText("Close session").performScrollTo().assertIsEnabled().performClick()
+        }
+        assertEquals(statuses.size, disconnections)
+        assertEquals(0, signIns)
+        assertEquals(0, selections)
+        assertTrue(reviews.isEmpty())
+        assertTrue(confirmations.isEmpty())
+    }
+
+    @Test fun onlyTheVerifiedNicknameCanBeSelectedAndControlsWaitForFreshState() {
+        show(ready.copy(phase = ControlPhase.SELECT))
+        ui.onNodeWithText("Living room").assertExists()
+        ui.onNodeWithText("Battery: 64%").assertDoesNotExist()
+        ui.onNodeWithText("Start cleaning").assertDoesNotExist()
+        assertEquals(0, selections)
+        ui.onNodeWithText("Select R8S").performScrollTo().performClick()
+        assertEquals(1, selections)
+        for (phase in listOf(ControlPhase.CONNECTING, ControlPhase.WAITING, ControlPhase.BLOCKED)) {
+            state = ControlState(phase, profileAvailable = true, deviceLabel = "Living room")
+            ui.onNodeWithText("Start cleaning").assertIsNotEnabled()
+            ui.onNodeWithText("Request standby").assertIsNotEnabled()
+            ui.onNodeWithText("Return to dock").assertIsNotEnabled()
+            ui.onNodeWithText("Close session").assertIsEnabled()
+        }
+        state = ready
+        ui.onNodeWithText("Start cleaning").assertIsEnabled()
+        ui.onNodeWithText("Request standby").assertIsNotEnabled()
+        ui.onNodeWithText("Return to dock").assertIsEnabled()
+        ui.onNodeWithText("Battery: 64%").assertExists()
+        ui.onNodeWithText("Firmware: 1.2.3").assertExists()
+        ui.onNodeWithText("Standby").assertExists()
+        state = ready.copy(phase = ControlPhase.BLOCKED)
+        ui.onNodeWithText("Battery: 64%").assertDoesNotExist()
+        ui.onNodeWithText("Firmware: 1.2.3").assertDoesNotExist()
+        ui.onNodeWithText("Standby").assertDoesNotExist()
+        ui.onNodeWithText("Start cleaning").assertIsNotEnabled()
+        state = ready.copy(profileAvailable = false)
+        ui.onNodeWithText("Start cleaning").assertDoesNotExist()
+        ui.onNodeWithText("Living room").assertDoesNotExist()
+        assertTrue(reviews.isEmpty())
+        assertTrue(confirmations.isEmpty())
+    }
+
+    @Test fun eachReviewRequiresFreshConsentAndCanOnlyBeSentOnce() {
+        show(ready)
+        ui.onNodeWithText("Start cleaning").performScrollTo().performClick()
+        assertEquals(listOf(R8sAction.START), reviews)
+        assertTrue(confirmations.isEmpty())
+        state = ready.copy(review = CommandReview(R8sAction.START))
+        ui.onNodeWithText("Review: Start cleaning").assertExists()
+        val send = ui.onNodeWithText("Send command")
+        val acknowledgement = ui.onNodeWithText(
+            "The area is safe and I know how to stop the robot in person."
+        )
+        send.assertIsNotEnabled()
+        acknowledgement.performScrollTo().assertIsOff().performClick()
+        acknowledgement.assertIsOn()
+        send.assertIsEnabled()
+        val oldClick = checkNotNull(send.fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val replacement = CommandReview(R8sAction.START)
+        state = ready.copy(review = replacement)
+        acknowledgement.assertIsOff()
+        send.assertIsNotEnabled()
+        ui.runOnIdle { oldClick() }
+        assertTrue(confirmations.isEmpty())
+        acknowledgement.performScrollTo().performClick()
+        val click = checkNotNull(send.performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        ui.runOnIdle {
+            click()
+            click()
+        }
+        send.assertIsNotEnabled()
+        assertSame(replacement, confirmations.single())
+    }
+
+    @Test fun cancellingStandbyOrLosingPermissionDoesNotDispatch() {
+        val cleaning = ready.copy(mode = R8sMode.CLEANING, available = setOf(R8sAction.STANDBY))
+        show(cleaning)
+        ui.onNodeWithText("Request standby").performScrollTo().performClick()
+        assertEquals(listOf(R8sAction.STANDBY), reviews)
+        state = cleaning.copy(review = CommandReview(R8sAction.STANDBY))
+        val cancel = checkNotNull(
+            ui.onNodeWithText("Cancel").fetchSemanticsNode().config[SemanticsActions.OnClick].action
+        )
+        ui.onNodeWithText("Cancel").performScrollTo().performClick()
+        assertEquals(1, cancellations)
+        state = cleaning.copy(review = CommandReview(R8sAction.STANDBY))
+        ui.onNodeWithText("The area is safe", substring = true).performScrollTo().performClick()
+        ui.runOnIdle { cancel() }
+        assertEquals(1, cancellations)
+        ui.onNodeWithText("Send command").assertIsEnabled()
+        state = state.copy(phase = ControlPhase.BLOCKED, available = emptySet())
+        ui.onNodeWithText("Send command").assertDoesNotExist()
+        ui.onNodeWithText("Request standby").assertIsNotEnabled()
+        assertTrue(confirmations.isEmpty())
+    }
+
+    @Test fun queueReceiptsNeverTurnIntoTelemetryOrAClaimThatTheRobotStopped() {
+        show(ready)
+        ui.onNodeWithText("Return to dock").performScrollTo().performClick()
+        assertEquals(listOf(R8sAction.DOCK), reviews)
+        val request = ready.copy(lastAction = R8sAction.DOCK, available = emptySet())
+        state = request.copy(outcome = ControlOutcome.PENDING)
+        ui.onNodeWithText("Sending request…").assertExists()
+        state = request.copy(outcome = ControlOutcome.QUEUED)
+        ui.onNodeWithText("Request queued. The robot has not confirmed it.").assertExists()
+        ui.onNodeWithText("Standby").assertExists()
+        ui.onNodeWithText("Charging").assertDoesNotExist()
+        state = state.copy(mode = R8sMode.RETURNING)
+        ui.onNodeWithText("Returning to dock").assertExists()
+        ui.onNodeWithText("Charging").assertDoesNotExist()
+        state = state.copy(mode = R8sMode.CHARGING)
+        ui.onNodeWithText("Returning to dock").assertDoesNotExist()
+        ui.onNodeWithText("Charging").assertExists()
+        state = request.copy(outcome = ControlOutcome.REJECTED)
+        ui.onNodeWithText("Request rejected.").assertExists()
+        state = ControlState(
+            phase = ControlPhase.DISCONNECTED,
+            lastAction = R8sAction.STANDBY,
+            outcome = ControlOutcome.UNKNOWN
+        )
+        ui.onNodeWithText("Last request: Request standby").assertExists()
+        ui.onNodeWithText("Outcome unknown. Check the robot in person.").assertExists()
+        ui.onNodeWithText("Closing the session does not stop the robot.").assertExists()
+        ui.onNodeWithText("Charging").assertDoesNotExist()
+        ui.onNodeWithText("Close session").performScrollTo().performClick()
+        assertEquals(1, disconnections)
+        assertTrue(confirmations.isEmpty())
+    }
+
+    @Test
+    @Config(qualifiers = "vi-rVN-w320dp-h480dp-port-mdpi")
+    fun vietnameseReviewIsReachableWithLargeTextOnASmallScreen() {
+        show(ready, fontScale = 1.6f)
+        ui.onNodeWithText("Về đế sạc").performScrollTo().assertIsDisplayed().performClick()
+        assertEquals(listOf(R8sAction.DOCK), reviews)
+        val review = CommandReview(R8sAction.DOCK)
+        state = ready.copy(review = review)
+        ui.onNodeWithText("Xem lại: Về đế sạc").performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText("Gửi lệnh").assertIsNotEnabled()
+        ui.onNodeWithText("Khu vực an toàn và tôi biết cách dừng rô-bốt tại chỗ.")
+            .performScrollTo().assertIsDisplayed().assertIsOff().performClick()
+        ui.onNodeWithText("Gửi lệnh").performScrollTo().assertIsDisplayed().performClick()
+        assertSame(review, confirmations.single())
+        ui.onNodeWithText("Đóng phiên").performScrollTo().assertIsDisplayed().performClick()
+        assertEquals(1, disconnections)
+    }
+}

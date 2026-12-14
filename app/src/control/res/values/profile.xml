@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_profile_hint">Choose the approved profile for this R8S. It is kept only for this session.</string>
+    <string name="control_profile_invalid">This profile is invalid, has expired or does not match this build.</string>
+    <string name="control_choose_profile">Choose device profile</string>
+</resources>
