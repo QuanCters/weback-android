@@ -10418,6 +10418,253 @@
         "review": "sessions/01a22abb-3560-7e62-8681-b56df366be64/wb033-f34eec4-guidance-review.md",
         "joined_validation": "PENDING"
       }
+    },
+    {
+      "id": "WB007-CONTROL-SIGN-IN-ERRORS",
+      "feature": "WB-007",
+      "requirement": "WB-007-REQ-01",
+      "severity": "P2",
+      "symptom": "Timeouts, malformed UTF-8 and a failed TLS peer check displayed the same network-loss message.",
+      "expected": "Distinguish sign-in timeout and unverifiable replies from an unreachable host without exposing response details.",
+      "reproducer": "Simulate a socket timeout, a whole-call deadline, a failed TLS peer check and malformed UTF-8 in HTTP 200 on the China route.",
+      "root_cause": "The presenter collapsed deadlines into network failure. Response decoding and peer verification could throw I/O errors that the shared gateway treated as unreachability.",
+      "regression": [
+        "com.weback.robot.control.ControlScreenTest.chinaLoginShowsTimeoutSeparatelyFromAnUnreachableHost",
+        "com.weback.robot.control.ControlScreenTest.failedPeerVerificationEndsAsUnverified",
+        "com.weback.robot.control.ControlScreenTest.invalidUtf8InSuccessfulResponseEndsAsUnverified",
+        "com.weback.robot.control.ControlScreenTest.wholeCallDeadlineIsNotReportedAsNetworkLoss"
+      ],
+      "red": {
+        "candidate": "18c7ac33d05bf3c26140852e3c1cb465a44c0a8a",
+        "tree": "37a45a1dbfda49c902dbd0efc13a60438c69e638",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' :app:assembleControl --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 1,
+        "passed": 57,
+        "total": 61,
+        "failed": 4,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/sign-in-red/control-001/",
+        "manifest_sha256": "82d530a19ef29de9944a346c2a0fe1ae8bad3242517a3d937a837ad508f47c16"
+      },
+      "fix": "a6714d00603d53559a8cd9f7926379584d0a3097",
+      "paths": [
+        "app/src/control/java/com/weback/robot/control/ControlCloud.kt",
+        "app/src/control/java/com/weback/robot/control/ControlSession.kt",
+        "app/src/control/java/com/weback/robot/control/ControlScreen.kt",
+        "app/src/control/res/values/control.xml",
+        "app/src/control/res/values-vi/control.xml"
+      ],
+      "candidate": "46472468528401b5cc0f5bf6042644086a2c1c25",
+      "focused": {
+        "candidate": "46472468528401b5cc0f5bf6042644086a2c1c25",
+        "tree": "bb056713506646cac44a206cf6e14d61d00895e2",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' :app:assembleControl :app:lintControl --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 0,
+        "passed": 64,
+        "total": 64,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/sign-in-green/control-001/",
+        "manifest_sha256": "e057dd35c735bb390e4d84b997279b90c174369674ff42a8f029e2116c72e9de"
+      },
+      "boundary": "Four missing or incorrect statuses reproduced. English and Vietnamese UI, manual sign-in only, no socket or inventory after a failed check.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "remaining": "Offline Control only. Phone sign-in cause, account binding, service acceptance and physical outcomes remain unverified."
+    },
+    {
+      "id": "WB007-CONTROL-REPEATED-EXCHANGE",
+      "feature": "WB-007",
+      "requirement": "WB-007-REQ-01",
+      "severity": "P1",
+      "symptom": "The server saw 2, 3 or 4 requests instead of 1, 2 or 3 when sign-in, inventory or upgrade failed, respectively.",
+      "expected": "End each failed operation after a single exchange. No automatic follow-up at any stage.",
+      "reproducer": "Return HTTP 503 with Retry-After 0 on each operation in turn at a synthetic TLS server. Count all requests on the server.",
+      "root_cause": "OkHttp 4.12 could follow HTTP 503 with zero Retry-After despite disabled connection retries. A WebSocket upgrade has no request body.",
+      "regression": [
+        "com.weback.robot.control.ControlSecureLoopbackTest.inventoryDoesNotRepeatAfterServiceUnavailable",
+        "com.weback.robot.control.ControlSecureLoopbackTest.signInDoesNotRepeatAfterServiceUnavailable",
+        "com.weback.robot.control.ControlSecureLoopbackTest.upgradeDoesNotRepeatAfterServiceUnavailable"
+      ],
+      "red": {
+        "candidate": "e2e7abef1a1b309e51b4972d60f7c515d3fddbde",
+        "tree": "84eb1c9ab9552bd82c174d1ef1ddfabab68e6987",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' :app:assembleControl --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 1,
+        "passed": 64,
+        "total": 69,
+        "failed": 5,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/retry-red/control-001/",
+        "manifest_sha256": "c312d29aa8ee12057588c12fe6cf93f3de202a01f4a769ac67eb884cea85a8d7"
+      },
+      "fix": "2d3b8bae531583567cdf761eb506efe3f225b563",
+      "paths": [
+        "app/src/control/java/com/weback/robot/control/ControlCloud.kt"
+      ],
+      "candidate": "c8cc025824304879fe6daf79459d2ba9faecde93",
+      "focused": {
+        "candidate": "c8cc025824304879fe6daf79459d2ba9faecde93",
+        "tree": "e7d8340660f144615f68f9a476778cbf31f1b28d",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' :app:assembleControl :app:lintControl --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 0,
+        "passed": 70,
+        "total": 70,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/retry-green/control-001/",
+        "manifest_sha256": "7ff5bae64e1d454e3ba7e2aa68087aa0f0a1971c6db10db5da768ea5e07d7bdb"
+      },
+      "boundary": "WB-008-REQ-01 and WB-009-REQ-01. Single-use POST bodies and a cookie-free guard per upgrade. No commands before confirmation. Recheck the upgrade guard on OkHttp changes.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "remaining": "Offline Control only. Phone sign-in cause, account binding, service acceptance and physical outcomes remain unverified."
+    },
+    {
+      "id": "WB012-CONTROL-STATUS-REVIEW",
+      "feature": "WB-012",
+      "requirement": "WB-012-REQ-02",
+      "severity": "P2",
+      "symptom": "A previously reviewed request was sent to a fake socket after Charging changed to DirCharging.",
+      "expected": "Revoke consent on any change of the raw working status, even if the displayed mode stays the same.",
+      "reproducer": "Feed both charging states at the same battery level with a review between them. Confirm the old review.",
+      "root_cause": "Comparing the normalized mode and battery discarded the distinction between the two reports.",
+      "regression": [
+        "com.weback.robot.control.ControlSessionTest.changingStatusWithinTheSameModeRevokesTheReview"
+      ],
+      "red": {
+        "candidate": "e2e7abef1a1b309e51b4972d60f7c515d3fddbde",
+        "tree": "84eb1c9ab9552bd82c174d1ef1ddfabab68e6987",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' :app:assembleControl --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 1,
+        "passed": 64,
+        "total": 69,
+        "failed": 5,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/retry-red/control-001/",
+        "manifest_sha256": "c312d29aa8ee12057588c12fe6cf93f3de202a01f4a769ac67eb884cea85a8d7"
+      },
+      "fix": "2d3b8bae531583567cdf761eb506efe3f225b563",
+      "paths": [
+        "app/src/control/java/com/weback/robot/control/ControlSession.kt",
+        "app/src/control/java/com/weback/robot/control/R8sWire.kt"
+      ],
+      "candidate": "c8cc025824304879fe6daf79459d2ba9faecde93",
+      "focused": {
+        "candidate": "c8cc025824304879fe6daf79459d2ba9faecde93",
+        "tree": "e7d8340660f144615f68f9a476778cbf31f1b28d",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' :app:assembleControl :app:lintControl --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 0,
+        "passed": 70,
+        "total": 70,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/retry-green/control-001/",
+        "manifest_sha256": "7ff5bae64e1d454e3ba7e2aa68087aa0f0a1971c6db10db5da768ea5e07d7bdb"
+      },
+      "boundary": "The old confirmation sends nothing. An identical fresh report retains review and a new explicit review still works.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "remaining": "Offline Control only. Phone sign-in cause, account binding, service acceptance and physical outcomes remain unverified."
+    },
+    {
+      "id": "WB006-CONTROL-FIRMWARE",
+      "feature": "WB-006",
+      "requirement": "WB-006-REQ-02",
+      "severity": "P2",
+      "symptom": "An approved file digest could admit a firmware value impossible to match in a status report.",
+      "expected": "Reject unusable versions at import using the same format as telemetry.",
+      "reproducer": "Give each synthetic profile its correct digest and vary firmware length and characters.",
+      "root_cause": "Profile import checked for nonblank trimmed text while the status reader required 1 to 128 visible ASCII characters.",
+      "regression": [
+        "com.weback.robot.control.ControlProfileTest.profileFirmwareMustBeRepresentableInAStatusReport"
+      ],
+      "red": {
+        "candidate": "e2e7abef1a1b309e51b4972d60f7c515d3fddbde",
+        "tree": "84eb1c9ab9552bd82c174d1ef1ddfabab68e6987",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' :app:assembleControl --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 1,
+        "passed": 64,
+        "total": 69,
+        "failed": 5,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/retry-red/control-001/",
+        "manifest_sha256": "c312d29aa8ee12057588c12fe6cf93f3de202a01f4a769ac67eb884cea85a8d7"
+      },
+      "fix": "2d3b8bae531583567cdf761eb506efe3f225b563",
+      "paths": [
+        "app/src/control/java/com/weback/robot/control/ControlProfile.kt",
+        "app/src/control/java/com/weback/robot/control/R8sWire.kt"
+      ],
+      "candidate": "c8cc025824304879fe6daf79459d2ba9faecde93",
+      "focused": {
+        "candidate": "c8cc025824304879fe6daf79459d2ba9faecde93",
+        "tree": "e7d8340660f144615f68f9a476778cbf31f1b28d",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' :app:assembleControl :app:lintControl --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 0,
+        "passed": 70,
+        "total": 70,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/retry-green/control-001/",
+        "manifest_sha256": "7ff5bae64e1d454e3ba7e2aa68087aa0f0a1971c6db10db5da768ea5e07d7bdb"
+      },
+      "boundary": "Reject internal spaces, non-ASCII and 129 characters. Accept a valid 128-character value.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "remaining": "Offline Control only. Phone sign-in cause, account binding, service acceptance and physical outcomes remain unverified."
+    },
+    {
+      "id": "WB012-CONTROL-RECEIPT",
+      "feature": "WB-012",
+      "requirement": "WB-012-REQ-03",
+      "severity": "P3",
+      "symptom": "Closing a visible unknown result after disconnect or expiry showed the same receipt again.",
+      "expected": "One tap dismisses a terminal receipt. Closing an active queued request still displays its newly unknown outcome.",
+      "reproducer": "Attach a synthetic queued session to the activity in Robolectric. Disconnect or expire it and tap Close session once.",
+      "root_cause": "Closing unconditionally copied the terminal state into the previous receipt slot, even when the activity already displayed that result.",
+      "regression": [
+        "com.weback.robot.control.ControlActivityTest.closeDismissesAnAlreadyDisconnectedReceiptInOneTap",
+        "com.weback.robot.control.ControlActivityTest.closeDismissesAnAlreadyExpiredReceiptInOneTap"
+      ],
+      "red": {
+        "candidate": "b783a7daf77d4731dce23b0491f48555da672c28",
+        "tree": "e23201bf9dcdf318a12796d87cce02cc2c903473",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' :app:assembleControl --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 1,
+        "passed": 71,
+        "total": 73,
+        "failed": 2,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/receipt-red/control-001/",
+        "manifest_sha256": "c263089b45fcd234fde2938652afda54954f723685a9dfae1caed2be3deb10a5"
+      },
+      "fix": "10e9343a4c18b20a04687977bdfebba837347130",
+      "paths": [
+        "app/src/control/java/com/weback/robot/control/ControlActivity.kt"
+      ],
+      "candidate": "10e9343a4c18b20a04687977bdfebba837347130",
+      "focused": {
+        "candidate": "10e9343a4c18b20a04687977bdfebba837347130",
+        "tree": "8051c7e23291ea7b3122e0a91dd6299931c341c1",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' :app:assembleControl :app:lintControl --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 0,
+        "passed": 73,
+        "total": 73,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/receipt-green/control-001/",
+        "manifest_sha256": "f48e1e07076f9e49aaa3796301c59c90a5a830a1a04b4401b1366048845dfc68"
+      },
+      "boundary": "Both failures reproduced. A queued request remains unknown across activity recreation until acknowledged. Every fake socket records just one command. The test-only pinned run also passed 73/73.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "remaining": "Offline Control only. Phone sign-in cause, account binding, service acceptance and physical outcomes remain unverified."
     }
   ],
   "approval_register": "approval-register.md",

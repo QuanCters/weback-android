@@ -19,6 +19,10 @@ A reviewed private device profile must match the digest pinned at build time. Th
 
 The session owns one socket and at most one request. Close on background, expiry or transport failure. Ignore callbacks from a closed session. Changing status invalidates pending consent. Enqueueing bytes leaves execution unconfirmed. If the outcome remains unknown, check the robot directly. Closing the app cannot stop movement. No automatic resend, Wi-Fi reset, pairing or fallback to LAN.
 
+A change in the device's exact working status, even between two charging states, cancels a pending review. A profile must use the same firmware format as a status report. Closing an active session with a queued request shows an unknown outcome. Once a disconnected or expired session has shown that receipt, one tap dismisses it.
+
+Control uses single-use POST bodies for sign-in and inventory. The WebSocket upgrade has no body. Its per-socket cookie jar never keeps or sends cookies and refuses a second exchange. This relies on OkHttp 4.12 calling the jar before each upgrade attempt. Recheck the three HTTPS/WSS 503 cases on any client upgrade. They count requests at the loopback server and require zero follow-ups even with `Retry-After: 0`.
+
 ## Offline acceptance
 
 | Requirements | Independent checks |
@@ -29,3 +33,21 @@ The session owns one socket and at most one request. Close on background, expiry
 | WB-012-REQ-04, WB-013-REQ-04 | UI tests use synthetic data. Device tests require a separately agreed supervised action. No simulated result qualifies hardware. |
 
 The Control build and tests are supplementary to the existing mandatory candidate checks. An actual authorization and hardware evidence remain separate from this implementation.
+
+Run the default build in an isolated offline workspace with loopback enabled and no profile property. The APK supports only a manual sign-in check. A timeout, an unreachable host and an unverifiable reply have separate messages. None establishes why an earlier sign-in failed on a phone.
+
+```bash
+./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' :app:assembleControl :app:lintControl --offline --no-daemon --max-workers=2 --rerun-tasks
+```
+
+For the picker test only, use the SHA-256 of `app/src/testControl/resources/control/synthetic-profile.json` in a separate clean workspace. This fixture uses reserved test domains. Keep this invocation test-only and never distribute an APK with this digest.
+
+```bash
+./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' -PcontrolProfileSha256=c16d55e8333fb0480e9de39a54bb3a65036e19b38c6244b348aea5de0cd1b7f7 --offline --no-daemon --max-workers=2 --rerun-tasks
+```
+
+## Supervised follow-up
+
+First verify that the official app lists this unit under the intended owner account and region. An empty list leaves the link unresolved. If the vendor setup page still fails, obtain the supported linking or recovery procedure for this exact model from the vendor. The [catalog](../../feature-index.json) keeps legacy QR provisioning outside WB-031. Leave the existing network configuration intact.
+
+With the owner present, a manual sign-in check can establish the current error category or display service origins. These omit the paths needed for a trusted profile. Keep private account and device information out of project records. Only after verifying the binding and firmware can an operator prepare a separately reviewed build for a supervised request. Observe the actual robot and record any uncertainty before considering another request.
