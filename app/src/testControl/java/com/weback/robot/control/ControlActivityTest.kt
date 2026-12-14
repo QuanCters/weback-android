@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.view.WindowManager
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsEnabled
@@ -103,6 +104,17 @@ class ControlActivityTest {
             ui.onNodeWithText(hidden, substring = true).assertDoesNotExist()
         }
         closeWithoutSelection(service)
+    }
+
+    @Test fun declinedSignInShowsOnlyTheCodeUntilClosed() {
+        val service = OwnerService(null, loginReply = """{"code":-37,"msg":"private-message","data":{"jwt_token":"fixture-token"}}""")
+        signIn(service, "WeBack đã từ chối yêu cầu đăng nhập. Ứng dụng chưa xác minh được tài khoản.")
+        ui.onNodeWithText("Mã phản hồi WeBack: -37").performScrollTo().assertIsDisplayed()
+        for (hidden in listOf("private-message", "fixture", "owner@example.invalid", "+86")) {
+            ui.onNodeWithText(hidden, substring = true).assertDoesNotExist()
+        }
+        closeWithoutSelection(service)
+        ui.onNodeWithText("Mã phản hồi WeBack", substring = true).assertDoesNotExist()
     }
 
     @Test fun alternateCallingCodeSpellingDoesNotSendSignIn() {
@@ -214,7 +226,7 @@ class ControlActivityTest {
         }
     }
 
-    private class OwnerService(inventory: String?) : WebSocket.Factory {
+    private class OwnerService(inventory: String?, loginReply: String? = null) : WebSocket.Factory {
         val checkOnly = inventory == null
         val posts = CopyOnWriteArrayList<String>()
         val upgrades = mutableListOf<String>()
@@ -232,7 +244,7 @@ class ControlActivityTest {
                 val request = chain.request()
                 posts += "${request.method} ${request.url}"
                 val body = when (request.url.toString()) {
-                    "https://user.grit-cloud.cn/prod/oauth" -> """{"code":1,"data":{
+                    "https://user.grit-cloud.cn/prod/oauth" -> loginReply ?: """{"code":1,"data":{
                         "api_url":"https://api.example.invalid/prod","wss_url":"wss://ws.example.invalid/prod",
                         "region_name":"fixture-region","jwt_token":"fixture-token","expired_time":120}}"""
                     "https://api.example.invalid/prod" -> requireNotNull(inventory)

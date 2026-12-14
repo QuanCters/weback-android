@@ -278,7 +278,25 @@ class ControlScreenTest {
         assertEquals(1, disconnections)
     }
 
-    private fun failedSignIn(code: String, error: IOException?, httpStatus: Int? = null): ControlState = runBlocking {
+    @Test fun rejectionCodeIsSpecificToTheServiceResponse() {
+        show(failedSignIn("0086", null, httpStatus = 200))
+        ui.onNodeWithText("WeBack response code: 0").performScrollTo().assertIsDisplayed()
+        ui.onAllNodes(hasClickAction()).assertCountEquals(1)
+        for (other in listOf(
+            failedSignIn("0086", null, httpStatus = 503),
+            failedSignIn("+86", UnknownHostException()),
+            failedSignIn("+86", null),
+            failedSignIn("+86", null, 200, """{"code":0,"captcha":true}"""),
+            failedSignIn("+86", null, 200, """{"code":"-37"}""")
+        )) {
+            state = other
+            ui.onNodeWithText("WeBack response code", substring = true).assertDoesNotExist()
+        }
+    }
+
+    private fun failedSignIn(
+        code: String, error: IOException?, httpStatus: Int? = null, reply: String = """{"code":0}"""
+    ): ControlState = runBlocking {
         val clock = AuthMonotonicClock { 10_000L }
         val calls = mutableListOf<String>()
         val cloud = OkHttpControlCloud(null, clock, clientFor = { policy ->
@@ -287,7 +305,7 @@ class ControlScreenTest {
                 calls += "${request.method} ${request.url}"
                 if (error != null) throw error
                 val body = if (httpStatus == null) byteArrayOf(0xc3.toByte(), 0x28).toResponseBody()
-                    else """{"code":0}""".toResponseBody()
+                    else reply.toResponseBody()
                 Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(httpStatus ?: 200)
                     .message("fixture").body(body).build()
             }.build()
