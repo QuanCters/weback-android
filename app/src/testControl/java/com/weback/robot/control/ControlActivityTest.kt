@@ -260,8 +260,9 @@ class ControlActivityTest {
         } else {
             val bytes = requireNotNull(javaClass.getResourceAsStream("/control/synthetic-profile.json"))
                 .use { it.readBytes() }
-            val digest = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-            pick(bytes + ' '.code.toByte())
+            val digest = profileDigest(bytes)
+            val altered = bytes + ' '.code.toByte()
+            pick(if (pin == profileDigest(altered)) bytes else altered)
             awaitText(invalid)
             ui.onNodeWithTag("control_password").assertDoesNotExist()
             if (pin == digest) {
@@ -283,14 +284,23 @@ class ControlActivityTest {
     }
 
     @Test fun launchThroughLoginUsesOnlyTheImportedGrant() {
-        val configured = BuildConfig.CONTROL_PROFILE_SHA256.isNotEmpty()
-        if (configured) {
+        val pin = BuildConfig.CONTROL_PROFILE_SHA256
+        if (pin.isNotEmpty()) {
             val bytes = requireNotNull(javaClass.getResourceAsStream("/control/synthetic-profile.json"))
                 .use { it.readBytes() }
             pick(bytes)
+            if (pin != profileDigest(bytes)) {
+                awaitText("Hồ sơ không hợp lệ, đã hết hạn hoặc không khớp với bản ứng dụng này.")
+                ui.onNodeWithText("Chọn hồ sơ thiết bị").assertExists()
+                ui.onNodeWithTag("control_password").assertDoesNotExist()
+                ui.onNodeWithText("Đăng nhập").assertDoesNotExist()
+                ui.onNodeWithText("Chọn R8S").assertDoesNotExist()
+                ui.onNodeWithText("Gửi lệnh").assertDoesNotExist()
+                return
+            }
             awaitText("Đăng nhập")
         }
-        runOwnerFlow("Standby", if (configured) "Bắt đầu dọn dẹp" else null, "AutoClean")
+        runOwnerFlow("Standby", if (pin.isNotEmpty()) "Bắt đầu dọn dẹp" else null, "AutoClean")
     }
 
     @Test fun cancelAfterCheckingTheBoxSendsNothing() {
@@ -418,6 +428,9 @@ class ControlActivityTest {
         assertEquals(method, request.method)
         assertEquals(path, request.path)
     }
+
+    private fun profileDigest(bytes: ByteArray) =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
     private fun pick(bytes: ByteArray) {
         ui.onNodeWithText("Chọn hồ sơ thiết bị").performScrollTo().performClick()
