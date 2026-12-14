@@ -10767,6 +10767,256 @@
       "boundary": "Also covers WB-010-REQ-04. The UI hides old values and raw error text. A recovered session rejects earlier consent. No physical commands ran.",
       "status": "FOCUSED_REGRESSION_VERIFIED",
       "remaining": "Offline Control only. Phone sign-in, owner binding, firmware, service compatibility and physical outcomes remain unverified."
+    },
+    {
+      "id": "WB006-CONTROL-PIN-ORACLE",
+      "feature": "WB-006",
+      "requirement": "WB-006-REQ-02",
+      "severity": "P2",
+      "symptom": "The picker test expected sign-in after importing a fixture into a build pinned to a different profile.",
+      "expected": "A digest mismatch keeps the picker visible and hides sign-in, target selection and sending.",
+      "reproducer": "Run the activity test with a synthetic build digest different from the fixture digest.",
+      "root_cause": "The test assumed every nonempty build digest matched the fixture.",
+      "regression": [
+        "com.weback.robot.control.ControlActivityTest.launchThroughLoginUsesOnlyTheImportedGrant"
+      ],
+      "red": {
+        "candidate": "68d2404421fe55ae6d230e682dcea68f17944309",
+        "tree": "3bfd9b7d488eb56b8fd394972981c06fa68dc2a7",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' -PcontrolProfileSha256=abababababababababababababababababababababababababababababababab --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 1,
+        "passed": 86,
+        "total": 87,
+        "failed": 1,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/journey-other-red/control-001/",
+        "manifest_sha256": "ea787d43a59dbccb009bca60a52a46bed27ddf84f46ec486ae71e5a70b5a82ca"
+      },
+      "fix": "0986de1fb605b01305e4201d8ccf15e0b2044f8f",
+      "paths": [
+        "app/src/testControl/java/com/weback/robot/control/ControlActivityTest.kt"
+      ],
+      "candidate": "0986de1fb605b01305e4201d8ccf15e0b2044f8f",
+      "focused": {
+        "candidate": "0986de1fb605b01305e4201d8ccf15e0b2044f8f",
+        "tree": "cb42ed8646d3079b015179a640a77976f9747161",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' -PcontrolProfileSha256=abababababababababababababababababababababababababababababababab --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 0,
+        "passed": 87,
+        "total": 87,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/journey-other-green/control-001/",
+        "manifest_sha256": "fb2529858529ad53e990a27b69369ed9477db45dd9c3d44775d7f69019fe2d4e"
+      },
+      "boundary": "Test correction only. The mismatched build rejected the fixture before and after this change. The matching profile and the default configuration retain separate assertions.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "remaining": "Offline Control evidence only. Account access, R8S ownership, firmware and physical command outcomes remain unverified."
+    },
+    {
+      "id": "WB007-CONTROL-PROFILE-MISMATCH",
+      "feature": "WB-007",
+      "requirement": "WB-007-REQ-01",
+      "severity": "P2",
+      "symptom": "A local profile mismatch showed the generic sign-in failure and suggested checking the password.",
+      "expected": "Explain that the request was never sent and ask for the exact account and calling code in the profile.",
+      "reproducer": "Change the account or use 0086 with a profile that specifies +86. Count calls before closing.",
+      "root_cause": "The UI lost the reason for refusing credentials before the first request.",
+      "regression": [
+        "com.weback.robot.control.ControlActivityTest.alternateCallingCodeSpellingDoesNotSendSignIn",
+        "com.weback.robot.control.ControlScreenTest.differentAccountStopsBeforeSignInAndOnlyOffersClose"
+      ],
+      "red": {
+        "candidate": "b3b145458489bc7cc04f841f8f618a16cfa5aa2c",
+        "tree": "60805b45333bcaed8b9786f55cabaa65e3034f5f",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 1,
+        "passed": 85,
+        "total": 90,
+        "failed": 5,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/journey-messages-red/control-001/",
+        "manifest_sha256": "4f02afcd98833d8e0c38aee4f33c0d184c21180d4370d354519a57f9326ada36"
+      },
+      "fix": "ba424f0d137276e2967a8c8789fad0cfc6224be3",
+      "paths": [
+        "app/src/control/java/com/weback/robot/control/ControlScreen.kt",
+        "app/src/control/java/com/weback/robot/control/ControlSession.kt",
+        "app/src/control/res/values-vi/control.xml",
+        "app/src/control/res/values/control.xml"
+      ],
+      "candidate": "ba424f0d137276e2967a8c8789fad0cfc6224be3",
+      "focused": {
+        "candidate": "ba424f0d137276e2967a8c8789fad0cfc6224be3",
+        "tree": "5c9f7f22d0bcdebe1d889e2407d31c747cc4db93",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' :app:assembleControl :app:lintControl --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 0,
+        "passed": 90,
+        "total": 90,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/journey-messages-green/control-001/",
+        "manifest_sha256": "801cc3d30e51d8e2f484fee4f988243740479c14c055c509eb9b329f8c639560"
+      },
+      "boundary": "The two calling codes select the same region. A reviewed profile still requires the exact spelling. Both mismatches make zero sign-in calls.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "remaining": "Offline Control evidence only. Account access, R8S ownership, firmware and physical command outcomes remain unverified."
+    },
+    {
+      "id": "WB008-CONTROL-EMPTY-INVENTORY",
+      "feature": "WB-008",
+      "requirement": "WB-008-REQ-01",
+      "severity": "P2",
+      "symptom": "The empty list screen claimed that no device was linked to the account.",
+      "expected": "Report only that WeBack returned no devices and suggest checking the account and region.",
+      "reproducer": "Return a valid empty device list after a successful synthetic sign-in. Compare the English and Vietnamese screens.",
+      "root_cause": "An empty response was interpreted as a definitive statement about account ownership.",
+      "regression": [
+        "com.weback.robot.control.ControlActivityTest.emptyOwnerInventoryShowsLinkingInstructions",
+        "com.weback.robot.control.ControlScreenTest.quarantineAndSignInFailuresOnlyAllowClosingTheSession"
+      ],
+      "red": {
+        "candidate": "b3b145458489bc7cc04f841f8f618a16cfa5aa2c",
+        "tree": "60805b45333bcaed8b9786f55cabaa65e3034f5f",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 1,
+        "passed": 85,
+        "total": 90,
+        "failed": 5,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/journey-messages-red/control-001/",
+        "manifest_sha256": "4f02afcd98833d8e0c38aee4f33c0d184c21180d4370d354519a57f9326ada36"
+      },
+      "fix": "ba424f0d137276e2967a8c8789fad0cfc6224be3",
+      "paths": [
+        "app/src/control/java/com/weback/robot/control/ControlScreen.kt",
+        "app/src/control/java/com/weback/robot/control/ControlSession.kt",
+        "app/src/control/res/values-vi/control.xml",
+        "app/src/control/res/values/control.xml"
+      ],
+      "candidate": "ba424f0d137276e2967a8c8789fad0cfc6224be3",
+      "focused": {
+        "candidate": "ba424f0d137276e2967a8c8789fad0cfc6224be3",
+        "tree": "5c9f7f22d0bcdebe1d889e2407d31c747cc4db93",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' :app:assembleControl :app:lintControl --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 0,
+        "passed": 90,
+        "total": 90,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/journey-messages-green/control-001/",
+        "manifest_sha256": "801cc3d30e51d8e2f484fee4f988243740479c14c055c509eb9b329f8c639560"
+      },
+      "boundary": "An empty list remains distinct from a failed inventory request and from a list without an eligible device. No socket opens for an empty list.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "remaining": "Offline Control evidence only. Account access, R8S ownership, firmware and physical command outcomes remain unverified."
+    },
+    {
+      "id": "WB010-CONTROL-FIRMWARE-MISMATCH",
+      "feature": "WB-010",
+      "requirement": "WB-010-REQ-02",
+      "severity": "P2",
+      "symptom": "The owner could not distinguish a firmware mismatch from an unavailable device report.",
+      "expected": "Show the firmware mismatch, remove the stale report and cancel the pending review.",
+      "reproducer": "Change the firmware in a fresh fixture during a review. Restore the expected version and submit the old confirmation.",
+      "root_cause": "The status screen did not retain a reason for invalidation when reported firmware differed from the approved version.",
+      "regression": [
+        "com.weback.robot.control.ControlScreenTest.firmwareMismatchClearsConsentAndRequiresANewReviewAfterRecovery"
+      ],
+      "red": {
+        "candidate": "b3b145458489bc7cc04f841f8f618a16cfa5aa2c",
+        "tree": "60805b45333bcaed8b9786f55cabaa65e3034f5f",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 1,
+        "passed": 85,
+        "total": 90,
+        "failed": 5,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/journey-messages-red/control-001/",
+        "manifest_sha256": "4f02afcd98833d8e0c38aee4f33c0d184c21180d4370d354519a57f9326ada36"
+      },
+      "fix": "ba424f0d137276e2967a8c8789fad0cfc6224be3",
+      "paths": [
+        "app/src/control/java/com/weback/robot/control/ControlScreen.kt",
+        "app/src/control/java/com/weback/robot/control/ControlSession.kt",
+        "app/src/control/res/values-vi/control.xml",
+        "app/src/control/res/values/control.xml"
+      ],
+      "candidate": "ba424f0d137276e2967a8c8789fad0cfc6224be3",
+      "focused": {
+        "candidate": "ba424f0d137276e2967a8c8789fad0cfc6224be3",
+        "tree": "5c9f7f22d0bcdebe1d889e2407d31c747cc4db93",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' :app:assembleControl :app:lintControl --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 0,
+        "passed": 90,
+        "total": 90,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/journey-messages-green/control-001/",
+        "manifest_sha256": "801cc3d30e51d8e2f484fee4f988243740479c14c055c509eb9b329f8c639560"
+      },
+      "boundary": "The old confirmation cannot send after recovery. The user must review again. The regression exercised the English text. Vietnamese firmware wording was reviewed statically.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "remaining": "Offline Control evidence only. Account access, R8S ownership, firmware and physical command outcomes remain unverified."
+    },
+    {
+      "id": "WB007-CONTROL-REJECTION-CODE",
+      "feature": "WB-007",
+      "requirement": "WB-007-REQ-01",
+      "severity": "P2",
+      "symptom": "Decoded sign-in rejections hid the numeric WeBack response code.",
+      "expected": "Show the signed integer only for an explicit service rejection. Remove it on close and keep the response text private.",
+      "reproducer": "Return synthetic rejection codes 0 and -37. Compare with a challenge, malformed input, HTTP failure and a network error.",
+      "root_cause": "The session kept the HTTP error distinction but discarded the service code before rendering.",
+      "regression": [
+        "com.weback.robot.control.ControlActivityTest.declinedSignInShowsOnlyTheCodeUntilClosed",
+        "com.weback.robot.control.ControlScreenTest.rejectionCodeIsSpecificToTheServiceResponse"
+      ],
+      "red": {
+        "candidate": "2cf3f84bd14d5bf0a0b698b183289c3f563d6a51",
+        "tree": "6388d8cb9e2c62c1d9a67e7ea4d060a13e73e496",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 1,
+        "passed": 90,
+        "total": 92,
+        "failed": 2,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/journey-code-red/control-001/",
+        "manifest_sha256": "2340c66e5c76a5b62913756d326e036edce1256d6d9698ba0c1f208cd5a13734"
+      },
+      "fix": "ea1b5d71ab5b2d925fa0de6e09bd479b464968ec",
+      "paths": [
+        "app/src/control/java/com/weback/robot/control/ControlScreen.kt",
+        "app/src/control/java/com/weback/robot/control/ControlSession.kt",
+        "app/src/control/res/values-vi/control.xml",
+        "app/src/control/res/values/control.xml"
+      ],
+      "candidate": "ea1b5d71ab5b2d925fa0de6e09bd479b464968ec",
+      "focused": {
+        "candidate": "ea1b5d71ab5b2d925fa0de6e09bd479b464968ec",
+        "tree": "2b043d75e0a923d8156ef72147b65916c449ec2c",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' :app:assembleControl :app:lintControl --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 0,
+        "passed": 92,
+        "total": 92,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/journey-code-green/control-001/",
+        "manifest_sha256": "a2b7bf7222439989b36601724908dbf3f5542e5feb44f1cca902588fc17783b7"
+      },
+      "boundary": "UNK-AUTH-02 permits the numeric code. It does not identify a cause. The default and synthetic profile runs each passed 92 tests. Only the default run built an APK.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "remaining": "Offline Control evidence only. Account access, R8S ownership, firmware and physical command outcomes remain unverified."
     }
   ],
   "approval_register": "approval-register.md",
