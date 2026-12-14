@@ -1,0 +1,5 @@
+<resources>
+    <string name="control_profile_hint">Chọn hồ sơ đã duyệt cho R8S này. Ứng dụng chỉ giữ hồ sơ trong phiên hiện tại.</string>
+    <string name="control_profile_invalid">Hồ sơ không hợp lệ, đã hết hạn hoặc không khớp với bản ứng dụng này.</string>
+    <string name="control_choose_profile">Chọn hồ sơ thiết bị</string>
+</resources>
