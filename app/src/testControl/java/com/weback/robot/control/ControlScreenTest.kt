@@ -30,8 +30,19 @@ import androidx.compose.ui.unit.Density
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.weback.robot.core.AuthMonotonicClock
 import com.weback.robot.domain.model.AuthCredentials
+import com.weback.robot.security.PilotClientFactory
 import com.weback.robot.ui.theme.WeBackTheme
+import java.io.IOException
+import java.io.InterruptedIOException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import javax.net.ssl.SSLPeerUnverifiedException
+import kotlinx.coroutines.runBlocking
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
@@ -206,6 +217,59 @@ class ControlScreenTest {
         assertEquals(0, selections)
         assertTrue(reviews.isEmpty())
         assertTrue(confirmations.isEmpty())
+    }
+
+    @Test
+    @Config(qualifiers = "vi-rVN-w320dp-h480dp-port-mdpi")
+    fun chinaLoginShowsTimeoutSeparatelyFromAnUnreachableHost() {
+        show(failedSignIn("0086", UnknownHostException()), fontScale = 1.6f)
+        val unreachable = "Không kết nối được với WeBack. Hãy kiểm tra kết nối Internet."
+        ui.onNodeWithText(unreachable).performScrollTo().assertIsDisplayed()
+        state = failedSignIn("+86", SocketTimeoutException())
+        ui.onNodeWithText("Đã hết thời gian chờ đăng nhập WeBack. Hãy thử lại sau.")
+            .performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText(unreachable).assertDoesNotExist()
+        ui.onAllNodes(hasClickAction()).assertCountEquals(1)
+        ui.onNodeWithText("Đóng phiên").performScrollTo().assertIsDisplayed().performClick()
+        assertEquals(1, disconnections)
+    }
+
+    @Test fun wholeCallDeadlineIsNotReportedAsNetworkLoss() {
+        show(failedSignIn("0086", InterruptedIOException("timeout")))
+        ui.onNodeWithText("WeBack sign-in timed out. Try again later.").assertIsDisplayed()
+        ui.onAllNodes(hasClickAction()).assertCountEquals(1)
+        ui.onNodeWithText("Close session").assertIsEnabled()
+    }
+
+    @Test fun invalidUtf8InSuccessfulResponseEndsAsUnverified() {
+        assertEquals(ControlPhase.UNTRUSTED_RESPONSE, failedSignIn("+86", null).phase)
+    }
+
+    @Test fun failedPeerVerificationEndsAsUnverified() {
+        assertEquals(ControlPhase.UNTRUSTED_RESPONSE, failedSignIn("0086", SSLPeerUnverifiedException("fixture")).phase)
+    }
+
+    private fun failedSignIn(code: String, error: IOException?): ControlState = runBlocking {
+        val clock = AuthMonotonicClock { 10_000L }
+        val calls = mutableListOf<String>()
+        val cloud = OkHttpControlCloud(null, clock, clientFor = { policy ->
+            PilotClientFactory.buildPilotOkHttpClient(policy).newBuilder().addInterceptor { chain ->
+                val request = chain.request()
+                calls += "${request.method} ${request.url}"
+                if (error != null) throw error
+                Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+                    .body(byteArrayOf(0xc3.toByte(), 0x28).toResponseBody()).build()
+            }.build()
+        }, socketFactory = { throw AssertionError("Unexpected socket after sign-in failure") })
+        ControlSession(null, cloud, clock) { 1_800_000_000_000L }.use { session ->
+            session.login(AuthCredentials(code, "owner@example.invalid", "fixture".toCharArray()))
+            session.select()
+            assertEquals(listOf("POST https://user.grit-cloud.cn/prod/oauth"), calls)
+            session.state.value.also {
+                assertTrue(it.available.isEmpty())
+                assertEquals(ControlOutcome.NONE, it.outcome)
+            }
+        }
     }
 
     @Test fun onlyTheVerifiedNicknameCanBeSelectedAndControlsWaitForFreshState() {
