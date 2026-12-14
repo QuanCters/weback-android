@@ -20,8 +20,8 @@
     <string name="control_response_error">Không xác minh được kết nối hoặc phản hồi từ WeBack. Phiên đã kết thúc.</string>
     <string name="control_unverified">Chưa xác minh được máy chủ</string>
     <string name="control_unverified_detail">WeBack đã chấp nhận đăng nhập. Phiên đã kết thúc trước khi kết nối tới các máy chủ thiết bị vì chưa xác minh được các máy chủ này.</string>
-    <string name="control_empty">Chưa liên kết thiết bị nào</string>
-    <string name="control_empty_detail">Hãy liên kết R8S với tài khoản này trong WeBack.</string>
+    <string name="control_empty">WeBack không trả về thiết bị nào cho tài khoản này</string>
+    <string name="control_empty_detail">Kiểm tra tài khoản và vùng trong WeBack trước khi liên kết R8S.</string>
     <string name="control_missing">Không tìm thấy R8S đã xác minh</string>
     <string name="control_missing_detail">Mở WeBack và kiểm tra xem R8S đã được phê duyệt có liên kết với tài khoản chủ sở hữu này không.</string>
     <string name="control_verified">R8S đã xác minh</string>
@@ -32,10 +32,13 @@
     <string name="control_blocked">Chưa thể điều khiển</string>
     <string name="control_blocked_detail">Rô-bốt chưa đáp ứng điều kiện điều khiển. Hãy kiểm tra rô-bốt tại chỗ.</string>
     <string name="control_fault_detail">Rô-bốt báo lỗi chưa xác định. Hãy kiểm tra rô-bốt tại chỗ.</string>
+    <string name="control_firmware_mismatch">Phiên bản phần mềm của R8S không khớp với hồ sơ thiết bị. Hãy kiểm tra lại hồ sơ trước khi điều khiển.</string>
     <string name="control_stale_detail">Trạng thái rô-bốt đã cũ. Hãy chờ dữ liệu mới.</string>
     <string name="control_disconnected">Đã ngắt kết nối</string>
     <string name="control_disconnected_detail">Kết nối đã kết thúc. Hãy kiểm tra rô-bốt tại chỗ trước khi đăng nhập lại.</string>
     <string name="control_auth_failed">Đăng nhập không thành công</string>
+    <string name="control_sign_in_not_sent">Chưa gửi yêu cầu đăng nhập</string>
+    <string name="control_profile_mismatch">Nhập đúng tài khoản và mã gọi quốc tế như trong hồ sơ thiết bị.</string>
     <string name="control_auth_detail">Kiểm tra mã gọi quốc tế, tài khoản và mật khẩu trong WeBack.</string>
     <string name="control_inventory_failed">Không tải được danh sách thiết bị</string>
     <string name="control_inventory_detail">Kiểm tra kết nối mạng và các thiết bị đã liên kết trong WeBack.</string>

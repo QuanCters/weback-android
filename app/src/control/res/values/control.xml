@@ -20,8 +20,8 @@
     <string name="control_response_error">Could not verify the connection or the WeBack response. The session has ended.</string>
     <string name="control_unverified">Unverified servers</string>
     <string name="control_unverified_detail">WeBack accepted the sign-in. The session ended before contacting the device servers because they could not be verified.</string>
-    <string name="control_empty">No devices linked</string>
-    <string name="control_empty_detail">Link your R8S to this account in WeBack.</string>
+    <string name="control_empty">WeBack returned no devices for this account</string>
+    <string name="control_empty_detail">Check the account and region in WeBack before linking your R8S.</string>
     <string name="control_missing">No verified R8S</string>
     <string name="control_missing_detail">Check that the approved R8S is linked to this owner account in WeBack.</string>
     <string name="control_verified">Verified R8S</string>
@@ -32,10 +32,13 @@
     <string name="control_blocked">Controls unavailable</string>
     <string name="control_blocked_detail">The robot does not meet the conditions for control. Check the robot in person.</string>
     <string name="control_fault_detail">The robot reported an unknown fault. Check the robot in person.</string>
+    <string name="control_firmware_mismatch">The R8S firmware does not match the device profile. Check the profile before using the controls.</string>
     <string name="control_stale_detail">Robot status is out of date. Wait for a new report.</string>
     <string name="control_disconnected">Disconnected</string>
     <string name="control_disconnected_detail">The connection ended. Check the robot in person before signing in again.</string>
     <string name="control_auth_failed">Sign-in failed</string>
+    <string name="control_sign_in_not_sent">Sign-in request not sent</string>
+    <string name="control_profile_mismatch">Enter the account and calling code exactly as shown in the device profile.</string>
     <string name="control_auth_detail">Check your calling code, account and password in WeBack.</string>
     <string name="control_inventory_failed">Could not load devices</string>
     <string name="control_inventory_detail">Check your connection and linked devices in WeBack.</string>

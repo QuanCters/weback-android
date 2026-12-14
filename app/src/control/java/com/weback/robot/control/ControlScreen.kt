@@ -89,7 +89,11 @@ internal fun ControlScreen(
                             }
                             if (!state.profileAvailable) Hint(R.string.control_check_only)
                         }
-                        ControlPhase.AUTH_FAILED -> Status(R.string.control_auth_failed, R.string.control_auth_detail)
+                        ControlPhase.AUTH_FAILED -> if (state.signInDetail == SignInDetail.PROFILE_MISMATCH) {
+                            Status(R.string.control_sign_in_not_sent, R.string.control_profile_mismatch)
+                        } else {
+                            Status(R.string.control_auth_failed, R.string.control_auth_detail)
+                        }
                         ControlPhase.NETWORK_FAILED -> Status(
                             if (state.signInDetail == SignInDetail.TIMEOUT) R.string.control_sign_in_timeout
                             else R.string.control_network_error
@@ -264,6 +268,7 @@ private fun RobotControls(
                 ControlPhase.WAITING -> Status(R.string.control_waiting)
                 ControlPhase.BLOCKED -> Status(R.string.control_blocked, when (state.blockReason) {
                     BlockReason.FAULT -> R.string.control_fault_detail
+                    BlockReason.FIRMWARE_MISMATCH -> R.string.control_firmware_mismatch
                     BlockReason.STALE -> R.string.control_stale_detail
                     BlockReason.UNVERIFIED -> R.string.control_blocked_detail
                 })

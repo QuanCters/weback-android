@@ -22,8 +22,8 @@ internal enum class ControlPhase {
     NETWORK_FAILED, SERVER_REJECTED, UNTRUSTED_RESPONSE
 }
 internal enum class ControlOutcome { NONE, PENDING, QUEUED, REJECTED, UNKNOWN }
-internal enum class SignInDetail { TIMEOUT, HTTP_ERROR }
-internal enum class BlockReason { UNVERIFIED, FAULT, STALE }
+internal enum class SignInDetail { TIMEOUT, HTTP_ERROR, PROFILE_MISMATCH }
+internal enum class BlockReason { UNVERIFIED, FAULT, STALE, FIRMWARE_MISMATCH }
 internal class CommandReview(val action: R8sAction)
 
 internal data class ControlState(
@@ -73,7 +73,7 @@ internal class ControlSession(
                 if (!valid(started)) return
                 if (profile != null && (profile.account != credentials.account ||
                         profile.callingCode != credentials.regionCallingCode)) {
-                    return finish(ControlPhase.AUTH_FAILED)
+                    return finish(ControlPhase.AUTH_FAILED, signInDetail = SignInDetail.PROFILE_MISMATCH)
                 }
                 current = current.copy(phase = ControlPhase.SIGNING_IN)
                 if (ended) return
@@ -181,9 +181,10 @@ internal class ControlSession(
                 val report = frame?.let { R8sWire.report(it, binding.thing, binding.subType) }
                 val now = clock.elapsedRealtimeMs()
                 if (!valid(now)) return
-                if (report == null || report.firmware != binding.firmware || arrival !in 0..now) {
+                if (report == null || arrival !in 0..now) {
                     return block(BlockReason.UNVERIFIED)
                 }
+                if (report.firmware != binding.firmware) return block(BlockReason.FIRMWARE_MISMATCH)
                 if (now - arrival >= binding.reportMaxAgeMs) return block(BlockReason.STALE)
                 if (!report.healthy) return block(BlockReason.FAULT, arrival)
                 // Multiple distinct status tokens share a display mode. Consent covers the exact report.
