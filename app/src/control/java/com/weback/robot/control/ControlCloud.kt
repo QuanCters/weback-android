@@ -22,6 +22,9 @@ import com.weback.robot.security.PilotClientFactory
 import com.weback.robot.security.SessionHttpCalls
 import com.weback.robot.security.useSessionResponse
 import java.io.IOException
+import java.nio.charset.CharacterCodingException
+import javax.net.ssl.SSLHandshakeException
+import javax.net.ssl.SSLPeerUnverifiedException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -91,7 +94,13 @@ internal class OkHttpControlCloud(
                             throw IOException("Session ended")
                         }
                     }
-                    val response = chain.proceed(request)
+                    val response = try {
+                        chain.proceed(request)
+                    } catch (failure: SSLPeerUnverifiedException) {
+                        if (!login) throw failure
+                        // The shared sign-in gateway treats other I/O errors as network loss.
+                        throw SSLHandshakeException("Unverified sign-in peer").apply { initCause(failure) }
+                    }
                     if (login && response.isSuccessful) {
                         try {
                             validateIdentityEnvelope(response.strictBody())
@@ -191,7 +200,11 @@ internal class OkHttpControlCloud(
     private fun Response.strictBody(): String {
         val bytes = peekBody(1_048_577L).bytes()
         require(bytes.size <= 1_048_576)
-        val text = bytes.decodeToString(throwOnInvalidSequence = true)
+        val text = try {
+            bytes.decodeToString(throwOnInvalidSequence = true)
+        } catch (_: CharacterCodingException) {
+            throw IllegalArgumentException("Invalid UTF-8 response")
+        }
         require(StrictJsonKeyUniquenessValidator.hasUniqueObjectKeys(text, countEmptyContainers = true))
         return text
     }

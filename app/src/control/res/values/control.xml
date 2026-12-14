@@ -14,6 +14,7 @@
     <string name="control_check">Check sign-in</string>
     <string name="control_signing_in">Signing in…</string>
     <string name="control_network_error">Could not reach WeBack. Check your internet connection.</string>
+    <string name="control_sign_in_timeout">WeBack sign-in timed out. Try again later.</string>
     <string name="control_service_error">WeBack declined the sign-in request. This app could not verify the account.</string>
     <string name="control_response_error">Could not verify the connection or the WeBack response. The session has ended.</string>
     <string name="control_unverified">Unverified servers</string>

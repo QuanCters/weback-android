@@ -35,7 +35,8 @@ internal data class ControlState(
     val outcome: ControlOutcome = ControlOutcome.NONE,
     val lastAction: R8sAction? = null,
     val origins: String? = null,
-    val profileAvailable: Boolean = false
+    val profileAvailable: Boolean = false,
+    val signInTimedOut: Boolean = false
 )
 
 /** One login, one selected device, one socket. No credential enters the observable state. */
@@ -89,7 +90,8 @@ internal class ControlSession(
                             AuthFailureReason.UntrustedEndpoint, AuthFailureReason.RedirectRejected,
                             AuthFailureReason.MalformedResponse -> ControlPhase.UNTRUSTED_RESPONSE
                             else -> ControlPhase.AUTH_FAILED
-                        }
+                        },
+                        signInTimedOut = result.reason == AuthFailureReason.Timeout
                     )
                     is PilotAuthProbeOutcome.QuarantinedDynamicOrigins -> {
                         val origins = listOfNotNull(result.summary.apiOrigin, result.summary.wssOrigin)
@@ -274,13 +276,14 @@ internal class ControlSession(
 
     private fun uncertain() = current.outcome == ControlOutcome.QUEUED || current.outcome == ControlOutcome.PENDING
 
-    private fun finish(phase: ControlPhase, origins: String? = null) {
+    private fun finish(phase: ControlPhase, origins: String? = null, signInTimedOut: Boolean = false) {
         if (ended) return
         ended = true
         token = null
         val oldSocket = socket
         socket = null
         current = ControlState(phase = phase, profileAvailable = profile != null, origins = origins,
+            signInTimedOut = signInTimedOut,
             lastAction = current.lastAction, outcome = if (uncertain()) ControlOutcome.UNKNOWN else current.outcome)
         try {
             oldSocket?.cancel()
