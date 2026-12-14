@@ -35,6 +35,18 @@ class ControlProfileTest {
         assertNull(ControlProfile.parse(ByteArray(8193), "0".repeat(64)))
     }
 
+    @Test fun profileFirmwareMustBeRepresentableInAStatusReport() {
+        fun parseFirmware(value: String): ControlProfile? {
+            val raw = record.replace("1.2.3", value)
+            return ControlProfile.parse(raw.toByteArray(), digest(raw))
+        }
+        val longest = "v".repeat(128)
+        assertEquals(longest, parseFirmware(longest)?.firmware)
+        for (invalid in listOf("1 2", longest + "1", "vệ")) {
+            assertNull(parseFirmware(invalid))
+        }
+    }
+
     @Test fun matchingDigestCannotAuthorizeAnInvalidRecord() {
         for (invalid in listOf(
             record.replace("https://", "http://"),

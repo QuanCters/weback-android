@@ -266,6 +266,28 @@ class ControlSessionTest {
     }
 
     @Test
+    fun changingStatusWithinTheSameModeRevokesTheReview() = runTest {
+        for ((before, after, action) in listOf(
+            Triple("Charging", "DirCharging", START),
+            Triple("DirCharging", "Pilecharging", START),
+            Triple("Cleaning", "AutoClean", DOCK)
+        )) {
+            val f = Fixture()
+            f.ready(before)
+            val consent = f.review(action)
+            f.socket.receive(report(before))
+            assertTrue(f.state.review === consent)
+            f.socket.receive(report(after))
+            f.session.confirm(consent)
+            assertTrue("Stale review sent after $before changed to $after", f.socket.sent.isEmpty())
+            assertNull(f.state.review)
+            assertTrue(action in f.state.available)
+            f.session.confirm(f.review(action))
+            f.assertOnlyCommand(if (action == START) "AutoClean" else "BackCharging")
+        }
+    }
+
+    @Test
     fun unsafeReportsRevokeReviewEvenIfEligibilityLaterReturns() = runTest {
         for (unsafe in listOf(
             report("Cleaning"),

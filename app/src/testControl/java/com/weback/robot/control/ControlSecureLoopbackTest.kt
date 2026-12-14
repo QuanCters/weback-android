@@ -44,6 +44,48 @@ class ControlSecureLoopbackTest {
     @Test fun standbyNeedsConfirmationAndSendsOnce() = exercise(R8sAction.STANDBY, "AutoClean", "Standby")
     @Test fun dockNeedsConfirmationAndSendsOnce() = exercise(R8sAction.DOCK, "Standby", "BackCharging")
 
+    @Test fun signInDoesNotRepeatAfterServiceUnavailable() = unavailable(1, ControlPhase.SERVER_REJECTED)
+    @Test fun inventoryDoesNotRepeatAfterServiceUnavailable() = unavailable(2, ControlPhase.INVENTORY_FAILED)
+    @Test fun upgradeDoesNotRepeatAfterServiceUnavailable() = unavailable(3, ControlPhase.DISCONNECTED)
+
+    private fun unavailable(leg: Int, expected: ControlPhase) = runBlocking {
+        MockWebServer().use { server ->
+            val client = startSecureServer(server)
+            try {
+                if (leg > 1) server.enqueue(MockResponse().setBody(LOGIN))
+                if (leg > 2) server.enqueue(MockResponse().setBody(INVENTORY))
+                server.enqueue(MockResponse().setResponseCode(503).setHeader("Retry-After", "0"))
+                // A second response makes a replay observable without waiting for a timeout.
+                server.enqueue(MockResponse().setResponseCode(403))
+                val clock = AuthMonotonicClock { 10_000L }
+                val utc = { 1_800_000_000_000L }
+                val profile = profile(R8sAction.START)
+                val cloud = OkHttpControlCloud(profile, clock, clientFor = { client }, utcMs = utc)
+                ControlSession(profile, cloud, clock, utc).use { session ->
+                    withTimeout(15_000L) {
+                        session.login(AuthCredentials("+84", profile.account, "fixture".toCharArray()))
+                        if (leg == 3) {
+                            assertEquals(ControlPhase.SELECT, session.state.value.phase)
+                            session.select()
+                            session.state.first { it.phase != ControlPhase.CONNECTING }
+                        }
+                        assertEquals(leg, server.requestCount)
+                        val paths = listOf("/prod/oauth", "/api", "/ws").take(leg)
+                        assertEquals(paths, paths.map { requireNotNull(server.takeRequest(1, SECONDS)).path })
+                        val state = session.state.value
+                        assertEquals(expected, state.phase)
+                        assertTrue(state.available.isEmpty())
+                        assertNull(state.review)
+                        assertEquals(ControlOutcome.NONE, state.outcome)
+                    }
+                }
+            } finally {
+                client.dispatcher.executorService.shutdown()
+                client.connectionPool.evictAll()
+            }
+        }
+    }
+
     private fun exercise(action: R8sAction, mode: String, expected: String) = runBlocking {
         MockWebServer().use { server ->
             val client = startSecureServer(server)
@@ -75,12 +117,7 @@ class ControlSecureLoopbackTest {
         server.enqueue(MockResponse().withWebSocketUpgrade(capture))
         val clock = AuthMonotonicClock { 10_000L }
         val utc = { 1_800_000_000_000L }
-        val profile = ControlProfile(
-            "owner@example.invalid", "+84", "https://example.invalid/api", "wss://example.invalid/ws",
-            "rapido-r8s-unit001", "rapido-r8s-", "1.2.3", 27, setOf(action),
-            validUntilUtcMs = 1_900_000_000_000L, sessionLimitMs = 30_000L,
-            reportMaxAgeMs = 5_000L, outcomeTimeoutMs = 2_000L
-        )
+        val profile = profile(action)
         val transport = OkHttpControlCloud(profile, clock, clientFor = { client }, utcMs = utc)
         val cloud = object : ControlCloud by transport {
             lateinit var socket: WebSocket
@@ -114,6 +151,13 @@ class ControlSecureLoopbackTest {
             return frames
         }
     }
+
+    private fun profile(action: R8sAction) = ControlProfile(
+        "owner@example.invalid", "+84", "https://example.invalid/api", "wss://example.invalid/ws",
+        "rapido-r8s-unit001", "rapido-r8s-", "1.2.3", 27, setOf(action),
+        validUntilUtcMs = 1_900_000_000_000L, sessionLimitMs = 30_000L,
+        reportMaxAgeMs = 5_000L, outcomeTimeoutMs = 2_000L
+    )
 
     private fun assertRequests(server: MockWebServer) {
         val login = requireNotNull(server.takeRequest(1, SECONDS))
