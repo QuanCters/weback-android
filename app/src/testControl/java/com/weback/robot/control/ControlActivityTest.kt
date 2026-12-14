@@ -17,8 +17,17 @@ import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.weback.robot.BuildConfig
+import com.weback.robot.core.AuthMonotonicClock
+import com.weback.robot.security.PilotClientFactory
 import java.security.MessageDigest
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.runBlocking
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -59,16 +68,155 @@ class ControlActivityTest {
         val robot = ControlSessionTest.Fixture()
         runBlocking { robot.ready() }
         robot.session.confirm(robot.review(R8sAction.START))
+        installSession(robot.session)
+        ui.onNodeWithText("Yêu cầu đã vào hàng đợi. Rô-bốt chưa xác nhận.").assertExists()
+        return robot
+    }
+
+    private fun installSession(session: ControlSession) {
         // Install the in-memory session only in Robolectric. No runtime test entry point.
         ui.activityRule.scenario.onActivity { activity ->
             val type = ControlActivity::class.java
             val existing = type.getDeclaredMethod("getSession").apply { isAccessible = true }
             (existing.invoke(activity) as ControlSession?)?.close()
             type.getDeclaredMethod("setSession", ControlSession::class.java)
-                .apply { isAccessible = true }.invoke(activity, robot.session)
+                .apply { isAccessible = true }.invoke(activity, session)
         }
-        ui.onNodeWithText("Yêu cầu đã vào hàng đợi. Rô-bốt chưa xác nhận.").assertExists()
-        return robot
+    }
+
+    @Test fun chinaSignInCheckShowsOnlyOriginsAndEndsBeforeInventory() {
+        val service = OwnerService(null)
+        signIn(service, "Chưa xác minh được máy chủ")
+        ui.onNodeWithText("WeBack đã chấp nhận đăng nhập.", substring = true).assertExists()
+        ui.onNodeWithText("https://api.example.invalid:443\nwss://ws.example.invalid:443").assertExists()
+        for (hidden in listOf("/prod", "fixture-token", "owner@example.invalid")) {
+            ui.onNodeWithText(hidden, substring = true).assertDoesNotExist()
+        }
+        closeWithoutSelection(service)
+    }
+
+    @Test fun emptyOwnerInventoryShowsLinkingInstructions() {
+        val service = OwnerService("""{"code":1,"data":{"thing_list":[]}}""")
+        signIn(service, "Chưa liên kết thiết bị nào")
+        ui.onNodeWithText("Hãy liên kết R8S với tài khoản này trong WeBack.").assertExists()
+        closeWithoutSelection(service)
+    }
+
+    @Test fun failedInventoryIsNotAnEmptyAccount() {
+        val service = OwnerService("""{"code":0}""")
+        signIn(service, "Không tải được danh sách thiết bị")
+        ui.onNodeWithText("Chưa liên kết thiết bị nào").assertDoesNotExist()
+        closeWithoutSelection(service)
+    }
+
+    @Test fun nonOwnerCannotSelectTheMatchingRobot() {
+        val service = OwnerService("""{"code":1,"data":{"thing_list":[
+            {"thing_name":"rapido-r8s-unit001","sub_type":"rapido-r8s-","thing_nickname":"Bếp","is_admin":false}
+        ]}}""")
+        signIn(service, "Không tìm thấy R8S đã xác minh")
+        ui.onNodeWithText("Bếp").assertDoesNotExist()
+        closeWithoutSelection(service)
+    }
+
+    @Test fun onlyExplicitSelectionOpensTheVerifiedRobotAndWaitsForAReport() {
+        val service = OwnerService("""{"code":1,"data":{"thing_list":[
+            {"thing_name":"rapido-r8s-unit002","sub_type":"rapido-r8s-","thing_nickname":"Phòng khách","is_admin":true},
+            {"thing_name":"rapido-r8s-unit001","sub_type":"rapido-r8s-","thing_nickname":"Bếp","is_admin":true}
+        ]}}""")
+        signIn(service, "R8S đã xác minh")
+        ui.onNodeWithText("Bếp").assertExists()
+        ui.onNodeWithText("Phòng khách").assertDoesNotExist()
+        ui.onNodeWithText("Chọn R8S").performScrollTo().assertIsEnabled().performClick()
+        ui.onNodeWithText("Đang kết nối với R8S…").assertExists()
+        assertEquals(listOf("https://ws.example.invalid/prod"), service.upgrades)
+        service.socket.open()
+        awaitText("Đang chờ rô-bốt cập nhật trạng thái…")
+        for (action in listOf("Bắt đầu dọn dẹp", "Chuyển sang chế độ chờ", "Về đế sạc")) {
+            ui.onNodeWithText(action).assertIsNotEnabled()
+        }
+        closeSession()
+        assertTrue(service.socket.closed)
+        assertTrue(service.socket.sent.isEmpty())
+        assertEquals(1, service.upgrades.size)
+        assertEquals(2, service.posts.size)
+    }
+
+    private fun signIn(service: OwnerService, expected: String) {
+        installSession(service.session)
+        val button = if (service.checkOnly) "Kiểm tra đăng nhập" else "Đăng nhập"
+        ui.onNodeWithText(button).assertIsNotEnabled()
+        ui.onNodeWithTag("control_region").performScrollTo().performTextInput("+86")
+        ui.onNodeWithTag("control_account").performScrollTo().performTextInput("owner@example.invalid")
+        ui.onNodeWithTag("control_password").performScrollTo().performTextInput("fixture")
+        assertTrue(service.posts.isEmpty())
+        ui.onNodeWithText(button).performScrollTo().assertIsEnabled().performClick()
+        awaitText(expected)
+        ui.onNodeWithTag("control_password").assertDoesNotExist()
+        ui.onNodeWithText("Gửi lệnh").assertDoesNotExist()
+        assertTrue(service.upgrades.isEmpty())
+        val expectedPosts = mutableListOf("POST https://user.grit-cloud.cn/prod/oauth")
+        if (!service.checkOnly) expectedPosts += "POST https://api.example.invalid/prod"
+        assertEquals(expectedPosts, service.posts)
+    }
+
+    private fun closeWithoutSelection(service: OwnerService) {
+        ui.onNodeWithText("Chọn R8S").assertDoesNotExist()
+        ui.onNodeWithText("Bắt đầu dọn dẹp").assertDoesNotExist()
+        closeSession()
+        assertTrue(service.upgrades.isEmpty())
+        assertTrue(service.socket.sent.isEmpty())
+        assertEquals(if (service.checkOnly) 1 else 2, service.posts.size)
+    }
+
+    private fun closeSession() {
+        ui.onNodeWithText("Đóng phiên").performScrollTo().performClick()
+        if (BuildConfig.CONTROL_PROFILE_SHA256.isEmpty()) {
+            ui.onNodeWithText("Kiểm tra đăng nhập").assertIsNotEnabled()
+            for (tag in listOf("control_region", "control_account", "control_password")) {
+                val input = ui.onNodeWithTag(tag).fetchSemanticsNode()
+                assertTrue(input.config[SemanticsProperties.EditableText].text.isEmpty())
+            }
+        } else {
+            ui.onNodeWithText("Chọn hồ sơ thiết bị").assertExists()
+            ui.onNodeWithTag("control_password").assertDoesNotExist()
+        }
+    }
+
+    private class OwnerService(inventory: String?) : WebSocket.Factory {
+        val checkOnly = inventory == null
+        val posts = CopyOnWriteArrayList<String>()
+        val upgrades = mutableListOf<String>()
+        val socket = ControlSessionTest.FakeSocket()
+        private val profile = if (checkOnly) null else {
+            val bytes = requireNotNull(javaClass.getResourceAsStream("/control/synthetic-profile.json"))
+                .use { it.readBytes() }
+            val pin = "c16d55e8333fb0480e9de39a54bb3a65036e19b38c6244b348aea5de0cd1b7f7"
+            requireNotNull(ControlProfile.parse(bytes, pin))
+        }
+        private val clock = AuthMonotonicClock { 10_000L }
+        private val utc = { 1_800_000_000_000L }
+        private val cloud = OkHttpControlCloud(profile, clock, clientFor = { policy ->
+            PilotClientFactory.buildPilotOkHttpClient(policy).newBuilder().addInterceptor { chain ->
+                val request = chain.request()
+                posts += "${request.method} ${request.url}"
+                val body = when (request.url.toString()) {
+                    "https://user.grit-cloud.cn/prod/oauth" -> """{"code":1,"data":{
+                        "api_url":"https://api.example.invalid/prod","wss_url":"wss://ws.example.invalid/prod",
+                        "region_name":"fixture-region","jwt_token":"fixture-token","expired_time":120}}"""
+                    "https://api.example.invalid/prod" -> requireNotNull(inventory)
+                    else -> error("Unexpected destination")
+                }
+                Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200)
+                    .message("Fixture").body(body.toResponseBody()).build()
+            }.build()
+        }, socketFactory = { this }, utcMs = utc)
+        val session = ControlSession(profile, cloud, clock, utc)
+
+        override fun newWebSocket(request: Request, listener: WebSocketListener): WebSocket {
+            upgrades += request.url.toString()
+            socket.listener = listener
+            return socket
+        }
     }
 
     private fun dismissReceipt(robot: ControlSessionTest.Fixture) {
