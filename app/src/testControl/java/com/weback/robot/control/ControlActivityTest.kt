@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.view.WindowManager
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -18,20 +19,28 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.weback.robot.BuildConfig
 import com.weback.robot.core.AuthMonotonicClock
+import com.weback.robot.security.AuthorizedPilotEndpointTrustPolicy
 import com.weback.robot.security.PilotClientFactory
 import java.security.MessageDigest
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.TimeUnit.SECONDS
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -40,6 +49,7 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "vi-rVN")
 class ControlActivityTest {
     @get:Rule val ui = createAndroidComposeRule<ControlActivity>()
+    @get:Rule val temporary = TemporaryFolder.builder().assureDeletion().build()
 
     @Test fun closeDismissesAnAlreadyDisconnectedReceiptInOneTap() {
         val robot = queuedSession()
@@ -144,10 +154,7 @@ class ControlActivityTest {
     private fun signIn(service: OwnerService, expected: String) {
         installSession(service.session)
         val button = if (service.checkOnly) "Kiểm tra đăng nhập" else "Đăng nhập"
-        ui.onNodeWithText(button).assertIsNotEnabled()
-        ui.onNodeWithTag("control_region").performScrollTo().performTextInput("+86")
-        ui.onNodeWithTag("control_account").performScrollTo().performTextInput("owner@example.invalid")
-        ui.onNodeWithTag("control_password").performScrollTo().performTextInput("fixture")
+        fillOwnerForm(button)
         assertTrue(service.posts.isEmpty())
         ui.onNodeWithText(button).performScrollTo().assertIsEnabled().performClick()
         awaitText(expected)
@@ -157,6 +164,13 @@ class ControlActivityTest {
         val expectedPosts = mutableListOf("POST https://user.grit-cloud.cn/prod/oauth")
         if (!service.checkOnly) expectedPosts += "POST https://api.example.invalid/prod"
         assertEquals(expectedPosts, service.posts)
+    }
+
+    private fun fillOwnerForm(button: String) {
+        ui.onNodeWithText(button).assertIsNotEnabled()
+        ui.onNodeWithTag("control_region").performScrollTo().performTextInput("+86")
+        ui.onNodeWithTag("control_account").performScrollTo().performTextInput("owner@example.invalid")
+        ui.onNodeWithTag("control_password").performScrollTo().performTextInput("fixture")
     }
 
     private fun closeWithoutSelection(service: OwnerService) {
@@ -266,6 +280,143 @@ class ControlActivityTest {
         }
         ui.onNodeWithText("Chọn R8S").assertDoesNotExist()
         ui.onNodeWithText("Gửi lệnh").assertDoesNotExist()
+    }
+
+    @Test fun launchThroughLoginUsesOnlyTheImportedGrant() {
+        val configured = BuildConfig.CONTROL_PROFILE_SHA256.isNotEmpty()
+        if (configured) {
+            val bytes = requireNotNull(javaClass.getResourceAsStream("/control/synthetic-profile.json"))
+                .use { it.readBytes() }
+            pick(bytes)
+            awaitText("Đăng nhập")
+        }
+        runOwnerFlow("Standby", if (configured) "Bắt đầu dọn dẹp" else null, "AutoClean")
+    }
+
+    @Test fun cancelAfterCheckingTheBoxSendsNothing() {
+        runOwnerFlow("Standby", "Bắt đầu dọn dẹp", null, R8sAction.START)
+    }
+
+    @Test fun standbyButtonSendsOnceWhileCleaning() {
+        runOwnerFlow("AutoClean", "Chuyển sang chế độ chờ", "Standby", R8sAction.STANDBY)
+    }
+
+    @Test fun dockButtonSendsOnceFromStandby() {
+        runOwnerFlow("Standby", "Về đế sạc", "BackCharging", R8sAction.DOCK)
+    }
+
+    private fun runOwnerFlow(mode: String, button: String?, command: String?, fixture: R8sAction? = null) {
+        MockWebServer().use { server ->
+            val client = temporary.startSecureServer(
+                server, "https://user.grit-cloud.cn/prod/oauth",
+                "https://api.example.invalid/prod", "https://ws.example.invalid/prod"
+            )
+            try {
+                val capture = FrameCapture(mode)
+                server.enqueue(MockResponse().setBody("""{"code":1,"data":{
+                    "api_url":"https://api.example.invalid/prod","wss_url":"wss://ws.example.invalid/prod",
+                    "region_name":"fixture-region","jwt_token":"fixture-token","expired_time":120}}"""))
+                server.enqueue(MockResponse().setBody("""{"code":1,"data":{"thing_list":[
+                    {"thing_name":"rapido-r8s-unit001","sub_type":"rapido-r8s-","thing_nickname":"Bếp","is_admin":true}
+                ]}}"""))
+                server.enqueue(MockResponse().withWebSocketUpgrade(capture))
+
+                if (fixture != null) installFixture(fixture, client)
+                val session = activitySession()
+                if (fixture == null) routeToLoopback(session, client)
+                val login = if (button == null) "Kiểm tra đăng nhập" else "Đăng nhập"
+                fillOwnerForm(login)
+                assertEquals(0, server.requestCount)
+                ui.onNodeWithText(login).performScrollTo().assertIsEnabled().performClick()
+                awaitText(if (button == null) "Chưa xác minh được máy chủ" else "R8S đã xác minh")
+                checkRequest(server, "POST", "/prod/oauth")
+                if (button == null) {
+                    ui.onNodeWithText("https://api.example.invalid:443\nwss://ws.example.invalid:443").assertExists()
+                    ui.onNodeWithText("Chọn R8S").assertDoesNotExist()
+                    closeSession()
+                    assertEquals(1, server.requestCount)
+                    return
+                }
+                checkRequest(server, "POST", "/prod")
+                assertEquals(2, server.requestCount)
+                ui.onNodeWithText("Bếp").assertExists()
+                ui.onNodeWithText("Chọn R8S").performScrollTo().performClick()
+                awaitText("Trạng thái R8S")
+                checkRequest(server, "GET", "/prod")
+                ui.onNodeWithText("Pin: 85%").assertExists()
+                ui.onNodeWithText("Phiên bản phần mềm: 1.2.3").assertExists()
+                for (label in listOf("Bắt đầu dọn dẹp", "Chuyển sang chế độ chờ", "Về đế sạc") - button) {
+                    ui.onNodeWithText(label).assertIsNotEnabled()
+                }
+                ui.onNodeWithText(button).performScrollTo().assertIsEnabled().performClick()
+                ui.onNodeWithText("Xem lại: $button").assertExists()
+                val send = ui.onNodeWithText("Gửi lệnh")
+                send.assertIsNotEnabled()
+                ui.onNodeWithText("Khu vực an toàn và tôi biết cách dừng rô-bốt tại chỗ.")
+                    .performScrollTo().assertIsOff().performClick()
+                send.assertIsEnabled()
+                if (command == null) {
+                    ui.onNodeWithText("Hủy").performScrollTo().performClick()
+                    ui.onNodeWithText(button).assertIsEnabled()
+                } else {
+                    send.performScrollTo().performClick()
+                    ui.onNodeWithText("Yêu cầu đã vào hàng đợi. Rô-bốt chưa xác nhận.").assertExists()
+                    ui.onNodeWithText(button).assertIsNotEnabled()
+                }
+                // The client close is ordered after all earlier writes. Drain before counting frames.
+                val socket = ControlSession::class.java.getDeclaredField("socket").apply { isAccessible = true }
+                assertTrue((socket.get(session) as WebSocket).close(1000, null))
+                val frames = runBlocking { withTimeout(5_000L) { capture.received.await() } }
+                val expected = command?.let {
+                    """{"opt":"send_to_device","sub_type":"rapido-r8s-","thing_name":"rapido-r8s-unit001",""" +
+                        """"topic_name":"${'$'}aws/things/rapido-r8s-unit001/shadow/update",""" +
+                        """"topic_payload":{"state":{"working_status":"$it"}}}"""
+                }
+                assertEquals(listOfNotNull(expected), frames)
+                awaitText("Đã ngắt kết nối")
+                val unknown = ui.onNodeWithText("Chưa rõ kết quả. Hãy kiểm tra rô-bốt tại chỗ.")
+                if (command == null) unknown.assertDoesNotExist() else unknown.assertExists()
+                closeSession()
+                assertEquals(3, server.requestCount)
+            } finally {
+                client.dispatcher.cancelAll()
+                client.dispatcher.executorService.shutdown()
+                client.connectionPool.evictAll()
+            }
+        }
+    }
+
+    private fun activitySession() = ui.runOnIdle {
+        val getter = ControlActivity::class.java.getDeclaredMethod("getSession").apply { isAccessible = true }
+        getter.invoke(ui.activity) as ControlSession
+    }
+
+    // Preserve the Activity's session, parsed grant and clocks. Only the test transport changes.
+    private fun routeToLoopback(session: ControlSession, client: OkHttpClient) {
+        val field = ControlSession::class.java.getDeclaredField("cloud").apply { isAccessible = true }
+        val cloud = field.get(session) as OkHttpControlCloud
+        val factory: (AuthorizedPilotEndpointTrustPolicy) -> OkHttpClient = { client }
+        OkHttpControlCloud::class.java.getDeclaredField("clientFor").apply { isAccessible = true }.set(cloud, factory)
+    }
+
+    private fun installFixture(action: R8sAction, client: OkHttpClient) {
+        val profile = ControlProfile(
+            "owner@example.invalid", "+86", "https://api.example.invalid/prod", "wss://ws.example.invalid/prod",
+            "rapido-r8s-unit001", "rapido-r8s-", "1.2.3", 27, setOf(action),
+            validUntilUtcMs = 1_900_000_000_000L, sessionLimitMs = 30_000L,
+            reportMaxAgeMs = 5_000L, outcomeTimeoutMs = 2_000L
+        )
+        val clock = AuthMonotonicClock { 10_000L }
+        val utc = { 1_800_000_000_000L }
+        val cloud = OkHttpControlCloud(profile, clock, clientFor = { client }, utcMs = utc)
+        installSession(ControlSession(profile, cloud, clock, utc))
+    }
+
+    private fun checkRequest(server: MockWebServer, method: String, path: String) {
+        val request = requireNotNull(server.takeRequest(1, SECONDS))
+        assertNotNull(request.handshake)
+        assertEquals(method, request.method)
+        assertEquals(path, request.path)
     }
 
     private fun pick(bytes: ByteArray) {
