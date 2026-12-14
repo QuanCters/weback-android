@@ -48,6 +48,55 @@ class ControlSecureLoopbackTest {
     @Test fun inventoryDoesNotRepeatAfterServiceUnavailable() = unavailable(2, ControlPhase.INVENTORY_FAILED)
     @Test fun upgradeDoesNotRepeatAfterServiceUnavailable() = unavailable(3, ControlPhase.DISCONNECTED)
 
+    @Test fun chinaSignInWithoutProfileStopsAtOriginsOrChallenge() = runBlocking {
+        MockWebServer().use { server ->
+            val client = startSecureServer(server, authUrl = "https://user.grit-cloud.cn/prod/oauth")
+            try {
+                val clock = AuthMonotonicClock { 10_000L }
+                val utc = { 1_800_000_000_000L }
+                var attempts = 0
+                for (code in listOf("+86", "0086")) {
+                    for (challenge in listOf(false, true)) {
+                        val reply = if (challenge) """{"captcha":true,"code":0}""" else LOGIN
+                        server.enqueue(MockResponse().setBody(reply))
+                        val cloud = OkHttpControlCloud(null, clock, clientFor = { client }, utcMs = utc,
+                            socketFactory = { throw AssertionError("Unexpected socket without a profile") })
+                        ControlSession(null, cloud, clock, utc).use { session ->
+                            withTimeout(15_000L) {
+                                session.login(AuthCredentials(code, "owner@example.invalid", "fixture".toCharArray()))
+                            }
+                            session.select()
+                            session.review(R8sAction.START)
+                            val state = session.state.value
+                            if (challenge) {
+                                assertEquals(ControlPhase.CHALLENGE, state.phase)
+                                assertNull(state.origins)
+                            } else {
+                                assertEquals(ControlPhase.UNVERIFIED_ORIGINS, state.phase)
+                                assertEquals("https://example.invalid:443\nwss://example.invalid:443", state.origins)
+                            }
+                            assertTrue(state.available.isEmpty())
+                            assertNull(state.review)
+                            assertEquals(ControlOutcome.NONE, state.outcome)
+                        }
+                        assertEquals(++attempts, server.requestCount)
+                        val request = requireNotNull(server.takeRequest(1, SECONDS))
+                        assertNotNull(request.handshake)
+                        assertEquals("POST", request.method)
+                        assertEquals("/prod/oauth", request.path)
+                        assertNull(request.getHeader("region"))
+                        assertNull(request.getHeader("token"))
+                        val expected = Json.parseToJsonElement(LOGIN_REQUEST.replace("+84", code))
+                        assertTrue(Json.parseToJsonElement(request.body.readUtf8()) == expected)
+                    }
+                }
+            } finally {
+                client.dispatcher.executorService.shutdown()
+                client.connectionPool.evictAll()
+            }
+        }
+    }
+
     private fun unavailable(leg: Int, expected: ControlPhase) = runBlocking {
         MockWebServer().use { server ->
             val client = startSecureServer(server)
@@ -226,7 +275,9 @@ class ControlSecureLoopbackTest {
         }
     }
 
-    private fun startSecureServer(server: MockWebServer): OkHttpClient {
+    private fun startSecureServer(
+        server: MockWebServer, authUrl: String = "https://user.grit-cloud.com/prod/oauth"
+    ): OkHttpClient {
         val keys = loopbackKeys()
         val km = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm())
         km.init(keys, KEY_PASSWORD.toCharArray())
@@ -258,7 +309,7 @@ class ControlSecureLoopbackTest {
             .addInterceptor { chain ->
                 val request = chain.request()
                 when (request.url.toString()) {
-                    "https://user.grit-cloud.com/prod/oauth", "https://example.invalid/api", "https://example.invalid/ws" ->
+                    authUrl, "https://example.invalid/api", "https://example.invalid/ws" ->
                         chain.proceed(request.newBuilder().url(origin + request.url.encodedPath).build())
                     else -> throw IOException("Unexpected Control destination")
                 }

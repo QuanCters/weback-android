@@ -249,7 +249,32 @@ class ControlScreenTest {
         assertEquals(ControlPhase.UNTRUSTED_RESPONSE, failedSignIn("0086", SSLPeerUnverifiedException("fixture")).phase)
     }
 
-    private fun failedSignIn(code: String, error: IOException?): ControlState = runBlocking {
+    @Test fun httpFailureDoesNotImplyAccountRejection() {
+        show(failedSignIn("+86", null, httpStatus = 503))
+        val neutral = "WeBack returned an error. This app could not verify the account."
+        val declined = "WeBack declined the sign-in request. This app could not verify the account."
+        ui.onNodeWithText(neutral).assertIsDisplayed()
+        ui.onNodeWithText(declined).assertDoesNotExist()
+        ui.onAllNodes(hasClickAction()).assertCountEquals(1)
+        ui.onNodeWithText("Close session").assertIsEnabled()
+        state = failedSignIn("+86", null, httpStatus = 200)
+        ui.onNodeWithText(declined).assertIsDisplayed()
+        ui.onNodeWithText(neutral).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "vi-rVN-w320dp-h480dp-port-mdpi")
+    fun chinaServiceFailureDoesNotImplyAccountRejection() {
+        show(failedSignIn("0086", null, httpStatus = 503), fontScale = 1.6f)
+        ui.onNodeWithText("WeBack trả về lỗi. Ứng dụng chưa xác minh được tài khoản.")
+            .performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText("WeBack đã từ chối", substring = true).assertDoesNotExist()
+        ui.onAllNodes(hasClickAction()).assertCountEquals(1)
+        ui.onNodeWithText("Đóng phiên").performScrollTo().assertIsDisplayed().performClick()
+        assertEquals(1, disconnections)
+    }
+
+    private fun failedSignIn(code: String, error: IOException?, httpStatus: Int? = null): ControlState = runBlocking {
         val clock = AuthMonotonicClock { 10_000L }
         val calls = mutableListOf<String>()
         val cloud = OkHttpControlCloud(null, clock, clientFor = { policy ->
@@ -257,8 +282,10 @@ class ControlScreenTest {
                 val request = chain.request()
                 calls += "${request.method} ${request.url}"
                 if (error != null) throw error
-                Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK")
-                    .body(byteArrayOf(0xc3.toByte(), 0x28).toResponseBody()).build()
+                val body = if (httpStatus == null) byteArrayOf(0xc3.toByte(), 0x28).toResponseBody()
+                    else """{"code":0}""".toResponseBody()
+                Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(httpStatus ?: 200)
+                    .message("fixture").body(body).build()
             }.build()
         }, socketFactory = { throw AssertionError("Unexpected socket after sign-in failure") })
         ControlSession(null, cloud, clock) { 1_800_000_000_000L }.use { session ->
@@ -270,6 +297,58 @@ class ControlScreenTest {
                 assertEquals(ControlOutcome.NONE, it.outcome)
             }
         }
+    }
+
+    @Test fun selectedFaultAndExpiredStatusHaveDifferentMessages() {
+        val robot = ControlSessionTest.Fixture()
+        runBlocking { robot.ready() }
+        val oldReview = robot.review(R8sAction.START)
+        val fault = """{"notify_info":"thing_status_update","thing_name":"rapido-r8s-unit001",
+            "thing_status":{"connected":true,"vendor_firmware_version":"1.2.3",
+            "battery_level":88,"error_info":"UnknownFault","working_status":"Standby"}}"""
+        robot.elapsed += 1_000L
+        robot.socket.receive(fault)
+        show(robot.state)
+        val message = "The robot reported an unknown fault. Check the robot in person."
+        ui.onNodeWithText(message).assertIsDisplayed()
+        ui.onNodeWithText("UnknownFault", substring = true).assertDoesNotExist()
+        ui.onNodeWithText("Battery: 88%").assertDoesNotExist()
+        ui.onNodeWithText("Start cleaning").assertIsNotEnabled()
+        robot.elapsed += 4_999L
+        robot.session.tick()
+        state = robot.state
+        ui.onNodeWithText(message).assertIsDisplayed()
+        robot.elapsed += 1L
+        robot.session.tick()
+        state = robot.state
+        ui.onNodeWithText("Robot status is out of date. Wait for a new report.").assertIsDisplayed()
+        ui.onNodeWithText(message).assertDoesNotExist()
+        robot.socket.receive(fault.replace("1.2.3", "1.2.4"))
+        state = robot.state
+        ui.onNodeWithText(message).assertDoesNotExist()
+        ui.onNodeWithText("Start cleaning").assertIsNotEnabled()
+        robot.socket.receive(fault.replace("UnknownFault", "NoError"))
+        state = robot.state
+        ui.onNodeWithText("Battery: 88%").assertIsDisplayed()
+        ui.onNodeWithText("Start cleaning").assertIsEnabled()
+        robot.session.confirm(oldReview)
+        assertTrue(robot.socket.sent.isEmpty())
+        robot.session.close()
+    }
+
+    @Test
+    @Config(qualifiers = "vi-rVN-w320dp-h480dp-port-mdpi")
+    fun staleRobotStatusIsVisibleAtTheFreshnessBoundary() {
+        val robot = ControlSessionTest.Fixture()
+        runBlocking { robot.ready() }
+        robot.elapsed += 5_000L
+        robot.session.tick()
+        show(robot.state, fontScale = 1.6f)
+        ui.onNodeWithText("Trạng thái rô-bốt đã cũ. Hãy chờ dữ liệu mới.")
+            .performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText("Đóng phiên").performScrollTo().assertIsDisplayed()
+        robot.attemptControl()
+        robot.session.close()
     }
 
     @Test fun onlyTheVerifiedNicknameCanBeSelectedAndControlsWaitForFreshState() {
