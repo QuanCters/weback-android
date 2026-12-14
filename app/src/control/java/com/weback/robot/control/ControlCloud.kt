@@ -22,7 +22,9 @@ import com.weback.robot.security.PilotClientFactory
 import com.weback.robot.security.SessionHttpCalls
 import com.weback.robot.security.useSessionResponse
 import java.io.IOException
+import java.net.ProtocolException
 import java.nio.charset.CharacterCodingException
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.net.ssl.SSLHandshakeException
 import javax.net.ssl.SSLPeerUnverifiedException
 import kotlinx.coroutines.CancellationException
@@ -33,13 +35,18 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
+import okhttp3.Cookie
+import okhttp3.CookieJar
+import okhttp3.HttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
+import okio.BufferedSink
 
 internal interface ControlCloud {
     suspend fun login(credentials: AuthCredentials): PilotAuthProbeOutcome
@@ -95,7 +102,10 @@ internal class OkHttpControlCloud(
                         }
                     }
                     val response = try {
-                        chain.proceed(request)
+                        // OkHttp may follow a 503 with Retry-After: 0 even with connection retries off.
+                        val body = request.body
+                        chain.proceed(if (body == null) request else request.newBuilder()
+                            .method(request.method, SingleUseBody(body)).build())
                     } catch (failure: SSLPeerUnverifiedException) {
                         if (!login) throw failure
                         // The shared sign-in gateway treats other I/O errors as network loss.
@@ -182,7 +192,8 @@ internal class OkHttpControlCloud(
         check(active(session) && selected)
         selected = false
         val request = authenticatedRequest(session.wssUrl, session).build()
-        return socketFactory(checkNotNull(client)).newWebSocket(request, listener)
+        val upgrade = checkNotNull(client).newBuilder().cookieJar(SingleUpgrade()).build()
+        return socketFactory(upgrade).newWebSocket(request, listener)
     }
 
     private fun authenticatedRequest(url: String, session: SessionCredentials) =
@@ -244,4 +255,23 @@ internal class OkHttpControlCloud(
 
     private fun JsonObject.string(key: String) = (this[key] as? JsonPrimitive)
         ?.takeIf { it.isString && it.content.isNotBlank() && it.content == it.content.trim() }?.content
+}
+
+private class SingleUseBody(private val body: RequestBody) : RequestBody() {
+    override fun isOneShot() = true
+    override fun contentType() = body.contentType()
+    override fun contentLength() = body.contentLength()
+    override fun writeTo(sink: BufferedSink) = body.writeTo(sink)
+}
+
+// A WebSocket upgrade has no body and OkHttp 4.12 skips network interceptors for it.
+// Its bridge calls loadForRequest before each exchange, including a 503 follow-up.
+// Keep this guard private to one upgrade. Never store or attach cookies.
+private class SingleUpgrade : CookieJar by CookieJar.NO_COOKIES {
+    private val attempted = AtomicBoolean()
+
+    override fun loadForRequest(url: HttpUrl): List<Cookie> {
+        if (!attempted.compareAndSet(false, true)) throw ProtocolException("Repeated WebSocket upgrade")
+        return emptyList()
+    }
 }

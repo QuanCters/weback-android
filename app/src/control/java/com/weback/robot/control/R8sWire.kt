@@ -14,6 +14,7 @@ internal enum class R8sMode { STANDBY, CLEANING, RETURNING, CHARGING }
 
 internal class R8sReport(
     val mode: R8sMode,
+    val workingStatus: String,
     val battery: Int,
     val firmware: String,
     val healthy: Boolean
@@ -25,6 +26,8 @@ internal object R8sWire {
     private val topicSegment = Regex("[A-Za-z0-9:_-]{1,128}")
     private val shadowFields = setOf("state", "desired", "reported", "topic_payload", "thing_shadow")
     private val statusFields = setOf("working_status", "battery_level", "connected", "error_info", "vendor_firmware_version")
+
+    fun validFirmware(value: String) = value.length in 1..128 && value.all { it in '!'..'~' }
 
     fun matchesModel(thing: String, subType: String): Boolean =
         thing.length > MODEL.length && topicSegment.matches(thing) && thing.startsWith(MODEL, ignoreCase = true) &&
@@ -80,7 +83,8 @@ internal object R8sWire {
         if ("sub_type" in status && status.string("sub_type") != subType) return null
         if (status["connected"] != JsonPrimitive(true)) return null
 
-        val mode = when (status.string("working_status")) {
+        val workingStatus = status.string("working_status") ?: return null
+        val mode = when (workingStatus) {
             "Standby" -> R8sMode.STANDBY
             "AutoClean", "Cleaning" -> R8sMode.CLEANING
             "Backcharging" -> R8sMode.RETURNING
@@ -90,9 +94,9 @@ internal object R8sWire {
         val level = status["battery_level"] as? JsonPrimitive ?: return null
         val battery = level.takeUnless { it.isString }?.content?.toIntOrNull()?.takeIf { it in 0..100 } ?: return null
         val firmware = status.string("vendor_firmware_version") ?: return null
-        if (firmware.length !in 1..128 || firmware.any { it !in '!'..'~' }) return null
+        if (!validFirmware(firmware)) return null
         val error = status.string("error_info")?.takeIf { it.isNotBlank() } ?: return null
-        return R8sReport(mode, battery, firmware, error == "NoError")
+        return R8sReport(mode, workingStatus, battery, firmware, error == "NoError")
     }
 
     private fun JsonObject.string(key: String): String? =

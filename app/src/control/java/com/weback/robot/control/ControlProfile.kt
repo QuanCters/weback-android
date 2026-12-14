@@ -43,7 +43,7 @@ internal class ControlProfile(
                     require(RegionEndpointRouter().resolve(callingCode) is RegionResolution.Resolved)
                     require(validUrl(apiUrl, "https") && validUrl(wssUrl, "wss"))
                     require(R8sWire.matchesModel(thing, subType))
-                    require(firmware.isNotBlank() && firmware == firmware.trim())
+                    require(R8sWire.validFirmware(firmware))
                     require(minStartBattery in 1..100)
                     require(allowed.isNotEmpty() && allowed.size == allowed.distinct().size)
                     require(validUntilUtcMs > 0 && sessionLimitMs > 0)

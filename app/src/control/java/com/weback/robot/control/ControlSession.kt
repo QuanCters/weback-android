@@ -59,6 +59,7 @@ internal class ControlSession(
     private var previousElapsed = 0L
     private var previousUtc = 0L
     private var received: Long? = null
+    private var workingStatus: String? = null
     private var submitted: Long? = null
 
     suspend fun login(credentials: AuthCredentials) {
@@ -177,8 +178,10 @@ internal class ControlSession(
                     current = current.copy(phase = ControlPhase.BLOCKED, available = emptySet(), review = null)
                     return
                 }
-                val unchanged = current.mode == report.mode && current.battery == report.battery &&
+                // Multiple distinct status tokens share a display mode. Consent covers the exact report.
+                val unchanged = workingStatus == report.workingStatus && current.battery == report.battery &&
                     received?.let { now - it < binding.reportMaxAgeMs } == true
+                workingStatus = report.workingStatus
                 received = arrival
                 val choices = if (submitted != null) emptySet() else binding.allowed.filterTo(mutableSetOf()) {
                     when (it) {
