@@ -102,7 +102,9 @@ class ControlActivity : ComponentActivity() {
                             if (session === owner) {
                                 if (owner == null) resetForm() else {
                                     endSession()
-                                    if (previous == null) resetForm()
+                                    // Acknowledge only the receipt already shown before this tap.
+                                    // Closing a queued request can produce a new unknown outcome.
+                                    if (previous == null || previous == state) resetForm()
                                 }
                             }
                         }
