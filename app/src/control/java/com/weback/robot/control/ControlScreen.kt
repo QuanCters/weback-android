@@ -91,9 +91,13 @@ internal fun ControlScreen(
                         }
                         ControlPhase.AUTH_FAILED -> Status(R.string.control_auth_failed, R.string.control_auth_detail)
                         ControlPhase.NETWORK_FAILED -> Status(
-                            if (state.signInTimedOut) R.string.control_sign_in_timeout else R.string.control_network_error
+                            if (state.signInDetail == SignInDetail.TIMEOUT) R.string.control_sign_in_timeout
+                            else R.string.control_network_error
                         )
-                        ControlPhase.SERVER_REJECTED -> Status(R.string.control_service_error)
+                        ControlPhase.SERVER_REJECTED -> Status(
+                            if (state.signInDetail == SignInDetail.HTTP_ERROR) R.string.control_http_error
+                            else R.string.control_service_error
+                        )
                         ControlPhase.UNTRUSTED_RESPONSE -> Status(R.string.control_response_error)
                         ControlPhase.CHALLENGE -> Status(R.string.control_challenge, R.string.control_challenge_detail)
                         ControlPhase.INVENTORY_FAILED ->
@@ -258,7 +262,11 @@ private fun RobotControls(
             when (state.phase) {
                 ControlPhase.CONNECTING -> Status(R.string.control_connecting)
                 ControlPhase.WAITING -> Status(R.string.control_waiting)
-                ControlPhase.BLOCKED -> Status(R.string.control_blocked, R.string.control_blocked_detail)
+                ControlPhase.BLOCKED -> Status(R.string.control_blocked, when (state.blockReason) {
+                    BlockReason.FAULT -> R.string.control_fault_detail
+                    BlockReason.STALE -> R.string.control_stale_detail
+                    BlockReason.UNVERIFIED -> R.string.control_blocked_detail
+                })
                 ControlPhase.READY -> Status(R.string.control_ready)
                 else -> return@Column
             }

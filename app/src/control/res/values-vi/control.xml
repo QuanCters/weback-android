@@ -16,6 +16,7 @@
     <string name="control_network_error">Không kết nối được với WeBack. Hãy kiểm tra kết nối Internet.</string>
     <string name="control_sign_in_timeout">Đã hết thời gian chờ đăng nhập WeBack. Hãy thử lại sau.</string>
     <string name="control_service_error">WeBack đã từ chối yêu cầu đăng nhập. Ứng dụng chưa xác minh được tài khoản.</string>
+    <string name="control_http_error">WeBack trả về lỗi. Ứng dụng chưa xác minh được tài khoản.</string>
     <string name="control_response_error">Không xác minh được kết nối hoặc phản hồi từ WeBack. Phiên đã kết thúc.</string>
     <string name="control_unverified">Chưa xác minh được máy chủ</string>
     <string name="control_unverified_detail">WeBack đã chấp nhận đăng nhập. Phiên đã kết thúc trước khi kết nối tới các máy chủ thiết bị vì chưa xác minh được các máy chủ này.</string>
@@ -30,6 +31,8 @@
     <string name="control_ready">Trạng thái R8S</string>
     <string name="control_blocked">Chưa thể điều khiển</string>
     <string name="control_blocked_detail">Rô-bốt chưa đáp ứng điều kiện điều khiển. Hãy kiểm tra rô-bốt tại chỗ.</string>
+    <string name="control_fault_detail">Rô-bốt báo lỗi chưa xác định. Hãy kiểm tra rô-bốt tại chỗ.</string>
+    <string name="control_stale_detail">Trạng thái rô-bốt đã cũ. Hãy chờ dữ liệu mới.</string>
     <string name="control_disconnected">Đã ngắt kết nối</string>
     <string name="control_disconnected_detail">Kết nối đã kết thúc. Hãy kiểm tra rô-bốt tại chỗ trước khi đăng nhập lại.</string>
     <string name="control_auth_failed">Đăng nhập không thành công</string>

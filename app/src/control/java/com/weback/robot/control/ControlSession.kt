@@ -22,6 +22,8 @@ internal enum class ControlPhase {
     NETWORK_FAILED, SERVER_REJECTED, UNTRUSTED_RESPONSE
 }
 internal enum class ControlOutcome { NONE, PENDING, QUEUED, REJECTED, UNKNOWN }
+internal enum class SignInDetail { TIMEOUT, HTTP_ERROR }
+internal enum class BlockReason { UNVERIFIED, FAULT, STALE }
 internal class CommandReview(val action: R8sAction)
 
 internal data class ControlState(
@@ -36,7 +38,8 @@ internal data class ControlState(
     val lastAction: R8sAction? = null,
     val origins: String? = null,
     val profileAvailable: Boolean = false,
-    val signInTimedOut: Boolean = false
+    val signInDetail: SignInDetail? = null,
+    val blockReason: BlockReason = BlockReason.UNVERIFIED
 )
 
 /** One login, one selected device, one socket. No credential enters the observable state. */
@@ -92,7 +95,12 @@ internal class ControlSession(
                             AuthFailureReason.MalformedResponse -> ControlPhase.UNTRUSTED_RESPONSE
                             else -> ControlPhase.AUTH_FAILED
                         },
-                        signInTimedOut = result.reason == AuthFailureReason.Timeout
+                        signInDetail = when (val reason = result.reason) {
+                            AuthFailureReason.Timeout -> SignInDetail.TIMEOUT
+                            is AuthFailureReason.ServerRejected ->
+                                if (reason.serverCode == null) SignInDetail.HTTP_ERROR else null
+                            else -> null
+                        }
                     )
                     is PilotAuthProbeOutcome.QuarantinedDynamicOrigins -> {
                         val origins = listOfNotNull(result.summary.apiOrigin, result.summary.wssOrigin)
@@ -173,11 +181,11 @@ internal class ControlSession(
                 val report = frame?.let { R8sWire.report(it, binding.thing, binding.subType) }
                 val now = clock.elapsedRealtimeMs()
                 if (!valid(now)) return
-                if (report == null || !report.healthy || report.firmware != binding.firmware ||
-                    arrival !in 0..now || now - arrival >= binding.reportMaxAgeMs) {
-                    current = current.copy(phase = ControlPhase.BLOCKED, available = emptySet(), review = null)
-                    return
+                if (report == null || report.firmware != binding.firmware || arrival !in 0..now) {
+                    return block(BlockReason.UNVERIFIED)
                 }
+                if (now - arrival >= binding.reportMaxAgeMs) return block(BlockReason.STALE)
+                if (!report.healthy) return block(BlockReason.FAULT, arrival)
                 // Multiple distinct status tokens share a display mode. Consent covers the exact report.
                 val unchanged = workingStatus == report.workingStatus && current.battery == report.battery &&
                     received?.let { now - it < binding.reportMaxAgeMs } == true
@@ -192,7 +200,8 @@ internal class ControlSession(
                     }
                 }
                 current = current.copy(
-                    phase = ControlPhase.READY, mode = report.mode, battery = report.battery,
+                    phase = ControlPhase.READY, blockReason = BlockReason.UNVERIFIED,
+                    mode = report.mode, battery = report.battery,
                     firmware = report.firmware, available = choices, review = current.review?.takeIf { unchanged }
                 )
             }
@@ -246,15 +255,20 @@ internal class ControlSession(
         if (!ended && current.outcome == ControlOutcome.PENDING) current = current.copy(outcome = receipt)
     }
 
+    private fun block(reason: BlockReason, reportArrival: Long? = null) {
+        received = reportArrival
+        workingStatus = null
+        current = current.copy(phase = ControlPhase.BLOCKED, blockReason = reason,
+            firmware = null, battery = null, mode = null, available = emptySet(), review = null)
+    }
+
     @Synchronized
     fun tick() {
         val binding = profile ?: return
         val now = clock.elapsedRealtimeMs()
         if (current.phase == ControlPhase.SIGN_IN || !valid(now)) return
         if (received?.let { now - it >= binding.reportMaxAgeMs } == true) {
-            received = null
-            current = current.copy(phase = ControlPhase.BLOCKED, firmware = null, battery = null,
-                mode = null, available = emptySet(), review = null)
+            block(BlockReason.STALE)
         }
         if (submitted?.let { now - it >= binding.outcomeTimeoutMs } == true && uncertain()) {
             current = current.copy(outcome = ControlOutcome.UNKNOWN)
@@ -279,14 +293,14 @@ internal class ControlSession(
 
     private fun uncertain() = current.outcome == ControlOutcome.QUEUED || current.outcome == ControlOutcome.PENDING
 
-    private fun finish(phase: ControlPhase, origins: String? = null, signInTimedOut: Boolean = false) {
+    private fun finish(phase: ControlPhase, origins: String? = null, signInDetail: SignInDetail? = null) {
         if (ended) return
         ended = true
         token = null
         val oldSocket = socket
         socket = null
         current = ControlState(phase = phase, profileAvailable = profile != null, origins = origins,
-            signInTimedOut = signInTimedOut,
+            signInDetail = signInDetail,
             lastAction = current.lastAction, outcome = if (uncertain()) ControlOutcome.UNKNOWN else current.outcome)
         try {
             oldSocket?.cancel()
