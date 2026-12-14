@@ -543,7 +543,7 @@ class ControlSessionTest {
         assertEquals(listOf("login", "inventory", "open"), f.requests)
     }
 
-    private class Fixture(profile: ControlProfile? = approvedProfile()) : ControlCloud {
+    internal class Fixture(profile: ControlProfile? = approvedProfile()) : ControlCloud {
         var elapsed = ELAPSED
         var utc = APPROVAL_END - 60_000L
         val socket = FakeSocket()
@@ -628,7 +628,7 @@ class ControlSessionTest {
         }
     }
 
-    private class FakeSocket : WebSocket {
+    internal class FakeSocket : WebSocket {
         lateinit var listener: WebSocketListener
         val sent = mutableListOf<String>()
         var closed = false

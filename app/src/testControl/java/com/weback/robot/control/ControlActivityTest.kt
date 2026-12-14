@@ -18,6 +18,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.weback.robot.BuildConfig
 import java.security.MessageDigest
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -30,6 +31,60 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "vi-rVN")
 class ControlActivityTest {
     @get:Rule val ui = createAndroidComposeRule<ControlActivity>()
+
+    @Test fun closeDismissesAnAlreadyDisconnectedReceiptInOneTap() {
+        val robot = queuedSession()
+        robot.socket.fail()
+        ui.onNodeWithText("Đã ngắt kết nối").assertExists()
+        dismissReceipt(robot)
+    }
+
+    @Test fun closeDismissesAnAlreadyExpiredReceiptInOneTap() {
+        val robot = queuedSession()
+        robot.elapsed += 30_001L
+        robot.session.tick()
+        ui.onNodeWithText("Phiên đã hết hạn").assertExists()
+        dismissReceipt(robot)
+    }
+
+    @Test fun closingAQueuedRequestKeepsTheUnknownReceiptUntilAcknowledged() {
+        val robot = queuedSession()
+        ui.onNodeWithText("Đóng phiên").performScrollTo().performClick()
+        ui.onNodeWithText("Chưa rõ kết quả. Hãy kiểm tra rô-bốt tại chỗ.").assertExists()
+        ui.activityRule.scenario.recreate()
+        dismissReceipt(robot)
+    }
+
+    private fun queuedSession(): ControlSessionTest.Fixture {
+        val robot = ControlSessionTest.Fixture()
+        runBlocking { robot.ready() }
+        robot.session.confirm(robot.review(R8sAction.START))
+        // Install the in-memory session only in Robolectric. No runtime test entry point.
+        ui.activityRule.scenario.onActivity { activity ->
+            val type = ControlActivity::class.java
+            val existing = type.getDeclaredMethod("getSession").apply { isAccessible = true }
+            (existing.invoke(activity) as ControlSession?)?.close()
+            type.getDeclaredMethod("setSession", ControlSession::class.java)
+                .apply { isAccessible = true }.invoke(activity, robot.session)
+        }
+        ui.onNodeWithText("Yêu cầu đã vào hàng đợi. Rô-bốt chưa xác nhận.").assertExists()
+        return robot
+    }
+
+    private fun dismissReceipt(robot: ControlSessionTest.Fixture) {
+        val unknown = ui.onNodeWithText("Chưa rõ kết quả. Hãy kiểm tra rô-bốt tại chỗ.")
+        unknown.assertExists()
+        ui.onNodeWithText("Đóng phiên không làm rô-bốt dừng lại.").assertExists()
+        ui.onNodeWithText("Đóng phiên").performScrollTo().performClick()
+        unknown.assertDoesNotExist()
+        if (BuildConfig.CONTROL_PROFILE_SHA256.isEmpty()) {
+            ui.onNodeWithText("Kiểm tra đăng nhập").assertIsNotEnabled()
+        } else {
+            ui.onNodeWithText("Chọn hồ sơ thiết bị").assertExists()
+        }
+        assertTrue(robot.closed && robot.socket.closed)
+        robot.assertOnlyCommand("AutoClean")
+    }
 
     @Test fun profileAccessFollowsTheBuildPinAndEndsOnPause() {
         val picker = ui.onNodeWithText("Chọn hồ sơ thiết bị")
