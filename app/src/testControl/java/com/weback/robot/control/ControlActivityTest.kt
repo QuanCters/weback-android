@@ -105,16 +105,34 @@ class ControlActivityTest {
         closeWithoutSelection(service)
     }
 
+    @Test fun alternateCallingCodeSpellingDoesNotSendSignIn() {
+        val service = OwnerService("""{"code":1,"data":{"thing_list":[]}}""")
+        installSession(service.session)
+        fillOwnerForm("Đăng nhập", code = "0086")
+        ui.onNodeWithText("Đăng nhập").performScrollTo().assertIsEnabled().performClick()
+        ui.onNodeWithTag("control_password").assertDoesNotExist()
+        assertTrue(service.posts.isEmpty() && service.upgrades.isEmpty() && service.socket.sent.isEmpty())
+        ui.onNodeWithText("Chưa gửi yêu cầu đăng nhập").assertExists()
+        ui.onNodeWithText("Nhập đúng tài khoản và mã gọi quốc tế như trong hồ sơ thiết bị.").assertExists()
+        for (hidden in listOf("mật khẩu", "owner@example.invalid", "0086", "+86", "Gửi lệnh", "Chọn R8S")) {
+            ui.onNodeWithText(hidden, substring = true).assertDoesNotExist()
+        }
+        closeSession()
+        assertTrue(service.posts.isEmpty() && service.upgrades.isEmpty() && service.socket.sent.isEmpty())
+    }
+
     @Test fun emptyOwnerInventoryShowsLinkingInstructions() {
         val service = OwnerService("""{"code":1,"data":{"thing_list":[]}}""")
-        signIn(service, "Chưa liên kết thiết bị nào")
-        ui.onNodeWithText("Hãy liên kết R8S với tài khoản này trong WeBack.").assertExists()
+        signIn(service, "WeBack không trả về thiết bị nào cho tài khoản này")
+        ui.onNodeWithText("Kiểm tra tài khoản và vùng trong WeBack trước khi liên kết R8S.").assertExists()
+        ui.onNodeWithText("Chưa liên kết thiết bị nào").assertDoesNotExist()
         closeWithoutSelection(service)
     }
 
     @Test fun failedInventoryIsNotAnEmptyAccount() {
         val service = OwnerService("""{"code":0}""")
         signIn(service, "Không tải được danh sách thiết bị")
+        ui.onNodeWithText("WeBack không trả về thiết bị nào cho tài khoản này").assertDoesNotExist()
         ui.onNodeWithText("Chưa liên kết thiết bị nào").assertDoesNotExist()
         closeWithoutSelection(service)
     }
@@ -166,9 +184,9 @@ class ControlActivityTest {
         assertEquals(expectedPosts, service.posts)
     }
 
-    private fun fillOwnerForm(button: String) {
+    private fun fillOwnerForm(button: String, code: String = "+86") {
         ui.onNodeWithText(button).assertIsNotEnabled()
-        ui.onNodeWithTag("control_region").performScrollTo().performTextInput("+86")
+        ui.onNodeWithTag("control_region").performScrollTo().performTextInput(code)
         ui.onNodeWithTag("control_account").performScrollTo().performTextInput("owner@example.invalid")
         ui.onNodeWithTag("control_password").performScrollTo().performTextInput("fixture")
     }

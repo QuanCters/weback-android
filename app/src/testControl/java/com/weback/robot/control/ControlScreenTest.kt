@@ -198,7 +198,7 @@ class ControlScreenTest {
             ControlPhase.UNTRUSTED_RESPONSE to "Could not verify the connection or the WeBack response. The session has ended.",
             ControlPhase.CHALLENGE to "Verification required",
             ControlPhase.INVENTORY_FAILED to "Could not load devices",
-            ControlPhase.EMPTY to "No devices linked",
+            ControlPhase.EMPTY to "WeBack returned no devices for this account",
             ControlPhase.TARGET_MISSING to "No verified R8S",
             ControlPhase.DISCONNECTED to "Disconnected",
             ControlPhase.EXPIRED to "Session expired"
@@ -206,6 +206,10 @@ class ControlScreenTest {
         for ((phase, status) in statuses) {
             state = ready.copy(phase = phase, origins = origin)
             ui.onNodeWithText(status).performScrollTo().assertIsDisplayed()
+            if (phase == ControlPhase.EMPTY) {
+                ui.onNodeWithText("Check the account and region in WeBack before linking your R8S.").performScrollTo().assertIsDisplayed()
+                ui.onNodeWithText("No devices linked").assertDoesNotExist()
+            }
             ui.onNodeWithText(origin).assertDoesNotExist()
             ui.onNodeWithText("Living room").assertDoesNotExist()
             ui.onNodeWithTag("control_password").assertDoesNotExist()
@@ -297,6 +301,57 @@ class ControlScreenTest {
                 assertEquals(ControlOutcome.NONE, it.outcome)
             }
         }
+    }
+
+    @Test fun differentAccountStopsBeforeSignInAndOnlyOffersClose() {
+        val robot = ControlSessionTest.Fixture()
+        runBlocking {
+            robot.session.login(AuthCredentials("+84", "different@example.invalid", "fixture".toCharArray()))
+        }
+        assertTrue(robot.closed && robot.requests.isEmpty() && robot.socket.sent.isEmpty())
+        show(robot.state)
+        ui.onNodeWithText("Sign-in request not sent").assertIsDisplayed()
+        ui.onNodeWithText("Enter the account and calling code exactly as shown in the device profile.").performScrollTo().assertIsDisplayed()
+        for (hidden in listOf("password", "@example.invalid", "+84", "fixture")) {
+            ui.onNodeWithText(hidden, substring = true).assertDoesNotExist()
+        }
+        ui.onAllNodes(hasClickAction()).assertCountEquals(1)
+        ui.onNodeWithText("Close session").performScrollTo().performClick()
+        assertEquals(1, disconnections)
+    }
+
+    @Test fun firmwareMismatchClearsConsentAndRequiresANewReviewAfterRecovery() {
+        val robot = ControlSessionTest.Fixture()
+        runBlocking { robot.ready() }
+        val oldReview = robot.review(R8sAction.START)
+        show(robot.state)
+        ui.onNodeWithText("Review: Start cleaning").assertExists()
+        ui.onNodeWithText("Firmware: 1.2.3").assertExists()
+        ui.onNodeWithText("Battery: 88%").assertExists()
+        val report = """{"notify_info":"thing_status_update","thing_name":"rapido-r8s-unit001",
+            "thing_status":{"connected":true,"vendor_firmware_version":"1.2.4",
+            "battery_level":88,"error_info":"NoError","working_status":"Standby"}}"""
+        robot.socket.receive(report)
+        state = robot.state
+        for (hidden in listOf("Firmware:", "Battery:", "Standby", "1.2.4", "Review:", "Send command")) {
+            ui.onNodeWithText(hidden, substring = true).assertDoesNotExist()
+        }
+        for (action in listOf("Start cleaning", "Request standby", "Return to dock")) {
+            ui.onNodeWithText(action).assertIsNotEnabled()
+        }
+        robot.session.confirm(oldReview)
+        assertTrue(robot.socket.sent.isEmpty())
+        val mismatch = "The R8S firmware does not match the device profile. Check the profile before using the controls."
+        ui.onNodeWithText(mismatch).performScrollTo().assertIsDisplayed()
+        robot.socket.receive(report.replace("1.2.4", "1.2.3"))
+        state = robot.state
+        ui.onNodeWithText(mismatch).assertDoesNotExist()
+        ui.onNodeWithText("Firmware: 1.2.3").assertExists()
+        ui.onNodeWithText("Start cleaning").assertIsEnabled()
+        ui.onNodeWithText("Send command").assertDoesNotExist()
+        robot.session.confirm(oldReview)
+        assertTrue(robot.socket.sent.isEmpty())
+        robot.session.close()
     }
 
     @Test fun selectedFaultAndExpiredStatusHaveDifferentMessages() {
