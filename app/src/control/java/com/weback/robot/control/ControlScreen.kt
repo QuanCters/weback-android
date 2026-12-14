@@ -89,19 +89,28 @@ internal fun ControlScreen(
                             }
                             if (!state.profileAvailable) Hint(R.string.control_check_only)
                         }
-                        ControlPhase.AUTH_FAILED -> if (state.signInDetail == SignInDetail.PROFILE_MISMATCH) {
+                        ControlPhase.AUTH_FAILED -> if (state.signInDetail == SignInDetail.ProfileMismatch) {
                             Status(R.string.control_sign_in_not_sent, R.string.control_profile_mismatch)
                         } else {
                             Status(R.string.control_auth_failed, R.string.control_auth_detail)
                         }
                         ControlPhase.NETWORK_FAILED -> Status(
-                            if (state.signInDetail == SignInDetail.TIMEOUT) R.string.control_sign_in_timeout
+                            if (state.signInDetail == SignInDetail.Timeout) R.string.control_sign_in_timeout
                             else R.string.control_network_error
                         )
-                        ControlPhase.SERVER_REJECTED -> Status(
-                            if (state.signInDetail == SignInDetail.HTTP_ERROR) R.string.control_http_error
-                            else R.string.control_service_error
-                        )
+                        ControlPhase.SERVER_REJECTED -> {
+                            val detail = state.signInDetail
+                            Status(
+                                if (detail == SignInDetail.HttpError) R.string.control_http_error
+                                else R.string.control_service_error
+                            )
+                            if (detail is SignInDetail.Declined) {
+                                Text(
+                                    stringResource(R.string.control_service_code, detail.code.toString()),
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
                         ControlPhase.UNTRUSTED_RESPONSE -> Status(R.string.control_response_error)
                         ControlPhase.CHALLENGE -> Status(R.string.control_challenge, R.string.control_challenge_detail)
                         ControlPhase.INVENTORY_FAILED ->

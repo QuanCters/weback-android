@@ -16,6 +16,7 @@
     <string name="control_network_error">Không kết nối được với WeBack. Hãy kiểm tra kết nối Internet.</string>
     <string name="control_sign_in_timeout">Đã hết thời gian chờ đăng nhập WeBack. Hãy thử lại sau.</string>
     <string name="control_service_error">WeBack đã từ chối yêu cầu đăng nhập. Ứng dụng chưa xác minh được tài khoản.</string>
+    <string name="control_service_code">Mã phản hồi WeBack: %1$s</string>
     <string name="control_http_error">WeBack trả về lỗi. Ứng dụng chưa xác minh được tài khoản.</string>
     <string name="control_response_error">Không xác minh được kết nối hoặc phản hồi từ WeBack. Phiên đã kết thúc.</string>
     <string name="control_unverified">Chưa xác minh được máy chủ</string>

@@ -22,7 +22,12 @@ internal enum class ControlPhase {
     NETWORK_FAILED, SERVER_REJECTED, UNTRUSTED_RESPONSE
 }
 internal enum class ControlOutcome { NONE, PENDING, QUEUED, REJECTED, UNKNOWN }
-internal enum class SignInDetail { TIMEOUT, HTTP_ERROR, PROFILE_MISMATCH }
+internal sealed interface SignInDetail {
+    data object Timeout : SignInDetail
+    data object HttpError : SignInDetail
+    data object ProfileMismatch : SignInDetail
+    data class Declined(val code: Int) : SignInDetail
+}
 internal enum class BlockReason { UNVERIFIED, FAULT, STALE, FIRMWARE_MISMATCH }
 internal class CommandReview(val action: R8sAction)
 
@@ -73,7 +78,7 @@ internal class ControlSession(
                 if (!valid(started)) return
                 if (profile != null && (profile.account != credentials.account ||
                         profile.callingCode != credentials.regionCallingCode)) {
-                    return finish(ControlPhase.AUTH_FAILED, signInDetail = SignInDetail.PROFILE_MISMATCH)
+                    return finish(ControlPhase.AUTH_FAILED, signInDetail = SignInDetail.ProfileMismatch)
                 }
                 current = current.copy(phase = ControlPhase.SIGNING_IN)
                 if (ended) return
@@ -96,9 +101,9 @@ internal class ControlSession(
                             else -> ControlPhase.AUTH_FAILED
                         },
                         signInDetail = when (val reason = result.reason) {
-                            AuthFailureReason.Timeout -> SignInDetail.TIMEOUT
+                            AuthFailureReason.Timeout -> SignInDetail.Timeout
                             is AuthFailureReason.ServerRejected ->
-                                if (reason.serverCode == null) SignInDetail.HTTP_ERROR else null
+                                reason.serverCode?.let { SignInDetail.Declined(it) } ?: SignInDetail.HttpError
                             else -> null
                         }
                     )
