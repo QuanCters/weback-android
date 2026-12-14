@@ -3,6 +3,7 @@ package com.weback.robot.control
 import android.view.WindowManager
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -36,13 +37,24 @@ class ControlActivityTest {
             ui.onNodeWithTag("control_password").performScrollTo().performTextInput("fixture")
             scenario.moveToState(Lifecycle.State.CREATED)
             scenario.moveToState(Lifecycle.State.RESUMED)
-            for (tag in listOf("control_account", "control_password")) {
+            for (tag in listOf("control_region", "control_account", "control_password")) {
                 val input = ui.onNodeWithTag(tag).fetchSemanticsNode()
                 assertTrue(input.config[SemanticsProperties.EditableText].text.isEmpty())
             }
             ui.onNodeWithText("Kiểm tra đăng nhập").assertIsNotEnabled()
+
+            ui.onNodeWithTag("control_region").performScrollTo().performTextInput("+84")
+            ui.onNodeWithTag("control_account").performScrollTo().performTextInput("fixture@example.invalid")
+            ui.onNodeWithTag("control_password").performScrollTo().performTextInput("fixture")
+            ui.onNodeWithText("Kiểm tra đăng nhập").assertIsEnabled()
         }
         scenario.recreate()
+        if (BuildConfig.CONTROL_PROFILE_SHA256.isEmpty()) {
+            for (tag in listOf("control_region", "control_account", "control_password")) {
+                val input = ui.onNodeWithTag(tag).fetchSemanticsNode()
+                assertTrue(input.config[SemanticsProperties.EditableText].text.isEmpty())
+            }
+        }
         ui.onNodeWithText("Bắt đầu dọn dẹp").assertDoesNotExist()
         ui.onNodeWithText("Chuyển sang chế độ chờ").assertDoesNotExist()
         ui.onNodeWithText("Về đế sạc").assertDoesNotExist()
