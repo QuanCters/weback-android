@@ -1,0 +1,17 @@
+{
+  "account": "owner@example.invalid",
+  "callingCode": "+86",
+  "apiUrl": "https://api.example.invalid/prod",
+  "wssUrl": "wss://ws.example.invalid/prod",
+  "thing": "rapido-r8s-unit001",
+  "subType": "rapido-r8s-",
+  "firmware": "1.2.3",
+  "minStartBattery": 27,
+  "allowed": ["START"],
+  "validUntilUtcMs": 4102444800000,
+  "sessionLimitMs": 30000,
+  "reportMaxAgeMs": 5000,
+  "outcomeTimeoutMs": 2000,
+  "identityEvidence": "synthetic-fixture-only",
+  "approval": "offline-ui-test-only"
+}
