@@ -18,7 +18,8 @@ import okio.ByteString
 
 internal enum class ControlPhase {
     SIGN_IN, SIGNING_IN, UNVERIFIED_ORIGINS, EMPTY, TARGET_MISSING, SELECT, CONNECTING,
-    WAITING, READY, BLOCKED, DISCONNECTED, AUTH_FAILED, INVENTORY_FAILED, CHALLENGE, EXPIRED
+    WAITING, READY, BLOCKED, DISCONNECTED, AUTH_FAILED, INVENTORY_FAILED, CHALLENGE, EXPIRED,
+    NETWORK_FAILED, SERVER_REJECTED, UNTRUSTED_RESPONSE
 }
 internal enum class ControlOutcome { NONE, PENDING, QUEUED, REJECTED, UNKNOWN }
 internal class CommandReview(val action: R8sAction)
@@ -81,8 +82,14 @@ internal class ControlSession(
                 if (!valid()) return
                 when (result) {
                     is PilotAuthProbeOutcome.Failed -> return finish(
-                        if (result.reason == AuthFailureReason.ChallengeRequired) ControlPhase.CHALLENGE
-                        else ControlPhase.AUTH_FAILED
+                        when (result.reason) {
+                            AuthFailureReason.ChallengeRequired -> ControlPhase.CHALLENGE
+                            AuthFailureReason.NetworkUnavailable, AuthFailureReason.Timeout -> ControlPhase.NETWORK_FAILED
+                            is AuthFailureReason.ServerRejected -> ControlPhase.SERVER_REJECTED
+                            AuthFailureReason.UntrustedEndpoint, AuthFailureReason.RedirectRejected,
+                            AuthFailureReason.MalformedResponse -> ControlPhase.UNTRUSTED_RESPONSE
+                            else -> ControlPhase.AUTH_FAILED
+                        }
                     )
                     is PilotAuthProbeOutcome.QuarantinedDynamicOrigins -> {
                         val origins = listOfNotNull(result.summary.apiOrigin, result.summary.wssOrigin)

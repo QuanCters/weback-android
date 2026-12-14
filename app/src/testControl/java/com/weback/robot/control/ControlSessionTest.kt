@@ -50,9 +50,17 @@ class ControlSessionTest {
         )
         val challenge = PilotAuthProbeOutcome.Failed(AuthFailureReason.ChallengeRequired, "challenge")
         val failed = PilotAuthProbeOutcome.Failed(AuthFailureReason.InvalidCredentials, "denied")
+        val offline = PilotAuthProbeOutcome.Failed(AuthFailureReason.NetworkUnavailable, "unreachable")
+        val timeout = PilotAuthProbeOutcome.Failed(AuthFailureReason.Timeout, "timeout")
+        val rejected = PilotAuthProbeOutcome.Failed(AuthFailureReason.ServerRejected(200, 0, "rejected"), "denied")
+        val unverified = PilotAuthProbeOutcome.Failed(AuthFailureReason.UntrustedEndpoint, "TLS")
         for ((result, phase) in listOf(
             quarantine to ControlPhase.UNVERIFIED_ORIGINS,
             challenge to ControlPhase.CHALLENGE,
+            offline to ControlPhase.NETWORK_FAILED,
+            timeout to ControlPhase.NETWORK_FAILED,
+            rejected to ControlPhase.SERVER_REJECTED,
+            unverified to ControlPhase.UNTRUSTED_RESPONSE,
             failed to ControlPhase.AUTH_FAILED
         )) {
             val f = Fixture()

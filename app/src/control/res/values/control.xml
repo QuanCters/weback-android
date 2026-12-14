@@ -13,8 +13,11 @@
     <string name="control_sign_in">Sign in</string>
     <string name="control_check">Check sign-in</string>
     <string name="control_signing_in">Signing in…</string>
+    <string name="control_network_error">Could not reach WeBack. Check your internet connection.</string>
+    <string name="control_service_error">WeBack declined the sign-in request. This app could not verify the account.</string>
+    <string name="control_response_error">Could not verify the connection or the WeBack response. The session has ended.</string>
     <string name="control_unverified">Unverified servers</string>
-    <string name="control_unverified_detail">The session ended because the servers could not be verified. This app did not contact them.</string>
+    <string name="control_unverified_detail">WeBack accepted the sign-in. The session ended before contacting the device servers because they could not be verified.</string>
     <string name="control_empty">No devices linked</string>
     <string name="control_empty_detail">Link your R8S to this account in WeBack.</string>
     <string name="control_missing">No verified R8S</string>

@@ -182,6 +182,9 @@ class ControlScreenTest {
         val statuses = mapOf(
             ControlPhase.SIGNING_IN to "Signing in…",
             ControlPhase.AUTH_FAILED to "Sign-in failed",
+            ControlPhase.NETWORK_FAILED to "Could not reach WeBack. Check your internet connection.",
+            ControlPhase.SERVER_REJECTED to "WeBack declined the sign-in request. This app could not verify the account.",
+            ControlPhase.UNTRUSTED_RESPONSE to "Could not verify the connection or the WeBack response. The session has ended.",
             ControlPhase.CHALLENGE to "Verification required",
             ControlPhase.INVENTORY_FAILED to "Could not load devices",
             ControlPhase.EMPTY to "No devices linked",

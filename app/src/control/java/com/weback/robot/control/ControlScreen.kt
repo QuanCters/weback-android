@@ -90,6 +90,9 @@ internal fun ControlScreen(
                             if (!state.profileAvailable) Hint(R.string.control_check_only)
                         }
                         ControlPhase.AUTH_FAILED -> Status(R.string.control_auth_failed, R.string.control_auth_detail)
+                        ControlPhase.NETWORK_FAILED -> Status(R.string.control_network_error)
+                        ControlPhase.SERVER_REJECTED -> Status(R.string.control_service_error)
+                        ControlPhase.UNTRUSTED_RESPONSE -> Status(R.string.control_response_error)
                         ControlPhase.CHALLENGE -> Status(R.string.control_challenge, R.string.control_challenge_detail)
                         ControlPhase.INVENTORY_FAILED ->
                             Status(R.string.control_inventory_failed, R.string.control_inventory_detail)
