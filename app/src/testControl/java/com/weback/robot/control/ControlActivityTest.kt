@@ -117,6 +117,35 @@ class ControlActivityTest {
         ui.onNodeWithText("Mã phản hồi WeBack", substring = true).assertDoesNotExist()
     }
 
+    @Test fun declinedSignInSurvivesAppSwitchUntilDismissed() {
+        val service = OwnerService(null, loginReply = """{"code":-37,"msg":"private-message","data":{"jwt_token":"fixture-token"}}""")
+        val refused = "WeBack đã từ chối yêu cầu đăng nhập. Ứng dụng chưa xác minh được tài khoản."
+        val code = "Mã phản hồi WeBack: -37"
+        val scenario = ui.activityRule.scenario
+        signIn(service, refused)
+        ui.onNodeWithText(code).performScrollTo().assertIsDisplayed()
+
+        scenario.moveToState(Lifecycle.State.CREATED)
+        scenario.moveToState(Lifecycle.State.RESUMED)
+        ui.onNodeWithText(code).performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText(refused).assertExists()
+        for (tag in listOf("control_region", "control_account", "control_password")) {
+            ui.onNodeWithTag(tag).assertDoesNotExist()
+        }
+        for (hidden in listOf("private-message", "fixture", "owner@example.invalid", "+86", "Gửi lệnh")) {
+            ui.onNodeWithText(hidden, substring = true).assertDoesNotExist()
+        }
+        closeWithoutSelection(service)
+        ui.onNodeWithText(code).assertDoesNotExist()
+
+        scenario.moveToState(Lifecycle.State.CREATED)
+        scenario.moveToState(Lifecycle.State.RESUMED)
+        ui.onNodeWithText(code).assertDoesNotExist()
+        ui.onNodeWithText(refused).assertDoesNotExist()
+        assertEquals(listOf("POST https://user.grit-cloud.cn/prod/oauth"), service.posts)
+        assertTrue(service.upgrades.isEmpty() && service.socket.sent.isEmpty())
+    }
+
     @Test fun alternateCallingCodeSpellingDoesNotSendSignIn() {
         val service = OwnerService("""{"code":1,"data":{"thing_list":[]}}""")
         installSession(service.session)
