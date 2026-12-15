@@ -1,6 +1,6 @@
 # Offline development candidate handoff
 
-**G4 and G5 PASS for the exact source candidate. Snapshot: 2026-12-12T13:46:26.097017+00:00.** The source candidate is `c1872cabe9ab373f41dfa2edb48150ff12c528dc` (tree `3dfc1b102ba024766777fecc01972fefa2e4bf42`) on `chore/pstack-migration-c7984d6e`, compared with recorded base `e05e0d8cb11b6462a22b0f332ae779d98926416c`. The source remains a development candidate; full parity, all-features-done, merge authorization and release eligibility are false.
+**G4 and G5 PASS for the exact source candidate. Snapshot: 2026-12-12T13:46:26.097017+00:00.** The source candidate is `c1872cabe9ab373f41dfa2edb48150ff12c528dc` (tree `3dfc1b102ba024766777fecc01972fefa2e4bf42`) on `chore/pstack-migration-c7984d6e`, compared with recorded base `e05e0d8cb11b6462a22b0f332ae779d98926416c`. The source remains a development candidate. Full parity and release eligibility remain false. PR #45 is merged; post-merge evidence is recorded below.
 
 The machine-readable [35-feature matrix](pstack-offline-candidate.json) separates the historical ledger from current candidate proof. The source passed all 15 required checks on G4-002. Current matrix entries distinguish scoped offline regression evidence from requirement acceptance, with all requirement-specific limitations retained. The 32 historical `BASIC_TEST_PASS` / `BASIC_PASS` entries belong to their recorded earlier subjects. WB-023 remains blocked, WB-034 remains research complete, and WB-035 final assurance remains unfinished.
 
@@ -21,6 +21,10 @@ Independent review accepted **G5 for the exact source candidate and complete rev
 ## Feature matrix
 
 The offline scope column describes implemented or documented scope. The current evidence column reports the exact candidate’s required-check result; it does not assert that all 123 requirements or live behavior passed. Historical implementation/assurance columns are preserved exactly. Detailed requirement IDs, unknowns, blockers and hardware/live obligations are in the JSON matrix.
+
+PR [#45](https://github.com/QuanCters/weback-android/pull/45) merged as `6fe44e1bc4a5832dbf26e6ce39fed8bfcca194c3`, tree `9ba1ecc54ed3d497420063e35692e2cd38484a6b`. Post-merge CI run [48997912742](https://github.com/QuanCters/weback-android/actions/runs/48997912742) passed all 15 required checks on the merge commit. This CI confirms the merged tree. G4 and G5 remain bound to `c1872cabe9ab373f41dfa2edb48150ff12c528dc` and do not transfer to this or a later documentation tree.
+
+The [post-merge requirement audit](requirement-evidence-audit.md) covers all 123 approved requirements. In the [requirement matrix](requirement-evidence-matrix.json), 119 have individual test mappings and four have separate WB-035 criteria. Every test row has a recorded status. The physical WAN check remains unexecuted. No requirement has full acceptance.
 
 | ID | Feature | Historical implementation / assurance | Offline scope and limits | Current evidence |
 | --- | --- | --- | --- | --- |
@@ -68,13 +72,13 @@ WB-019 physical calibration/occupancy labels, WB-020 trajectory encoding, device
 
 The [deferred assurance register](../../specs/product/deferred-assurance.md) keeps its closure criteria. Full L05 bidirectional wire evidence and live-update raster hash claims remain INCONCLUSIVE; physical close timing and intermittent disconnect cause remain unproven; HIL-06/WAN independence remains NOT_RUN. DA-06 retains only its historical synthetic replay scope. Broad HIL, mutation/adversarial/performance work, applicable security/privacy review, release assurance and publishing privacy obligations are not closed by basic tests.
 
-This work uses synthetic fixtures, offline variants and loopback mocks. It authorizes no device/cloud access, ADB, physical robot control or live networking. Receive-only HOSLAM, variant isolation, TLS/Keystore protections and truthful simulator labels remain required. Human decisions remain required for main merge, release, policy exceptions and physical/live activation. Scenario 6 overnight/swarm automation remains disabled.
+This work uses synthetic fixtures, offline variants and loopback mocks. It authorizes no device/cloud access, ADB, physical robot control or live networking. Receive-only HOSLAM, variant isolation, TLS/Keystore protections and truthful simulator labels remain required. Future main merges, release, policy exceptions and physical/live activation remain human decisions. Scenario 6 overnight/swarm automation remains disabled.
 
 ## Evidence and documentation identity
 
 Private native evidence stays under `sessions/01a26395-68aa-7cb1-9704-3b46cf179355/pstack-wb035/` in the primary checkout. Retained references in the JSON include frozen source-input hashes, both candidate attempts, native/UI/CI/Release audits, independent review, environment diagnosis and the conditional ledger proposal. No raw capture, credential, device identifier or private conversation history is copied into these documents.
 
-This record is written on `chore/pstack-offline-closeout-c1872ca`; its evidence subject is the fixed source candidate `c1872cabe9ab373f41dfa2edb48150ff12c528dc`. A later documentation HEAD has a different tree and receives **no automatic qualification**. Old APK evidence cannot be assigned to a new binary. The audited local APK subjects are listed below; the names identify build variants and do not authorize installation or live behavior.
+The source evidence subject is the fixed source candidate `c1872cabe9ab373f41dfa2edb48150ff12c528dc`. The merged commit and this handoff update have different trees and receive **no automatic G4/G5 qualification**. Old APK evidence cannot be assigned to a new binary. The audited local APK subjects are listed below; the names identify build variants and do not authorize installation or live behavior.
 
 | Variant | SHA-256 | Bytes |
 | --- | --- | ---: |
@@ -84,4 +88,4 @@ This record is written on `chore/pstack-offline-closeout-c1872ca`; its evidence 
 
 The active ledger records exact current proof while preserving earlier adverse rows and evidence. Seventeen old defect rows have independently accepted current repair logic and regression identities. Localization proof retains exact source-set scope. WB-023 whole-feature BLOCKED and WB-035 final assurance FAIL remain unchanged.
 
-Qualify the separate documentation/ledger HEAD through its own required candidate lane and independent delta review. Record its exact identity in the private final checkpoint and PR status. Source-candidate APK subjects remain bound to c1872cabe. Human merge, release and physical/live acceptance remain separate.
+The PR review, G6 merge, and merge-commit CI are complete. Continue from a concrete approved requirement gap or a reproduced defect. Do not rerun G4 or G5 solely to turn this evidence document into a product qualification. Release and physical/live acceptance remain separate human gates.

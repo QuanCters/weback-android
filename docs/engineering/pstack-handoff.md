@@ -1,12 +1,14 @@
 # WeBack offline candidate handoff
 
-Continue with `$poteto-mode` and `$verify-weback-android`, then read [the checkpoint](pstack-checkpoint.json), [the candidate matrix](pstack-offline-candidate.md), and the existing feature's approved specification. Scenario 7 migration is installed; Scenario 5 operates on approved, documented reverse-engineered scope. A new session needs no custom active-owner or session-ID enrollment.
+Continue with `$poteto-mode` and `$verify-weback-android`, then read [the checkpoint](pstack-checkpoint.json), [the candidate matrix](pstack-offline-candidate.md), [the requirement evidence audit](requirement-evidence-audit.md), and the existing feature's approved specification. Scenario 7 migration is installed; Scenario 5 operates on approved, documented reverse-engineered scope. A new session needs no custom active-owner or session-ID enrollment.
+
+PR [#45](https://github.com/QuanCters/weback-android/pull/45) is merged. Main is at `6fe44e1bc4a5832dbf26e6ce39fed8bfcca194c3`, tree `9ba1ecc54ed3d497420063e35692e2cd38484a6b`. Post-merge CI run [48997912742](https://github.com/QuanCters/weback-android/actions/runs/48997912742) passed all 15 required checks. This post-merge result confirms the merge subject. It does not transfer source-candidate G4 or G5 credit.
 
 ## Qualified source and documentation subject
 
 The source tested by the completed offline runs is `c1872cabe9ab373f41dfa2edb48150ff12c528dc`, tree `3dfc1b102ba024766777fecc01972fefa2e4bf42`, against base `e05e0d8cb11b6462a22b0f332ae779d98926416c`. The product parent is `c7984d6eaff5d1eba9947f3b32c409f0eefebf2c`. Candidate and base were observed from Git; future work must resolve them again.
 
-PR [#45](https://github.com/QuanCters/weback-android/pull/45) contains the existing candidate and pstack migration. The source branch is `chore/pstack-migration-c7984d6e`; status/ledger corrections are prepared on `chore/pstack-offline-closeout-c1872ca`. The documentation commit has a distinct identity and must obtain its own required candidate evidence. The source proof does not automatically qualify that later HEAD or rename its APKs.
+The source branch is `chore/pstack-migration-c7984d6e`. The merged documentation parent was `2d1b3be5f0a56196075528551dacfafad4942dd2`. The source G4/G5 record remains bound to `c1872cabe9ab373f41dfa2edb48150ff12c528dc`. Neither the merge commit nor a later documentation commit inherits that source qualification. The source APK evidence remains bound to its original hashes.
 
 ## Observed offline evidence
 
@@ -20,9 +22,13 @@ Native report SHA-256: `3262be6f7f084602ebb9b06dbdb7a6a36bf53120eb5b8243248e869b
 
 ## Scope still requiring external evidence or human action
 
-The matrix covers all 35 catalog features and preserves requirement-specific limits. A passing host lane does not establish complete robot parity. WB-023 device map IDs, revisions, catalog and mutations remain BLOCKED; the app-local encrypted snapshot subset has separate evidence. Hardware-backed Keystore and OS process-death persistence have no host substitute. WB-034 remains research-only. Model capabilities, trajectory encoding, L05/full-wire and live-update raster hashes, WAN/HIL-06 and the remaining final assurance requirements retain their original unknown or unexecuted states.
+The [requirement evidence matrix](requirement-evidence-matrix.json) maps 119 of 123 requirements to individual IDs in `progress.json`. The other four have separate WB-035 criteria. All 224 ledger rows have a status. Of these, 223 record scoped passes and one records an unexecuted physical WAN check. Several requirements share a test execution. No requirement has full acceptance.
 
-The next human actions are whole-PR assessment, G6 merge authorization and any separately authorized live/device campaign. Release remains human-controlled. Continue offline only when a concrete existing approved defect or unmet offline requirement is identified. Do not invent protocol behavior to remove a documented unknown.
+The older per-feature `traceability.json` files remain proposal templates. All 35 say `PROPOSED`, all 123 rows say `NOT_RUN`, and 122 rows have no test case. The new matrix records that mismatch. It does not rewrite the historical templates or promote their result fields.
+
+The offline candidate matrix covers all 35 catalog features and preserves requirement-specific limits. A passing host lane does not establish complete robot parity. WB-023 device map IDs, revisions, catalog and mutations remain BLOCKED; the app-local encrypted snapshot subset has separate evidence. Hardware-backed Keystore and OS process-death persistence have no host substitute. WB-034 remains research-only. Model capabilities, trajectory encoding, L05/full-wire and live-update raster hashes, WAN/HIL-06 and the remaining final assurance requirements retain their original unknown or unexecuted states.
+
+PR #45 has completed G6. The next offline priority is WB-002-REQ-03. Check whether a late map, EOF or error from a previous LAN session can change the current map or trigger an automatic reconnect. Use a synthetic source and count opens before and after explicit reconnect. Physical robot, live/cloud and release work still needs its applicable separate approval.
 
 ## Historical results remain intact
 
