@@ -11017,6 +11017,66 @@
       "boundary": "UNK-AUTH-02 permits the numeric code. It does not identify a cause. The default and synthetic profile runs each passed 92 tests. Only the default run built an APK.",
       "status": "FOCUSED_REGRESSION_VERIFIED",
       "remaining": "Offline Control evidence only. Account access, R8S ownership, firmware and physical command outcomes remain unverified."
+    },
+    {
+      "id": "WB007-CONTROL-REJECTION-RESUME",
+      "feature": "WB-007",
+      "requirement": "WB-007-REQ-01",
+      "severity": "P2",
+      "symptom": "Switching apps after a declined sign-in lost the WeBack response code before the user could dismiss it.",
+      "expected": "Keep the numeric refusal visible when the same Activity resumes. Close the session on pause. A single tap on Close must clear the result.",
+      "reproducer": "Return a synthetic refusal with code -37. Leave Control, return, dismiss the result, then leave and return again.",
+      "root_cause": "The Activity retained only command outcomes after closing the session. A declined sign-in has no command outcome.",
+      "regression": [
+        "com.weback.robot.control.ControlActivityTest.declinedSignInSurvivesAppSwitchUntilDismissed"
+      ],
+      "red": {
+        "candidate": "dbb82ef5578952111b0dabcf7e279ce8fa89d5bb",
+        "tree": "ea7cbb08d2facb044b86d3aed800cfe0571d0688",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 1,
+        "passed": 92,
+        "total": 93,
+        "failed": 1,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/journey-switch-red/control-001/",
+        "manifest_sha256": "52b565a97d8830eaac6f6f51e5c337873be098292dc8c1834c76a4ec6d40d914"
+      },
+      "fix": "cfb2ebd339180696bc96761a2551cabcbf8f1545",
+      "paths": [
+        "app/src/control/java/com/weback/robot/control/ControlActivity.kt"
+      ],
+      "candidate": "cfb2ebd339180696bc96761a2551cabcbf8f1545",
+      "focused": {
+        "candidate": "cfb2ebd339180696bc96761a2551cabcbf8f1545",
+        "tree": "cad0bc5e7fc92d39f1fc828d6f813887e4792950",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' :app:assembleControl :app:lintControl --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 0,
+        "passed": 93,
+        "total": 93,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/journey-switch-green/control-001/",
+        "manifest_sha256": "2d3f7b3dbae771dff827e25b80533a6fa1cb274db2c6dd5782a4658b633d487f"
+      },
+      "profile": {
+        "candidate": "cfb2ebd339180696bc96761a2551cabcbf8f1545",
+        "tree": "cad0bc5e7fc92d39f1fc828d6f813887e4792950",
+        "command": "./gradlew :app:testControlUnitTest --tests 'com.weback.robot.control.*' -PcontrolProfileSha256=c16d55e8333fb0480e9de39a54bb3a65036e19b38c6244b348aea5de0cd1b7f7 --offline --no-daemon --max-workers=2 --rerun-tasks",
+        "exit": 0,
+        "passed": 93,
+        "total": 93,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "evidence": "pstack-r8s-control/journey-switch-profile/control-001/",
+        "manifest_sha256": "c8e869e70cf765ab6d959dbd5058f7829ebacb949ad86dae294b9be9e918308c"
+      },
+      "boundary": "The receipt stays in memory for the lifetime of this Activity. The test checks that the raw reply and inputs stay hidden, one sign-in occurs and no socket opens. Only the default run built an APK.",
+      "status": "FOCUSED_REGRESSION_VERIFIED",
+      "remaining": "No restoration after Activity destruction. The service rejection reason, account access, R8S link, firmware and physical control remain unverified."
     }
   ],
   "approval_register": "approval-register.md",

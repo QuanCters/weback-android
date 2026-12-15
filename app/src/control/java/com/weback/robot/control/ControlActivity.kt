@@ -144,7 +144,10 @@ class ControlActivity : ComponentActivity() {
         val owner = session ?: return
         owner.close()
         loginJob?.cancel()
-        previous = owner.state.value.takeIf { it.outcome != ControlOutcome.NONE }
+        previous = owner.state.value.takeIf {
+            it.outcome != ControlOutcome.NONE ||
+                (it.phase == ControlPhase.SERVER_REJECTED && it.signInDetail is SignInDetail.Declined)
+        }
         session = null
     }
 
